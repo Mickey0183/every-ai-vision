@@ -1439,12 +1439,10 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
     }
   }
 
-  var ticking = false;
-  function frame(){ ticking = false; onScroll(); check(); }
-  function requestFrame(){ if(!ticking){ ticking = true; requestAnimationFrame(frame); } }
-  window.addEventListener('scroll', requestFrame, {passive:true});
-  window.addEventListener('resize', requestFrame);
-  window.addEventListener('load', requestFrame);
+  function frame(){ onScroll(); check(); }
+  window.addEventListener('scroll', frame, {passive:true});
+  window.addEventListener('resize', frame);
+  window.addEventListener('load', frame);
 
   /* architecture accordion */
   var layers = Array.prototype.slice.call(document.querySelectorAll('.layer'));
