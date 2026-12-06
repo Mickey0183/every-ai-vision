@@ -7,9 +7,16 @@
 <body>
 <iframe id="f" title="모바일 미리보기"></iframe>
 <script>
-  var target = 'https://raw.githubusercontent.com/Mickey0183/every-ai-vision/569a116/index.html';
+  var f = document.getElementById('f');
+  var target = 'https://raw.githubusercontent.com/Mickey0183/every-ai-vision/HEADSHA/index.html';
+  f.addEventListener('load', function(){
+    var sec = new URLSearchParams(location.search).get('to');
+    if(!sec || !f.contentDocument) return;
+    var el = f.contentDocument.getElementById(sec);
+    if(el) el.scrollIntoView();
+  });
   fetch(target).then(function(r){ return r.text(); }).then(function(t){
-    document.getElementById('f').srcdoc = t;
+    f.srcdoc = t;
   });
 </script>
 </body></html>
