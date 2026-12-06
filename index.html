@@ -1394,7 +1394,10 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 
   /* scrollspy */
   var navA = Array.prototype.slice.call(document.querySelectorAll('#navLinks a'));
-  var secs = navA.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var secs = navA.map(function(a){
+    var href = a.getAttribute('href') || '';
+    return href.charAt(0) === '#' ? document.querySelector(href) : null;
+  });
   function highlight(y){
     var idx = -1;
     secs.forEach(function(s,i){ if(s && s.offsetTop - 140 <= y) idx = i; });
@@ -1439,7 +1442,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
     }
   }
 
-  function frame(){ onScroll(); check(); }
+  function frame(){ check(); onScroll(); }
   window.addEventListener('scroll', frame, {passive:true});
   window.addEventListener('resize', frame);
   window.addEventListener('load', frame);
