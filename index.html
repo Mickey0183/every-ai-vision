@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <script>document.documentElement.classList.add('js');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EVERY AI — 모두가 쉽게 AI를, 재능은 K-Culture로 | Everyfesta</title>
-<meta name="description" content="질문 한 번에 공연을 추천하던 EVERY AI가, 취향을 기억하고 7개 시리즈를 묶어 일정·예약·창작까지 실행하는 개인 문화 비서로 이동합니다. EVERY AI 플랫폼 비전 제안서 2026.">
+<title>Every Culture — Everyfesta를 중심으로 K-Culture를 잇는 AI·결제 통합 생태계</title>
+<meta name="description" content="Everyfesta를 중심으로 Every Webtoon·Pick·Stay·Travel·Music·K-pop·Date·Study 아홉 개 K-Culture가 만나고, 취향을 기억하는 Every AI와 한 번의 결제로 정산하는 Every Pay가 이 여정을 하나로 잇습니다. Every Culture 생태계 포트폴리오 2026.">
 <meta name="theme-color" content="#0B1120">
 <link rel="canonical" href="https://mickey0183.github.io/every-ai-vision/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="EVERY AI — 모두가 쉽게 AI를, 재능은 K-Culture로">
-<meta property="og:description" content="기억 · 실행 · 창작. K-Culture 공식 데이터 위에 세우는 AI 허브의 5대 아키텍처와 7대 시리즈, 비즈니스 모델과 3단계 로드맵.">
+<meta property="og:title" content="Every Culture — 9개 K-Culture 시리즈가 만나고, Every AI와 Every Pay가 잇는다">
+<meta property="og:description" content="Everyfesta를 중심으로 한 9대 K-Culture 시리즈와, 그 아래를 받치는 두 개의 엔진 Every AI · Every Pay. 한 번의 여정, 한 번의 결제, 아홉 개의 매출.">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://mickey0183.github.io/every-ai-vision/">
 <meta property="og:image" content="https://mickey0183.github.io/every-ai-vision/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="EVERY AI — 모두가 쉽게 AI를, 재능은 K-Culture로">
+<meta property="og:image:alt" content="Every Culture — Everyfesta를 중심으로 7개 K-Culture가 만나고, Every AI와 Every Pay가 하나로 잇는다">
 <meta name="twitter:image" content="https://mickey0183.github.io/every-ai-vision/og-cover.png">
-<meta property="og:site_name" content="EVERY AI — Everyfesta">
+<meta property="og:site_name" content="Every Culture — Everyfesta">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1120'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23F3D98D' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23F3D98D'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1120'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23F3D98D' stroke-width='2.4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23F3D98D'/%3E%3Ccircle cx='32' cy='13' r='2.2' fill='%237FE0C8'/%3E%3Ccircle cx='48' cy='40' r='2.2' fill='%23FF8E7F'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -533,19 +533,213 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
   .layer-body{grid-template-rows:1fr !important}
   .series-panel{display:block !important}
 }
+
+/* ============ Every Culture — additions ============ */
+.chip.eng{border-color:rgba(243,217,141,.34);color:#F2E8D2;background:rgba(243,217,141,.07)}
+.chip.eng b{color:var(--gold);font-weight:600}
+.chip.hub{border-color:rgba(127,224,200,.4);color:#DDF7EF;background:rgba(127,224,200,.08)}
+
+/* ---------- ecosystem hub ---------- */
+.eco-stage{
+  position:relative;border:1px solid var(--line-soft);border-radius:24px;overflow:hidden;
+  background:
+    radial-gradient(620px 380px at 50% 42%,rgba(243,217,141,.075),transparent 70%),
+    radial-gradient(420px 300px at 8% 88%,rgba(127,224,200,.05),transparent 70%),
+    linear-gradient(170deg,rgba(18,28,47,.9),rgba(10,16,28,.94));
+  box-shadow:0 40px 90px -60px rgba(0,0,0,.9);
+}
+.eco-canvas{position:relative;height:600px}
+.eco-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.eco-lines line{stroke:rgba(243,217,141,.26);stroke-width:1;stroke-dasharray:4 7;vector-effect:non-scaling-stroke;animation:ecoDash 22s linear infinite}
+.eco-lines line:nth-child(2n){animation-duration:30s;stroke:rgba(127,224,200,.2)}
+.eco-lines line:nth-child(3n){animation-duration:26s;stroke:rgba(255,142,127,.18)}
+@keyframes ecoDash{to{stroke-dashoffset:-220}}
+.hub-core{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  width:214px;height:214px;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:2px;
+  text-align:center;font-family:inherit;color:inherit;cursor:pointer;
+  border:1px solid rgba(243,217,141,.55);
+  background:radial-gradient(circle at 50% 32%,rgba(243,217,141,.22),rgba(20,31,51,.96) 66%);
+  box-shadow:0 0 0 12px rgba(243,217,141,.045),0 0 0 26px rgba(243,217,141,.025),0 34px 80px -34px rgba(243,217,141,.45);
+  transition:box-shadow .4s var(--ease),border-color .4s;
+}
+.hub-core:hover,.hub-core.is-active{border-color:rgba(243,217,141,.85);box-shadow:0 0 0 12px rgba(243,217,141,.07),0 0 0 26px rgba(243,217,141,.04),0 40px 90px -30px rgba(243,217,141,.6)}
+.hub-core .lbl{font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-2)}
+.hub-core b{font-family:var(--serif);font-size:1.32rem;font-weight:500;letter-spacing:-.02em}
+.hub-core .sub{font-size:.68rem;color:var(--muted);letter-spacing:.02em;line-height:1.4;max-width:150px}
+.hub-core .st{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin-top:5px;border:1px solid rgba(127,224,200,.32);border-radius:999px;padding:2px 8px}
+.eco-sats{display:contents}
+.sat{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+  width:174px;padding:12px 14px 12px;border-radius:14px;text-align:left;cursor:pointer;
+  display:grid;gap:2px;font-family:inherit;color:var(--muted);
+  border:1px solid var(--line-soft);background:linear-gradient(160deg,rgba(25,38,62,.96),rgba(13,21,36,.96));
+  box-shadow:0 18px 40px -32px rgba(0,0,0,.9);
+  transition:border-color .35s,background .35s,box-shadow .35s,color .35s;
+}
+.sat:hover{border-color:rgba(243,217,141,.34);color:var(--text)}
+.sat.is-active{border-color:rgba(243,217,141,.6);background:linear-gradient(160deg,rgba(38,52,78,.98),rgba(16,25,42,.98));box-shadow:0 22px 46px -28px rgba(243,217,141,.5)}
+.sat .nm{font-size:.9rem;font-weight:500;color:var(--text);letter-spacing:-.01em}
+.sat .rl{font-size:.66rem;color:var(--muted-2);line-height:1.45}
+.sat .st{justify-self:start;margin-top:5px;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:1px 7px;border:1px solid var(--line-soft);color:var(--muted-2)}
+.sat.is-active .nm{color:var(--gold)}
+.sat.is-active .st{color:var(--gold);border-color:rgba(243,217,141,.32)}
+.sat[data-status="live"] .st{color:var(--mint);border-color:rgba(127,224,200,.28)}
+.sat[data-status="plan"] .st{color:var(--coral);border-color:rgba(255,142,127,.28)}
+.engine-band{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:22px 20px 20px;
+  border-top:1px dashed rgba(243,217,141,.24);
+  background:linear-gradient(180deg,rgba(243,217,141,.045),rgba(9,14,25,.5));
+}
+.engine-band::before{
+  content:"FOUNDATION LAYER · 두 엔진이 아홉 시리즈를 받칩니다";
+  position:absolute;top:-9px;left:22px;padding:0 10px;background:#0C1526;
+  font-size:.6rem;letter-spacing:.18em;color:var(--gold-2);
+}
+.engine{border:1px solid var(--line-soft);border-radius:14px;padding:16px 18px;background:rgba(14,22,38,.62)}
+.engine .en-top{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.engine .en-top b{font-family:var(--serif);font-size:1.04rem;font-weight:500}
+.engine .en-top .tag{font-size:.56rem;letter-spacing:.16em;color:var(--gold);border:1px solid rgba(243,217,141,.3);border-radius:999px;padding:2px 8px}
+.engine p{font-size:.81rem;color:var(--muted);margin:0 0 9px;line-height:1.6}
+.engine ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.engine li{font-size:.7rem;color:#C9D5E8;border:1px solid var(--line-soft);border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.02)}
+.engine.pay .en-top .tag{color:var(--coral);border-color:rgba(255,142,127,.32)}
+.engine.pay li{border-color:rgba(255,142,127,.16)}
+
+.hub-detail{
+  display:grid;grid-template-columns:1.15fr 1fr 1fr auto;gap:16px 22px;align-items:start;margin-top:16px;
+  border:1px solid var(--line-soft);border-radius:18px;padding:20px 22px;
+  background:linear-gradient(160deg,rgba(20,31,51,.72),rgba(12,19,32,.62));
+  transition:border-color .4s;
+}
+.hub-detail h3{font-family:var(--serif);font-size:1.22rem;margin:5px 0 6px;letter-spacing:-.02em}
+.hub-detail .hd-status{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.hub-detail p{font-size:.81rem;color:var(--muted);margin:0;line-height:1.6}
+.hub-detail .hd-cell span{display:block;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-2);margin-bottom:6px}
+.hub-detail .hd-link{align-self:center;font-size:.76rem;color:var(--gold);border:1px solid rgba(243,217,141,.3);border-radius:999px;padding:7px 13px;white-space:nowrap;background:rgba(243,217,141,.05);transition:background .3s,transform .3s}
+.hub-detail .hd-link:hover{background:rgba(243,217,141,.12);transform:translateY(-1px)}
+
+/* ---------- cross-selling flow ---------- */
+.biz-grid{display:grid;grid-template-columns:1.32fr .68fr;gap:18px;align-items:start;margin-top:24px}
+.xflow{border:1px solid var(--line-soft);border-radius:20px;padding:22px;background:rgba(14,22,38,.5)}
+.xf-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.xf-head b{font-family:var(--serif);font-size:1.04rem;font-weight:500}
+.xf-head em{font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);border:1px solid rgba(255,142,127,.4);border-radius:999px;padding:2px 9px;font-style:normal}
+.xsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.xsteps li{position:relative;border:1px solid var(--line-soft);border-radius:12px;padding:13px;background:rgba(9,14,25,.52)}
+.xsteps li:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:46%;transform:translateY(-50%);color:var(--gold-2);font-size:.8rem;z-index:2}
+.xsteps .no{font-family:var(--display);font-size:.7rem;color:var(--gold-2);letter-spacing:.1em}
+.xsteps b{display:block;font-size:.84rem;color:var(--text);font-weight:500;margin:4px 0 2px;line-height:1.35}
+.xsteps p{font-size:.72rem;color:var(--muted-2);margin:0 0 8px;line-height:1.45}
+.xsteps .amt{font-family:var(--display);font-size:.94rem;color:var(--gold)}
+.xtotal{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;border-top:1px dashed var(--line-soft);padding-top:14px}
+.xtotal span{display:block;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:3px}
+.xtotal b{font-size:.92rem;color:var(--text);font-weight:500}
+.xtotal b.g{color:var(--gold)}
+.why-card{border:1px solid var(--line);border-radius:20px;padding:22px;background:linear-gradient(165deg,rgba(243,217,141,.09),rgba(14,22,38,.45))}
+.why-card h4{font-family:var(--serif);font-size:1.02rem;margin-bottom:4px;font-weight:500}
+.why-card .sm{font-size:.72rem;color:var(--muted-2);margin-bottom:14px}
+.why-card ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.why-card li{font-size:.79rem;color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:9px;line-height:1.55}
+.why-card li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:.6em}
+.why-card b{color:#EDF2FB;font-weight:500}
+
+/* ---------- misc ---------- */
+.badge.exp{color:var(--gold);border-color:rgba(243,217,141,.36);background:rgba(243,217,141,.07)}
+.panel-body.four{grid-template-columns:1fr 1fr}
+.panel-body.four .blk{min-height:0}
+.status-note{font-size:.72rem;color:var(--muted-2);margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 0;font-size:.7rem;color:var(--muted-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:7px;height:7px;border-radius:50%;display:block}
+.legend i.lg-live{background:var(--mint)}
+.legend i.lg-plan{background:var(--coral)}
+.legend i.lg-exp{background:var(--gold)}
+@media (max-width:1180px){
+  .eco-canvas{height:580px}
+  .sat{width:162px}
+}
+@media (max-width:1080px){
+  .hub-detail{grid-template-columns:1fr 1fr}
+  .hub-detail .hd-link{justify-self:start}
+  .biz-grid{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .eco-canvas{height:auto;padding:20px 18px 8px;display:grid;gap:14px}
+  .eco-lines{display:none}
+  .hub-core{position:static;transform:none;width:100%;height:auto;border-radius:18px;padding:20px;gap:3px}
+  .hub-core .sub{max-width:100%}
+  .eco-sats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sat{position:static;transform:none;width:auto}
+  .engine-band{grid-template-columns:1fr}
+  .xsteps{grid-template-columns:1fr 1fr;gap:10px}
+  .xsteps li:not(:last-child)::after{display:none}
+}
+@media (max-width:560px){
+  .eco-sats{grid-template-columns:1fr}
+  .hub-detail{grid-template-columns:1fr;padding:18px}
+  .xsteps{grid-template-columns:1fr}
+  .xtotal{grid-template-columns:1fr;gap:8px}
+  .xtotal div{display:flex;align-items:baseline;gap:8px}
+  .panel-body.four{grid-template-columns:1fr}
+}
+
+/* cross 3-up */
+.cross.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1080px){.cross.three{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){.cross.three{grid-template-columns:1fr}}
+
+
+/* ============ refinement pass ============ */
+body{word-break:keep-all;overflow-wrap:break-word}
+.chip-break{flex-basis:100%;height:0}
+.blk li{display:block;position:relative;padding-left:13px}
+.blk li::before{position:absolute;left:0;top:.65em;margin-top:0}
+.why-card li{display:block;position:relative;padding-left:14px}
+.why-card li::before{position:absolute;left:0;top:.62em;margin-top:0}
+.sat .rl{word-break:keep-all}
+.tab .nm{word-break:keep-all}
+@media (max-width:560px){
+  .engine-band::before{content:"FOUNDATION LAYER"}
+  .eyebrow{letter-spacing:.16em;font-size:.66rem}
+  .hero h1{font-size:1.98rem;line-height:1.3}
+  .hero-stats strong{font-size:1.5rem}
+}
+
+/* mobile table (stacked) */
+@media (max-width:560px){
+  .tbl thead{display:none}
+  .tbl, .tbl tbody{display:block;width:100%}
+  .tbl tr{display:block;padding:14px 14px 12px;border-bottom:1px solid var(--line-soft)}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{display:grid;grid-template-columns:84px 1fr;gap:8px;border:0;padding:3px 0;font-size:.8rem}
+  .tbl td::before{content:attr(data-l);color:var(--muted-2);font-size:.64rem;letter-spacing:.06em;padding-top:3px}
+  .tbl td:first-child{display:block;font-size:.92rem;margin-bottom:3px}
+  .tbl td:first-child::before{display:none}
+  .gov{grid-template-columns:1fr}
+  .risk{grid-template-columns:1fr 1fr;gap:16px 14px}
+}
+
+/* heading balance + mobile-only break */
+.hero h1,.sec-head h2,.closing .quote{text-wrap:balance}
+.sec-head p{text-wrap:pretty}
+.m-only{display:none}
+@media (max-width:560px){ .m-only{display:inline} }
 </style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "EVERY AI — 모두가 쉽게 AI를, 재능은 K-Culture로",
+  "name": "Every Culture — Everyfesta를 중심으로 K-Culture를 잇는 AI·결제 통합 생태계",
   "url": "https://mickey0183.github.io/every-ai-vision/",
   "inLanguage": "ko-KR",
-  "description": "기억·실행·창작이 가능한 K-Culture AI 허브로의 전환을 정리한 EVERY AI 플랫폼 비전 제안서(2026). 5대 아키텍처, 7대 시리즈, 비즈니스 모델, 3단계 로드맵.",
+  "description": "Everyfesta를 중심으로 한 9대 K-Culture 시리즈(Webtoon·Pick·Stay·Travel·Music·K-pop·Date·Study)와 두 개의 코어 엔진(Every AI·Every Pay). 한 번의 여정, 한 번의 결제, 아홉 개의 매출.",
   "about": [
-    { "@type": "Thing", "name": "EVERY AI" },
-    { "@type": "Thing", "name": "K-Culture" },
-    { "@type": "Thing", "name": "AI 플랫폼 전략" }
+    { "@type": "Thing", "name": "Every Culture" },
+    { "@type": "Thing", "name": "Everyfesta" },
+    { "@type": "Thing", "name": "Every AI" },
+    { "@type": "Thing", "name": "Every Pay" },
+    { "@type": "Thing", "name": "K-Culture" }
   ],
   "publisher": {
     "@type": "Organization",
@@ -553,16 +747,18 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
     "url": "https://everyfesta.com"
   },
   "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
   "isAccessibleForFree": true
 }
 </script>
 </head>
+
 <body>
 <div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
 
 <header class="site-header" id="siteHeader">
   <nav class="nav" aria-label="주요 섹션">
-    <a class="brand" href="#top" aria-label="EVERY AI 비전 제안서 처음으로">
+    <a class="brand" href="#top" aria-label="Every Culture 포트폴리오 처음으로">
       <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <circle cx="20" cy="20" r="17" stroke="#F3D98D" stroke-opacity=".55" stroke-width="1"/>
         <circle cx="20" cy="20" r="10.5" stroke="#F3D98D" stroke-opacity=".8" stroke-width="1"/>
@@ -570,12 +766,12 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <circle cx="20" cy="3" r="1.7" fill="#7FE0C8"/>
         <circle cx="34.7" cy="28" r="1.7" fill="#FF8E7F"/>
       </svg>
-      <b>EVERY</b> AI <span>Vision 2026</span>
+      <b>EVERY</b> CULTURE <span>Ecosystem 2026</span>
     </a>
     <div class="nav-links" id="navLinks">
       <a href="#why">왜 지금</a>
-      <a href="#architecture">아키텍처</a>
-      <a href="#series">7대 시리즈</a>
+      <a href="#ecosystem">생태계</a>
+      <a href="#series">9대 시리즈</a>
       <a href="#business">비즈니스</a>
       <a href="#roadmap">로드맵</a>
     </div>
@@ -585,8 +781,8 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 </header>
 <div class="mobile-panel" id="mobilePanel">
   <a href="#why">왜 지금</a>
-  <a href="#architecture">아키텍처</a>
-  <a href="#series">7대 시리즈</a>
+  <a href="#ecosystem">생태계</a>
+  <a href="#series">9대 시리즈</a>
   <a href="#business">비즈니스</a>
   <a href="#roadmap">로드맵</a>
   <a href="#decisions">핵심 결정</a>
@@ -597,28 +793,33 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 <section class="hero">
   <div class="hero-inner">
     <div class="hero-copy">
-      <span class="eyebrow">Everyfesta · AI Platform Proposal</span>
-      <h1>모두가 쉽게 <span class="grad-gold">AI</span>를 쓰고,<br>재능을 <em class="grad-gold">K-Culture</em>로<br>펼치는 플랫폼</h1>
-      <p class="sub">질문 한 번에 공연을 추천하던 EVERY AI가, 사용자의 취향을 기억하고 일곱 개의 시리즈를 한 대화로 엮어 <strong style="color:#DCE5F5;font-weight:500">일정·예약·창작까지 실행</strong>하는 개인 문화 비서로 이동합니다.</p>
-      <div class="hero-chips" aria-label="통합 비전을 이루는 7대 시리즈">
-        <span class="chip">Everyfesta</span>
-        <span class="chip">Every Stay</span>
+      <span class="eyebrow">Every Culture · Ecosystem 2026</span>
+      <h1><span class="grad-gold">Every Culture</span><br>K-Culture를 잇는<br>AI·결제 통합 생태계</h1>
+      <p class="sub">Everyfesta를 중심으로 아홉 개의 K-Culture가 만나고, 취향을 기억하는 <strong style="color:#DCE5F5;font-weight:500">Every AI</strong>와 한 번의 결제로 정산하는 <strong style="color:#DCE5F5;font-weight:500">Every Pay</strong>가 하나로 잇습니다.</p>
+      <div class="hero-chips" aria-label="Every Culture를 이루는 아홉 개 시리즈와 두 개의 엔진">
+        <span class="chip hub">Everyfesta · 중심</span>
+        <span class="chip">Every Webtoon</span>
         <span class="chip">Every Pick</span>
+        <span class="chip">Every Stay</span>
         <span class="chip">Every Travel</span>
-        <span class="chip">Every K-Webtoon</span>
-        <span class="chip">Every Game</span>
-        <span class="chip">Every Stock</span>
+        <span class="chip">Every Music</span>
+        <span class="chip">Every K-pop</span>
+        <span class="chip">Every Date</span>
+        <span class="chip">Every Study</span>
+        <span class="chip-break" aria-hidden="true"></span>
+        <span class="chip eng"><b>Every AI</b></span>
+        <span class="chip eng"><b>Every Pay</b></span>
       </div>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#why">비전 살펴보기
+        <a class="btn btn-primary" href="#ecosystem">생태계 지도 보기
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="btn btn-ghost" href="#series">7대 시리즈 쇼케이스</a>
+        <a class="btn btn-ghost" href="#series">9대 시리즈 쇼케이스</a>
       </div>
       <div class="hero-stats">
-        <div><strong data-count="7">7</strong><span>개 시리즈, 한 대화</span></div>
-        <div><strong data-count="5">5</strong><span>계층 아키텍처</span></div>
-        <div><strong data-count="3">3</strong><span>단계 로드맵</span></div>
+        <div><strong data-count="9">9</strong><span>개 K-Culture 시리즈</span></div>
+        <div><strong data-count="2">2</strong><span>코어 엔진 (AI · Pay)</span></div>
+        <div><strong data-count="1">1</strong><span>회 결제로 끝나는 여정</span></div>
         <div><strong data-count="80" data-suffix="%">80%</strong><span>크리에이터 몫</span></div>
       </div>
     </div>
@@ -629,97 +830,196 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
           <div class="who"><span class="dot"></span> EVERY AI</div>
           <span class="tag">코스 카드 · 예시</span>
         </div>
-        <div class="bubble-user">다음 주 토요일 아내랑 명동, 20만원 안으로 공연이랑 호텔 잡아줘.</div>
-        <p class="mock-reply">기억해 둔 취향(2층 시야 · 늦은 저녁 · 도보 이동)으로 후보를 좁혔어요.</p>
+        <div class="bubble-user">부산으로 K-pop 콘서트 보러 가는데, 1박 2일로 숙소랑 맛집까지 한 번에 잡아줘.</div>
+        <p class="mock-reply">기억해 둔 취향(2층 시야 · 늦은 저녁 · 도보 이동)으로 네 개 시리즈를 한 코스로 묶었어요.</p>
         <div class="course-card">
-          <div class="course-head"><b>토요일, 명동 하루</b><span>2인 · 약 19만원</span></div>
+          <div class="course-head"><b>부산, K-pop 1박 2일</b><span>1인 · 약 34만원</span></div>
           <ul class="timeline">
-            <li><span class="t">17:00</span><span class="n">공연<small>2층 시야 좋은 자리</small></span><span class="k">공식 예매</span></li>
-            <li><span class="t">19:30</span><span class="n">저녁<small>도보 6분 · 한식</small></span><span class="k">제휴</span></li>
-            <li><span class="t">21:00</span><span class="n">호텔<small>도보 8분 · 레이트 체크아웃</small></span><span class="k">제휴</span></li>
+            <li><span class="t">15:00</span><span class="n">이동<small>서울 → 부산 · 좌석 지정</small></span><span class="k">Travel</span></li>
+            <li><span class="t">18:30</span><span class="n">콘서트<small>2층 시야 · 공식 예매</small></span><span class="k">K-pop</span></li>
+            <li><span class="t">21:30</span><span class="n">숙소<small>공연장 도보 8분 · 레이트 체크아웃</small></span><span class="k">Stay</span></li>
+            <li><span class="t">11:00</span><span class="n">다음 날<small>로컬 미식 · 팝업 굿즈</small></span><span class="k">Pick</span></li>
           </ul>
-          <div class="course-foot"><span>공유</span><span>알림 받기</span><span>예매처</span></div>
+          <div class="course-foot"><span>Every Pay로 한 번에</span><span>정산은 시리즈별</span><span>알림</span></div>
         </div>
-        <div class="float-badge">가격·일정 출처 <b>공식 기준일 표기</b></div>
+        <div class="float-badge">결제 1회 <b>· 정산 4건 · 예시</b></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= 01 WHY NOW ================= -->
+<!-- ================= 01 WHY ================= -->
 <section class="section" id="why">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow"><span class="idx">01</span> · Why now</span>
-      <h2>잘 만든 추천기를 넘어,<br>세 가지 빈틈을 채울 때</h2>
-      <p>지금의 EVERY AI는 정확한 1회성 추천기입니다. 공식 데이터를 조회해 후보 카드를 만들고, 30초 무드 매칭으로 티켓 카드까지 공유할 수 있습니다. 그러나 대화가 끝나는 순간 세 가지가 비어 있습니다.</p>
+      <span class="eyebrow"><span class="idx">01</span> · Why Every Culture</span>
+      <h2>K-Culture는 이미 하나의 여정인데,<br>서비스는 아직 아홉 조각입니다</h2>
+      <p>공연 하나를 보러 가는 하루에는 티켓, 숙소, 교통, 식당, 굿즈, 음원, 팬 커뮤니티가 함께 움직입니다. 그런데 지금은 각각 다른 앱에서 검색하고, 따로 결제하고, 각자 기억합니다.</p>
     </div>
 
     <div class="grid-3">
       <article class="card reveal">
         <span class="num">GAP 01</span>
-        <h3>기억이 없다</h3>
-        <p>매 세션마다 지역·예산·동반자를 다시 말해야 합니다. 재방문해도 1회차와 같은 경험, 개인화가 아니라 ‘필터 자동화’에 머뭅니다.</p>
-        <div class="foot">해결 → <b>4계층 사용자 기억</b>이 조건을 대신 채웁니다.</div>
+        <h3>연결이 없다</h3>
+        <p>티켓을 사면 숙소는 다시 찾고, 공연이 끝나면 맛집은 또 검색합니다. 잘 만든 서비스들이지만 서로를 모르니, 한 사람의 하루가 조각난 채 남습니다.</p>
+        <div class="foot">해결 → <b>Everyfesta 중심 허브</b>와 여덟 개 버티컬이 한 동선으로 이어집니다.</div>
       </article>
       <article class="card reveal d1">
         <span class="num">GAP 02</span>
-        <h3>실행이 없다</h3>
-        <p>공연을 찾아 주고 공식 예매처로 보내는 데서 끝납니다. 숙소·교통·딜·일정이 따로 놀아 사용자가 다시 조합해야 하고, 체류 시간과 전환 기회를 잃습니다.</p>
-        <div class="foot">해결 → <b>도구 라우터</b>가 한 번에 엮어 코스 카드로 만듭니다.</div>
+        <h3>결제가 파편화돼 있다</h3>
+        <p>서비스마다 카드 등록, 통화, 환불, 정산이 다릅니다. 크로스셀은커녕 한 번의 여정을 한 번에 계산할 방법이 없어, 전환은 매번 새로 끊깁니다.</p>
+        <div class="foot">해결 → <b>Every Pay</b>가 아홉 시리즈를 한 번의 결제로 묶습니다.</div>
       </article>
       <article class="card reveal d2">
         <span class="num">GAP 03</span>
-        <h3>창작이 없다</h3>
-        <p>사용자는 언제나 소비자입니다. 잘 만든 큐레이션·코스가 쌓이지 않아 콘텐츠가 선형으로만 늘고, 크리에이터 경제에 진입할 수 없습니다.</p>
-        <div class="foot">해결 → <b>노코드 스튜디오</b>가 소비자를 창작자로 바꿉니다.</div>
+        <h3>기억과 창작이 없다</h3>
+        <p>매번 처음 만나는 추천, 대화가 끝나면 사라지는 취향. 사용자는 언제나 소비자이고, 콘텐츠를 만든 사람의 몫은 없습니다.</p>
+        <div class="foot">해결 → <b>Every AI 기억</b>과 노코드 스튜디오가 소비자를 창작자로 바꿉니다.</div>
       </article>
     </div>
 
     <div class="shift reveal">
       <div class="shift-head" aria-hidden="true">
-        <div>관점</div><div>단순 추천 챗봇</div><div>EVERY AI 허브 (목표)</div>
+        <div>관점</div><div>지금의 K-Culture 소비</div><div>Every Culture (목표)</div>
       </div>
-      <div class="shift-row"><div class="k">입력</div><div class="a">한 문장</div><div class="b">한 문장 + 누적된 취향·일정·관계</div></div>
-      <div class="shift-row"><div class="k">처리</div><div class="a">카탈로그 검색 1회</div><div class="b">의도 분해 → 도구 3~6개 병렬 호출 → 결과 합성</div></div>
-      <div class="shift-row"><div class="k">출력</div><div class="a">후보 목록</div><div class="b">결정 가능한 카드(코스·비교표·티켓·일정) + 실행 링크</div></div>
-      <div class="shift-row"><div class="k">시간축</div><div class="a">지금 이 순간</div><div class="b">티켓 오픈 D-1, 가격 변동, 주말 브리핑 — 미래 시점</div></div>
-      <div class="shift-row"><div class="k">사용자 역할</div><div class="a">소비</div><div class="b">소비 + 창작·발행·수익</div></div>
-      <div class="shift-row"><div class="k">성과 지표</div><div class="a">클릭 수</div><div class="b">저장된 취향 수, 코스 완주율, 재방문, 크리에이터 발행, GMV</div></div>
+      <div class="shift-row"><div class="k">시작</div><div class="a">앱 9개, 검색 9번</div><div class="b">한 문장 — “부산 K-pop 1박 2일, 40만원 안으로”</div></div>
+      <div class="shift-row"><div class="k">발견</div><div class="a">카테고리별 목록</div><div class="b">취향·일정·동반자 기준으로 묶인 하나의 코스</div></div>
+      <div class="shift-row"><div class="k">예약</div><div class="a">서비스마다 따로 결제</div><div class="b">Every Pay 원클릭 통합 결제 — 카드 한 번 등록</div></div>
+      <div class="shift-row"><div class="k">이동·체류</div><div class="a">직접 조합</div><div class="b">Stay·Travel이 앞뒤 시간을 계산해 이어서 설계</div></div>
+      <div class="shift-row"><div class="k">결제 후</div><div class="a">관계 종료</div><div class="b">기록·리워드·다음 여정 제안으로 이어짐</div></div>
+      <div class="shift-row"><div class="k">창작</div><div class="a">소비만</div><div class="b">AI 스튜디오로 코스·웹툰·음악을 만들고 수익화</div></div>
+      <div class="shift-row"><div class="k">성과 지표</div><div class="a">클릭 수</div><div class="b">GMV, 재방문, 크로스셀 비율, 크리에이터 정산액</div></div>
     </div>
 
     <div class="signals">
-      <div class="signal reveal"><span class="lab">Signal 01</span><p><strong style="color:#E4EBF7;font-weight:500">검색이 대화로 이동.</strong> 사용자는 “이번 주말 뭐 하지”를 검색창이 아니라 AI에게 묻습니다. AI가 인용하는 출처가 곧 유입 경로가 되고, 구조화된 공식 데이터를 가진 서비스가 유리합니다.</p></div>
-      <div class="signal reveal d1"><span class="lab">Signal 02</span><p><strong style="color:#E4EBF7;font-weight:500">개인화의 기준 상향.</strong> “내가 누구인지 아는 서비스”가 당연해진 경험 기준에서, 매번 처음 만나는 AI는 그 기준에 미치지 못합니다.</p></div>
-      <div class="signal reveal d2"><span class="lab">Signal 03</span><p><strong style="color:#E4EBF7;font-weight:500">K-Culture는 맥락이 돈이 되는 시장.</strong> 공연 하나에 숙소·교통·식당·굿즈·팬 커뮤니티가 함께 움직입니다. 단일 카테고리로는 따라올 수 없는 횡단 맥락이 우리의 구조적 우위입니다.</p></div>
+      <div class="signal reveal"><span class="lab">Signal 01</span><p><strong style="color:#E4EBF7;font-weight:500">K-Culture는 횡단 소비.</strong> 공연 하나에 숙소·교통·식당·굿즈·음원·팬덤이 함께 움직입니다. 단일 카테고리 서비스로는 따라올 수 없는 맥락이 우리의 구조적 우위입니다.</p></div>
+      <div class="signal reveal d1"><span class="lab">Signal 02</span><p><strong style="color:#E4EBF7;font-weight:500">검색이 대화로 이동.</strong> “이번 주말 뭐 하지”를 검색창이 아니라 AI에게 묻습니다. 공식 데이터와 취향 기억을 가진 쪽이 답과 유입을 함께 가져갑니다.</p></div>
+      <div class="signal reveal d2"><span class="lab">Signal 03</span><p><strong style="color:#E4EBF7;font-weight:500">글로벌 인바운드.</strong> K-pop·K-드라마·K-웹툰 팬이 실제로 한국에 옵니다. 다통화 결제와 언어별 코스가 준비된 생태계는 객단가가 다릅니다.</p></div>
     </div>
 
     <div class="diag reveal">
-      <div class="diag-item"><div class="row"><b>공식 데이터 수집</b><span class="pill have">있음</span></div><span class="nx">KOPIS·전국 행사·K-POP·좌석가 → 도구로 표준화해 재사용</span></div>
-      <div class="diag-item"><div class="row"><b>검색·추천 UX</b><span class="pill have">있음</span></div><span class="nx">무드 매칭·대화형 추천·티켓 카드 → 멀티턴·맥락 유지</span></div>
-      <div class="diag-item"><div class="row"><b>사용자 계정·기억</b><span class="pill none">없음</span></div><span class="nx">Phase 1의 핵심 — 익명 세션부터</span></div>
-      <div class="diag-item"><div class="row"><b>다중 서비스 실행</b><span class="pill part">부분</span></div><span class="nx">시리즈별 화면·링크 중심 → 도구 라우터로 연결</span></div>
-      <div class="diag-item"><div class="row"><b>선제 알림</b><span class="pill part">부분</span></div><span class="nx">뉴스레터 인프라 → 주말 브리핑 1종부터</span></div>
-      <div class="diag-item"><div class="row"><b>창작·발행</b><span class="pill none">없음</span></div><span class="nx">Phase 2 스튜디오에서 처음 열림</span></div>
-      <div class="diag-item"><div class="row"><b>수익</b><span class="pill part">부분</span></div><span class="nx">제휴 링크·배너 → 구독·크리에이터 마켓</span></div>
-      <div class="diag-item"><div class="row"><b>SEO / GEO</b><span class="pill part">부분</span></div><span class="nx">llms.txt·사이트맵·메타 → 공개 콘텐츠 자동 구조화</span></div>
-      <div class="diag-item"><div class="row"><b>계측</b><span class="pill part">부분</span></div><span class="nx">운영 지표 화면 → 대화·코스 단위 이벤트</span></div>
+      <div class="diag-item"><div class="row"><b>공연·축제 공식 데이터</b><span class="pill have">있음</span></div><span class="nx">KOPIS 공연·전국 축제·전시·K-POP 큐레이션</span></div>
+      <div class="diag-item"><div class="row"><b>숙소·딜·여행 채널</b><span class="pill have">있음</span></div><span class="nx">Stay·Pick·Travel이 이미 운영 중</span></div>
+      <div class="diag-item"><div class="row"><b>대화형 추천 UX</b><span class="pill have">있음</span></div><span class="nx">무드 매칭·티켓 카드·시즌 랜딩</span></div>
+      <div class="diag-item"><div class="row"><b>통합 결제 레이어</b><span class="pill none">없음</span></div><span class="nx">Every Pay — 이 생태계의 출발점</span></div>
+      <div class="diag-item"><div class="row"><b>사용자 취향 기억</b><span class="pill none">없음</span></div><span class="nx">Every AI 기억 4계층에서 처음 열림</span></div>
+      <div class="diag-item"><div class="row"><b>크리에이터 정산</b><span class="pill none">없음</span></div><span class="nx">80/20 정산·세금 처리·지급 주기</span></div>
+      <div class="diag-item"><div class="row"><b>글로벌 인바운드</b><span class="pill part">부분</span></div><span class="nx">해외 카드·다통화·영문 코스 필요</span></div>
+      <div class="diag-item"><div class="row"><b>Music · K-pop</b><span class="pill none">없음</span></div><span class="nx">Phase 3의 확장 축 — 팬덤·음원</span></div>
+      <div class="diag-item"><div class="row"><b>크로스셀 계측</b><span class="pill part">부분</span></div><span class="nx">시리즈 간 이동·객단가·재방문 측정</span></div>
     </div>
-    <p class="diag-out reveal">진단의 요지 — <b>데이터는 있고, 연결과 기억이 없다.</b> 그래서 Phase 1의 투자는 새 데이터 수집이 아니라, 이미 있는 데이터를 한 대화 안에서 엮는 일에 집중합니다.</p>
+    <p class="diag-out reveal">진단의 요지 — <b>조각은 이미 있습니다.</b> 없는 것은 아홉 조각을 잇는 두 개의 레이어, Every AI와 Every Pay입니다.</p>
 
     <div class="principle reveal" style="margin-top:28px">
-      <p><b>성공의 정의</b> — 사용자가 다음에 무엇을 물을지 우리가 먼저 알고, 물었을 때 <b>세 번의 클릭 안에 결정·공유까지</b> 끝나는 것.</p>
+      <p><b>성공의 정의</b> — 한 사람의 K-Culture 하루가 앱 아홉 개가 아니라 <b>한 문장에서 시작해, 한 번의 결제로 끝나고, 다음 여정을 먼저 제안받는 것.</b></p>
     </div>
   </div>
 </section>
-
-<!-- ================= 02 ARCHITECTURE ================= -->
-<section class="section" id="architecture">
+<!-- ================= 02 ECOSYSTEM ================= -->
+<section class="section" id="ecosystem">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow"><span class="idx">02</span> · Architecture</span>
-      <h2>다섯 개의 층을,<br>한 번에 짓지 않고 쌓습니다</h2>
-      <p>각 층은 독립적으로 배포 가능해야 합니다. ①이 없어도 ②는 동작하고(비개인화), ④는 ②의 도구를 재사용하며, ⑤는 ④의 산출물을 소비합니다. 아래 카드를 눌러 각 층의 설계를 확인하세요.</p>
+      <span class="eyebrow"><span class="idx">02</span> · Ecosystem map</span>
+      <h2>하나의 중심, <br class="m-only">아홉 개의 시리즈,<br>두 개의 엔진</h2>
+      <p>Everyfesta가 무대의 중심에 서고, 여덟 시리즈가 그 주위를 채웁니다. 그리고 그 아래에서 Every AI가 발견·설계·창작을, Every Pay가 결제·정산·리워드를 맡습니다. 노드를 눌러 각 서비스의 역할과 두 엔진의 연결을 확인하세요.</p>
+    </div>
+
+    <div class="eco-stage reveal">
+      <div class="eco-canvas">
+        <svg class="eco-lines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="500" y1="288" x2="320" y2="60"/>
+          <line x1="500" y1="288" x2="680" y2="60"/>
+          <line x1="500" y1="288" x2="120" y2="186"/>
+          <line x1="500" y1="288" x2="880" y2="186"/>
+          <line x1="500" y1="288" x2="120" y2="390"/>
+          <line x1="500" y1="288" x2="880" y2="390"/>
+          <line x1="500" y1="288" x2="320" y2="522"/>
+          <line x1="500" y1="288" x2="680" y2="522"/>
+        </svg>
+        <button class="hub-core is-active" data-key="festa" aria-pressed="true">
+          <span class="lbl">Core hub</span>
+          <b>Everyfesta</b>
+          <span class="sub">공연 · 축제 · 전시<br>오프라인 모먼트의 중심</span>
+          <span class="st">운영 중</span>
+        </button>
+        <div class="eco-sats">
+          <button class="sat" data-key="webtoon" data-status="plan" style="--x:32%;--y:10%" aria-pressed="false">
+            <span class="nm">Every Webtoon</span>
+            <span class="rl">AI 창작 인정 · 전연령 K-웹툰</span>
+            <span class="st">계획</span>
+          </button>
+          <button class="sat" data-key="kpop" data-status="exp" style="--x:68%;--y:10%" aria-pressed="false">
+            <span class="nm">Every K-pop</span>
+            <span class="rl">글로벌 콘서트 · 팝업 · 팬덤</span>
+            <span class="st">확장</span>
+          </button>
+          <button class="sat" data-key="pick" data-status="live" style="--x:12%;--y:31%" aria-pressed="false">
+            <span class="nm">Every Pick</span>
+            <span class="rl">취향 기반 티켓 · 굿즈 · 로컬</span>
+            <span class="st">운영 중</span>
+          </button>
+          <button class="sat" data-key="stay" data-status="live" style="--x:88%;--y:31%" aria-pressed="false">
+            <span class="nm">Every Stay</span>
+            <span class="rl">공연·축제 연계 숙소 큐레이션</span>
+            <span class="st">운영 중</span>
+          </button>
+          <button class="sat" data-key="travel" data-status="live" style="--x:12%;--y:65%" aria-pressed="false">
+            <span class="nm">Every Travel</span>
+            <span class="rl">로컬 미식 · 교통 · 투어 코스</span>
+            <span class="st">운영 중</span>
+          </button>
+          <button class="sat" data-key="music" data-status="exp" style="--x:88%;--y:65%" aria-pressed="false">
+            <span class="nm">Every Music</span>
+            <span class="rl">음원 발견 · 셋리스트 아카이브</span>
+            <span class="st">확장</span>
+          </button>
+          <button class="sat" data-key="date" data-status="plan" style="--x:32%;--y:87%" aria-pressed="false">
+            <span class="nm">Every Date</span>
+            <span class="rl">기념일·데이트·가족 나들이 코스</span>
+            <span class="st">계획</span>
+          </button>
+          <button class="sat" data-key="study" data-status="live" style="--x:68%;--y:87%" aria-pressed="false">
+            <span class="nm">Every Study</span>
+            <span class="rl">AI 맞춤 학습 · 보호자 리포트</span>
+            <span class="st">파일럿</span>
+          </button>
+        </div>
+      </div>
+      <div class="engine-band">
+        <div class="engine">
+          <div class="en-top"><span class="tag">AI ENGINE</span><b>Every AI</b></div>
+          <p>취향과 일정을 기억하고, 대화로 코스를 설계하고, 예약·알림·창작·학습까지 실행하는 두뇌.</p>
+          <ul><li>취향 기억</li><li>대화형 코스 설계</li><li>선제 알림</li><li>노코드 스튜디오</li><li>AI 튜터</li></ul>
+        </div>
+        <div class="engine pay">
+          <div class="en-top"><span class="tag">PAYMENT ENGINE</span><b>Every Pay</b></div>
+          <p>아홉 시리즈를 한 번의 결제로 묶고, 시리즈별 정산과 크로스 리워드를 처리하는 회로.</p>
+          <ul><li>원클릭 통합 결제</li><li>글로벌 인바운드 결제</li><li>크리에이터 정산 80/20</li><li>포인트 · 리워드</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="hub-detail reveal" id="hubDetail" aria-live="polite">
+      <div>
+        <span class="hd-status" id="hdStatus">중심 허브 · 운영 중</span>
+        <h3 id="hdName">Everyfesta</h3>
+        <p id="hdRole">KOPIS 공연·전국 축제·전시를 모아 시즌 모먼트를 만드는 중심 허브. 모든 시리즈가 이 무대에서 만난 공연 하나에서 출발합니다.</p>
+      </div>
+      <div class="hd-cell"><span>Every AI</span><p id="hdAi">지난해 좋아한 톤으로 후보를 압축하고, 예매 오픈·가격 변동을 미리 알리며, 공연 전후 코스를 설계합니다.</p></div>
+      <div class="hd-cell"><span>Every Pay</span><p id="hdPay">티켓·굿즈·공연장 식음을 한 번에 결제하고, 예매처·기획사·판매자에게 자동으로 정산합니다.</p></div>
+      <a class="hd-link" id="hdLink" href="#series">시리즈 자세히 →</a>
+    </div>
+    <div class="legend">
+      <span><i class="lg-live"></i>운영 중 · 파일럿</span>
+      <span><i class="lg-plan"></i>계획</span>
+      <span><i class="lg-exp"></i>확장</span>
+      <span style="color:var(--muted-2)">· 노드를 눌러 역할과 두 엔진의 연결을 확인하세요.</span>
+    </div>
+
+    <div class="sec-head reveal" style="margin:70px 0 30px">
+      <span class="eyebrow">Engines · how they work</span>
+      <h2 style="font-size:clamp(1.5rem,2.4vw,2.05rem)">두 엔진이 움직이는<br>다섯 개의 층</h2>
+      <p>두 엔진은 한꺼번에 지어지지 않습니다. 기억이 먼저 놓이고, 그 위에 코스 설계가, 그 위에 결제와 정산이 올라갑니다. 각 층은 따로 배포될 수 있어야 합니다.</p>
     </div>
 
     <div class="arch">
@@ -727,16 +1027,16 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <article class="layer is-open" data-layer="1">
           <button class="layer-btn" aria-expanded="true" aria-controls="layer-body-1">
             <span class="no">①</span>
-            <span class="ttl">User Context &amp; Memory Layer<small>나를 기억하는 AI — 취향·동반자·예산·일정</small></span>
+            <span class="ttl">Every AI · 취향 기억<small>나를 아는 AI — 취향·동반자·예산·일정</small></span>
             <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="layer-body" id="layer-body-1"><div>
             <div class="layer-pad">
-              <p>대화·행동·명시 입력에서 ‘변하지 않는 취향’과 ‘이번 달의 조건’을 분리해 저장하고, 매 요청에 필요한 만큼만 꺼내 씁니다.</p>
+              <p>대화·행동·명시 입력에서 ‘변하지 않는 취향’과 ‘이번 여정의 조건’을 분리해 저장하고, 매 요청에 필요한 만큼만 꺼내 씁니다.</p>
               <ul class="tier-grid">
                 <li><b>L1 프로필</b><span>직접 설정한 값<br>바꿀 때까지</span></li>
                 <li><b>L2 취향</b><span>행동에서 학습<br>6개월 후 감쇠</span></li>
-                <li><b>L3 상황</b><span>이번 계획의 조건<br>30일</span></li>
+                <li><b>L3 상황</b><span>이번 여정의 조건<br>30일</span></li>
                 <li><b>L4 대화</b><span>스레드 원문<br>기본 90일·삭제 가능</span></li>
               </ul>
               <ul class="mini">
@@ -752,18 +1052,18 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <article class="layer" data-layer="2">
           <button class="layer-btn" aria-expanded="false" aria-controls="layer-body-2">
             <span class="no">②</span>
-            <span class="ttl">Unified Tool Router<small>7+1 시리즈를 한 대화로 넘나드는 오케스트레이션</small></span>
+            <span class="ttl">Every AI · 대화형 코스 설계<small>아홉 시리즈를 한 문장으로 넘나드는 오케스트레이션</small></span>
             <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="layer-body" id="layer-body-2"><div>
             <div class="layer-pad">
-              <p>사용자 문장을 의도와 슬롯(지역·날짜·예산·동반자·장르·아티스트)으로 분해하고, 필요한 도구를 골라 병렬 실행한 뒤 결과를 카드로 합성합니다.</p>
+              <p>문장을 의도와 슬롯(지역·날짜·예산·동반자·장르·아티스트)으로 분해하고, 필요한 시리즈의 도구를 골라 병렬 실행한 뒤 하나의 코스 카드로 합성합니다.</p>
               <ul class="mini">
                 <li><span><b>정규화</b> — “다음 주 토요일”을 실제 날짜로, 인원·예산·동반자를 슬롯으로.</span></li>
-                <li><span><b>의도 분류</b> — 찾기 / 일정·코스 / 비교 / 실행 / 창작.</span></li>
-                <li><span><b>병렬 호출</b> — 도구당 2.5초, 전체 6초. 부분 실패는 ‘부분 결과’로 표시하고 가능한 카드만 노출.</span></li>
+                <li><span><b>의도 분류</b> — 찾기 / 일정·코스 / 비교 / 결제 / 창작 / 학습.</span></li>
+                <li><span><b>병렬 호출</b> — 시리즈 도구를 동시에 조회하고, 부분 실패는 ‘부분 결과’로 표시해 가능한 카드만 노출.</span></li>
                 <li><span><b>근거 결합</b> — 카드마다 출처·기준일·가격 근거. 검증되지 않은 가격은 “확인 필요”로만.</span></li>
-                <li><span><b>합성·카드화</b> — 코스 카드·비교표·티켓 카드 + 후속 질문 2~3개 제안.</span></li>
+                <li><span><b>합성·카드화</b> — 코스 카드 + 예상 총액 + 결제 버튼 + 후속 질문 2~3개.</span></li>
               </ul>
             </div>
           </div></div>
@@ -772,19 +1072,19 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <article class="layer" data-layer="3">
           <button class="layer-btn" aria-expanded="false" aria-controls="layer-body-3">
             <span class="no">③</span>
-            <span class="ttl">Proactive Agent<small>묻기 전에 챙기는 AI — 다만 동의한 사람에게만</small></span>
+            <span class="ttl">Every AI · 먼저 챙기는 알림<small>묻기 전에 도착하는 한 줄 — 동의한 사람에게만</small></span>
             <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="layer-body" id="layer-body-3"><div>
             <div class="layer-pad">
-              <p>앱을 열지 않아도 가치가 생기는 시점에 짧게 알립니다. 티켓 오픈 D-1, 가격 변동, 금요일 저녁의 주말 코스, 계획 리마인드가 대표 트리거입니다.</p>
+              <p>티켓 오픈 D-1, 가격 변동, 여행 D-3의 날씨·교통, 굿즈 재입고, 기념일 D-7, 학습 진도. 앱을 열지 않아도 가치가 생기는 시점에만 짧게 알립니다.</p>
               <ul class="mini">
                 <li><span><b>명시적 opt-in</b> — “알림 받기”를 누른 항목만, 기본값은 꺼짐.</span></li>
                 <li><span><b>빈도 상한</b> — 1인 1일 1건(앱), 1주 2건(이메일). 넘으면 다이제스트로 묶음.</span></li>
                 <li><span><b>조용한 시간</b> — 22:00~08:00 발송 금지(당일 공연 리마인드 예외).</span></li>
                 <li><span><b>근거와 끄기</b> — 모든 알림에 “왜 보냈는지” 한 줄과 끄기 링크.</span></li>
               </ul>
-              <p class="note">Phase 1에서는 가장 안전한 1종 — 관심 지역·장르 주말 브리핑(이메일) — 만 출시합니다.</p>
+              <p class="note">Phase 1에서는 가장 안전한 1종 — 관심 지역·장르 주말 브리핑 — 만 출시합니다.</p>
             </div>
           </div></div>
         </article>
@@ -792,18 +1092,18 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <article class="layer" data-layer="4">
           <button class="layer-btn" aria-expanded="false" aria-controls="layer-body-4">
             <span class="no">④</span>
-            <span class="ttl">K-Culture AI Talent Studio<small>코딩 없이, 프롬프트와 템플릿만으로 창작자로</small></span>
+            <span class="ttl">Every Pay · 원클릭 통합 결제<small>카드 한 번 등록, 아홉 시리즈 한 번의 결제</small></span>
             <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="layer-body" id="layer-body-4"><div>
             <div class="layer-pad">
-              <p>템플릿을 고르고 아이디어만 있으면 콘텐츠가 됩니다. 제작 흐름은 주제 선택 → AI 초안 → 블록 편집 → 미리보기 → 발행, 다섯 단계입니다.</p>
+              <p>K-pop 콘서트 티켓, 숙소, 교통, 맛집, 굿즈, 학습 콘텐츠를 하나의 장바구니로 묶어 한 번에 결제합니다. 항목별 취소·환불과 수수료·환율은 결제 전에 그대로 보여 줍니다.</p>
               <ul class="mini">
-                <li><span><b>나만의 코스북</b> — 동선 최적화, 이동 시간, 예산 합산, 대체안.</span></li>
-                <li><span><b>팬 웹툰 콘티</b> — 4~8컷 콘티, 대사 초안, 컷별 이미지 프롬프트.</span></li>
-                <li><span><b>미니게임·퀴즈</b> — 문제·해설·난이도, 점수판 로직.</span></li>
-                <li><span><b>숏폼 스크립트 · 큐레이션 페이지</b> — 훅·CTA·자막 타이밍, 소개 문구·SEO 메타.</span></li>
-                <li><span><b>투명성을 기본값으로</b> — 모든 결과물에 직접 창작 / AI 보조 / AI 생성 라벨, 사용 도구와 프롬프트 공개 여부는 작가가 선택.</span></li>
+                <li><span><b>묶음 결제</b> — 공연 + 숙소 + 교통 + 식사까지 한 화면에서 한 번에.</span></li>
+                <li><span><b>글로벌 인바운드</b> — 다통화 표시·해외 카드·간편결제. 영어·일본어·중국어 코스와 함께.</span></li>
+                <li><span><b>항목별 부분 취소·환불</b> — 공연은 유지하고 숙소만 취소해도 정산이 정확히 나뉩니다.</span></li>
+                <li><span><b>수수료·환율 사전 고지</b> — 결제 버튼 전에 총액, 수수료, 적용 환율을 한 줄로.</span></li>
+                <li><span><b>카드 정보 비보관</b> — 결제 정보는 토큰으로만 다루고 서비스는 원문을 저장하지 않습니다.</span></li>
               </ul>
             </div>
           </div></div>
@@ -812,16 +1112,18 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <article class="layer" data-layer="5">
           <button class="layer-btn" aria-expanded="false" aria-controls="layer-body-5">
             <span class="no">⑤</span>
-            <span class="ttl">Open Discovery &amp; Community Graph<small>콘텐츠가 유입과 수익을 만드는 선순환</small></span>
+            <span class="ttl">Every Pay · 정산 &amp; 크로스 리워드<small>번 만큼 바로, 다음 여정으로 다시</small></span>
             <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="layer-body" id="layer-body-5"><div>
             <div class="layer-pad">
-              <p>크리에이터가 만든 결과물이 검색·AI 검색·공유를 통해 다시 사용자를 데려오게 합니다. 공개 코스·큐레이션 페이지, 작가 페이지, 공유 카드, 팔로우·리믹스·저장의 관계 그래프가 이 층을 이룹니다.</p>
+              <p>한 번의 결제 금액을 시리즈별·판매자별로 자동 분배하고, 크리에이터에게는 80%를 정산합니다. 결제와 학습으로 쌓인 포인트는 다른 시리즈에서 다시 쓰입니다.</p>
               <ul class="mini">
-                <li><span><b>구조화 데이터와 AI 검색 최적화</b> — 행사·장소·목록에 대한 구조화 마크업, 명확한 요약 블록, 출처·갱신일 표기.</span></li>
-                <li><span><b>품질과 랭킹</b> — 저장·완주·신고율 기반 노출 조정으로 스팸과 낮은 품질을 억제.</span></li>
-                <li><span><b>제휴 자동 연결</b> — 코스 아이템에 제휴 링크 자동 부착, ‘제휴 링크 포함’ 표기 필수.</span></li>
+                <li><span><b>시리즈별 자동 분배</b> — 티켓·숙소·교통·굿즈·학습 콘텐츠의 정산처가 한 결제에서 각자 정확히 나눠 받습니다.</span></li>
+                <li><span><b>크리에이터 80/20</b> — 유료 콘텐츠·템플릿 판매의 80%를 창작자에게, 월 1회 정산.</span></li>
+                <li><span><b>세금·원천징수</b> — 정산 명세와 원천징수 내역을 함께 발행합니다.</span></li>
+                <li><span><b>포인트 크로스 사용</b> — 공연에서 쌓은 리워드를 숙소·굿즈·음원·학습 콘텐츠에서 사용.</span></li>
+                <li><span><b>투명한 명세</b> — 크리에이터와 판매자 모두 정산 내역을 실시간으로 확인.</span></li>
               </ul>
             </div>
           </div></div>
@@ -830,267 +1132,372 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 
       <aside class="arch-side">
         <div class="side-card reveal">
-          <h4>한 문장이 카드 4장이 되기까지</h4>
+          <h4>한 문장이 코스 4개와 결제 1건이 되기까지</h4>
           <ol>
             <li>“12월 20일 부모님 모시고 서울, 무리 없는 하루”</li>
             <li>기억: 부모님 연세·계단 회피·점심 선호 → 조건에 자동 반영</li>
-            <li>라우터: 좌석 편한 극장 + 실내 전시 + 도보 최소 동선 + 식사 제휴 병렬 호출</li>
-            <li>합성: 14:00 전시 → 16:30 카페 → 18:00 한식 → 20:00 공연</li>
-            <li>출력: 코스 카드 + 예약 알림 + 가족 공유 + 비 올 때 대체안</li>
+            <li>Everyfesta 공연 + Stay 숙소 + Travel 동선 + Pick 식사를 병렬 호출</li>
+            <li>합성: 14:00 전시 → 16:30 카페 → 18:00 한식 → 20:00 공연, 예상 총액과 비 대안까지</li>
+            <li>Every Pay: 한 번 결제 → 시리즈별 정산 → 다음 주말 브리핑</li>
           </ol>
         </div>
         <div class="side-card reveal d1">
           <h4>쌓는 순서</h4>
-          <p style="font-size:.82rem;color:var(--muted);margin:0">Phase 1은 새 데이터 수집이 아니라 <strong style="color:var(--gold);font-weight:500">이미 있는 데이터를 한 대화 안에서 엮는 일</strong>에 집중합니다. “데이터는 있고, 연결과 기억이 없다”가 현재 진단의 요지입니다.</p>
+          <p style="font-size:.82rem;color:var(--muted);margin:0">Phase 1은 새 데이터 수집이 아니라 <strong style="color:var(--gold);font-weight:500">이미 있는 아홉 조각에 결제와 기억을 먼저 놓는 일</strong>에 집중합니다. “조각은 있고, 연결과 결제가 없다”가 현재 진단의 요지입니다.</p>
         </div>
       </aside>
     </div>
 
     <div class="flow reveal">
-      <h4>선순환 구조</h4>
-      <div class="flow-track" aria-label="콘텐츠 선순환 흐름">
-        <span class="flow-node gold">사용자 질문</span><span class="flow-arw">→</span>
-        <span class="flow-node">AI 코스 생성</span><span class="flow-arw">→</span>
-        <span class="flow-node">다듬어 발행</span><span class="flow-arw">→</span>
-        <span class="flow-node">검색·SNS 유입</span><span class="flow-arw">→</span>
-        <span class="flow-node">저장·공유</span><span class="flow-arw">→</span>
-        <span class="flow-node gold">다른 사용자의 질문·리믹스</span>
+      <h4>아홉 시리즈의 선순환</h4>
+      <div class="flow-track" aria-label="Every Culture 선순환 흐름">
+        <span class="flow-node gold">발견 · Everyfesta · K-pop</span><span class="flow-arw">→</span>
+        <span class="flow-node">설계 · Every AI</span><span class="flow-arw">→</span>
+        <span class="flow-node gold">결제 · Every Pay</span><span class="flow-arw">→</span>
+        <span class="flow-node">경험 · Stay · Travel · Pick · Date</span><span class="flow-arw">→</span>
+        <span class="flow-node">기록·창작 · Webtoon · Music · Study</span><span class="flow-arw">→</span>
+        <span class="flow-node gold">다음 발견 · 팬덤</span>
       </div>
     </div>
   </div>
 </section>
-
 <!-- ================= 03 SERIES ================= -->
 <section class="section" id="series">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow"><span class="idx">03</span> · Seven series</span>
-      <h2>일곱 개의 축,<br>하나의 대화 안에서</h2>
-      <p>각 시리즈는 독립된 서비스이면서, 사용자에게는 하나의 경험입니다. 시리즈를 선택하면 AI가 대신하는 일과 사용자가 뽐낼 재능, 수익 연결, 실제 대화 예시를 볼 수 있습니다.</p>
+      <span class="eyebrow"><span class="idx">03</span> · Nine series</span>
+      <h2>아홉 개의 축,<br>하나의 대화 안에서</h2>
+      <p>각 시리즈는 독립된 서비스이면서, 사용자에게는 하나의 경험입니다. 시리즈를 고르면 지금의 상태, Every AI와 Every Pay가 각각 하는 일, 이어지는 시리즈, 실제 시나리오를 볼 수 있습니다.</p>
     </div>
 
     <div class="series">
-      <div class="tabs" role="tablist" aria-label="7대 시리즈">
-        <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0"><span class="i">01</span><span class="nm">Everyfesta</span><span class="st">운영 중</span></button>
-        <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="i">02</span><span class="nm">Every Stay</span><span class="st">운영 중</span></button>
+      <div class="tabs" role="tablist" aria-label="9대 시리즈">
+        <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0"><span class="i">01</span><span class="nm">Everyfesta</span><span class="st">중심 허브</span></button>
+        <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="i">02</span><span class="nm">Every Webtoon</span><span class="st">계획</span></button>
         <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><span class="i">03</span><span class="nm">Every Pick</span><span class="st">운영 중</span></button>
-        <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1"><span class="i">04</span><span class="nm">Every Travel</span><span class="st">운영 중</span></button>
-        <button class="tab" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" tabindex="-1"><span class="i">05</span><span class="nm">Every K-Webtoon</span><span class="st">계획</span></button>
-        <button class="tab" role="tab" id="tab-6" aria-controls="panel-6" aria-selected="false" tabindex="-1"><span class="i">06</span><span class="nm">Every Game</span><span class="st">계획</span></button>
-        <button class="tab" role="tab" id="tab-7" aria-controls="panel-7" aria-selected="false" tabindex="-1"><span class="i">07</span><span class="nm">Every Stock</span><span class="st">계획</span></button>
+        <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1"><span class="i">04</span><span class="nm">Every Stay</span><span class="st">운영 중</span></button>
+        <button class="tab" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" tabindex="-1"><span class="i">05</span><span class="nm">Every Travel</span><span class="st">운영 중</span></button>
+        <button class="tab" role="tab" id="tab-6" aria-controls="panel-6" aria-selected="false" tabindex="-1"><span class="i">06</span><span class="nm">Every Music</span><span class="st">확장</span></button>
+        <button class="tab" role="tab" id="tab-7" aria-controls="panel-7" aria-selected="false" tabindex="-1"><span class="i">07</span><span class="nm">Every K-pop</span><span class="st">확장</span></button>
+        <button class="tab" role="tab" id="tab-8" aria-controls="panel-8" aria-selected="false" tabindex="-1"><span class="i">08</span><span class="nm">Every Date</span><span class="st">계획</span></button>
+        <button class="tab" role="tab" id="tab-9" aria-controls="panel-9" aria-selected="false" tabindex="-1"><span class="i">09</span><span class="nm">Every Study</span><span class="st">파일럿</span></button>
       </div>
 
       <div class="panel-wrap">
         <!-- 1 -->
         <article class="series-panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
-          <div class="panel-head"><h3>Everyfesta</h3><span class="en">Festa</span><span class="badge live">운영 중</span></div>
-          <p class="panel-tag">“오늘의 설렘을 아는 AI”</p>
-          <div class="panel-body">
+          <div class="panel-head"><h3>Everyfesta</h3><span class="en">Festa</span><span class="badge live">중심 허브 · 운영 중</span></div>
+          <p class="panel-tag">“K-Culture가 만나는 무대”</p>
+          <div class="panel-body four">
             <div class="blk"><h5>지금</h5><ul>
-              <li>KOPIS 공연·전국 축제/전시·K-POP 콘서트 큐레이션</li>
+              <li>KOPIS 공연·전국 축제·전시·K-POP 콘서트 큐레이션</li>
               <li>30초 무드 매칭, 대화형 추천, 티켓 카드 공유</li>
               <li>공식 예매처 연결과 시즌 랜딩</li>
             </ul></div>
-            <div class="blk"><h5>AI가 대신 해 주는 일</h5><ul>
-              <li>“지난번에 좋아한 톤”으로 후보 압축</li>
-              <li>예산·좌석 등급 비교, 예매 오픈 알림</li>
-              <li>같은 결의 공연 추천과 좌석가 추이</li>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>기억한 톤·좌석 취향으로 후보 압축</li>
+              <li>예매 오픈 D-1, 가격 변동, 좌석 등급 비교</li>
+              <li>공연 전후 2~4시간 코스 자동 설계</li>
             </ul></div>
-            <div class="blk"><h5>당신이 뽐낼 재능</h5><ul>
-              <li>나만의 공연 리스트·후기</li>
-              <li>“초보자를 위한 뮤지컬 입문 코스”</li>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>티켓·굿즈·공연장 식음을 한 번에 결제</li>
+              <li>예매처·기획사·굿즈 판매자 자동 정산</li>
+              <li>공연장 팝업 현장 결제(QR) 연결</li>
             </ul></div>
-            <div class="blk"><h5>수익 연결</h5><ul>
-              <li>예매 제휴, 시즌 캠페인</li>
-              <li>지역 공연장·기획사 협찬</li>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Stay</b> — 공연이 끝난 뒤 1박</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Travel</b> — 지방 공연 당일치기 동선</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Pick</b> — 공연 전 굿즈·식사</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Music</b> — 셋리스트 예습과 음원 구매</li>
             </ul></div>
             <div class="dialogue">
-              <h5>대화 예시</h5>
+              <h5>시나리오</h5>
               <div class="dlg">
-                <div class="u"><span class="lab">사용자</span>지난번에 본 그 어두운 역사물 같은 거 또 있어?</div>
-                <div class="a"><span class="lab">EVERY AI · 기억: 어두운 톤 · 역사물 · 2층 선호</span>같은 결의 3편이에요. 12/19 OO는 2층 시야 좋은 자리가 남아 있고, 12/26 OO는 할인 중이에요(공식 기준). 토요일 저녁으로 잡을까요?</div>
+                <div class="u"><span class="lab">사용자</span>지난번에 본 그 어두운 역사물 같은 거 또 있어? 토요일 저녁으로.</div>
+                <div class="a"><span class="lab">Every AI · 기억: 어두운 톤 · 역사물 · 2층 선호</span>같은 결의 3편이에요. 12/19 OO는 2층 시야 좋은 자리가 남아 있고, 12/26 OO는 할인 중이에요(공식 기준). 18:00 공연으로 잡으면 저녁과 숙소까지 한 코스로 묶어 <b>Every Pay에서 한 번에 결제</b>할 수 있어요.</div>
               </div>
             </div>
           </div>
         </article>
+
         <!-- 2 -->
         <article class="series-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
-          <div class="panel-head"><h3>Every Stay</h3><span class="en">Stay</span><span class="badge live">운영 중</span></div>
-          <p class="panel-tag">“공연이 끝나도 이어지는 하루”</p>
-          <div class="panel-body">
-            <div class="blk"><h5>지금</h5><ul>
-              <li>숙소를 중심으로 가까운 공연·전시를 찾는 문화지도</li>
-              <li>호캉스 가이드, 공연장 주변 행사 탐색</li>
-            </ul></div>
-            <div class="blk"><h5>AI가 대신 해 주는 일</h5><ul>
-              <li>공연 종료 시각 → 귀가 교통 → 숙소 필요 여부 판단</li>
-              <li>가격·위치·조건 3축 비교</li>
-              <li>체크인·주차·조식·레이트 체크아웃 조건 필터</li>
-            </ul></div>
-            <div class="blk"><h5>당신이 뽐낼 재능</h5><ul>
-              <li>“명동 1박 2일 호캉스 코스”</li>
-              <li>“아이와 가는 공연 + 호텔” 큐레이션</li>
-            </ul></div>
-            <div class="blk"><h5>수익 연결</h5><ul>
-              <li>숙소 제휴 커미션(객실 단위)</li>
-              <li>호텔·리조트 시즌 프로모션, 팝업 연계</li>
-            </ul></div>
-            <div class="dialogue">
-              <h5>대화 예시</h5>
-              <div class="dlg">
-                <div class="u"><span class="lab">사용자</span>공연 22시에 끝나는데 그날 집에 가기 힘들 것 같아.</div>
-                <div class="a"><span class="lab">EVERY AI</span>도보 8분 호텔 2곳, 23시 레이트 체크아웃 가능 1곳이에요. <b>주차 포함 총액 기준</b>으로 정리했어요.</div>
-              </div>
-            </div>
-          </div>
-        </article>
-        <!-- 3 -->
-        <article class="series-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
-          <div class="panel-head"><h3>Every Pick</h3><span class="en">Pick</span><span class="badge live">운영 중</span></div>
-          <p class="panel-tag">“AI가 고른 오늘의 딜”</p>
-          <div class="panel-body">
-            <div class="blk"><h5>지금</h5><ul>
-              <li>할인·투어·체험 상품을 모은 딜 큐레이션</li>
-              <li>제휴 상품 배너와 상품 클릭 추적</li>
-            </ul></div>
-            <div class="blk"><h5>AI가 대신 해 주는 일</h5><ul>
-              <li>예산·일정에 맞춘 딜 조합</li>
-              <li>마감 임박·가격 하락 알림</li>
-              <li>코스 아이템과 자동 매칭</li>
-            </ul></div>
-            <div class="blk"><h5>당신이 뽐낼 재능</h5><ul>
-              <li>“3만원으로 즐기는 서울 주말” 같은 가성비 조합 공유</li>
-            </ul></div>
-            <div class="blk"><h5>수익 연결</h5><ul>
-              <li>제휴 커미션, 딜 노출 수수료</li>
-              <li>브랜드 한정 딜</li>
-            </ul></div>
-            <div class="dialogue">
-              <h5>대화 예시</h5>
-              <div class="dlg">
-                <div class="u"><span class="lab">사용자</span>공연이랑 저녁까지 20만원 안으로 맞춰줘.</div>
-                <div class="a"><span class="lab">EVERY AI</span>공연 2인 12만원 기준이면, 도보 6분 식사 제휴 2곳과 체험 1곳이 예산 안에 들어와요. 마감 임박 상품은 따로 표시했어요.</div>
-              </div>
-            </div>
-          </div>
-        </article>
-        <!-- 4 -->
-        <article class="series-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
-          <div class="panel-head"><h3>Every Travel</h3><span class="en">Travel</span><span class="badge live">운영 중</span></div>
-          <p class="panel-tag">“움직임까지 설계하는 AI”</p>
-          <div class="panel-body">
-            <div class="blk"><h5>지금</h5><ul>
-              <li>버스 실시간 도착 정보와 여정 탐색</li>
-              <li>여행 상품 연계</li>
-            </ul></div>
-            <div class="blk"><h5>AI가 대신 해 주는 일</h5><ul>
-              <li>“18시 공연”에서 출발 시각 역산</li>
-              <li>환승 최소·도보 최소 선택, 막차 확인</li>
-              <li>비·지연 시 대안 동선</li>
-            </ul></div>
-            <div class="blk"><h5>당신이 뽐낼 재능</h5><ul>
-              <li>“지방에서 서울 공연 당일치기” 동선 노하우</li>
-              <li>여행 일지와 이동 팁</li>
-            </ul></div>
-            <div class="blk"><h5>수익 연결</h5><ul>
-              <li>교통·투어 제휴, 지역 관광 상품</li>
-              <li>지자체 연계</li>
-            </ul></div>
-            <div class="dialogue">
-              <h5>대화 예시</h5>
-              <div class="dlg">
-                <div class="u"><span class="lab">사용자</span>부산에서 토요일 공연 보러 갈 건데 몇 시에 출발해야 해?</div>
-                <div class="a"><span class="lab">EVERY AI</span>17시 공연 기준, 13:40 출발이면 환승 1회로 30분 여유예요. 막차는 23:10이고, 늦어질 경우 대안 2개도 준비했어요.</div>
-              </div>
-            </div>
-          </div>
-        </article>
-        <!-- 5 -->
-        <article class="series-panel" id="panel-5" role="tabpanel" aria-labelledby="tab-5">
-          <div class="panel-head"><h3>Every K-Webtoon</h3><span class="en">K-Webtoon</span><span class="badge plan">계획</span></div>
-          <p class="panel-tag">“스토리만 있으면 작가가 되는 곳”</p>
-          <div class="panel-body">
+          <div class="panel-head"><h3>Every Webtoon</h3><span class="en">Webtoon</span><span class="badge plan">계획</span></div>
+          <p class="panel-tag">“그림은 AI가, 이야기는 당신이”</p>
+          <div class="panel-body four">
             <div class="blk"><h5>한 줄 정의</h5><ul>
               <li>그림을 못 그려도 AI로 그리게 하고, 이야기로 승부하는 <strong style="color:#E4EBF7;font-weight:500">전연령 K-웹툰 플랫폼</strong></li>
               <li>AI 창작물을 공식 인정하되 성인물은 4단계로 엄격히 차단</li>
             </ul></div>
-            <div class="blk"><h5>AI가 대신 해 주는 일</h5><ul>
-              <li>4~8컷 콘티 초안, 컷별 장면 묘사</li>
-              <li>캐릭터 말투·세계관 일관성 검사</li>
-              <li>표지·썸네일 문구와 연재 관리</li>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>4~8컷 콘티·장면 묘사·대사 초안</li>
+              <li>캐릭터 말투·의상·세계관 일관성 검사</li>
+              <li>표지·썸네일 문구, 연재 주기 관리</li>
             </ul></div>
-            <div class="blk"><h5>당신이 뽐낼 재능</h5><ul>
-              <li>팬 웹툰·단편 스토리·“내 최애가 여행 간다면”</li>
-              <li>비전공자도 스토리텔링만으로 데뷔</li>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>회차 유료 열람·후원, 작가 정산 80/20</li>
+              <li>팬툰 IP 굿즈 결제와 판매자 정산</li>
+              <li>작품 구독(월 정액)과 번들 결제</li>
             </ul></div>
-            <div class="blk"><h5>수익 연결</h5><ul>
-              <li>유료 연재(회차), 후원</li>
-              <li>IP 제휴(공연·여행 시리즈와 결합), 굿즈</li>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta</b> — 공연 팬툰 → 티켓</li>
+              <li><b style="color:#DCE5F5;font-weight:500">K-pop</b> — 팬픽 → 팝업·공식 굿즈</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Music</b> — OST·뮤직비디오 콘티</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Study</b> — 학습 만화·개념 웹툰</li>
             </ul></div>
             <div class="dialogue">
-              <h5>대화 예시</h5>
+              <h5>시나리오</h5>
               <div class="dlg">
                 <div class="u"><span class="lab">사용자</span>글은 썼는데 그림을 못 그려. 4컷으로 시작할 수 있을까?</div>
-                <div class="a"><span class="lab">EVERY AI</span>됩니다. 대본을 넣으면 컷별 콘티와 장면 묘사를 만들고, 캐릭터 시트로 말투와 의상을 일관되게 잡아 드려요. <b>직접 창작 / AI 보조 / AI 생성</b> 라벨은 발행할 때 자동으로 붙고요.</div>
+                <div class="a"><span class="lab">Every AI</span>됩니다. 대본을 넣으면 컷별 콘티와 장면 묘사를 만들고, 캐릭터 시트로 말투와 의상을 일관되게 잡아 드려요. <b>직접 창작 / AI 보조 / AI 생성</b> 라벨은 발행할 때 자동으로 붙고, 첫 회차를 유료로 열면 <b>Every Pay가 80%를 정산</b>해 드립니다.</div>
               </div>
             </div>
           </div>
         </article>
+
+        <!-- 3 -->
+        <article class="series-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+          <div class="panel-head"><h3>Every Pick</h3><span class="en">Pick</span><span class="badge live">운영 중</span></div>
+          <p class="panel-tag">“AI가 고른 오늘의 딜”</p>
+          <div class="panel-body four">
+            <div class="blk"><h5>지금</h5><ul>
+              <li>할인·투어·체험·굿즈를 모은 딜 큐레이션</li>
+              <li>제휴 상품 배너와 상품 클릭 추적</li>
+              <li>공연·숙소와 함께 보는 로컬 스팟</li>
+            </ul></div>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>예산·일정에 맞춘 딜 조합</li>
+              <li>마감 임박·가격 하락 알림</li>
+              <li>코스 아이템과 자동 매칭</li>
+            </ul></div>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>딜·굿즈 원클릭 결제</li>
+              <li>결제 금액만큼 포인트 적립 → 다른 시리즈에서 사용</li>
+              <li>판매자별 정산·환불 자동 처리</li>
+            </ul></div>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta</b> — 공연 전 굿즈·식사</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Date</b> — 선물·꽃·케이크</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Travel</b> — 로컬 체험·투어</li>
+            </ul></div>
+            <div class="dialogue">
+              <h5>시나리오</h5>
+              <div class="dlg">
+                <div class="u"><span class="lab">사용자</span>공연이랑 저녁까지 20만원 안으로 맞춰줘.</div>
+                <div class="a"><span class="lab">Every AI</span>공연 2인 12만원 기준이면, 도보 6분 식사 제휴 2곳과 체험 1곳이 예산 안에 들어와요. 마감 임박 상품은 따로 표시했고, 세 건을 담아 <b>한 번에 결제</b>하면 포인트가 다음 숙소 예약에 쓰여요.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="series-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
+          <div class="panel-head"><h3>Every Stay</h3><span class="en">Stay</span><span class="badge live">운영 중</span></div>
+          <p class="panel-tag">“공연이 끝나도 이어지는 하루”</p>
+          <div class="panel-body four">
+            <div class="blk"><h5>지금</h5><ul>
+              <li>숙소를 중심으로 가까운 공연·전시를 찾는 문화지도</li>
+              <li>호캉스 가이드, 공연장 주변 행사 탐색</li>
+              <li>레이트 체크아웃·주차 조건 필터</li>
+            </ul></div>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>공연 종료 시각 → 귀가 교통 → 숙소 필요 판단</li>
+              <li>가격·위치·조건 3축 비교</li>
+              <li>체크인·조식·레이트 체크아웃 자동 확인</li>
+            </ul></div>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>티켓+객실 묶음 결제, 취소는 항목별로</li>
+              <li>예약금·잔금 분할과 결제 알림</li>
+              <li>호텔·리조트 프로모션 정산</li>
+            </ul></div>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta</b> — 공연이 끝난 뒤 1박</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Date</b> — 기념일 호캉스</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Travel</b> — 근교 여행 거점</li>
+            </ul></div>
+            <div class="dialogue">
+              <h5>시나리오</h5>
+              <div class="dlg">
+                <div class="u"><span class="lab">사용자</span>공연 22시에 끝나는데 그날 집에 가기 힘들 것 같아.</div>
+                <div class="a"><span class="lab">Every AI</span>도보 8분 호텔 2곳, 23시 레이트 체크아웃 가능 1곳이에요. <b>주차 포함 총액 기준</b>으로 정리했고, 티켓은 그대로 두고 숙소만 담아 결제할 수 있어요.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="series-panel" id="panel-5" role="tabpanel" aria-labelledby="tab-5">
+          <div class="panel-head"><h3>Every Travel</h3><span class="en">Travel</span><span class="badge live">운영 중</span></div>
+          <p class="panel-tag">“움직임까지 설계하는 AI”</p>
+          <div class="panel-body four">
+            <div class="blk"><h5>지금</h5><ul>
+              <li>실시간 교통·여정 탐색과 여행 상품 연계</li>
+              <li>로컬 미식·투어 코스 큐레이션</li>
+              <li>지방 공연·축제 당일치기 동선</li>
+            </ul></div>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>“18시 공연”에서 출발 시각 역산</li>
+              <li>환승 최소·도보 최소, 막차 확인, 비·지연 대안</li>
+              <li>인바운드: 공항 → 숙소 → 공연장 영문 코스</li>
+            </ul></div>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>교통·투어 원클릭 결제</li>
+              <li>다통화·해외 카드로 글로벌 인바운드 결제</li>
+              <li>지역 관광 상품·지자체 정산</li>
+            </ul></div>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta</b> — 지방 공연 당일치기</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Stay</b> — 이동 뒤 1박</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Date</b> — 근교 나들이</li>
+              <li><b style="color:#DCE5F5;font-weight:500">K-pop</b> — 글로벌 팬 투어</li>
+            </ul></div>
+            <div class="dialogue">
+              <h5>시나리오</h5>
+              <div class="dlg">
+                <div class="u"><span class="lab">사용자</span>부산에서 토요일 공연 보러 갈 건데 몇 시에 출발해야 해?</div>
+                <div class="a"><span class="lab">Every AI</span>17시 공연 기준, 13:40 출발이면 환승 1회로 30분 여유예요. 막차는 23:10이고, 늦어질 경우 대안 2개도 준비했어요. 기차·맛집·숙소를 한 코스로 담아 <b>한 번에 결제</b>할 수 있어요.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
         <!-- 6 -->
         <article class="series-panel" id="panel-6" role="tabpanel" aria-labelledby="tab-6">
-          <div class="panel-head"><h3>Every Game</h3><span class="en">Game</span><span class="badge plan">계획</span></div>
-          <p class="panel-tag">“K-Culture를 놀이로”</p>
-          <div class="panel-body">
-            <div class="blk"><h5>핵심 기능</h5><ul>
-              <li>템플릿 기반 퀴즈·카드 매칭·타임어택</li>
-              <li>점수판, 공유 링크, 시즌 랭킹</li>
+          <div class="panel-head"><h3>Every Music</h3><span class="en">Music</span><span class="badge exp">확장</span></div>
+          <p class="panel-tag">“공연의 전후를 채우는 소리”</p>
+          <div class="panel-body four">
+            <div class="blk"><h5>방향</h5><ul>
+              <li>아티스트·인디·OST 음원 발견</li>
+              <li>공연 셋리스트·감상 아카이브</li>
+              <li>AI 음악 창작·큐레이션(노코드)</li>
             </ul></div>
-            <div class="blk"><h5>AI가 대신 해 주는 일</h5><ul>
-              <li>문제·오답 해설·난이도 밸런스 생성</li>
-              <li>금칙어 검수, 결과 카드 문구</li>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>공연 전 셋리스트 예습 플레이리스트</li>
+              <li>감상 기록 → 취향 학습 → 다음 공연 추천</li>
+              <li>AI 작곡·편곡 보조, 가사 초안(권리 표기)</li>
             </ul></div>
-            <div class="blk"><h5>당신이 뽐낼 재능</h5><ul>
-              <li>“아이돌 덕질 퀴즈”, “K-드라마 명대사 게임”</li>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>음원·디지털 앨범·굿즈 결제</li>
+              <li>아티스트·크리에이터 정산</li>
+              <li>공연 티켓+음원 번들 결제</li>
             </ul></div>
-            <div class="blk"><h5>수익 연결</h5><ul>
-              <li>광고, 유료 아이템(힌트·스킨)</li>
-              <li>브랜드 캠페인 게임, 오프라인 팝업 연계</li>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta</b> — 공연 전후 감상</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every K-pop</b> — 팬덤·공식 음원</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Webtoon</b> — OST·뮤직비디오 콘티</li>
             </ul></div>
             <div class="dialogue">
-              <h5>대화 예시</h5>
+              <h5>시나리오</h5>
               <div class="dlg">
-                <div class="u"><span class="lab">사용자</span>친구들이랑 할 K-POP 퀴즈 만들어줘. 너무 어렵지 않게.</div>
-                <div class="a"><span class="lab">EVERY AI</span>10문제, 난이도 하·중·상 3단계로 만들었어요. 오답 해설과 점수판까지 붙였으니 링크로 바로 공유할 수 있어요.</div>
+                <div class="u"><span class="lab">사용자</span>어제 본 공연 셋리스트로 플레이리스트 만들어줘. 살 수 있는 음원도 알려줘.</div>
+                <div class="a"><span class="lab">Every AI</span>어제 공연의 셋리스트 14곡을 순서대로 담았어요. 이 중 9곡은 공식 음원으로 구매할 수 있고, 나머지는 라이브 편곡 버전이에요. 담은 음원은 <b>Every Pay로 한 번에</b> 구매하고 다음 공연 알림까지 받을 수 있어요.</div>
               </div>
             </div>
           </div>
         </article>
+
         <!-- 7 -->
         <article class="series-panel" id="panel-7" role="tabpanel" aria-labelledby="tab-7">
-          <div class="panel-head"><h3>Every Stock</h3><span class="en">Stock</span><span class="badge plan">계획</span></div>
-          <p class="panel-tag">“문화가 돈이 되는 흐름을 읽는 AI”</p>
-          <div class="panel-body">
-            <div class="blk"><h5>포지션</h5><ul>
-              <li><strong style="color:#E4EBF7;font-weight:500">정보 제공·교육 목적</strong>, 투자 자문이 아님</li>
-              <li>매수·매도 권유 금지, 모의투자·교육 모드 우선</li>
+          <div class="panel-head"><h3>Every K-pop</h3><span class="en">K-pop</span><span class="badge exp">확장</span></div>
+          <p class="panel-tag">“글로벌 팬과 무대를 한 줄로”</p>
+          <div class="panel-body four">
+            <div class="blk"><h5>방향</h5><ul>
+              <li>글로벌 K-POP 콘서트·팬미팅·팝업</li>
+              <li>공식 굿즈·팬덤 투어 원스톱 연결</li>
+              <li>해외 팬의 한국 방문 여정까지</li>
             </ul></div>
-            <div class="blk"><h5>AI가 대신 해 주는 일</h5><ul>
-              <li>관심 종목 뉴스 브리핑</li>
-              <li>“이 공연 흥행이 어떤 섹터와 연결되는지” 설명</li>
-              <li>용어 풀이와 맥락 정리</li>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>언어·통화·시차에 맞춘 글로벌 코스</li>
+              <li>팬미팅 응모·굿즈 재입고·팬 이벤트 알림</li>
+              <li>최애·포토카드 취향 기억</li>
             </ul></div>
-            <div class="blk"><h5>당신이 뽐낼 재능</h5><ul>
-              <li>리서치 노트·팬덤 경제 관찰 공유</li>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>글로벌 인바운드 결제(다통화·해외 카드)</li>
+              <li>팝업 현장 픽업 결제</li>
+              <li>팬덤 멤버십·크로스 리워드</li>
             </ul></div>
-            <div class="blk"><h5>수익 연결</h5><ul>
-              <li>유료 브리핑 구독, 데이터 제휴</li>
-              <li>출처·기준일 필수 표기</li>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta</b> — 무대와 시즌 모먼트</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Stay</b> — 콘서트 1박</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Travel</b> — 공항·시내 이동</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Music</b> — 음원·셋리스트</li>
             </ul></div>
             <div class="dialogue">
-              <h5>대화 예시</h5>
+              <h5>시나리오</h5>
               <div class="dlg">
-                <div class="u"><span class="lab">사용자</span>이번 공연 흥행이 어디에 영향을 주는지 궁금해.</div>
-                <div class="a"><span class="lab">EVERY AI</span>공연 매출·예매율 뉴스와 관련 공개 지표를 기준일과 함께 정리했어요. <b>투자 판단이 아닌 정보 정리</b>이고, 모의투자 모드에서 흐름을 연습해 볼 수 있어요.</div>
+                <div class="u"><span class="lab">사용자</span>I’m flying to Seoul for the concert. 3 days, $600 — ticket, hotel, food and goods.</div>
+                <div class="a"><span class="lab">Every AI · English course</span>Here’s a 3-day plan in USD: concert ticket, a hotel 8 minutes from the venue, airport transfer and two local spots. Pay once with your card — <b>Every Pay handles the currency</b>, and each partner is settled separately.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8 -->
+        <article class="series-panel" id="panel-8" role="tabpanel" aria-labelledby="tab-8">
+          <div class="panel-head"><h3>Every Date</h3><span class="en">Date</span><span class="badge plan">계획</span></div>
+          <p class="panel-tag">“기념일과 주말을, 한 코스로”</p>
+          <div class="panel-body four">
+            <div class="blk"><h5>한 줄 정의</h5><ul>
+              <li>커플·기념일·주말 데이트와 가족 나들이 코스를 자동 큐레이션</li>
+              <li>공연·맛집·전시·숙소를 한 번에 엮는 데이트 플래너</li>
+              <li>“무엇을 할지”가 아니라 “누구와, 어떤 하루를”에서 시작</li>
+            </ul></div>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>관계·기념일·예산·이동 시간 기억</li>
+              <li>두 사람 취향의 교집합, 아이·어르신 조건 반영</li>
+              <li>예약 오픈·주말 혼잡·비/더위 대안</li>
+            </ul></div>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>공연+식사+숙소+선물 묶음 결제</li>
+              <li>기념일 리마인드와 예약</li>
+              <li>공동 결제 — 한 명이 결제하고 나눠 정산</li>
+            </ul></div>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta</b> — 공연·전시 데이트</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Pick</b> — 선물·꽃·케이크</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Stay</b> — 기념일 호캉스</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Music</b> — 둘만의 플레이리스트</li>
+            </ul></div>
+            <div class="dialogue">
+              <h5>시나리오</h5>
+              <div class="dlg">
+                <div class="u"><span class="lab">사용자</span>다음 주 토요일 결혼기념일인데, 6시간만 쓸 수 있어. 예산 20만원.</div>
+                <div class="a"><span class="lab">Every AI · 기억: 조용한 곳 · 도보 이동 · 늦은 저녁</span>15:00 전시 → 17:30 한식 → 19:30 공연 → 21:30 카페로 짰어요. 주차 포함 총액 19만원이고, 비가 오면 실내 대안으로 바꿔 드려요. 세 건을 <b>한 번에 결제</b>하고 캘린더에 기념일 알림도 걸어 둘게요.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9 -->
+        <article class="series-panel" id="panel-9" role="tabpanel" aria-labelledby="tab-9">
+          <div class="panel-head"><h3>Every Study</h3><span class="en">Study</span><span class="badge live">파일럿 운영 중</span></div>
+          <p class="panel-tag">“배우는 사람마다 다른 진도”</p>
+          <div class="panel-body four">
+            <div class="blk"><h5>지금</h5><ul>
+              <li>학습 파일럿 사이트 운영 중 — 수학·영어 선행 학습, 일일 숙제·진도 보드</li>
+              <li>보상 게이미피케이션(학습 티켓)과 보호자 가이드</li>
+              <li>AI 맞춤 학습·진도 체크·보호자 리포트로 확장</li>
+            </ul></div>
+            <div class="blk"><h5>Every AI가 하는 일</h5><ul>
+              <li>진단 → 맞춤 커리큘럼, 하루 학습량 조절</li>
+              <li>오답 원인 분석, 매일 리마인드·격려</li>
+              <li>AI 영어 대화 파트너, 보호자 주간 리포트</li>
+            </ul></div>
+            <div class="blk"><h5>Every Pay가 하는 일</h5><ul>
+              <li>학습 콘텐츠·문제집·구독 결제</li>
+              <li>학습 티켓을 공연·전시·체험으로 교환</li>
+              <li>학원·교재 제휴 정산</li>
+            </ul></div>
+            <div class="blk"><h5>이어지는 시리즈</h5><ul>
+              <li><b style="color:#DCE5F5;font-weight:500">Everyfesta · Pick</b> — 학습 보상을 경험으로</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Travel · Stay</b> — 가족 학습 여행</li>
+              <li><b style="color:#DCE5F5;font-weight:500">Every Webtoon</b> — 개념 학습 만화</li>
+            </ul></div>
+            <div class="dialogue">
+              <h5>시나리오</h5>
+              <div class="dlg">
+                <div class="u"><span class="lab">사용자</span>이번 주 수학 3단원, 영어 단어 60개. 아이가 스스로 하게 하고 싶어요.</div>
+                <div class="a"><span class="lab">Every AI · 학습 모드</span>지난주 오답 3유형을 반영해 하루 25분씩 짰어요. 목표를 채우면 학습 티켓이 쌓이고, 일요일 20:00에 보호자 리포트를 보내 드려요. 티켓은 주말 전시 예매에 <b>바로 쓸 수 있고</b>, 결제는 Every Pay로 한 번에 끝나요.</div>
               </div>
             </div>
           </div>
@@ -1101,7 +1508,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
     <!-- webtoon policy -->
     <div class="policy" id="policy">
       <div class="sec-head reveal" style="max-width:720px">
-        <span class="eyebrow">Deep dive · Every K-Webtoon</span>
+        <span class="eyebrow">Deep dive · Every Webtoon</span>
         <h2>“그림은 AI가,<br>이야기는 당신이”</h2>
         <p>AI 창작을 인정하는 만큼, 라벨링·권리·성인물 차단을 출시 전에 제도로 갖춥니다. 19+ 별도관 없이 처음부터 전연령·청소년 친화 플랫폼으로 포지셔닝하는 것은 가족 이용, 글로벌 K-Culture 팬덤, 광고 브랜드 세이프티를 동시에 지키기 위한 의도적 선택입니다.</p>
       </div>
@@ -1119,7 +1526,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
             <li><span>프롬프트 공개는 공개 / 일부 / 비공개 중 작가 선택, 공개 시 ‘리믹스 가능’ 표시.</span></li>
             <li><span>창작자가 작품·캐릭터·스토리의 권리를 보유하고, 플랫폼은 연재·홍보 목적의 사용권만 확보합니다.</span></li>
           </ul>
-          <p class="note">“글만 써도 4주 안에 첫 회차” — 스토리 템플릿 → 콘티 → AI 이미지 → 표지 → 연재 신청.</p>
+          <p class="note">“글만 써도 4주 안에 첫 회차” — 스토리 템플릿 → 콘티 → AI 이미지 → 표지 → 연재 신청. 판매 수익은 Every Pay가 80/20으로 정산합니다.</p>
         </div>
         <div class="pcard reveal d1">
           <h4>정책 ② 성인물은 4단계로 차단합니다</h4>
@@ -1134,32 +1541,37 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         </div>
       </div>
 
-      <div class="cross">
+      <div class="cross three">
         <div class="card reveal">
           <span class="tagline">Cross series A</span>
-          <h3>가족 주말 <span style="font-size:.8rem;color:var(--muted-2);font-family:var(--sans)">Everyfesta + Stay + Travel + Pick</span></h3>
+          <h3>가족 주말 <span style="font-size:.78rem;color:var(--muted-2);font-family:var(--sans)">Festa + Stay + Travel + Pick + Date</span></h3>
           <p class="q">“이번 주 일요일, 10살 아이랑 부모님 모시고 서울에서 무리 없이 하루.”</p>
-          <p style="margin-top:10px">기억(아이 나이·부모님 계단 회피) → 실내 전시 + 좌석 편한 공연 + 도보 최소 동선 + 가족 식사 딜 → 14:00~20:00 코스 카드 + 주차 정보 + 비 대안 → 다음 날 “사진으로 코스 기록 남기기” 제안.</p>
+          <p style="margin-top:10px">기억(아이 나이·부모님 계단 회피) → 실내 전시 + 좌석 편한 공연 + 도보 최소 동선 + 가족 식사 딜 → 14:00~20:00 코스 + 주차 정보 + 비 대안 → Every Pay 한 번 결제.</p>
         </div>
         <div class="card reveal d1">
           <span class="tagline">Cross series B</span>
-          <h3>글로벌 팬 <span style="font-size:.8rem;color:var(--muted-2);font-family:var(--sans)">Everyfesta + Travel + K-Webtoon</span></h3>
+          <h3>글로벌 팬 <span style="font-size:.78rem;color:var(--muted-2);font-family:var(--sans)">Festa + K-pop + Travel + Stay + Webtoon</span></h3>
           <p class="q">“I’m visiting Seoul for the first time to see a K-pop concert. 3 days, budget $400.”</p>
-          <p style="margin-top:10px">영문 코스(공항→숙소→공연장→굿즈→전시), 예매·교통 링크, 공연 리뷰 웹툰 추천, “여행 코스북으로 발행” 제안. 공개 코스는 검색과 AI 답변에 노출됩니다.</p>
+          <p style="margin-top:10px">영문 코스(공항→숙소→공연장→굿즈→전시), 다통화 결제, 공연 리뷰 웹툰 추천, “여행 코스북으로 발행” 제안. 공개 코스는 검색과 AI 답변에 노출됩니다.</p>
+        </div>
+        <div class="card reveal d2">
+          <span class="tagline">Cross series C</span>
+          <h3>학습 보상 <span style="font-size:.78rem;color:var(--muted-2);font-family:var(--sans)">Study + Festa + Pick + Webtoon</span></h3>
+          <p class="q">“이번 주 목표를 채우면 주말에 볼 게 있으면 좋겠어요.”</p>
+          <p style="margin-top:10px">진도·오답 리포트 → 목표 달성 시 학습 티켓 → 가족 공연·전시로 교환 → 학습 만화로 복습 → 다음 주 커리큘럼. 학습이 문화 경험의 입구가 됩니다.</p>
         </div>
       </div>
-      <p class="note reveal" style="margin-top:20px;max-width:80ch">EveryPopup은 7대 축에 별도 서비스로 넣기보다, 지자체·브랜드의 오프라인 팝업을 공연·딜·게임과 연결하는 <strong style="color:#DCE5F5;font-weight:500">B2B 채널</strong>로 운용합니다. 팝업 현장에서 만든 코스·퀴즈가 다시 온라인 콘텐츠가 되는 왕복 구조입니다.</p>
+      <p class="note reveal" style="margin-top:20px;max-width:80ch">EveryPopup은 9대 축에 별도 서비스로 넣기보다, 지자체·브랜드의 오프라인 팝업을 공연·딜·게임·팬덤과 연결하는 <strong style="color:#DCE5F5;font-weight:500">B2B 채널</strong>로 운용합니다. 팝업 현장에서 만든 코스가 다시 온라인 콘텐츠가 되는 왕복 구조입니다.</p>
     </div>
   </div>
 </section>
-
 <!-- ================= 04 BUSINESS ================= -->
 <section class="section" id="business">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow"><span class="idx">04</span> · Business &amp; Creator economy</span>
-      <h2>정보 소비자에서<br>노코드 창작자로</h2>
-      <p>수익은 제휴 커미션에서 시작해 구독, 크리에이터 마켓, B2B로 확장됩니다. 아래 구조는 계약·트래픽으로 검증해야 하는 <strong style="color:#DCE5F5;font-weight:500">가정 모델</strong>이며, 비율과 구조 중심으로 제시합니다.</p>
+      <h2>아홉 번의 결제를,<br>한 번의 경험으로</h2>
+      <p>수익의 중심은 <strong style="color:#DCE5F5;font-weight:500">Every Pay</strong>입니다. 결제 수수료가 기본이 되고, 크로스셀 제휴·구독·크리에이터 정산·B2B가 그 위에 붙습니다. 아래 구조는 계약과 트래픽으로 검증해야 하는 <strong style="color:#DCE5F5;font-weight:500">가정 모델</strong>이며, 비율과 구조 중심으로 제시합니다.</p>
     </div>
 
     <div class="bm-top">
@@ -1168,20 +1580,50 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
           <caption class="sr-only" style="position:absolute;left:-9999px">수익 포트폴리오</caption>
           <thead><tr><th scope="col">수익원</th><th scope="col">과금 방식</th><th scope="col">구조 (가정)</th><th scope="col">시작</th></tr></thead>
           <tbody>
-            <tr><td>제휴 커미션</td><td>숙소·티켓·투어·딜 성과형</td><td>상품별 2~7%</td><td class="hl">현재~</td></tr>
-            <tr><td>B2C 구독</td><td>월 정액</td><td>Plus 4,900원 / Pro 12,900원</td><td>Phase 2</td></tr>
-            <tr><td>크리에이터 마켓</td><td>유료 콘텐츠·템플릿</td><td>플랫폼 수수료 20%</td><td>Phase 2 후반</td></tr>
-            <tr><td>B2B·지자체·브랜드</td><td>캠페인·팝업·콘텐츠 제작</td><td>건당 협의</td><td>Phase 3</td></tr>
-            <tr><td>데이터·API</td><td>비식별 요약 API</td><td>파트너 협의</td><td>Phase 3 이후</td></tr>
+            <tr><td>통합 결제 수수료</td><td data-l="과금">결제액 연동</td><td data-l="구조">1.5~2.5% (결제 원가 별도)</td><td class="hl" data-l="시작">Phase 1</td></tr>
+            <tr><td>크로스셀 제휴 커미션</td><td data-l="과금">숙소·티켓·투어·딜 성과형</td><td data-l="구조">상품별 2~7%</td><td class="hl" data-l="시작">현재~</td></tr>
+            <tr><td>B2C 구독</td><td data-l="과금">월 정액</td><td data-l="구조">Plus 4,900원 / Pro 12,900원</td><td data-l="시작">Phase 2</td></tr>
+            <tr><td>크리에이터 마켓</td><td data-l="과금">유료 콘텐츠·템플릿</td><td data-l="구조">플랫폼 수수료 20%</td><td data-l="시작">Phase 2 후반</td></tr>
+            <tr><td>학습 콘텐츠·구독</td><td data-l="과금">월 정액·단품</td><td data-l="구조">Every Study — 보호자 리포트 포함</td><td data-l="시작">Phase 1 파일럿</td></tr>
+            <tr><td>B2B·글로벌 인바운드</td><td data-l="과금">캠페인·팝업·투어 패키지</td><td data-l="구조">건당 협의</td><td data-l="시작">Phase 3</td></tr>
           </tbody>
         </table>
       </div>
       <div class="split reveal d1" style="margin-top:0">
-        <h4>크리에이터 정산 구조</h4>
+        <h4>크리에이터·판매자 정산 구조</h4>
         <div class="split-row"><span>유료 콘텐츠</span><span class="bar"><i data-w="80"></i><i class="alt" data-w="20"></i></span><span class="pct">80<span style="font-size:.68rem;color:var(--muted-2)">/20</span></span></div>
         <div class="split-row"><span>템플릿 판매</span><span class="bar"><i data-w="70"></i><i class="alt" data-w="30"></i></span><span class="pct">70<span style="font-size:.68rem;color:var(--muted-2)">/30</span></span></div>
         <div class="split-row"><span>후원</span><span class="bar"><i data-w="90"></i><i class="alt" data-w="10"></i></span><span class="pct">90<span style="font-size:.68rem;color:var(--muted-2)">/10</span></span></div>
-        <p class="note" style="margin-top:14px">정산은 월 1회, 최소 3만원, 원천징수 처리. 판매 전 심사·환불 정책·신고 3회 누적 시 비공개.</p>
+        <p class="note" style="margin-top:14px">정산은 월 1회, 최소 3만원, 원천징수 처리. 판매 전 심사·환불 정책·신고 3회 누적 시 비공개. 한 번의 결제가 여러 판매자에게 나뉘어도 명세는 한 화면에서 확인합니다.</p>
+      </div>
+    </div>
+
+    <div class="biz-grid">
+      <div class="xflow reveal">
+        <div class="xf-head"><b>Cross-selling — 한 번의 결제, 네 개의 매출</b><em>가정 예시 · 1인 2일</em></div>
+        <ol class="xsteps">
+          <li><span class="no">01</span><b>Every K-pop</b><p>콘서트 티켓 2매</p><span class="amt">24만원</span></li>
+          <li><span class="no">02</span><b>Every Stay</b><p>공연장 도보 8분 · 1박</p><span class="amt">18만원</span></li>
+          <li><span class="no">03</span><b>Every Travel</b><p>KTX · 시내 이동 · 맛집</p><span class="amt">6만원</span></li>
+          <li><span class="no">04</span><b>Every Pick</b><p>공식 굿즈 · 음원</p><span class="amt">4만원</span></li>
+        </ol>
+        <div class="xtotal">
+          <div><span>결제</span><b class="g">Every Pay 1회</b></div>
+          <div><span>합계</span><b>52만원</b></div>
+          <div><span>정산</span><b>4개 시리즈 자동 분배</b></div>
+        </div>
+        <p class="note" style="margin-top:14px">한 사람의 여정이 하나의 장바구니가 됩니다. 결제는 한 번, 정산은 시리즈별로 정확히 — 이 구조가 Every Culture의 매출 밀도를 만듭니다. 금액은 구조 설명을 위한 가정 예시입니다.</p>
+      </div>
+      <div class="why-card reveal d1">
+        <h4>왜 크로스셀인가</h4>
+        <p class="sm">객단가가 아니라, 끊기지 않는 여정이 남는 구조</p>
+        <ul>
+          <li><b>결제 1회로 전환 장벽 제거</b> — 카드 등록·통화·환불이 한 곳에서 끝납니다.</li>
+          <li><b>수수료가 한 번에</b> — 시리즈마다 따로 받던 결제 비용이 통합됩니다.</li>
+          <li><b>데이터가 다음 추천으로</b> — 무엇을 함께 샀는지가 다음 코스의 근거가 됩니다.</li>
+          <li><b>리워드가 재방문 이유로</b> — 공연 포인트가 숙소·굿즈·학습에서 쓰입니다.</li>
+          <li><b>반복 매출의 두 축</b> — Every Date(기념일)와 Every Study(매일 학습)가 재방문을 만듭니다.</li>
+        </ul>
       </div>
     </div>
 
@@ -1190,23 +1632,23 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <div class="nm">Free</div>
         <div class="pr">0원</div>
         <div class="for">유입 · 체험</div>
-        <ul><li>무드 매칭</li><li>기본 대화 하루 10회</li><li>코스 1개 저장</li></ul>
+        <ul><li>무드 매칭</li><li>기본 대화 하루 10회</li><li>코스 1개 저장</li><li>Every Pay 결제</li></ul>
       </div>
       <div class="plan feat reveal d1">
         <span class="ribbon">권장</span>
         <div class="nm">Plus</div>
         <div class="pr">4,900<small>원 / 월</small></div>
-        <div class="for">반복 문화 소비자</div>
-        <ul><li>무제한 대화</li><li>기억 50개</li><li>주말 브리핑</li><li>코스 20개</li><li>광고 없는 카드</li></ul>
+        <div class="for">반복되는 K-Culture 소비자</div>
+        <ul><li>무제한 대화</li><li>기억 50개</li><li>주말 브리핑</li><li>코스 20개</li><li>크로스 포인트 2배</li></ul>
       </div>
       <div class="plan reveal d2">
         <div class="nm">Pro</div>
         <div class="pr">12,900<small>원 / 월</small></div>
         <div class="for">크리에이터 · 파워 유저</div>
-        <ul><li>스튜디오 전체 템플릿</li><li>유료 발행·수익 정산</li><li>우선 알림</li><li>팀 공유 3명</li></ul>
+        <ul><li>스튜디오 전체 템플릿</li><li>유료 발행·수익 정산</li><li>우선 알림</li><li>팀 공유 3명</li><li>정산 대시보드</li></ul>
       </div>
     </div>
-    <p class="note reveal">가격 원칙 — 무료 티어만으로도 “쓸 만하다”는 경험을 보장하고, 유료는 <strong style="color:#DCE5F5;font-weight:500">빈도·창작·수익</strong>에서 차이를 만듭니다. 초기 3개월은 Plus 연간 프로모션으로 전환 데이터를 확보합니다.</p>
+    <p class="note reveal">가격 원칙 — 무료 티어만으로도 “쓸 만하다”는 경험을 보장하고, 유료는 <strong style="color:#DCE5F5;font-weight:500">빈도·창작·수익</strong>에서 차이를 만듭니다. Every Study는 보호자 리포트와 학습 콘텐츠를 포함한 가족 플랜을 Phase 2에 별도로 검토합니다.</p>
 
     <div class="unit reveal">
       <div class="hd"><h4>단위경제 시나리오</h4><span class="assume">가정 모델 · 검증 전</span></div>
@@ -1214,13 +1656,14 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
       <div class="unit-grid">
         <div><span>MAU (보수 / 기본 / 공격)</span><b>2만 / 5만 / 12만</b></div>
         <div><span>유료 전환율</span><b>1.0% / 2.0% / 3.0%</b></div>
-        <div><span>제휴 GMV / 월</span><b>1억 / 3억 / 8억</b></div>
-        <div><span>월 합계 (대략)</span><b class="g">490만 / 1,950만 / 6,700만원</b></div>
+        <div><span>통합 결제 GMV / 월</span><b>2억 / 6억 / 15억</b></div>
+        <div><span>결제 수수료 수익 (1.5% 가정)</span><b class="g">300만 / 900만 / 2,250만원</b></div>
       </div>
+      <p class="note" style="margin-top:14px">구독·제휴 커미션·크리에이터 수수료는 별도로 더해집니다. 결제 수수료만으로도 GMV에 비례해 커지는 구조라는 점을 보여 주는 계산입니다.</p>
     </div>
 
     <h3 class="reveal" style="font-family:var(--serif);font-size:1.35rem;margin:64px 0 6px">4대 신뢰·안전 거버넌스</h3>
-    <p class="reveal" style="font-size:.9rem;color:var(--muted);margin:0 0 8px">크리에이터 경제의 속도는 신뢰의 상한 안에서만 납니다. 가족도 광고주도 안심하는 플랫폼이 되기 위한 네 개의 축입니다.</p>
+    <p class="reveal" style="font-size:.9rem;color:var(--muted);margin:0 0 8px">생태계의 속도는 신뢰의 상한 안에서만 납니다. 가족도 광고주도 안심하는 플랫폼이 되기 위한 네 개의 축입니다.</p>
     <div class="gov">
       <article class="card reveal">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l7 4v5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V7l7-4z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1238,9 +1681,9 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
         <p>창작자에게 권리, 플랫폼은 연재·홍보 사용권만. 실존 인물 얼굴 합성·딥페이크는 발행 전 체크리스트에서 차단합니다.</p>
       </article>
       <article class="card reveal d3">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke-linecap="round"/></svg>
-        <h3>브랜드 세이프티</h3>
-        <p>전연령 콘텐츠 95% 이상 유지, 광고 제외 목록 운영. AI 생성물 투명성 고지와 연령·표시 의무를 점검합니다.</p>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h3" stroke-linecap="round"/></svg>
+        <h3>결제·정산 투명성</h3>
+        <p>결제 전 총액·수수료·환율 고지, 항목별 취소·환불, 판매자·크리에이터 정산 명세 공개. 분쟁은 24시간 내 접수합니다.</p>
       </article>
     </div>
   </div>
@@ -1252,55 +1695,58 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
     <div class="sec-head reveal">
       <span class="eyebrow"><span class="idx">05</span> · Roadmap</span>
       <h2>작게 배포하고,<br>크게 측정합니다</h2>
-      <p>한 번에 모든 시리즈를 열지 않습니다. 4주 단위로 실제 배포하며, 검증된 수익 축에 인력과 비용을 몰아넣고 다음 시리즈를 엽니다.</p>
+      <p>한 번에 아홉 시리즈를 열지 않습니다. 4주 단위로 실제 배포하며, 먼저 결제와 기억을 놓고, 검증된 수익 축에 인력과 비용을 몰아넣은 뒤 다음 시리즈를 엽니다.</p>
     </div>
 
     <div class="road">
       <div class="phase reveal">
         <span class="node" aria-hidden="true"></span>
         <span class="when">Phase 1 · 1~4주</span>
-        <h3>기억하는 라우터</h3>
-        <p class="goal">EVERY AI v2 — 익명 세션·동의·기억과 멀티서비스 실행</p>
+        <h3>결제와 기억을 먼저</h3>
+        <p class="goal">Every AI 기억·라우터 + Every Pay 묶음 결제 파일럿</p>
         <ul>
           <li>익명 세션·동의 UI, 기억 계층 저장소, 기억 편집 화면</li>
-          <li>도구 레지스트리 + 공연·행사·K-POP·공연장 도구 4종, 규칙 기반 라우터</li>
-          <li>숙소·교통·딜 도구 추가, 코스 카드와 공유 URL</li>
+          <li>시리즈 도구 레지스트리(공연·행사·숙소·딜·교통)와 규칙 기반 라우터</li>
+          <li>Every Pay 묶음 결제 파일럿 — 공연+숙소 한 번에, 항목별 취소</li>
+          <li>Every Study 학습 파일럿에 보호자 리포트·구독 결제 연결</li>
           <li>주말 브리핑 이메일 1종(opt-in), 계측 이벤트·대시보드</li>
         </ul>
       </div>
       <div class="phase reveal d1">
         <span class="node" aria-hidden="true"></span>
         <span class="when">Phase 2 · 5~8주</span>
-        <h3>K-Culture Studio 베타</h3>
-        <p class="goal">소비자를 창작자로 — 발행과 구독의 시작</p>
+        <h3>코스와 정산</h3>
+        <p class="goal">크로스셀 코스 카드 · 크리에이터 정산 · Every Date 베타</p>
         <ul>
-          <li>블록 기반 편집기, 모바일 미리보기, 코스북 30분 발행</li>
-          <li>템플릿 2종(코스북·큐레이션), 공개 URL·공유 카드·구조화 데이터 자동 생성</li>
-          <li>공개 발견 페이지와 작가 페이지, 저장·리믹스</li>
+          <li>Every Date 베타 — 기념일·데이트·가족 나들이 코스</li>
+          <li>크로스셀 코스 카드 + 포인트 크로스 사용</li>
+          <li>크리에이터 정산 파일럿(80/20), 세금·명세 화면</li>
           <li>Plus 구독 결제, 앱 알림·이메일 다이제스트 확장</li>
+          <li>공개 코스·작가 페이지·발견 페이지</li>
         </ul>
       </div>
       <div class="phase reveal d2">
         <span class="node" aria-hidden="true"></span>
         <span class="when">Phase 3 · 3~6개월</span>
-        <h3>K-Webtoon · Game · Stock</h3>
-        <p class="goal">창작 생태계와 크리에이터 정산 — 모더레이션 선행</p>
+        <h3>확장과 글로벌</h3>
+        <p class="goal">Webtoon · Music · K-pop + 다통화 인바운드</p>
         <ul>
-          <li>K-Webtoon: 콘티 에디터·연재·유료 회차 (라벨·전연령 정책·모더레이션 선행)</li>
-          <li>Game: 퀴즈·매칭 템플릿, 점수판·랭킹</li>
-          <li>Stock: 공개 지표 기반 브리핑(정보 제공), 모의투자 모드</li>
-          <li>크리에이터 정산·세금 처리, B2B 팝업 캠페인 패키지</li>
+          <li>Every Webtoon: 콘티 에디터·연재·유료 회차 (라벨·전연령 정책·모더레이션 선행)</li>
+          <li>Every Music: 셋리스트 아카이브·음원 번들·AI 창작 보조</li>
+          <li>Every K-pop: 글로벌 팬덤 투어·팝업·공식 굿즈</li>
+          <li>다통화·해외 카드 인바운드 결제, 영문·일문·중문 코스</li>
+          <li>Every Study 커리큘럼·학원·교재 제휴, B2B 팝업 캠페인</li>
         </ul>
       </div>
     </div>
 
     <div class="principle reveal">
-      <p><b>확장 원칙</b> — Phase 1~2에서 <b>① 코스·제휴 전환</b>과 <b>② 구독·유료 발행</b> 중 1~2개 수익 축을 먼저 검증합니다. 검증된 축에 자원을 집중하고, 웹툰·게임은 <b>모더레이션 파이프라인과 신고 처리 인력이 준비된 뒤</b>에 엽니다.</p>
+      <p><b>확장 원칙</b> — Phase 1~2에서 <b>① 코스·제휴 전환</b>, <b>② 구독·유료 발행</b>, <b>③ 크로스셀 객단가</b> 중 1~2개 수익 축을 먼저 검증합니다. 검증된 축에 자원을 집중하고, 웹툰·K-pop은 <b>모더레이션 파이프라인과 글로벌 결제가 준비된 뒤</b>에 엽니다.</p>
     </div>
 
     <div class="kpi">
       <div class="reveal"><span>Phase 1 게이트</span><b>35%</b><small>AI 세션 중 2턴 이상 비율</small></div>
-      <div class="reveal d1"><span>Phase 1 게이트</span><b>15%</b><small>코스 카드 생성 → 공유 전환</small></div>
+      <div class="reveal d1"><span>Phase 2 게이트</span><b>1.6x</b><small>크로스셀 코스의 객단가 배수</small></div>
       <div class="reveal d2"><span>Phase 2 게이트</span><b>300명</b><small>스튜디오 발행 사용자</small></div>
       <div class="reveal d3"><span>웹툰 공개 전</span><b>24h</b><small>신고 첫 응답 · 오탐 5% 이하</small></div>
     </div>
@@ -1309,8 +1755,8 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
     <div class="risk">
       <div class="reveal"><b>LLM 비용·지연</b>규칙 기반 1차 랭킹, LLM은 요약·추론에 한정, 캐시와 토큰 상한.</div>
       <div class="reveal d1"><b>잘못된 가격·일정</b>공식 출처만 숫자 표기, 기준일 노출, “확인 필요” 상태 유지.</div>
-      <div class="reveal d2"><b>개인정보·동의</b>최소 수집, 익명 시작, 삭제·내보내기, 로그 마스킹.</div>
-      <div class="reveal d3"><b>저작권·초상권</b>AI·팬 창작 라벨, 권리 귀속 약관, 금지 소재 체크리스트, 신고·비공개.</div>
+      <div class="reveal d2"><b>개인정보·미성년자</b>최소 수집, 익명 시작, 학습 데이터는 보호자 동의와 분리 보관, 삭제·내보내기.</div>
+      <div class="reveal d3"><b>결제·정산 분쟁</b>항목별 취소·환불 명세, 정산 지연 알림, 판매자·크리에이터 이의 접수 창구.</div>
     </div>
   </div>
 </section>
@@ -1320,18 +1766,20 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">Decision points</span>
-      <h2>지금 정해야 할 여덟 가지</h2>
+      <h2>지금 정해야 할 열 가지</h2>
       <p>권장안을 함께 두었습니다. 결정이 늦어질수록 Phase 1의 범위가 흔들리므로, 개발 착수 전에 확정하는 것을 권합니다.</p>
     </div>
     <div class="dec">
-      <div class="dec-row reveal"><span class="q">로그인 도입</span><span class="a">익명 + 이메일 매직링크</span></div>
-      <div class="dec-row reveal"><span class="q">첫 알림 채널</span><span class="a">이메일 (기존 인프라 재사용)</span></div>
-      <div class="dec-row reveal"><span class="q">구독 가격</span><span class="a">Plus 4,900원</span></div>
-      <div class="dec-row reveal"><span class="q">크리에이터 수수료</span><span class="a">20%</span></div>
-      <div class="dec-row reveal"><span class="q">웹툰 소재 정책</span><span class="a">가상 캐릭터·팬 창작만</span></div>
-      <div class="dec-row reveal"><span class="q">AI 창작 인정 범위</span><span class="a">AI 생성까지 + 3단계 라벨</span></div>
-      <div class="dec-row reveal"><span class="q">성인물 정책</span><span class="a">전연령만 · 자동 필터</span></div>
-      <div class="dec-row reveal"><span class="q">웹툰 오픈 시점</span><span class="a">Phase 3 · 수익 축 검증 후</span></div>
+      <div class="dec-row reveal"><span class="q">상위 브랜드 표기</span><span class="a">Every Culture</span></div>
+      <div class="dec-row reveal"><span class="q">중심 허브 범위</span><span class="a">Everyfesta (공연·축제·전시)</span></div>
+      <div class="dec-row reveal"><span class="q">첫 통합 결제 축</span><span class="a">공연 티켓 + 숙소</span></div>
+      <div class="dec-row reveal"><span class="q">Every Pay 수수료</span><span class="a">결제액 1.5~2.5% (가정)</span></div>
+      <div class="dec-row reveal"><span class="q">크리에이터 정산</span><span class="a">80/20 · 월 1회</span></div>
+      <div class="dec-row reveal"><span class="q">글로벌 결제</span><span class="a">다통화 · Phase 3</span></div>
+      <div class="dec-row reveal"><span class="q">웹툰 소재 정책</span><span class="a">AI 창작 인정 + 전연령</span></div>
+      <div class="dec-row reveal"><span class="q">Every Date 오픈</span><span class="a">Phase 2 베타</span></div>
+      <div class="dec-row reveal"><span class="q">Every Study 수익 모델</span><span class="a">구독 + 보상 티켓</span></div>
+      <div class="dec-row reveal"><span class="q">Music · K-pop 오픈</span><span class="a">Phase 3 · 검증 후</span></div>
     </div>
   </div>
 </section>
@@ -1339,8 +1787,8 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 <!-- ================= CLOSING ================= -->
 <section class="closing">
   <div class="wrap">
-    <p class="eyebrow" style="justify-content:center">Every AI</p>
-    <p class="quote reveal" style="margin-top:22px">EVERY AI는 ‘공연을 찾아 주는 AI’가 아니라,<br>한국 문화를 사랑하는 사람의 <em>취향을 기억</em>하고,<br><em>하루를 설계</em>하고, 그 하루를 <em>콘텐츠로</em> 만들어<br>세상에 보여 주게 하는 플랫폼이 되어야 합니다.</p>
+    <p class="eyebrow" style="justify-content:center">Every Culture</p>
+    <p class="quote reveal" style="margin-top:22px">Every Culture는 아홉 개의 서비스를 늘어놓는 것이 아니라,<br>한 사람의 K-Culture 하루를 처음부터 끝까지 —<br><em>발견하고, 머물고, 즐기고, 결제하고, 배우고,</em><br><em>다시 이야기로 남기는</em> — 하나의 경험으로 잇는 생태계입니다.</p>
     <div class="cta reveal">
       <a class="btn btn-primary" href="https://everyfesta.com" target="_blank" rel="noopener">everyfesta.com 방문
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H9m8 0v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1354,7 +1802,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 <footer>
   <div class="wrap">
     <div class="foot-inner">
-      <div class="l">EVERY AI · Everyfesta 생태계 비전 제안서 2026 · <a href="https://everyfesta.com" target="_blank" rel="noopener">everyfesta.com</a> · <a href="mailto:contact@everyfesta.com">contact@everyfesta.com</a></div>
+      <div class="l">Every Culture · Everyfesta 생태계 통합 포트폴리오 2026 · <a href="https://everyfesta.com" target="_blank" rel="noopener">everyfesta.com</a> · <a href="mailto:contact@everyfesta.com">contact@everyfesta.com</a></div>
       <div>© 2026 Everyfesta. All rights reserved.</div>
     </div>
     <p class="foot-note">이 페이지의 수치·일정·가격은 모두 가정이며, 실제 계약·트래픽·개발 속도에 따라 갱신됩니다. 가격·할인율은 공식 출처와 기준일이 확인된 경우에만 숫자로 표시하며, 투자·의료·법률 관련 내용은 정보 제공에 한정합니다.</p>
@@ -1489,6 +1937,93 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
       if(n){ e.preventDefault(); selectTab(n, true); }
     });
   });
+
+  /* ecosystem hub */
+  var HUB = {
+    festa: {status:'중심 허브 · 운영 중', name:'Everyfesta',
+      role:'KOPIS 공연·전국 축제·전시를 모아 시즌 모먼트를 만드는 중심 허브. 모든 시리즈가 이 무대에서 만난 공연 하나에서 출발합니다.',
+      ai:'지난해 좋아한 톤으로 후보를 압축하고, 예매 오픈·가격 변동을 미리 알리며, 공연 전후 코스를 설계합니다.',
+      pay:'티켓·굿즈·공연장 식음을 한 번에 결제하고, 예매처·기획사·판매자에게 자동으로 정산합니다.',
+      tab:'tab-1'},
+    webtoon: {status:'버티컬 · 계획', name:'Every Webtoon',
+      role:'AI 창작을 공식 인정하는 전연령 K-웹툰 플랫폼. 그림보다 이야기로 승부하는 작가가 데뷔합니다.',
+      ai:'대본을 4~8컷 콘티로 바꾸고, 캐릭터의 말투·의상·세계관을 끝까지 일관되게 유지합니다.',
+      pay:'회차 유료 열람·후원 결제와 작가 정산 80/20, 팬툰 IP 굿즈 판매와 정산을 한 곳에서 처리합니다.',
+      tab:'tab-2'},
+    pick: {status:'버티컬 · 운영 중', name:'Every Pick',
+      role:'취향 기반 티켓·경험·굿즈·로컬 스팟 큐레이션. 완성된 코스의 빈칸을 채우는 딜 레이어입니다.',
+      ai:'예산과 일정에 맞춰 딜을 조합하고, 마감 임박과 가격 하락을 먼저 알립니다.',
+      pay:'딜·굿즈를 원클릭으로 결제하고, 결제액만큼 포인트를 적립해 다른 시리즈에서 쓰게 합니다. 판매자별 정산은 자동입니다.',
+      tab:'tab-3'},
+    stay: {status:'버티컬 · 운영 중', name:'Every Stay',
+      role:'공연·페스티벌·여행에 붙는 숙소 큐레이션과 레이트 체크아웃. 공연이 끝난 뒤의 하루를 책임집니다.',
+      ai:'공연 종료 시각에서 숙소 필요를 판단하고, 가격·위치·조건 세 축으로 비교합니다.',
+      pay:'티켓과 객실을 묶어 한 번에 결제하고, 숙소만 항목별로 취소할 수 있습니다. 예약금·잔금 분할도 지원합니다.',
+      tab:'tab-4'},
+    travel: {status:'버티컬 · 운영 중', name:'Every Travel',
+      role:'로컬 미식·교통·인바운드 K-Culture 투어 코스. 움직임까지 설계하는 여행 레이어입니다.',
+      ai:'공연 시각에서 출발 시간을 역산하고, 환승·막차·비 대안까지 동선으로 정리합니다.',
+      pay:'교통·투어를 원클릭으로 결제하고, 해외 팬은 다통화·해외 카드로 결제합니다. 지역 관광 상품 정산도 함께 처리합니다.',
+      tab:'tab-5'},
+    music: {status:'버티컬 · 확장', name:'Every Music',
+      role:'아티스트·인디·OST 음원 발견과 공연 셋리스트·감상 아카이브, AI 음악 창작·큐레이션.',
+      ai:'공연 셋리스트로 플레이리스트를 만들고, 감상 기록으로 다음 공연과 음원을 추천합니다.',
+      pay:'음원·디지털 앨범·굿즈를 결제하고, 아티스트와 크리에이터에게 정산합니다. 티켓+음원 번들도 가능합니다.',
+      tab:'tab-6'},
+    kpop: {status:'버티컬 · 확장', name:'Every K-pop',
+      role:'글로벌 K-POP 콘서트·팬미팅·팝업·공식 굿즈·팬덤 투어를 한 줄로 잇는 글로벌 레이어.',
+      ai:'언어·통화·시차에 맞춘 코스를 제안하고, 팬미팅 응모와 굿즈 재입고, 팬 이벤트를 알립니다.',
+      pay:'글로벌 인바운드 결제와 팝업 현장 픽업 결제, 팬덤 멤버십·크로스 리워드를 처리합니다.',
+      tab:'tab-7'},
+    date: {status:'버티컬 · 계획', name:'Every Date',
+      role:'커플·기념일·주말 데이트와 가족 나들이 코스를 자동으로 큐레이션하는 데이트 플래너.',
+      ai:'관계·기념일·예산·이동 시간을 기억하고, 두 사람 취향의 교집합과 아이·어르신 조건으로 하루를 짭니다.',
+      pay:'공연+식사+숙소+선물을 묶어 결제하고, 기념일과 예약을 알립니다. 한 명이 결제하고 나눠 정산하는 공동 결제도 지원합니다.',
+      tab:'tab-8'},
+    study: {status:'버티컬 · 파일럿 운영 중', name:'Every Study',
+      role:'AI 맞춤 선행 학습·진도 체크·보상 게이미피케이션·보호자 리포트를 잇는 학습 플랫폼. 학습 파일럿 사이트가 이미 운영 중입니다.',
+      ai:'진단으로 커리큘럼을 짜고 하루 학습량을 조절하며, 오답 원인을 분석해 보호자 주간 리포트를 보냅니다.',
+      pay:'학습 콘텐츠·문제집·구독을 결제하고, 학습 티켓을 공연·전시·체험으로 교환합니다. 학원·교재 제휴 정산도 함께 처리합니다.',
+      tab:'tab-9'}
+  };
+  var hubBtns = Array.prototype.slice.call(document.querySelectorAll('[data-key]'));
+  var hdStatus = document.getElementById('hdStatus');
+  var hdName = document.getElementById('hdName');
+  var hdRole = document.getElementById('hdRole');
+  var hdAi = document.getElementById('hdAi');
+  var hdPay = document.getElementById('hdPay');
+  var hdLink = document.getElementById('hdLink');
+  var currentHub = 'festa';
+
+  function showHub(key){
+    var d = HUB[key];
+    if(!d) return;
+    currentHub = key;
+    hubBtns.forEach(function(b){
+      var on = b.getAttribute('data-key') === key;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if(hdStatus) hdStatus.textContent = d.status;
+    if(hdName) hdName.textContent = d.name;
+    if(hdRole) hdRole.textContent = d.role;
+    if(hdAi) hdAi.textContent = d.ai;
+    if(hdPay) hdPay.textContent = d.pay;
+  }
+  hubBtns.forEach(function(b){
+    b.addEventListener('click', function(){ showHub(b.getAttribute('data-key')); });
+  });
+  if(hdLink){
+    hdLink.addEventListener('click', function(e){
+      var d = HUB[currentHub];
+      if(!d) return;
+      e.preventDefault();
+      var t = document.getElementById(d.tab);
+      if(t) selectTab(t, false);
+      var s = document.getElementById('series');
+      if(s) s.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+    });
+  }
 
   /* 첫 화면 즉시 처리 + 백그라운드 로드 후 재확인 */
   onScroll();
