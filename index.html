@@ -1401,8 +1401,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
     navA.forEach(function(a,i){ a.classList.toggle('is-active', i === idx); });
   }
 
-  /* enter-view: reveal · count-up · bars (scroll driven, no observer dependency) */
-  var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  /* enter-view: reveal · count-up · bars (stateless, scroll driven) */
   var statsRow = document.querySelector('.hero-stats');
   var splitBlock = document.querySelector('.split');
   var statsDone = false, barsDone = false;
@@ -1424,12 +1423,9 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 
   function check(){
     var vh = window.innerHeight || document.documentElement.clientHeight || 800;
-    for(var i = revealItems.length - 1; i >= 0; i--){
-      var el = revealItems[i];
-      if(el.getBoundingClientRect().top < vh * 0.92){
-        el.classList.add('in');
-        revealItems.splice(i, 1);
-      }
+    var pending = document.querySelectorAll('.reveal:not(.in)');
+    for(var i = pending.length - 1; i >= 0; i--){
+      if(pending[i].getBoundingClientRect().top < vh * 0.92) pending[i].classList.add('in');
     }
     if(!statsDone && statsRow && statsRow.getBoundingClientRect().top < vh * 0.92){
       statsDone = true;
