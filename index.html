@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EVERY AI — 모두가 쉽게 AI를, 재능은 K-Culture로 | Everyfesta</title>
 <meta name="description" content="질문 한 번에 공연을 추천하던 EVERY AI가, 취향을 기억하고 7개 시리즈를 묶어 일정·예약·창작까지 실행하는 개인 문화 비서로 이동합니다. EVERY AI 플랫폼 비전 제안서 2026.">
@@ -436,9 +437,9 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 .foot-note{font-size:.7rem;color:var(--muted-2);margin-top:14px;line-height:1.7;max-width:70ch}
 
 /* reveal */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.reveal.in{opacity:1;transform:none}
-.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .reveal.in{opacity:1;transform:none}
+.js .reveal.d1{transition-delay:.08s}.js .reveal.d2{transition-delay:.16s}.js .reveal.d3{transition-delay:.24s}.js .reveal.d4{transition-delay:.32s}
 
 /* ============ responsive ============ */
 @media (max-width:1080px){
@@ -507,7 +508,7 @@ footer{border-top:1px solid var(--line-soft);padding:34px 0 44px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
-  .reveal{opacity:1;transform:none}
+  .js .reveal{opacity:1;transform:none}
 }
 @media print{
   body{background:#fff;color:#111}
