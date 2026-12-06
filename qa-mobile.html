@@ -9,12 +9,14 @@
 <script>
   var f = document.getElementById('f');
   var target = 'https://raw.githubusercontent.com/Mickey0183/every-ai-vision/8be48a6/index.html';
-  f.addEventListener('load', function(){
+  function jump(){
     var sec = (location.hash ? location.hash.slice(1) : '') || new URLSearchParams(location.search).get('to');
     if(!sec || !f.contentDocument) return;
     var el = f.contentDocument.getElementById(sec);
-    if(el) el.scrollIntoView();
-  });
+    if(el) el.scrollIntoView({behavior:'auto', block:'start'});
+  }
+  f.addEventListener('load', jump);
+  window.addEventListener('hashchange', jump);
   fetch(target).then(function(r){ return r.text(); }).then(function(t){
     f.srcdoc = t;
   });
