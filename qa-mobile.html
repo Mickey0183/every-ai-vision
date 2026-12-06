@@ -10,7 +10,7 @@
   var f = document.getElementById('f');
   var target = 'https://raw.githubusercontent.com/Mickey0183/every-ai-vision/8be48a6/index.html';
   f.addEventListener('load', function(){
-    var sec = new URLSearchParams(location.search).get('to');
+    var sec = (location.hash ? location.hash.slice(1) : '') || new URLSearchParams(location.search).get('to');
     if(!sec || !f.contentDocument) return;
     var el = f.contentDocument.getElementById(sec);
     if(el) el.scrollIntoView();
