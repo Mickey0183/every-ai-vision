@@ -1,0 +1,111 @@
+{
+  "updatedAt": "2026-12-30T06:55:00+09:00",
+  "headline": "AI 오피스 v2 업그레이드 진행 중 · 게시 대기 콘텐츠 7건",
+  "active": [
+    {
+      "id": "ai-office-v2-pr2",
+      "team": "soya",
+      "title": "AI 오피스 v2(마케팅·영상실 + 작업 현황판) PR #2 준비 중",
+      "status": "running",
+      "progress": 75,
+      "note": "작업 현황판 연동·검증·스크린샷 확인 단계",
+      "updatedAt": "2026-12-30T06:55:00+09:00"
+    },
+    {
+      "id": "marketing-reels-carousel",
+      "team": "marketing",
+      "title": "마케팅 릴스·캐러셀 4건 게시 대기",
+      "status": "queued",
+      "progress": 0,
+      "note": "편집 완료, 게시 승인 대기",
+      "updatedAt": "2026-12-30T06:55:00+09:00"
+    },
+    {
+      "id": "blog-drafts-3",
+      "team": "marketing",
+      "title": "블로그 원고 3편 발행 대기",
+      "status": "queued",
+      "progress": 0,
+      "note": "임시저장 완료, 최종 발행 확인 대기",
+      "updatedAt": "2026-12-30T06:55:00+09:00"
+    }
+  ],
+  "completed": [
+    {
+      "id": "ai-office-v1",
+      "team": "office",
+      "title": "AI 오피스 3D 웹 공개 배포 (PR #1 · ffcf9ea7)",
+      "finishedAt": "2026-12-29T15:01:00+09:00",
+      "link": "https://mickey0183.github.io/every-ai-vision/office/"
+    },
+    {
+      "id": "studytime-vocab-pr39",
+      "team": "study",
+      "title": "스파르타 영단어 시험 우선 개편 (PR #39)",
+      "finishedAt": "2026-12-28T22:59:00+09:00"
+    },
+    {
+      "id": "travel-newyear-clarity",
+      "team": "travel",
+      "title": "mickeytravelnote.kr 새해 매거진·Clarity 배포",
+      "finishedAt": "2026-12-27T20:17:00+09:00",
+      "link": "https://mickeytravelnote.kr/"
+    }
+  ],
+  "backlog": [
+    {
+      "id": "approval-content-publish",
+      "team": "marketing",
+      "title": "콘텐츠 게시 승인 대기",
+      "count": 7
+    },
+    {
+      "id": "approval-pr2-merge",
+      "team": "soya",
+      "title": "PR #2 머지·배포 승인 대기",
+      "status": "review"
+    }
+  ],
+  "teams": {
+    "office": {
+      "badge": "v2 준비 중",
+      "bubble": "AI 오피스 v2 업그레이드 중",
+      "activeCount": 1
+    },
+    "ceo": {
+      "badge": "승인 대기",
+      "bubble": "PR #2 머지·배포 승인 대기",
+      "activeCount": 0
+    },
+    "soya": {
+      "badge": "작업 진행 중",
+      "bubble": "AI 오피스 v2 PR #2 준비 중",
+      "activeCount": 1
+    },
+    "everyfesta": {
+      "badge": "상시 운영",
+      "bubble": "특가 큐레이션 중",
+      "activeCount": 0
+    },
+    "travel": {
+      "badge": "최근 배포 완료",
+      "bubble": "새해 매거진 배포 완료",
+      "activeCount": 0
+    },
+    "studytime": {
+      "badge": "개편 완료",
+      "bubble": "영단어 시험 우선 개편 완료",
+      "activeCount": 0
+    },
+    "marketing": {
+      "badge": "게시 대기 2건",
+      "bubble": "릴스·캐러셀 게시 대기 중",
+      "activeCount": 2
+    },
+    "studio": {
+      "badge": "게시 대기 2건",
+      "bubble": "릴스·캐러셀 게시 대기 중",
+      "activeCount": 2
+    }
+  }
+}

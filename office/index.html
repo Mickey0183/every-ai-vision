@@ -78,7 +78,7 @@ body{
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
-.app{max-width:1260px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom));}
+.app{max-width:1260px;margin:0 auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
 
 /* ---------- Top HUD ---------- */
 .hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 13px;box-shadow:var(--shadow);margin-bottom:9px;}
@@ -95,6 +95,81 @@ body{
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#24b47e;box-shadow:0 0 0 3px rgba(36,180,126,.22);animation:pulseDot 1.8s ease-in-out infinite;flex:0 0 auto;}
 @keyframes pulseDot{0%,100%{transform:scale(1);}50%{transform:scale(1.28);opacity:.7;}}
 
+/* ---------- Live status bar ---------- */
+.status-bar{display:flex;align-items:center;gap:7px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:5px 7px 5px 6px;box-shadow:var(--shadow);margin-bottom:9px;flex:0 0 auto;}
+.status-open{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:5px 10px;min-height:36px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left;}
+.status-open:active{transform:scale(.995);}
+.st-live{font-family:ui-monospace,"Galmuri11",monospace;font-size:10px;font-weight:800;letter-spacing:.6px;color:#fff;background:#e04f3f;border-radius:6px;padding:3px 6px;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;}
+.st-live i{width:5px;height:5px;border-radius:50%;background:#fff;animation:recBlink 1.1s steps(2) infinite;}
+.status-headline{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.status-meta{flex:0 0 auto;font-family:ui-monospace,"Galmuri11",monospace;font-size:10.5px;color:var(--ink2);white-space:nowrap;}
+.status-counts{flex:0 0 auto;font-size:11px;font-family:ui-monospace,"Galmuri11",monospace;color:var(--ink2);white-space:nowrap;}
+.status-counts b{color:var(--accent2);}
+.status-src{flex:0 0 auto;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;background:color-mix(in srgb, var(--accent2) 16%, transparent);color:var(--accent2);border:1px solid color-mix(in srgb, var(--accent2) 40%, transparent);white-space:nowrap;}
+.status-src.fallback{background:color-mix(in srgb, #e0a020 18%, transparent);color:#a56f10;border-color:#e0a020;}
+body.night .status-src.fallback{color:#ffd877;}
+.status-refresh{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.status-refresh:active{transform:scale(.94);}
+.status-refresh.spin,.sb-btn.spin{animation:spinOnce .7s linear;}
+@keyframes spinOnce{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+
+/* ---------- Live status board ---------- */
+.status-backdrop{position:absolute;inset:0;z-index:8;background:rgba(10,12,22,.42);opacity:0;pointer-events:none;transition:opacity .25s ease;}
+.status-backdrop.show{opacity:1;pointer-events:auto;}
+.status-board{position:absolute;z-index:9;top:0;right:0;bottom:0;width:min(430px,94%);background:var(--panel);color:var(--ink);display:flex;flex-direction:column;border-left:2px solid var(--line);box-shadow:-12px 0 34px rgba(0,0,0,.24);transform:translateX(104%);transition:transform .34s cubic-bezier(.22,.82,.26,1);will-change:transform;}
+.status-board.open{transform:translateX(0);}
+.status-board:not(.open){pointer-events:none;}
+.sb-handle{display:none;}
+.sb-head{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 8px;flex:0 0 auto;}
+.sb-titles{flex:1;min-width:0;}
+.sb-titles h2{margin:0;font-size:16.5px;display:flex;align-items:center;gap:7px;letter-spacing:-.2px;}
+.sb-titles h2 .st-live{font-size:9px;padding:2px 5px;}
+.sb-headline{margin:5px 0 0;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--ink);}
+.sb-sub{margin:4px 0 0;font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.sb-close{flex:0 0 auto;width:36px;height:36px;border-radius:11px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;}
+.sb-close:active{transform:scale(.94);}
+.sb-tools{display:flex;align-items:center;gap:6px;padding:0 14px 9px;flex-wrap:wrap;flex:0 0 auto;}
+.sb-btn{font-family:inherit;font-size:11.5px;font-weight:700;padding:7px 10px;min-height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;white-space:nowrap;}
+.sb-btn:active{transform:scale(.96);}
+.sb-btn[aria-pressed="true"]{background:color-mix(in srgb, var(--accent2) 18%, var(--panel2));border-color:var(--accent2);color:var(--accent2);}
+.sb-updated{font-family:ui-monospace,"Galmuri11",monospace;font-size:10.5px;color:var(--ink2);margin-right:auto;}
+.sb-tabs{display:flex;gap:5px;padding:0 14px 9px;flex:0 0 auto;}
+.sb-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-family:inherit;font-size:12px;font-weight:700;padding:9px 4px;min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink2);cursor:pointer;white-space:nowrap;}
+.sb-tab b{font-family:ui-monospace,monospace;font-size:11px;background:color-mix(in srgb, var(--ink) 10%, transparent);border-radius:99px;padding:1px 6px;}
+.sb-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.sb-tab.active b{background:rgba(255,255,255,.24);color:#fff;}
+.sb-body{flex:1 1 auto;overflow-y:auto;padding:2px 14px 18px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;}
+.sb-card{border:1.5px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;}
+.sb-card.running{border-color:color-mix(in srgb, #24b47e 55%, var(--line));}
+.sb-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.sb-team{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;color:#fff;background:var(--tcol,#6b7a90);white-space:nowrap;}
+.sb-state{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;border:1px solid transparent;}
+.sb-state.running{background:rgba(36,180,126,.16);color:#18855c;border-color:rgba(36,180,126,.45);}
+.sb-state.running::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#24b47e;margin-right:4px;animation:pulseDot 1.4s ease-in-out infinite;}
+.sb-state.review{background:rgba(224,160,32,.18);color:#9a6a08;border-color:rgba(224,160,32,.5);}
+.sb-state.queued{background:rgba(92,124,250,.14);color:#4157b8;border-color:rgba(92,124,250,.4);}
+.sb-state.done{background:rgba(36,180,126,.14);color:#18855c;border-color:rgba(36,180,126,.4);}
+body.night .sb-state.running,body.night .sb-state.done{color:#6ee7b7;}
+body.night .sb-state.review{color:#ffd877;}
+body.night .sb-state.queued{color:#9ec5ff;}
+.sb-when{margin-left:auto;font-family:ui-monospace,"Galmuri11",monospace;font-size:10px;color:var(--ink2);white-space:nowrap;}
+.sb-title{margin:0;font-size:13px;font-weight:700;line-height:1.4;color:var(--ink);}
+.sb-note{margin:0;font-size:11.5px;line-height:1.45;color:var(--ink2);}
+.sb-prog{height:7px;border-radius:99px;background:color-mix(in srgb, var(--ink) 12%, transparent);overflow:hidden;}
+.sb-prog b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),#4bd1bd);transition:width .5s ease;}
+.sb-prog-row{display:flex;align-items:center;gap:7px;font-family:ui-monospace,monospace;font-size:10.5px;color:var(--ink2);}
+.sb-prog-row .sb-prog{flex:1;}
+.sb-link{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--accent2);text-decoration:none;border:1.5px solid color-mix(in srgb, var(--accent2) 45%, transparent);border-radius:8px;padding:5px 9px;min-height:30px;display:inline-flex;align-items:center;gap:4px;}
+.sb-empty{font-size:12px;color:var(--ink2);text-align:center;padding:26px 8px;border:1.5px dashed var(--line);border-radius:12px;}
+.sb-count-pill{font-family:ui-monospace,monospace;font-size:11px;font-weight:800;background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);border-radius:99px;padding:2px 8px;white-space:nowrap;}
+.sb-done::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--accent2);color:#fff;font-size:10px;font-weight:800;margin-right:5px;vertical-align:-2px;}
+@media (max-width:779px){
+  .status-board{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:86dvh;border-left:0;border-top:2px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(106%);box-shadow:0 -12px 30px rgba(0,0,0,.26);}
+  .status-board.open{transform:translateY(0);}
+  .status-backdrop{position:fixed;}
+  .sb-handle{display:block;width:44px;height:5px;border-radius:99px;background:var(--line);margin:9px auto 0;flex:0 0 auto;}
+}
+
 /* ---------- Stage shell ---------- */
 .stage-shell{background:var(--panel);border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);}
 .stage-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border-bottom:1.5px solid var(--line);background:var(--panel2);}
@@ -106,7 +181,7 @@ body{
 
 /* ---------- 3D viewport ---------- */
 .viewport{
-  position:relative;width:100%;height:clamp(300px,calc(100vh - 250px),760px);overflow:hidden;
+  position:relative;width:100%;height:clamp(300px,calc(100vh - 286px),760px);overflow:hidden;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   cursor:grab;overscroll-behavior:contain;
   background:radial-gradient(ellipse at 50% 42%, var(--stage-glow) 0%, transparent 68%);
@@ -189,6 +264,17 @@ body.night .spark{text-shadow:0 0 10px currentColor;}
 .dr-link:active{transform:scale(.985);}
 .dr-arrow{font-size:15px;}
 .dr-note{margin:2px 0 0;font-size:11px;color:var(--ink2);text-align:center;}
+.dr-live{border:1.5px solid color-mix(in srgb, var(--tc, #4bd1bd) 45%, var(--line));border-radius:12px;background:color-mix(in srgb, var(--tc, #4bd1bd) 8%, var(--panel2));padding:9px 10px;display:flex;flex-direction:column;gap:7px;}
+.dr-live-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:var(--ink2);font-family:ui-monospace,"Galmuri11",monospace;}
+.dr-badge{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--accent2);color:#fff;white-space:nowrap;}
+body.night .dr-badge{color:#0d1220;}
+.dr-task{display:flex;flex-direction:column;gap:4px;font-size:12px;}
+.dr-task-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.dr-task-top .sb-state{font-size:9.5px;padding:1px 6px;}
+.dr-task-title{font-weight:700;line-height:1.4;}
+.dr-task-note{font-size:11px;color:var(--ink2);line-height:1.4;}
+.dr-board-btn{margin-top:2px;min-height:40px;border-radius:11px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}
+.dr-board-btn:active{transform:scale(.98);}
 
 /* ---------- Department strip ---------- */
 .dept-strip{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;border-top:1.5px solid var(--line);background:var(--panel2);scrollbar-width:none;}
@@ -196,6 +282,10 @@ body.night .spark{text-shadow:0 0 10px currentColor;}
 .dept-chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;min-height:36px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap;}
 .dept-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
 .chip-dot{width:8px;height:8px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1.5px rgba(255,255,255,.65);}
+.dept-chip.has-live .chip-dot{animation:pulseDot 1.5s ease-in-out infinite;}
+.chip-count{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:99px;font-family:ui-monospace,"Galmuri11",monospace;font-size:9.5px;font-weight:800;background:var(--accent);color:#fff;}
+.chip-count[hidden]{display:none;}
+.dept-chip.active .chip-count{background:#fff;color:var(--accent);}
 
 .foot-note{margin-top:8px;font-size:11px;color:var(--ink2);text-align:center;}
 
@@ -381,6 +471,16 @@ body.night .rack-glow{opacity:1;}
 .bub.tag-bub{background:#3d2a1d;color:#ffe7b8;border-color:#3d2a1d;font-family:ui-monospace,"Galmuri11",monospace;letter-spacing:.4px;}
 .bub.tag-bub::after{background:#3d2a1d;border-color:#3d2a1d;}
 .bub.walker-bub{background:var(--panel);color:var(--ink);font-size:9px;padding:3px 8px;}
+.bub-dot{display:none;width:6px;height:6px;border-radius:50%;background:#24b47e;box-shadow:0 0 0 2px rgba(36,180,126,.25);margin-right:5px;flex:0 0 auto;}
+.bub.has-status{display:inline-flex;align-items:center;}
+.bub.has-status .bub-dot{display:inline-block;}
+.bub.has-status[data-state="idle"] .bub-dot{background:#98a2b3;box-shadow:none;}
+.bub.has-status[data-state="review"] .bub-dot{background:#e0a020;box-shadow:0 0 0 2px rgba(224,160,32,.25);}
+.bub.has-status[data-state="queued"] .bub-dot{background:#5c7cfa;box-shadow:0 0 0 2px rgba(92,124,250,.25);}
+.bub-dot.pulse{animation:pulseDot 1.5s ease-in-out infinite;}
+.bub.clickable{pointer-events:auto;cursor:pointer;border-color:var(--accent);}
+.bub.clickable:active{transform:scale(.96);}
+.bub.soya-badge{padding:4px 10px 4px 8px;border-width:2px;}
 .walker .bb[data-bub]{opacity:0;transition:opacity .3s ease;}
 .walker.waiting .bb[data-bub]{opacity:1;}
 
@@ -436,6 +536,33 @@ body.night .desk-tag{color:#0d1220;}
 .scr-reel .rl i{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--tc),transparent);animation:reelSlide 1.5s linear infinite alternate;}
 .scr-reel .rl i+i{width:65%;background:linear-gradient(90deg,#ffd877,transparent);}
 @keyframes reelSlide{from{transform:scaleX(.55);}to{transform:scaleX(1);}}
+.scr-timeline{position:relative;display:flex;flex-direction:column;gap:3px;padding:4px 4px;height:100%;overflow:hidden;}
+.scr-timeline .tr{display:flex;gap:2px;height:5px;}
+.scr-timeline .tr i{height:100%;border-radius:1.5px;}
+.scr-timeline .playhead{position:absolute;top:2px;bottom:2px;left:20%;width:1.5px;background:#ff5a4a;box-shadow:0 0 4px #ff5a4a;animation:phMove 3.4s linear infinite alternate;}
+@keyframes phMove{from{left:12%;}to{left:88%;}}
+
+/* ---------- Marketing · Video studio props ---------- */
+.d-front{gap:4px;}
+.rec-mini{display:inline-flex;align-items:center;gap:3px;font-family:ui-monospace,"Galmuri11",monospace;font-size:7px;font-weight:800;letter-spacing:.4px;color:#ffd7d2;background:#3a1410;border:1px solid #ff5a4a;border-radius:5px;padding:1px 4px;line-height:1.2;white-space:nowrap;}
+.rec-mini i,.rec-pill i{width:4px;height:4px;border-radius:50%;background:#ff3b30;box-shadow:0 0 5px #ff3b30;animation:recBlink 1s steps(2) infinite;}
+@keyframes recBlink{0%,100%{opacity:1;}50%{opacity:.15;}}
+.rec-pill{display:inline-flex;align-items:center;gap:3px;font-family:ui-monospace,"Galmuri11",monospace;font-size:7px;font-weight:800;letter-spacing:.5px;color:#ffd7d2;background:#241312;border:1px solid #ff5a4a;border-radius:99px;padding:2px 6px;box-shadow:0 2px 5px rgba(0,0,0,.3);white-space:nowrap;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.ring-light{width:32px;height:32px;border-radius:50%;border:5px solid #fff4d6;background:radial-gradient(circle, rgba(255,255,255,.9) 0 26%, transparent 28%);box-shadow:0 0 12px #ffe3a0, inset 0 0 8px #fff;display:flex;align-items:center;justify-content:center;}
+.ring-light::after{content:"";width:11px;height:13px;border-radius:3px;background:#222a3a;border:1.5px solid #4bd1bd;box-shadow:0 0 4px rgba(75,209,189,.85);}
+body.night .ring-light{border-color:#ffedb8;box-shadow:0 0 16px #ffd98a, 0 0 30px rgba(255,200,96,.55), inset 0 0 10px #fff;}
+.clapper{position:relative;width:30px;height:22px;border-radius:2px;background:#232a38;border:1.5px solid #0e131c;box-shadow:0 2px 4px rgba(0,0,0,.3);padding:6px 5px 0;box-sizing:border-box;}
+.clapper b{position:absolute;left:-2px;right:-2px;top:-6px;height:6px;border-radius:2px;border:1.5px solid #0e131c;background:repeating-linear-gradient(115deg,#fdfaf2 0 3px,#1b212d 3px 6px);transform-origin:0 100%;transform:rotate(-13deg);}
+.clapper i{display:block;height:1.5px;margin-top:2px;border-radius:1px;background:#7387a6;}
+.clapper i:first-of-type{width:70%;background:#ffd877;}
+.edit-dual{display:flex;gap:2px;align-items:flex-end;}
+.edit-dual .em{width:27px;height:20px;border-radius:3px;border:1.5px solid #33415c;background:#0d1524;overflow:hidden;box-shadow:0 0 9px rgba(123,82,171,.65);position:relative;padding:2px;box-sizing:border-box;}
+.edit-dual .em.tl{display:flex;flex-direction:column;gap:2px;background:#101a2c;}
+.edit-dual .em.tl i{height:3px;border-radius:1px;flex:0 0 auto;}
+.edit-dual .em.tl .ph{position:absolute;top:0;bottom:0;left:18%;width:1.5px;background:#ff5a4a;box-shadow:0 0 4px #ff5a4a;animation:phMove 2.8s linear infinite alternate;}
+.edit-dual .em.pv{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%, rgba(123,82,171,.65), #101a2c 78%);}
+.edit-dual .em.pv::before{content:"";width:0;height:0;border-left:7px solid #ffd877;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;}
 
 /* ---------- Working characters (SVG) ---------- */
 .wk-svg{width:50px;height:62.5px;display:block;overflow:visible;}
@@ -483,19 +610,39 @@ body.night .desk-tag{color:#0d1220;}
 
 #propsMount,#desksMount,#walkersMount{transform-style:preserve-3d;}
 
+/* ---------- Mobile status preview ---------- */
+.mobile-status{display:none;}
+
 /* Small screens */
 @media (max-width:700px){
-  .viewport{height:clamp(290px,84vw,430px) !important;}
+  .app{display:flex;flex-direction:column;}
+  .status-bar{order:4;margin:8px 0 0;}
+  .foot-note{order:5;}
+  .stage-shell{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;}
+  .viewport{height:auto !important;flex:1 1 auto;min-height:330px;}
+  .mobile-status{display:flex;flex-direction:column;gap:7px;padding:9px 10px 11px;border-top:1.5px solid var(--line);background:var(--panel);flex:0 0 auto;}
+  .ms-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:ui-monospace,"Galmuri11",monospace;font-size:10.5px;font-weight:800;color:var(--ink2);}
+  .ms-open{font-family:inherit;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:5px 9px;min-height:30px;cursor:pointer;}
+  .ms-list{display:flex;flex-direction:column;gap:6px;}
+  .ms-item{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;line-height:1.35;min-width:0;}
+  .ms-item .sb-team{flex:0 0 auto;}
+  .ms-item .ms-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ms-item .ms-pct{flex:0 0 auto;font-family:ui-monospace,monospace;font-size:10.5px;font-weight:700;color:var(--ink2);}
+  .ms-item .ms-pct.run{color:#18855c;}
+  .ms-item.done .ms-title{color:var(--ink2);}
 }
 @media (max-width:600px){
   .hide-sm{display:none;}
-  .app{padding:8px 8px calc(18px + env(safe-area-inset-bottom));}
-  .hud{padding:9px 11px;border-radius:15px;margin-bottom:9px;}
+  .app{padding:8px 8px calc(10px + env(safe-area-inset-bottom));}
+  .hud{padding:9px 11px;border-radius:15px;margin-bottom:8px;}
   .hud-title{font-size:15.5px;}
   .stat-pill{display:none;}
   .stage-bar{padding:6px 7px;}
   .cam-btn,.mode-btn{font-size:10.5px;padding:5px 8px;min-height:30px;}
   .foot-note{display:none;}
+  .status-bar .status-counts,.status-bar .status-src{display:none;}
+  .status-bar .status-meta{font-size:9.5px;}
+  .status-headline{font-size:12px;}
 }
 </style>
 </head>
@@ -514,6 +661,17 @@ body.night .desk-tag{color:#0d1220;}
       <button type="button" class="pill-btn" id="themeBtn" aria-pressed="false">🌙 야간 모드</button>
     </div>
   </header>
+
+  <section class="status-bar" id="statusBar" aria-label="실시간 작업 현황 요약">
+    <button type="button" class="status-open" id="statusOpen" aria-haspopup="dialog" aria-controls="statusBoard" aria-label="실시간 작업 현황판 열기">
+      <span class="st-live"><i></i>LIVE</span>
+      <span class="status-headline" id="statusHeadline">작업 현황을 불러오는 중…</span>
+      <span class="status-counts" id="statusCounts"></span>
+      <span class="status-meta" id="statusUpdated">갱신 --</span>
+      <span class="status-src" id="statusSrc">status.json</span>
+    </button>
+    <button type="button" class="status-refresh" id="statusRefreshBar" aria-label="작업 현황 새로고침" title="새로고침">↻</button>
+  </section>
 
   <main class="stage-shell" aria-label="미키네 AI 오피스 3D 가상 사무실">
     <div class="stage-bar">
@@ -579,7 +737,7 @@ body.night .desk-tag{color:#0d1220;}
                   <div class="wb-tray"></div>
                 </div>
 
-                <div class="window" style="left:462px;top:20px;width:140px;height:90px">
+                <div class="window" style="left:448px;top:20px;width:116px;height:90px">
                   <div class="cloud c1" style="animation-delay:-7s;top:38px"></div>
                   <div class="cloud c2" style="animation-delay:-15s;top:12px"></div>
                   <div class="stars">
@@ -664,9 +822,37 @@ body.night .desk-tag{color:#0d1220;}
 
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
       <aside class="drawer" id="drawer" aria-live="polite" aria-hidden="true" aria-label="팀 상세 정보"></aside>
+
+      <div class="status-backdrop" id="statusBackdrop"></div>
+      <aside class="status-board" id="statusBoard" aria-hidden="true" aria-label="실시간 작업 현황판" role="dialog" aria-modal="false">
+        <div class="sb-handle" aria-hidden="true"></div>
+        <div class="sb-head">
+          <div class="sb-titles">
+            <h2><i class="live-dot"></i>실시간 작업 현황 <span class="st-live"><i></i>LIVE</span></h2>
+            <p class="sb-headline" id="sbHeadline">작업 현황을 불러오는 중…</p>
+            <p class="sb-sub"><span id="sbUpdated">갱신 --</span><span class="status-src" id="sbSource">status.json</span></p>
+          </div>
+          <button type="button" class="sb-close" id="sbClose" aria-label="현황판 닫기">✕</button>
+        </div>
+        <div class="sb-tools">
+          <button type="button" class="sb-btn" id="sbRefresh">↻ 새로고침</button>
+          <button type="button" class="sb-btn" id="sbAuto" aria-pressed="true">⏱ 자동 갱신 60초 ON</button>
+        </div>
+        <div class="sb-tabs" role="tablist" aria-label="작업 현황 분류">
+          <button type="button" class="sb-tab active" role="tab" data-tab="active" aria-selected="true">진행 중 <b id="sbCountActive">0</b></button>
+          <button type="button" class="sb-tab" role="tab" data-tab="backlog" aria-selected="false">검토·대기 <b id="sbCountBacklog">0</b></button>
+          <button type="button" class="sb-tab" role="tab" data-tab="completed" aria-selected="false">최근 완료 <b id="sbCountDone">0</b></button>
+        </div>
+        <div class="sb-body" id="sbBody" role="tabpanel" aria-live="polite"></div>
+      </aside>
     </div>
 
     <div class="dept-strip" id="deptStrip" role="group" aria-label="팀 바로 열기"></div>
+
+    <div class="mobile-status" id="mobileStatus" aria-label="실시간 작업 현황 미리보기">
+      <div class="ms-head"><span>📋 실시간 작업 현황</span><button type="button" class="ms-open" id="msOpen">현황판 열기 →</button></div>
+      <div class="ms-list" id="msList"></div>
+    </div>
   </main>
 
   <footer class="foot-note">공개용 데모 페이지 · 두 손가락으로 확대/축소, 드래그로 회전, 책상을 탭하면 팀 상세가 열려요.</footer>
@@ -724,12 +910,12 @@ body.night .desk-tag{color:#0d1220;}
       look:{ skin:'#f6cba6', hair:'#3a2a1e', hairStyle:'spiky', top:'#d98a1c', topD:'#9a5f0e', acc:'glasses' }
     },
     {
-      id:'studio', name:'콘텐츠 스튜디오', short:'콘텐츠 스튜디오', person:'미디어 팀', role:'블로그 · 인스타그램 · 릴스',
+      id:'marketing', name:'마케팅 · 영상 스튜디오', short:'마케팅 스튜디오', person:'마케팅 팀', role:'인스타 · 블로그 · 영상 편집',
       emoji:'🎬', color:'#7b52ab', colorDark:'#56357d', pos:{x:452,y:388}, screen:'reel',
-      bubbles:['릴스 컷 편집 중','블로그 원고 작성','여행 사진 정리'],
-      desc:'네이버 블로그와 인스타그램 릴스를 기획·편집하는 콘텐츠 스튜디오입니다.',
+      bubbles:['릴스 컷 편집 중','타임라인 색보정 중','캐러셀 카피 검수 중','블로그 원고 작성 중'],
+      desc:'인스타그램 릴스와 블로그, 홍보영상을 기획·편집하는 마케팅·영상 스튜디오입니다.',
       link:{ label:'블로그 열기 · blog.naver.com/pkh830', href:'https://blog.naver.com/pkh830' },
-      checklist:['이번 주 블로그 글 1편 발행','릴스 커버 이미지 점검','사진 아카이브 정리'],
+      checklist:['이번 주 릴스·캐러셀 게시','블로그 원고 1편 발행','영상 타임라인 마감 점검'],
       look:{ skin:'#f4c3a0', hair:'#33261f', hairStyle:'short', top:'#7b52ab', topD:'#56357d', acc:'beanie' }
     }
   ];
@@ -763,6 +949,24 @@ body.night .desk-tag{color:#0d1220;}
   const hudTime = document.getElementById('hudTime');
   const hudZoom = document.getElementById('hudZoom');
   const fxLayer = document.getElementById('fxLayer');
+  const statusOpenBtn = document.getElementById('statusOpen');
+  const statusHeadlineEl = document.getElementById('statusHeadline');
+  const statusCountsEl = document.getElementById('statusCounts');
+  const statusUpdatedEl = document.getElementById('statusUpdated');
+  const statusRefreshBar = document.getElementById('statusRefreshBar');
+  const statusBoardEl = document.getElementById('statusBoard');
+  const statusBackdropEl = document.getElementById('statusBackdrop');
+  const sbHeadlineEl = document.getElementById('sbHeadline');
+  const sbUpdatedEl = document.getElementById('sbUpdated');
+  const sbBodyEl = document.getElementById('sbBody');
+  const sbCountActive = document.getElementById('sbCountActive');
+  const sbCountBacklog = document.getElementById('sbCountBacklog');
+  const sbCountDone = document.getElementById('sbCountDone');
+  const sbRefreshBtn = document.getElementById('sbRefresh');
+  const sbAutoBtn = document.getElementById('sbAuto');
+  const sbCloseBtn = document.getElementById('sbClose');
+  const msOpenBtn = document.getElementById('msOpen');
+  const msListEl = document.getElementById('msList');
 
   /* ============================================================
      SVG character builders
@@ -961,13 +1165,27 @@ body.night .desk-tag{color:#0d1220;}
       }
       leds += '</div>';
     }
-    h += box(592, 8, 46, 44, 100, 'var(--metal-l)', 'var(--metal)', 'var(--metal-d)', { cls: 'rack', frontHTML: `<div class="rack-face">${leds}</div>` });
-    h += `<div class="bb" style="left:615px;top:30px"><div class="bb-rot" data-z="52"><div class="bb-content"><div class="rack-glow"></div></div></div></div>`;
+    h += box(584, 2, 50, 44, 4, 'var(--metal-d)', 'var(--metal)', 'var(--metal-d)');
+    h += box(586, 6, 46, 40, 92, 'var(--metal-l)', 'var(--metal)', 'var(--metal-d)', { z0: 4, cls: 'rack', frontHTML: `<div class="rack-face">${leds}</div>` });
+    h += `<div class="bb" style="left:609px;top:26px"><div class="bb-rot" data-z="52"><div class="bb-content"><div class="rack-glow"></div></div></div></div>`;
 
     /* ---- Plants ---- */
     h += plantHTML(8, 148, 0.95);
     h += plantHTML(484, 306, 1.05);
     h += plantHTML(606, 352, 0.8);
+
+    /* ---- Marketing · Video studio (right / bottom) ---- */
+    // ring light + camera on a tripod, with blinking REC tag
+    h += box(604, 412, 16, 16, 2, 'var(--metal-l)', 'var(--metal)', 'var(--metal-d)');
+    h += box(610, 418, 4, 4, 42, 'var(--metal-l)', 'var(--metal)', 'var(--metal-d)', { z0: 2 });
+    h += `<div class="bb" style="left:612px;top:420px"><div class="bb-rot" data-z="46"><div class="bb-content"><div class="ring-wrap"><span class="rec-pill"><i></i>REC</span><span class="ring-light"></span></div></div></div></div>`;
+    // editing bay cart: dual timeline / preview monitors
+    h += box(586, 490, 50, 34, 16, 'var(--wood-l)', 'var(--coffee)', 'var(--wood-d)', { frontHTML: '<div class="counter-label">EDIT BAY</div>' });
+    h += box(590, 498, 22, 9, 2, '#2b3448', '#1a202c', '#1a202c', { z0: 16 });
+    h += `<div class="bb" style="left:611px;top:504px"><div class="bb-rot" data-z="18"><div class="bb-content"><div class="edit-dual"><span class="em tl"><i style="width:38%;background:#7b52ab"></i><i style="width:26%;background:#ffd877;margin-left:12%"></i><i style="width:44%;background:#4bd1bd;margin-left:8%"></i><span class="ph"></span></span><span class="em pv"></span></div></div></div></div>`;
+    h += `<div class="bb" style="left:611px;top:492px"><div class="bb-rot" data-z="52"><div class="bb-content"><div class="bub tag-bub">🎬 STUDIO · REC</div></div></div></div>`;
+    // clapperboard standing by the editing bay
+    h += `<div class="bb" style="left:428px;top:504px"><div class="bb-rot" data-z="2"><div class="bb-content"><div class="clapper" aria-hidden="true"><b></b><i></i><i></i><i></i></div></div></div></div>`;
 
     propsMount.innerHTML = h;
   }
@@ -991,6 +1209,14 @@ body.night .desk-tag{color:#0d1220;}
     if (type === 'quiz') {
       return `<div class="scr-quiz"><span class="qbar"><b></b></span><span class="qstars">${[0, 1, 2].map(i => `<em style="--d:${(-i * 0.5).toFixed(2)}s">★</em>`).join('')}</span></div>`;
     }
+    if (type === 'timeline') {
+      const rows = [
+        [['#7b52ab', 34], ['#ffd877', 18], ['#4bd1bd', 26], ['#ff8a6b', 12]],
+        [['#4bd1bd', 22], ['#7b52ab', 30], ['#ffd877', 34], ['#8ce99a', 10]],
+        [['#ffd877', 14], ['#ff8a6b', 22], ['#7b52ab', 40], ['#4bd1bd', 16]]
+      ];
+      return `<div class="scr-timeline">${rows.map(r => `<div class="tr">${r.map(([c, w]) => `<i style="width:${w}%;background:${c}"></i>`).join('')}</div>`).join('')}<span class="playhead"></span></div>`;
+    }
     // reel
     return `<div class="scr-reel"><i class="play"></i><div class="rl"><i></i><i></i></div></div>`;
   }
@@ -999,26 +1225,38 @@ body.night .desk-tag{color:#0d1220;}
     const x = t.pos.x, y = t.pos.y;
     const firstBubble = t.bubbles[idx % t.bubbles.length];
     const look = t.look;
+    const isStudio = t.id === 'marketing';
+    const isSoya = t.id === 'soya';
     // Per-worker animation offsets so the 6 characters don't move in lockstep
     const blink = (3.6 + idx * 0.63).toFixed(2);
     const head = (7.2 + idx * 0.55).toFixed(2);
     const breathe = (2.9 + idx * 0.22).toFixed(2);
     const turn = (idx % 2 === 0 ? 6 : -6) + 'deg';
     const wkSvg = workerSVG(look).replace('class="wk-svg"', `class="wk-svg" style="--hd:${head}s;--bl:${blink}s;--br:${breathe}s;--turn:${turn}"`);
+    const frontHTML = `<span class="desk-tag">${esc(t.short)}</span>${isStudio ? '<span class="rec-mini"><i></i>REC</span>' : ''}`;
+    const monitors = isStudio
+      ? `<div class="mon-base" style="left:44px;top:47px;width:64px;height:9px"></div>
+      <div class="monitor" style="left:24px;top:12px;width:50px;height:41px;--tc:${t.color}"><div class="mon-screen">${screenHTML('reel')}</div></div>
+      <div class="monitor" style="left:77px;top:12px;width:50px;height:41px;--tc:#1f7a6f"><div class="mon-screen">${screenHTML('timeline')}</div></div>`
+      : `<div class="mon-base" style="left:52px;top:47px;width:32px;height:9px"></div>
+      <div class="monitor" style="left:24px;top:11px;width:86px;height:42px;--tc:${t.color}"><div class="mon-screen">${screenHTML(t.screen)}</div></div>`;
+    const studioExtra = box(112, 10, 10, 10, 8, 'var(--paper)', 'var(--paper-line)', 'var(--paper-line)', { z0: 30 });
+    const bubbleHTML = isSoya
+      ? `<button type="button" class="bub has-status clickable soya-badge" id="soyaLiveBadge" data-state="run" aria-label="실시간 작업 현황판 열기"><span class="bub-dot pulse"></span><span class="bub-txt" id="bubtxt-soya">진행 중 작업 1건</span></button>`
+      : `<div class="bub" id="bub-${t.id}" data-bubteam="${t.id}"><span class="bub-dot"></span><span class="bub-txt" id="bubtxt-${t.id}">${esc(firstBubble)}</span></div>`;
     return `
     <div class="station" role="button" tabindex="0" data-id="${t.id}" aria-label="${esc(t.name)} — ${esc(t.role)}" style="left:${x}px;top:${y}px;--tc:${t.color};--tcd:${t.colorDark};">
       <div class="station-pad"></div>
       <div class="lamp-glow"></div>
       <div class="chair-mat" style="left:44px;top:70px;width:48px;height:28px;background:color-mix(in srgb, ${t.color} 52%, #232632);"></div>
       <div class="d-top" style="left:8px;top:4px;width:120px;height:54px;transform:translateZ(30px)">
-        <div class="d-face d-front" style="height:30px"><span class="desk-tag">${esc(t.short)}</span></div>
+        <div class="d-face d-front" style="height:30px">${frontHTML}</div>
         <div class="d-face d-right" style="width:30px"></div>
         <div class="d-face d-left" style="width:30px"></div>
       </div>
-      <div class="mon-base" style="left:52px;top:47px;width:32px;height:9px"></div>
-      <div class="monitor" style="left:24px;top:11px;width:86px;height:42px;--tc:${t.color}"><div class="mon-screen">${screenHTML(t.screen)}</div></div>
+      ${monitors}
       <div class="kb" style="left:40px;top:44px;width:56px;height:11px"></div>
-      ${box(112, 10, 10, 10, 8, 'var(--paper)', 'var(--paper-line)', 'var(--paper-line)', { z0: 30 })}
+      ${studioExtra}
       ${box(13, 8, 11, 11, 2, 'var(--metal-l)', 'var(--metal)', 'var(--metal-d)', { z0: 30 })}
       ${box(17, 12, 4, 4, 20, 'var(--metal-l)', 'var(--metal)', 'var(--metal-d)', { z0: 32 })}
       ${box(10, 6, 18, 15, 8, 'var(--lamp-shade)', '#c98a2d', '#a36d1f', { z0: 52 })}
@@ -1029,7 +1267,7 @@ body.night .desk-tag{color:#0d1220;}
       </div>
       <div class="bb" style="left:68px;top:98px">
         <div class="bb-rot" data-z="68">
-          <div class="bb-content"><div class="bub" id="bub-${t.id}">${esc(firstBubble)}</div></div>
+          <div class="bb-content">${bubbleHTML}</div>
         </div>
       </div>
     </div>`;
@@ -1274,6 +1512,7 @@ body.night .desk-tag{color:#0d1220;}
     const vw = viewport.clientWidth || 360, vh = viewport.clientHeight || 400;
     baseScale = Math.min((vw - 14) / b.w, (vh - 10) / b.h);
     baseScale = Math.min(baseScale, 1.6);
+    if (vw <= 700) baseScale *= 1.06; // mobile: fill the narrow screen a bit more
     fitCX = b.cx; fitCY = b.cy;
     if (recenter) {
       cam.panX = -b.cx * baseScale * cam.zoom;
@@ -1491,7 +1730,24 @@ body.night .desk-tag{color:#0d1220;}
   let openId = null;
 
   function drawerHTML(t){
-    const cur = document.getElementById('bub-' + t.id)?.textContent || t.bubbles[0];
+    const cur = document.getElementById('bubtxt-' + t.id)?.textContent || t.bubbles[0];
+    const o = statusData.teams[t.id] || (t.id === 'marketing' ? statusData.teams.studio : null);
+    const teamTasks = statusData.active.filter(a => teamKeyOf(a.team) === t.id);
+    const teamDone = statusData.completed.filter(c => teamKeyOf(c.team) === t.id).slice(0, 2);
+    let liveHTML = '';
+    if (o || teamTasks.length || teamDone.length) {
+      const taskRows = teamTasks.map(a => `<div class="dr-task">
+          <div class="dr-task-top"><span class="sb-state ${a.status}">${STATUS_LABEL[a.status]}</span><span class="dr-task-title">${esc(a.title)}</span></div>
+          ${a.note ? `<span class="dr-task-note">${esc(a.note)}</span>` : ''}
+          ${a.status !== 'queued' || a.progress > 0 ? `<div class="sb-prog-row"><span class="sb-prog"><b style="width:${a.progress}%"></b></span><span>${a.progress}%</span></div>` : ''}
+        </div>`).join('');
+      const doneRows = teamDone.map(c => `<div class="dr-task"><div class="dr-task-top"><span class="sb-state done">완료</span><span class="dr-task-title">${esc(c.title)}</span></div></div>`).join('');
+      liveHTML = `<div class="dr-live" style="--tc:${t.color}">
+        <div class="dr-live-head"><span>실시간 작업 현황</span>${o && o.badge ? `<b class="dr-badge">${esc(o.badge)}</b>` : ''}</div>
+        ${taskRows || doneRows || `<span class="dr-task-note">지금 진행 중인 작업이 없어요.</span>`}
+        <button type="button" class="dr-board-btn" data-open-status>작업 현황판 전체 보기 →</button>
+      </div>`;
+    }
     const checks = t.checklist.map((c, i) => {
       const done = localStorage.getItem(checkKey(t.id, i)) === '1';
       return `<button type="button" class="dr-check${done ? ' done' : ''}" data-idx="${i}">
@@ -1510,6 +1766,7 @@ body.night .desk-tag{color:#0d1220;}
       </div>
       <div class="dr-body">
         <div class="dr-status"><i class="live-dot"></i>근무 중 <span>“${esc(cur)}”</span></div>
+        ${liveHTML}
         <p class="dr-desc">${esc(t.desc)}</p>
         <div class="dr-sec"><span>라이브 데모 체크리스트</span><b id="drProg"></b></div>
         <div class="dr-checks">${checks}</div>
@@ -1527,21 +1784,12 @@ body.night .desk-tag{color:#0d1220;}
     el.textContent = done + '/' + t.checklist.length;
   }
 
-  function openDrawer(id){
-    const t = TEAMS.find(x => x.id === id);
-    if (!t) return;
-    openId = id;
-    document.querySelectorAll('.station').forEach(s => s.classList.toggle('active', s.dataset.id === id));
-    document.querySelectorAll('.dept-chip').forEach(c => c.classList.toggle('active', c.dataset.id === id));
-    drawer.innerHTML = drawerHTML(t);
-    drawer.classList.add('open');
-    drawer.setAttribute('aria-hidden', 'false');
-    drawerBackdrop.classList.add('show');
+  function bindDrawer(t){
     drawer.querySelector('.dr-close')?.addEventListener('click', closeDrawer);
     drawer.querySelectorAll('.dr-check').forEach(b => {
       b.addEventListener('click', () => {
         const idx = b.dataset.idx;
-        const key = checkKey(id, idx);
+        const key = checkKey(t.id, idx);
         const next = localStorage.getItem(key) === '1' ? '0' : '1';
         localStorage.setItem(key, next);
         b.classList.toggle('done', next === '1');
@@ -1549,7 +1797,25 @@ body.night .desk-tag{color:#0d1220;}
         updateDrawerProgress(t);
       });
     });
+    drawer.querySelector('[data-open-status]')?.addEventListener('click', () => {
+      closeDrawer();
+      openStatusBoard();
+    });
     updateDrawerProgress(t);
+  }
+
+  function openDrawer(id){
+    const t = TEAMS.find(x => x.id === id);
+    if (!t) return;
+    if (statusOpen) closeStatusBoard();
+    openId = id;
+    document.querySelectorAll('.station').forEach(s => s.classList.toggle('active', s.dataset.id === id));
+    document.querySelectorAll('.dept-chip').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+    drawer.innerHTML = drawerHTML(t);
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    drawerBackdrop.classList.add('show');
+    bindDrawer(t);
   }
 
   function closeDrawer(){
@@ -1563,18 +1829,25 @@ body.night .desk-tag{color:#0d1220;}
 
   drawerBackdrop.addEventListener('click', closeDrawer);
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && openId) closeDrawer();
+    if (e.key !== 'Escape') return;
+    if (openId) closeDrawer();
+    if (statusOpen) closeStatusBoard();
   });
 
   /* Desk click / keyboard */
   desksMount.addEventListener('click', e => {
+    if (performance.now() < suppressClickUntil) return;
+    if (e.target.closest('#soyaLiveBadge')) {
+      openStatusBoard('active');
+      return;
+    }
     const st = e.target.closest('.station');
     if (!st) return;
-    if (performance.now() < suppressClickUntil) return;
     openDrawer(st.dataset.id);
   });
   desksMount.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.closest('#soyaLiveBadge')) return; // the badge button fires click natively
     const st = e.target.closest('.station');
     if (!st) return;
     e.preventDefault();
@@ -1653,15 +1926,21 @@ body.night .desk-tag{color:#0d1220;}
   function rotateBubbles(){
     bubbleTick++;
     TEAMS.forEach((t, i) => {
-      const el = document.getElementById('bub-' + t.id);
+      if (t.id === 'soya') return; // soya shows the live “진행 중 작업 N건” badge
+      const o = statusData.teams[t.id] || (t.id === 'marketing' ? statusData.teams.studio : null);
+      if (o && o.bubble) return; // live status bubble takes over
+      const el = document.getElementById('bubtxt-' + t.id);
+      const wrap = document.getElementById('bub-' + t.id);
       if (!el) return;
       const idx = (bubbleTick + i) % t.bubbles.length;
       const text = t.bubbles[idx];
       if (el.textContent !== text) {
         el.textContent = text;
-        el.classList.remove('pop');
-        void el.offsetWidth;
-        el.classList.add('pop');
+        if (wrap) {
+          wrap.classList.remove('pop');
+          void wrap.offsetWidth;
+          wrap.classList.add('pop');
+        }
       }
     });
   }
@@ -1687,6 +1966,335 @@ body.night .desk-tag{color:#0d1220;}
   }
 
   /* ============================================================
+     Live status (office/status.json)
+     - Public-safe data only (no private/personal information).
+     ============================================================ */
+  const STATUS_TEAM_ALIAS = { study: 'studytime', studio: 'marketing', marketing: 'marketing' };
+  const STATUS_EXTRA_TEAMS = {
+    office: { name: 'AI 오피스', color: '#e06a2b' },
+    ceo: { name: '대표실', color: '#3f51b5' }
+  };
+  const STATUS_LABEL = { running: '진행 중', review: '검토 중', queued: '대기' };
+  const STATUS_POLL_MS = 60000;
+  const DEFAULT_STATUS = {
+    updatedAt: '2026-12-30T06:55:00+09:00',
+    headline: 'AI 오피스 v2 업그레이드 진행 중 · 게시 대기 콘텐츠 7건',
+    active: [
+      { id: 'ai-office-v2-pr2', team: 'soya', title: 'AI 오피스 v2(마케팅·영상실 + 작업 현황판) PR #2 준비 중', status: 'running', progress: 75, note: '작업 현황판 연동·검증·스크린샷 확인 단계', updatedAt: '2026-12-30T06:55:00+09:00' },
+      { id: 'marketing-reels-carousel', team: 'marketing', title: '마케팅 릴스·캐러셀 4건 게시 대기', status: 'queued', progress: 0, note: '편집 완료, 게시 승인 대기', updatedAt: '2026-12-30T06:55:00+09:00' },
+      { id: 'blog-drafts-3', team: 'marketing', title: '블로그 원고 3편 발행 대기', status: 'queued', progress: 0, note: '임시저장 완료, 최종 발행 확인 대기', updatedAt: '2026-12-30T06:55:00+09:00' }
+    ],
+    completed: [
+      { id: 'ai-office-v1', team: 'office', title: 'AI 오피스 3D 웹 공개 배포 (PR #1 · ffcf9ea7)', finishedAt: '2026-12-29T15:01:00+09:00', link: 'https://mickey0183.github.io/every-ai-vision/office/' },
+      { id: 'studytime-vocab-pr39', team: 'study', title: '스파르타 영단어 시험 우선 개편 (PR #39)', finishedAt: '2026-12-28T22:59:00+09:00' },
+      { id: 'travel-newyear-clarity', team: 'travel', title: 'mickeytravelnote.kr 새해 매거진·Clarity 배포', finishedAt: '2026-12-27T20:17:00+09:00', link: 'https://mickeytravelnote.kr/' }
+    ],
+    backlog: [
+      { id: 'approval-content-publish', team: 'marketing', title: '콘텐츠 게시 승인 대기', count: 7 },
+      { id: 'approval-pr2-merge', team: 'soya', title: 'PR #2 머지·배포 승인 대기', status: 'review' }
+    ],
+    teams: {
+      office: { badge: 'v2 준비 중', bubble: 'AI 오피스 v2 업그레이드 중', activeCount: 1 },
+      ceo: { badge: '승인 대기', bubble: 'PR #2 머지·배포 승인 대기', activeCount: 0 },
+      soya: { badge: '작업 진행 중', bubble: 'AI 오피스 v2 PR #2 준비 중', activeCount: 1 },
+      everyfesta: { badge: '상시 운영', bubble: '특가 큐레이션 중', activeCount: 0 },
+      travel: { badge: '최근 배포 완료', bubble: '새해 매거진 배포 완료', activeCount: 0 },
+      studytime: { badge: '개편 완료', bubble: '영단어 시험 우선 개편 완료', activeCount: 0 },
+      marketing: { badge: '게시 대기 2건', bubble: '릴스·캐러셀 게시 대기 중', activeCount: 2 },
+      studio: { badge: '게시 대기 2건', bubble: '릴스·캐러셀 게시 대기 중', activeCount: 2 }
+    }
+  };
+
+  function teamKeyOf(key){ return STATUS_TEAM_ALIAS[key] || key; }
+  function teamInfo(key){
+    if (STATUS_EXTRA_TEAMS[key]) return STATUS_EXTRA_TEAMS[key];
+    const t = TEAMS.find(x => x.id === teamKeyOf(key));
+    return t ? { name: t.short, color: t.color } : { name: key || '기타', color: '#7a8598' };
+  }
+  function safeLink(u){
+    if (typeof u !== 'string') return '';
+    const s = u.trim();
+    return /^https:\/\//.test(s) ? s : '';
+  }
+  function normalizeStatus(raw){
+    raw = (raw && typeof raw === 'object') ? raw : {};
+    const str = v => (typeof v === 'string' ? v : '');
+    const arr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
+    const pct = v => { const n = Number(v); return Number.isFinite(n) ? clamp(Math.round(n), 0, 100) : 0; };
+    const out = {
+      updatedAt: str(raw.updatedAt),
+      headline: str(raw.headline),
+      active: arr(raw.active).map((a, i) => ({
+        id: str(a.id) || ('active-' + i),
+        team: str(a.team) || 'soya',
+        title: str(a.title),
+        status: (a.status === 'running' || a.status === 'review' || a.status === 'queued') ? a.status : 'queued',
+        progress: pct(a.progress),
+        note: str(a.note),
+        updatedAt: str(a.updatedAt)
+      })),
+      completed: arr(raw.completed).map((c, i) => ({
+        id: str(c.id) || ('done-' + i),
+        team: str(c.team) || 'office',
+        title: str(c.title),
+        finishedAt: str(c.finishedAt),
+        link: safeLink(c.link)
+      })),
+      backlog: arr(raw.backlog).map((b, i) => ({
+        id: str(b.id) || ('backlog-' + i),
+        team: str(b.team) || 'marketing',
+        title: str(b.title),
+        count: Number.isFinite(Number(b.count)) && b.count !== null && b.count !== '' ? Math.max(0, Math.round(Number(b.count))) : null,
+        status: b.status === 'review' ? 'review' : (b.status === 'queued' ? 'queued' : '')
+      })),
+      teams: {}
+    };
+    if (raw.teams && typeof raw.teams === 'object') {
+      Object.keys(raw.teams).forEach(k => {
+        const o = raw.teams[k];
+        if (!o || typeof o !== 'object') return;
+        out.teams[k] = {
+          badge: str(o.badge),
+          bubble: str(o.bubble),
+          activeCount: Number.isFinite(Number(o.activeCount)) ? Math.max(0, Math.round(Number(o.activeCount))) : 0
+        };
+      });
+    }
+    return out;
+  }
+
+  function fmtKstTime(iso, withDate){
+    const d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return '';
+    const k = new Date(d.getTime() + 9 * 3600 * 1000);
+    const p = n => String(n).padStart(2, '0');
+    const hm = p(k.getUTCHours()) + ':' + p(k.getUTCMinutes());
+    if (!withDate) return hm + ' KST';
+    return p(k.getUTCMonth() + 1) + '/' + p(k.getUTCDate()) + ' ' + hm;
+  }
+
+  let statusData = normalizeStatus(DEFAULT_STATUS);
+  let statusSource = 'default';
+  let statusTab = 'active';
+  let statusAuto = true;
+  let statusLoading = false;
+  let statusTimer = null;
+  let statusOpen = false;
+
+  function statusCounts(){
+    const running = statusData.active.filter(a => a.status === 'running').length;
+    const waiting = statusData.active.filter(a => a.status !== 'running').length + statusData.backlog.length;
+    return { running, waiting, done: statusData.completed.length };
+  }
+
+  function taskCardHTML(item, kind){
+    const info = teamInfo(item.team);
+    if (kind === 'completed') {
+      const link = item.link ? `<a class="sb-link" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">열어 보기 ↗</a>` : '';
+      return `<div class="sb-card sb-done">
+        <div class="sb-top"><span class="sb-team" style="--tcol:${info.color}">${esc(info.name)}</span>
+          <span class="sb-state done">완료</span>
+          <span class="sb-when">${esc(fmtKstTime(item.finishedAt, true))}</span></div>
+        <p class="sb-title">${esc(item.title)}</p>${link}
+      </div>`;
+    }
+    if (kind === 'backlog') {
+      const st = item.status === 'review' ? 'review' : 'queued';
+      const right = item.count != null ? `<span class="sb-count-pill">${item.count}건 대기</span>` : '';
+      return `<div class="sb-card">
+        <div class="sb-top"><span class="sb-team" style="--tcol:${info.color}">${esc(info.name)}</span>
+          <span class="sb-state ${st}">${STATUS_LABEL[st]}</span>${right}</div>
+        <p class="sb-title">${esc(item.title)}</p>
+      </div>`;
+    }
+    const prog = `<div class="sb-prog-row"><span class="sb-prog"><b style="width:${item.progress}%"></b></span><span>${item.progress}%</span></div>`;
+    return `<div class="sb-card ${item.status}">
+      <div class="sb-top"><span class="sb-team" style="--tcol:${info.color}">${esc(info.name)}</span>
+        <span class="sb-state ${item.status}">${STATUS_LABEL[item.status]}</span>
+        <span class="sb-when">${esc(fmtKstTime(item.updatedAt, false))}</span></div>
+      <p class="sb-title">${esc(item.title)}</p>
+      ${item.note ? `<p class="sb-note">${esc(item.note)}</p>` : ''}
+      ${item.status !== 'queued' || item.progress > 0 ? prog : ''}
+    </div>`;
+  }
+
+  function boardBodyHTML(){
+    if (statusTab === 'active') {
+      const items = statusData.active.filter(a => a.status === 'running');
+      return items.length ? items.map(a => taskCardHTML(a, 'active')).join('') : `<div class="sb-empty">지금 진행 중인 작업이 없어요.</div>`;
+    }
+    if (statusTab === 'backlog') {
+      const items = statusData.active.filter(a => a.status !== 'running');
+      const bl = statusData.backlog;
+      if (!items.length && !bl.length) return `<div class="sb-empty">검토·대기 중인 항목이 없어요.</div>`;
+      return items.map(a => taskCardHTML(a, 'active')).join('') + bl.map(b => taskCardHTML(b, 'backlog')).join('');
+    }
+    const done = statusData.completed;
+    return done.length ? done.map(c => taskCardHTML(c, 'completed')).join('') : `<div class="sb-empty">최근 완료된 작업이 없어요.</div>`;
+  }
+
+  function mobilePreviewHTML(){
+    const rows = [];
+    statusData.active.filter(a => a.status === 'running').slice(0, 2).forEach(a => {
+      const info = teamInfo(a.team);
+      rows.push(`<div class="ms-item"><span class="sb-team" style="--tcol:${info.color}">${esc(info.name)}</span><span class="ms-title">${esc(a.title)}</span><span class="ms-pct run">${a.progress}%</span></div>`);
+    });
+    statusData.active.filter(a => a.status !== 'running').slice(0, 2).forEach(a => {
+      const info = teamInfo(a.team);
+      rows.push(`<div class="ms-item"><span class="sb-team" style="--tcol:${info.color}">${esc(info.name)}</span><span class="ms-title">${esc(a.title)}</span><span class="ms-pct">${STATUS_LABEL[a.status]}</span></div>`);
+    });
+    statusData.completed.slice(0, 1).forEach(c => {
+      const info = teamInfo(c.team);
+      rows.push(`<div class="ms-item done"><span class="sb-team" style="--tcol:${info.color}">${esc(info.name)}</span><span class="ms-title">✓ ${esc(c.title)}</span></div>`);
+    });
+    return rows.slice(0, 4).join('') || `<div class="ms-item">진행 중인 작업이 없어요.</div>`;
+  }
+
+  function applyTeamStatus(){
+    const tOver = statusData.teams || {};
+    TEAMS.forEach(t => {
+      const o = tOver[t.id] || (t.id === 'marketing' ? tOver.studio : null);
+      const tasks = statusData.active.filter(a => teamKeyOf(a.team) === t.id);
+      const activeN = o ? o.activeCount : tasks.filter(a => a.status === 'running').length;
+      const bubbleEl = document.getElementById('bub-' + t.id);
+      const bubTxt = document.getElementById('bubtxt-' + t.id);
+      if (o && bubTxt) {
+        if (t.id === 'soya') {
+          bubTxt.textContent = `진행 중 작업 ${o.activeCount}건`;
+        } else if (o.bubble) {
+          if (bubTxt.textContent !== o.bubble) {
+            bubTxt.textContent = o.bubble;
+            if (bubbleEl) { bubbleEl.classList.remove('pop'); void bubbleEl.offsetWidth; bubbleEl.classList.add('pop'); }
+          }
+        }
+      }
+      if (bubbleEl) {
+        let state = 'idle';
+        if (activeN > 0) state = 'run';
+        else if (tasks.some(a => a.status === 'review')) state = 'review';
+        else if (tasks.some(a => a.status === 'queued')) state = 'queued';
+        const has = !!(o || tasks.length);
+        bubbleEl.classList.toggle('has-status', has);
+        bubbleEl.dataset.state = state;
+        bubbleEl.dataset.badge = o ? o.badge : '';
+        const dot = bubbleEl.querySelector('.bub-dot');
+        if (dot) dot.classList.toggle('pulse', activeN > 0);
+      }
+      const st = document.querySelector(`.station[data-id="${t.id}"]`);
+      if (st) {
+        st.classList.toggle('has-live', activeN > 0);
+        st.dataset.badge = o ? o.badge : '';
+      }
+      const chip = document.querySelector(`.dept-chip[data-id="${t.id}"]`);
+      if (chip) {
+        chip.classList.toggle('has-live', activeN > 0);
+        let badge = chip.querySelector('.chip-count');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'chip-count';
+          chip.appendChild(badge);
+        }
+        if (activeN > 0) { badge.textContent = String(activeN); badge.hidden = false; }
+        else { badge.hidden = true; }
+      }
+    });
+  }
+
+  function applyStatus(){
+    const c = statusCounts();
+    const srcNote = statusSource === 'live' ? 'status.json' : '기본값';
+    if (statusHeadlineEl) statusHeadlineEl.textContent = statusData.headline || '작업 현황을 불러오는 중…';
+    if (statusUpdatedEl) statusUpdatedEl.textContent = statusData.updatedAt ? ('갱신 ' + fmtKstTime(statusData.updatedAt, true)) : '갱신 --';
+    if (statusCountsEl) statusCountsEl.innerHTML = `진행 <b>${c.running}</b> · 대기 <b>${c.waiting}</b>`;
+    document.querySelectorAll('.status-src').forEach(el => {
+      el.textContent = srcNote;
+      el.classList.toggle('fallback', statusSource !== 'live');
+    });
+    if (sbHeadlineEl) sbHeadlineEl.textContent = statusData.headline || '';
+    if (sbUpdatedEl) sbUpdatedEl.textContent = statusData.updatedAt ? ('갱신 ' + fmtKstTime(statusData.updatedAt, true)) : '갱신 --';
+    if (sbCountActive) sbCountActive.textContent = String(c.running);
+    if (sbCountBacklog) sbCountBacklog.textContent = String(c.waiting);
+    if (sbCountDone) sbCountDone.textContent = String(c.done);
+    if (sbBodyEl) sbBodyEl.innerHTML = boardBodyHTML();
+    if (msListEl) msListEl.innerHTML = mobilePreviewHTML();
+    applyTeamStatus();
+  }
+
+  function syncStatusTabs(){
+    document.querySelectorAll('.sb-tab').forEach(b => {
+      const on = b.dataset.tab === statusTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function openStatusBoard(tab){
+    if (tab && (tab === 'active' || tab === 'backlog' || tab === 'completed')) statusTab = tab;
+    if (openId) closeDrawer();
+    statusOpen = true;
+    syncStatusTabs();
+    if (sbBodyEl) sbBodyEl.innerHTML = boardBodyHTML();
+    statusBoardEl.classList.add('open');
+    statusBoardEl.setAttribute('aria-hidden', 'false');
+    statusBackdropEl.classList.add('show');
+  }
+
+  function closeStatusBoard(){
+    statusOpen = false;
+    statusBoardEl.classList.remove('open');
+    statusBoardEl.setAttribute('aria-hidden', 'true');
+    statusBackdropEl.classList.remove('show');
+  }
+
+  function setStatusBusy(b){
+    [statusRefreshBar, sbRefreshBtn].forEach(btn => {
+      if (!btn) return;
+      btn.disabled = b;
+      btn.classList.toggle('spin', b);
+    });
+    if (statusUpdatedEl && b) statusUpdatedEl.textContent = '불러오는 중…';
+  }
+
+  function refreshOpenDrawer(){
+    if (!openId) return;
+    const t = TEAMS.find(x => x.id === openId);
+    if (!t) return;
+    drawer.innerHTML = drawerHTML(t);
+    bindDrawer(t);
+  }
+
+  async function loadStatus(){
+    if (statusLoading) return;
+    statusLoading = true;
+    setStatusBusy(true);
+    try {
+      const res = await fetch('./status.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      statusData = normalizeStatus(json);
+      statusSource = 'live';
+    } catch (err) {
+      statusData = normalizeStatus(DEFAULT_STATUS);
+      statusSource = 'fallback';
+    } finally {
+      statusLoading = false;
+      setStatusBusy(false);
+      applyStatus();
+      refreshOpenDrawer();
+    }
+  }
+
+  function setStatusAuto(on){
+    statusAuto = !!on;
+    if (sbAutoBtn) {
+      sbAutoBtn.setAttribute('aria-pressed', String(statusAuto));
+      sbAutoBtn.textContent = statusAuto ? '⏱ 자동 갱신 60초 ON' : '⏸ 자동 갱신 OFF';
+    }
+    if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+    if (statusAuto) statusTimer = setInterval(() => { if (!document.hidden) loadStatus(); }, STATUS_POLL_MS);
+  }
+
+  /* ============================================================
      Init & main loop
      ============================================================ */
   buildWallExtras();
@@ -1696,6 +2304,25 @@ body.night .desk-tag{color:#0d1220;}
   renderChips();
   buildSparks();
   billboardRots = Array.from(document.querySelectorAll('.bb-rot'));
+
+  /* Live status wiring */
+  statusOpenBtn?.addEventListener('click', () => openStatusBoard());
+  msOpenBtn?.addEventListener('click', () => openStatusBoard());
+  statusRefreshBar?.addEventListener('click', e => { e.stopPropagation(); loadStatus(); });
+  sbRefreshBtn?.addEventListener('click', () => loadStatus());
+  sbAutoBtn?.addEventListener('click', () => setStatusAuto(!statusAuto));
+  sbCloseBtn?.addEventListener('click', closeStatusBoard);
+  statusBackdropEl?.addEventListener('click', closeStatusBoard);
+  document.querySelectorAll('.sb-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      statusTab = b.dataset.tab;
+      syncStatusTabs();
+      if (sbBodyEl) sbBodyEl.innerHTML = boardBodyHTML();
+    });
+  });
+  applyStatus();
+  setStatusAuto(true);
+  loadStatus();
 
   let lastT = performance.now();
   function frame(now){
