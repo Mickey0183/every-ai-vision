@@ -104,6 +104,8 @@ h1,h2,h3,h4{margin:0;font-weight:500;line-height:1.28;letter-spacing:-.02em}
 }
 .nav-links a:hover{color:var(--text)}
 .nav-links a.is-active{color:var(--gold);background:rgba(243,217,141,.08)}
+.nav-links a.nav-office{color:var(--gold);border:1px solid rgba(243,217,141,.35);margin-left:8px}
+.nav-links a.nav-office:hover{background:rgba(243,217,141,.12);border-color:rgba(243,217,141,.55)}
 .nav-cta{
   font-size:.82rem;padding:9px 16px;border:1px solid var(--line);border-radius:999px;color:var(--gold);
   transition:background .3s,border-color .3s,transform .3s;
@@ -779,6 +781,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
       <a href="#series">9대 시리즈</a>
       <a href="#business">비즈니스</a>
       <a href="#roadmap">로드맵</a>
+      <a href="./office/" class="nav-office">🏢 AI 오피스</a>
     </div>
     <a class="nav-cta" href="#decisions">핵심 결정 보기</a>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobilePanel"><span></span></button>
@@ -791,6 +794,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <a href="#business">비즈니스</a>
   <a href="#roadmap">로드맵</a>
   <a href="#decisions">핵심 결정</a>
+  <a href="./office/">🏢 AI 오피스 열기</a>
 </div>
 
 <main id="top">
@@ -820,6 +824,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="btn btn-ghost" href="#series">9대 시리즈 쇼케이스</a>
+        <a class="btn btn-ghost" href="./office/"><span aria-hidden="true">🏢</span> AI 오피스 열기</a>
       </div>
       <div class="hero-stats">
         <div><strong data-count="9">9</strong><span>개 K-Culture 시리즈</span></div>
