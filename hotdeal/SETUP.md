@@ -7,6 +7,7 @@
 - 데이터: `hotdeal/deals.json` (프론트가 `fetch('./deals.json')`로 읽음)
 - 갱신 스크립트: `scripts/fetch_coupang_deals.py` (표준 라이브러리만 사용, HMAC-SHA256 서명)
 - 워크플로: `.github/workflows/update-hotdeal.yml` (매일 09:00 · 19:00 KST + 수동 실행)
+  - 이 PR에는 같은 내용의 복사본이 `hotdeal/update-hotdeal.workflow.yml` 에 들어 있습니다(아래 ③-0 참고).
 
 > 모두 **본인 쿠팡 파트너스 계정**에서 직접 하는 단계입니다. (로그인·본인 확인이 필요한 절차는 대신할 수 없습니다.)
 > 세 단계는 순서대로 하지 않아도 되며, 하나만 끝내도 그 기능부터 바로 동작합니다.
@@ -62,6 +63,16 @@
 
 매일 09:00·19:00(KST)에 실제 상품·가격으로 `hotdeal/deals.json`을 갱신하게 합니다.
 
+### ③-0. 워크플로 파일 위치 옮기기 (처음 한 번)
+
+저장소에 연결된 GitHub 토큰이 `.github/workflows` 경로에 파일을 직접 만들 권한이 없어, 이 PR에는 워크플로가 `hotdeal/update-hotdeal.workflow.yml` 복사본으로 포함되어 있습니다. 머지 후 GitHub 웹에서 한 번만 옮겨 주세요.
+
+1. 저장소에서 `hotdeal/update-hotdeal.workflow.yml` 파일을 연다
+2. 연필(Edit) 아이콘을 눌러 파일 이름 경로를 `.github/workflows/update-hotdeal.yml` 로 바꾼다
+3. 맨 위 `# ── 설치 방법` 안내 주석 5줄을 지우고 **Commit changes**
+
+(저장소에 연결된 GitHub 앱에 `Workflows: Read and write` 권한을 주면 이런 수동 단계 없이도 동작합니다.)
+
 1. 쿠팡 파트너스 → **오픈 API 신청** → Access Key / Secret Key 발급
    - `COUPANG_SUB_ID` 는 본인이 정하는 추적용 문자열입니다(예: `hotdeal-web`). API 호출 시 `subId` 파라미터로 전달되어 정산·유입 구분에 쓰입니다.
 2. GitHub 저장소 `Mickey0183/every-ai-vision` → **Settings → Secrets and variables → Actions → New repository secret** 에 3개 등록
@@ -76,6 +87,7 @@
    - 실행 후 `hotdeal/deals.json` 이 바뀌면 워크플로가 자동 커밋(`chore(hotdeal): 쿠팡 Open API로 오늘의 핫템 갱신`) → GitHub Pages 자동 배포
    - 상품 목록(상품 ID·가격·URL)이 이전과 같으면 커밋하지 않습니다.
    - Secret이 하나라도 없으면 워크플로는 Notice만 남기고 아무것도 변경하지 않고 끝납니다.
+   - Actions 탭 목록에 `Update Hotdeal Deals`가 안 보이면 ③-0의 파일 위치를 아직 옮기지 않은 것입니다.
    - API 오류가 나면 기존 `deals.json`을 유지한 채 해당 실행만 실패로 표시됩니다.
 
 ### 로컬에서 미리 확인하기

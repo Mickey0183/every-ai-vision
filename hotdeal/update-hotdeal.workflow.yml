@@ -1,8 +1,8 @@
 # ── 설치 방법 ──────────────────────────────────────────────
-# 이 파일을 GitHub에서 .github/workflows/update-hotdeal.yml 로 옮겨(복사해) 올리면
-# 매일 09:00 · 19:00 (KST) + 수동 실행(workflow_dispatch) 워크플로가 동작합니다.
-# (Pickle GitHub 연결 토큰은 .github/workflows 경로에 파일을 직접 만들 권한이 없어
-#  이 PR에는 이 위치의 복사본으로 포함했습니다. 내용은 동일합니다.)
+# 이 파일을 GitHub에서 .github/workflows/update-hotdeal.yml 로 옮기면(파일 편집 → 경로 변경,
+# 아래 설치 안내 주석은 삭제) 매일 09:00 · 19:00 (KST) + 수동 실행(workflow_dispatch) 워크플로가 동작합니다.
+# 저장소 연결 토큰이 .github/workflows 경로에 직접 파일을 만들 권한이 없어
+# 이 PR에는 같은 내용의 복사본으로 이 위치에 포함했습니다.
 
 name: Update Hotdeal Deals
 
