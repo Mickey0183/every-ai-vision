@@ -1,0 +1,72 @@
+# ── 설치 방법 ──────────────────────────────────────────────
+# 이 파일을 GitHub에서 .github/workflows/update-hotdeal.yml 로 옮기면(파일 편집 → 경로 변경,
+# 아래 설치 안내 주석은 삭제) 매일 09:00 · 19:00 (KST) + 수동 실행(workflow_dispatch) 워크플로가 동작합니다.
+# 저장소 연결 토큰이 .github/workflows 경로에 직접 파일을 만들 권한이 없어
+# 이 PR에는 같은 내용의 복사본으로 이 위치에 포함했습니다.
+
+name: Update Hotdeal Deals
+
+# 매일 2회(KST 09:00 / 19:00) + 수동 실행(workflow_dispatch)
+# 쿠팡 파트너스 Open API 키가 Repository Secrets에 있을 때만 hotdeal/deals.json을 갱신한다.
+# 키가 없으면 아무것도 변경하지 않고 안전하게 종료한다.
+
+on:
+  schedule:
+    - cron: "0 0 * * *"   # 09:00 KST (00:00 UTC)
+    - cron: "0 10 * * *"  # 19:00 KST (10:00 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-hotdeal
+  cancel-in-progress: false
+
+jobs:
+  update-hotdeal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Coupang Open API secrets
+        id: secrets
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          COUPANG_SUB_ID: ${{ secrets.COUPANG_SUB_ID }}
+        run: |
+          if [ -z "$COUPANG_ACCESS_KEY" ] || [ -z "$COUPANG_SECRET_KEY" ] || [ -z "$COUPANG_SUB_ID" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::쿠팡 파트너스 Open API Secret(COUPANG_ACCESS_KEY / COUPANG_SECRET_KEY / COUPANG_SUB_ID)이 없어 이번 실행은 건너뜁니다. 기존 hotdeal/deals.json을 유지합니다."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Python
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch deals from Coupang Open API
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          COUPANG_SUB_ID: ${{ secrets.COUPANG_SUB_ID }}
+        run: python3 scripts/fetch_coupang_deals.py
+
+      - name: Commit and push if changed
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          if git diff --quiet -- hotdeal/deals.json && [ -z "$(git status --porcelain -- hotdeal/deals.json)" ]; then
+            echo "변경 사항이 없어 커밋하지 않습니다."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hotdeal/deals.json
+          git commit -m "chore(hotdeal): 쿠팡 Open API로 오늘의 핫템 갱신"
+          git push
