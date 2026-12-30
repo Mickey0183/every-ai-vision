@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 핫템 — 요즘 핫한 최저가 추천 | EVERY HOTDEAL</title>
-<meta name="description" content="카테고리별 요즘 핫템을 G마켓처럼 보기 쉽게 큐레이션하는 딜 쇼핑몰. 가전·디지털, 생활·리빙, 뷰티·헬스, 식품·간편식, 여행·아웃도어의 인기 키워드를 할인율·평점과 함께 확인하고 쿠팡에서 최저가를 검색해 보세요. (샘플 큐레이션 · Open API 키 연동 전)">
+<meta name="description" content="카테고리별 요즘 핫템을 G마켓처럼 보기 쉽게 큐레이션하는 딜 쇼핑몰. 가전·디지털, 생활·주방, 뷰티·패션, 식품·건강, 여행·아웃도어의 인기 키워드를 할인율·평점과 함께 확인하고 쿠팡에서 최저가를 검색해 보세요. (샘플 큐레이션 · Open API 키 연동 전)">
 <meta name="theme-color" content="#ff3d2e">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://mickey0183.github.io/every-ai-vision/hotdeal/">
@@ -1306,15 +1306,20 @@ ul,ol{padding:0;list-style:none}
 
   /* ---------- category helpers ---------- */
   var KNOWN_CATS = ['tech', 'living', 'beauty', 'food', 'travel'];
+  /* 쇼핑몰 화면 라벨 — deals.json의 categories 라벨을 UI 명칭으로 매핑 (deals.json은 변경하지 않음) */
+  var CAT_DISPLAY = {
+    tech: '가전·디지털', living: '생활·주방', beauty: '뷰티·패션', food: '식품·건강', travel: '여행·아웃도어'
+  };
   var CAT_META = {
     tech:   { desc: '출퇴근길과 책상 위를 바꾸는 스마트 가전·디지털.', q: '가전 디지털 인기상품' },
     living: { desc: '주방과 집 안의 작은 불편을 줄이는 생활·주방 아이템.', q: '생활 주방 인기상품' },
-    beauty: { desc: '건조함과 피로를 챙기는 뷰티·헬스 홈케어.', q: '뷰티 헬스 인기상품' },
-    food:   { desc: '간편하게 챙기는 건강 한 끼와 홈카페 식품.', q: '식품 간편식 인기상품' },
+    beauty: { desc: '건조함과 피로를 챙기는 뷰티·홈케어 아이템.', q: '뷰티 패션 인기상품' },
+    food:   { desc: '간편하게 챙기는 건강 한 끼와 홈카페 식품.', q: '식품 건강 인기상품' },
     travel: { desc: '주말 여행과 겨울 아웃도어 준비.', q: '여행 아웃도어 인기상품' }
   };
   function catKey(cid) { return KNOWN_CATS.indexOf(cid) !== -1 ? cid : 'living'; }
   function catLabel(id) {
+    if (CAT_DISPLAY[id]) return CAT_DISPLAY[id];
     for (var i = 0; i < state.categories.length; i++) {
       if (state.categories[i].id === id) return state.categories[i].label;
     }
@@ -1412,7 +1417,7 @@ ul,ol{padding:0;list-style:none}
     cats.forEach(function (c, i) {
       var cls = 'c' + ((i % 5) + 2);
       var ico = QS_CAT_ICONS[i % QS_CAT_ICONS.length];
-      html += '<button type="button" class="qs-item" data-action="quick-cat" data-cat="' + esc(c.id) + '"><span class="qs-ico ' + cls + '">' + ico + '</span><span>' + esc(c.label) + '</span></button>';
+      html += '<button type="button" class="qs-item" data-action="quick-cat" data-cat="' + esc(c.id) + '"><span class="qs-ico ' + cls + '">' + ico + '</span><span>' + esc(catLabel(c.id) || c.label) + '</span></button>';
     });
     html += '<button type="button" class="qs-item" data-action="scroll-deals"><span class="qs-ico c7">' + QS_ICON.bolt + '</span><span>타임특가</span></button>';
     html += '<button type="button" class="qs-item" data-action="widget-search"><span class="qs-ico c8">' + QS_ICON.search + '</span><span>검색위젯</span></button>';
@@ -1654,7 +1659,7 @@ ul,ol{padding:0;list-style:none}
       var n = c.id === 'all' ? state.deals.length : (counts[c.id] || 0);
       var on = state.mode === 'all' && state.activeCat === c.id;
       return '<button type="button" class="tab' + (on ? ' active' : '') + '" data-action="cat-tab" data-cat="' + esc(c.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        esc(c.label) + '<span class="tab-count">' + n + '</span></button>';
+        esc(catLabel(c.id) || c.label) + '<span class="tab-count">' + n + '</span></button>';
     }).join('');
   }
   function renderGnb() {
@@ -1667,7 +1672,7 @@ ul,ol{padding:0;list-style:none}
   function renderFooterCats() {
     if (!footerCats) return;
     footerCats.innerHTML = state.categories.filter(function (c) { return c.id !== 'all'; }).map(function (c) {
-      return '<li><button type="button" class="foot-cat" data-action="mega-cat" data-cat="' + esc(c.id) + '">' + esc(c.label) + '</button></li>';
+      return '<li><button type="button" class="foot-cat" data-action="mega-cat" data-cat="' + esc(c.id) + '">' + esc(catLabel(c.id) || c.label) + '</button></li>';
     }).join('');
   }
   function renderListUI() {
