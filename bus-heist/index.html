@@ -90,6 +90,15 @@ kbd{font-family:inherit;font-weight:800;background:var(--navy);color:#fff;border
 @keyframes shieldPulse{from{transform:scale(1)}to{transform:scale(1.22)}}
 .radar-wrap{width:170px;padding:6px;border-radius:16px}
 #radar{width:100%;height:auto;display:block;border-radius:10px;background:#0f1b2e}
+/* ===== v4: per-pixel 모션 블러 토글 ===== */
+.blur-toggle{display:inline-flex;align-items:center;gap:5px;border:2.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 8px;background:var(--paper);font-size:11.5px;font-weight:800;color:var(--navy);cursor:pointer;
+  box-shadow:0 3px 0 rgba(23,36,58,.9);white-space:nowrap;transition:background .18s,transform .07s}
+.blur-toggle .bt-ico{font-size:13px;line-height:1}
+.blur-toggle .bt-state{font-family:var(--display);font-weight:700;font-size:10px;padding:1px 6px;border-radius:99px;background:#d9efff;color:#13528c;border:1.5px solid #8cc4ef}
+.blur-toggle.off{background:#eceef2}
+.blur-toggle.off .bt-ico{opacity:.4;filter:grayscale(1)}
+.blur-toggle.off .bt-state{background:#e2e5ec;color:#6a7689;border-color:#c5cbd6}
+.blur-toggle:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(23,36,58,.9)}
 
 /* ===== Toasts ===== */
 #toast{position:absolute;top:16px;left:50%;transform:translateX(-50%) translateY(-6px);background:var(--paper);border:2.5px solid var(--line);border-radius:14px;
@@ -430,6 +439,9 @@ body.touch #joyZone{display:block}
   .ibtn{width:30px;height:30px;border-radius:9px}
   .ib-badge{min-width:14px;height:14px;font-size:8px;top:-5px;right:-5px;border-width:1.5px}
   .radar-wrap{width:108px}
+  .blur-toggle{font-size:10px;padding:3px 8px 3px 6px;gap:4px;border-width:2px;box-shadow:0 2.5px 0 rgba(23,36,58,.9)}
+  .blur-toggle .bt-ico{font-size:11px}
+  .blur-toggle .bt-state{font-size:8.5px;padding:1px 5px}
   #guideBar{margin-top:3px;gap:1px}
   .guide-row{font-size:7.5px;padding:1px 3px;gap:2px}
   .guide-row .gr-dist{font-size:7.5px;min-width:27px;padding:0 2px}
@@ -509,6 +521,7 @@ body.touch #joyZone{display:block}
         <button id="garageBtn" class="ibtn" title="내 버스 차고지 (G)" aria-label="버스 차고지 열기"></button>
         <button id="resetBtn" class="ibtn" title="새로 시작 (초기화)" aria-label="새로 시작"></button>
       </div>
+      <button id="blurBtn" class="blur-toggle" title="모션 블러 켜기/끄기 — 달릴 때 배경만 번지게 (내 버스·정비사는 선명)" aria-label="모션 블러 켜기/끄기" aria-pressed="true"><span class="bt-ico">💨</span><span class="bt-lbl">모션 블러</span><span class="bt-state" id="blurState">ON</span></button>
       <button id="shieldPill" class="shield-pill ready" title="방어막 (F)">
         <span class="sp-ico">🛡</span>
         <span class="sp-txt"><b id="shieldLabel">방어막 준비</b><small id="shieldSub">F · 누르면 가동</small></span>
@@ -819,7 +832,7 @@ function defaultSave() {
     installedRarity: [null, null, null, null, null, null, null, null],
     collected: { common: 0, rare: 0, epic: 0, legendary: 0, mythic: 0, eternal: 0, cosmic: 0, divine: 0 },
     garage: [], garagePending: null, activeBusId: null,
-    muted: false, stolen: 0, plays: 0,
+    muted: false, stolen: 0, plays: 0, motionBlur: true,
   };
 }
 function sanitizeBusRecord(r) {
@@ -854,6 +867,7 @@ function loadSave() {
     if (s.garagePending && !s.garagePending.topSpeed) s.garagePending.topSpeed = calcTopSpeedKmh(s.garagePending.tier, s.garagePending.rarities);
     s.activeBusId = typeof d.activeBusId === 'string' ? d.activeBusId : null;
     s.muted = !!s.muted; s.stolen = Math.floor(+s.stolen || 0); s.plays = Math.floor(+s.plays || 0);
+    s.motionBlur = s.motionBlur !== false;
     return s;
   } catch (e) { return defaultSave(); }
 }
@@ -1798,7 +1812,11 @@ function makeShutterTexture(color = '#2f6fd6') {
 const stageEl = $('#stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 let glLost = false;
-renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glLost = true; });
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault(); glLost = true;
+  /* 컨텍스트를 잃으면 모션 블러를 끄고 기존 직접 렌더로 영구 폴백 (복구 후에도 안전하게) */
+  try { BLUR.failed = true; BLUR.fade = 0; BLUR.reason = 'context-lost'; } catch (e2) {}
+});
 renderer.domElement.addEventListener('webglcontextrestored', () => { glLost = false; });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1814,6 +1832,213 @@ MAX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xffe4be, 110, 330);
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 640);
+
+/* ---------------------------------------------------------------
+   6b. Per-pixel 모션 블러 (앞 프레임 카메라 × 깊이 버퍼)
+   - 3D 씬을 WebGLRenderTarget(+DepthTexture)에 1차 렌더 → 풀스크린 셰이더에서
+     inverseViewProj → 이전 프레임 viewProj 로 픽셀별 화면 속도(velocity)를 구해
+     방향성 블러(7샘플, 클램프) 적용.
+   - 주인공 정비사 · 내 버스(베이스 버스·시승 버스)는 별도 레이어(1) 마스크 패스로
+     제외해 달리거나 터보 시승 중에도 칼같이 선명하게 유지.
+   - 정지(속도 ≈ 0)에서는 fade→0 으로 직접 렌더 스킵, WebGL2/DepthTexture 미지원·
+     컨텍스트 손실·예외 시 자동으로 기존 직접 렌더로 폴백.
+   --------------------------------------------------------------- */
+const BLUR = {
+  heroLayer: 1, on: save.motionBlur !== false, supported: false, ready: false, failed: false,
+  samples: 7, strength: 0.62, maxBlur: 0.042, minMotion: 0.55, fade: 0, reason: 'init', msaa: 4,
+  width: 0, height: 0, rt: null, maskRT: null, maskMat: null, mat: null, quadScene: null, quadCam: null,
+  prevViewProj: new THREE.Matrix4(), hasPrev: false,
+  prevPos: new THREE.Vector3(), prevQuat: new THREE.Quaternion(), hasCam: false,
+  framesBlur: 0, framesDirect: 0, lastPath: 'direct', lastMotion: 0,
+};
+const _blurVP = new THREE.Matrix4(), _blurInvVP = new THREE.Matrix4(), _blurSize = new THREE.Vector2();
+const _blurPos = new THREE.Vector3(), _blurQuat = new THREE.Quaternion();
+/* 장면(1차) 렌더의 draw call/삼각형 수 — 모션 블러 경로에서도 QA 훅이 읽도록 직접 기록 */
+const sceneFx = { calls: 0, triangles: 0 };
+const BLUR_VERT = `varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const BLUR_FRAG = `
+uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tMask;
+uniform mat4 uInvViewProj; uniform mat4 uPrevViewProj;
+uniform float uStrength; uniform float uMaxBlur; uniform float uFade;
+varying vec2 vUv;
+void main() {
+  vec4 base = texture2D(tColor, vUv);
+  float depth = texture2D(tDepth, vUv).x;
+  vec4 ndc = vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+  vec4 wp = uInvViewProj * ndc; wp /= wp.w;
+  vec4 prev = uPrevViewProj * vec4(wp.xyz, 1.0);
+  vec2 prevUv = vUv;
+  if (abs(prev.w) > 1e-4) prevUv = prev.xy / prev.w * 0.5 + 0.5;
+  vec2 vel = (vUv - prevUv) * uStrength * uFade;
+  float vlen = length(vel);
+  if (vlen > uMaxBlur) vel *= uMaxBlur / max(vlen, 1e-6);
+  vec3 col = base.rgb;
+  if (vlen > 0.0002) {
+    vec3 acc = base.rgb; float wsum = 1.0;
+    for (int i = 0; i < ${BLUR.samples}; i++) {
+      float t = (float(i) / float(${BLUR.samples - 1})) - 0.5;
+      vec2 suv = clamp(vUv + vel * t, vec2(0.0005), vec2(0.9995));
+      /* 샘플이 히어로(정비사·내 버스) 안이면 버림 → 선명한 히어로 색이 배경으로 번지는 고스트 방지 */
+      float w = 1.0 - smoothstep(0.25, 0.55, texture2D(tMask, suv).r);
+      acc += texture2D(tColor, suv).rgb * w;
+      wsum += w;
+    }
+    vec3 blurred = acc / wsum;
+    float mask = smoothstep(0.32, 0.58, texture2D(tMask, vUv).r);
+    col = mix(blurred, base.rgb, mask);
+  }
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+function blurTagHero(root) {
+  if (!root) return;
+  root.traverse((o) => { if (o.isMesh) o.layers.enable(BLUR.heroLayer); });
+}
+function heroLayerCount(root) {
+  let n = 0;
+  if (root) root.traverse((o) => { if (o.isMesh && (o.layers.mask & (1 << BLUR.heroLayer))) n++; });
+  return n;
+}
+function blurCreateTargets(w, h, skipDispose = false) {
+  if (!skipDispose) {
+    if (BLUR.rt) { if (BLUR.rt.depthTexture) BLUR.rt.depthTexture.dispose(); BLUR.rt.dispose(); BLUR.rt = null; }
+    if (BLUR.maskRT) { BLUR.maskRT.dispose(); BLUR.maskRT = null; }
+  }
+  if (!(w > 0 && h > 0)) return;
+  const halfFloat = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+  const rt = new THREE.WebGLRenderTarget(w, h, {
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat,
+    type: halfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    depthBuffer: true, stencilBuffer: false, generateMipmaps: false, samples: BLUR.msaa,
+  });
+  rt.texture.name = 'blurColor';
+  const depthTex = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
+  depthTex.minFilter = THREE.NearestFilter; depthTex.magFilter = THREE.NearestFilter;
+  depthTex.name = 'blurDepth';
+  rt.depthTexture = depthTex;
+  const mw = Math.max(1, Math.floor(w / 2)), mh = Math.max(1, Math.floor(h / 2));
+  const maskRT = new THREE.WebGLRenderTarget(mw, mh, {
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat,
+    type: THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false, generateMipmaps: false,
+  });
+  maskRT.texture.name = 'blurMask';
+  BLUR.rt = rt; BLUR.maskRT = maskRT; BLUR.width = w; BLUR.height = h;
+}
+let softwareGL = false;
+function blurInit() {
+  try {
+    if (!renderer.capabilities.isWebGL2) { BLUR.reason = 'no-webgl2'; return; }
+    /* 소프트웨어 GL(SwiftShader·llvmpipe)은 MSAA RT 부담을 덜도록 MSAA 생략 — 하드웨어 GPU는 4× MSAA */
+    try {
+      const glInfo = renderer.getContext();
+      const dbg = glInfo.getExtension('WEBGL_debug_renderer_info');
+      const rname = dbg ? String(glInfo.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+      softwareGL = /swiftshader|llvmpipe|softpipe|software/i.test(rname);
+    } catch (eInfo) { softwareGL = false; }
+    BLUR.msaa = softwareGL ? 0 : 4;
+    BLUR.maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, toneMapped: false, depthTest: false, depthWrite: false });
+    BLUR.mat = new THREE.ShaderMaterial({
+      uniforms: {
+        tColor: { value: null }, tDepth: { value: null }, tMask: { value: null },
+        uInvViewProj: { value: new THREE.Matrix4() }, uPrevViewProj: { value: new THREE.Matrix4() },
+        uStrength: { value: BLUR.strength }, uMaxBlur: { value: BLUR.maxBlur }, uFade: { value: 0 },
+      },
+      vertexShader: BLUR_VERT, fragmentShader: BLUR_FRAG, depthTest: false, depthWrite: false, toneMapped: true,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), BLUR.mat);
+    quad.frustumCulled = false;
+    BLUR.quadScene = new THREE.Scene(); BLUR.quadScene.add(quad);
+    BLUR.quadCam = new THREE.Camera();
+    renderer.getDrawingBufferSize(_blurSize);
+    blurCreateTargets(Math.max(1, _blurSize.x), Math.max(1, _blurSize.y));
+    /* 1프레임 워밍업으로 프레임버퍼 완성 여부 확인 (실패 시 직접 렌더 유지) */
+    renderer.setRenderTarget(BLUR.rt);
+    renderer.render(scene, camera);
+    const gl = renderer.getContext();
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    renderer.setRenderTarget(null);
+    if (status !== gl.FRAMEBUFFER_COMPLETE) { BLUR.reason = 'fbo-incomplete-' + status; return; }
+    BLUR.supported = true; BLUR.ready = true; BLUR.reason = 'ok';
+  } catch (e) {
+    BLUR.failed = true; BLUR.ready = false; BLUR.supported = false; BLUR.reason = 'init-exception';
+    try { renderer.setRenderTarget(null); } catch (e2) {}
+  }
+}
+function blurResize() {
+  if (!BLUR.ready) return;
+  try {
+    renderer.getDrawingBufferSize(_blurSize);
+    const w = Math.max(1, _blurSize.x), h = Math.max(1, _blurSize.y);
+    if (w !== BLUR.width || h !== BLUR.height) blurCreateTargets(w, h);
+  } catch (e) { BLUR.failed = true; BLUR.ready = false; BLUR.reason = 'resize-exception'; }
+}
+function blurUpdateFade(dt) {
+  camera.getWorldPosition(_blurPos); camera.getWorldQuaternion(_blurQuat);
+  let motion = 0;
+  if (BLUR.hasCam && dt > 0) {
+    const moved = _blurPos.distanceTo(BLUR.prevPos) / dt;
+    const dot = Math.min(1, Math.abs(_blurQuat.dot(BLUR.prevQuat)));
+    const turned = 2 * Math.acos(dot) / dt;
+    motion = moved + turned * 4.0;      /* 회전(rad/s)은 화면 전체 이동량으로 환산 */
+  }
+  BLUR.lastMotion = +motion.toFixed(3);
+  const canBlur = BLUR.ready && BLUR.supported && !BLUR.failed && BLUR.on && !glLost && state.started && state.mode !== 'title';
+  const target = (canBlur && motion > BLUR.minMotion) ? 1 : 0;
+  const k = 1 - Math.exp(-dt / 0.1);
+  BLUR.fade += (target - BLUR.fade) * k;
+  if (target === 0 && BLUR.fade < 0.03) BLUR.fade = 0;
+}
+function blurRenderPass() {
+  camera.updateMatrixWorld();
+  _blurVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  _blurInvVP.copy(_blurVP).invert();
+  /* 1) 씬 컬러 + 깊이 → RT */
+  renderer.setRenderTarget(BLUR.rt);
+  renderer.render(scene, camera);
+  sceneFx.calls = renderer.info.render.calls; sceneFx.triangles = renderer.info.render.triangles;
+  /* 2) 정비사·내 버스 마스크(하프 해상도 흰색 실루엣) */
+  const prevOverride = scene.overrideMaterial, prevAuto = renderer.shadowMap.autoUpdate;
+  try {
+    scene.overrideMaterial = BLUR.maskMat; renderer.shadowMap.autoUpdate = false;
+    camera.layers.set(BLUR.heroLayer);
+    renderer.setRenderTarget(BLUR.maskRT);
+    renderer.render(scene, camera);
+  } finally {
+    camera.layers.set(0);
+    scene.overrideMaterial = prevOverride; renderer.shadowMap.autoUpdate = prevAuto;
+  }
+  /* 3) 풀스크린 후처리: 픽셀별 속도 블러 + 톤매핑/색변환 */
+  const u = BLUR.mat.uniforms;
+  u.tColor.value = BLUR.rt.texture; u.tDepth.value = BLUR.rt.depthTexture; u.tMask.value = BLUR.maskRT.texture;
+  u.uInvViewProj.value.copy(_blurInvVP);
+  u.uPrevViewProj.value.copy(BLUR.hasPrev ? BLUR.prevViewProj : _blurVP);
+  u.uStrength.value = BLUR.strength; u.uMaxBlur.value = BLUR.maxBlur; u.uFade.value = BLUR.fade;
+  renderer.setRenderTarget(null);
+  renderer.render(BLUR.quadScene, BLUR.quadCam);
+}
+function renderFrame(dt) {
+  blurUpdateFade(dt);
+  const useBlur = BLUR.fade > 0 && BLUR.ready && BLUR.supported && !BLUR.failed && !glLost;
+  if (!useBlur) {
+    BLUR.framesDirect++; BLUR.lastPath = 'direct';
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+  } else {
+    try { blurRenderPass(); BLUR.framesBlur++; BLUR.lastPath = 'blur'; }
+    catch (e) {
+      BLUR.failed = true; BLUR.fade = 0; BLUR.reason = 'pass-exception'; BLUR.lastPath = 'direct-fallback';
+      try { camera.layers.set(0); renderer.setRenderTarget(null); } catch (e2) {}
+      renderer.render(scene, camera); BLUR.framesDirect++;
+    }
+  }
+  if (!useBlur || BLUR.lastPath !== 'blur') { sceneFx.calls = renderer.info.render.calls; sceneFx.triangles = renderer.info.render.triangles; }
+  /* 이번 프레임 카메라를 다음 프레임의 '앞 프레임'으로 저장 */
+  camera.updateMatrixWorld();
+  BLUR.prevViewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  camera.getWorldPosition(BLUR.prevPos); camera.getWorldQuaternion(BLUR.prevQuat);
+  BLUR.hasCam = true; BLUR.hasPrev = true;
+}
 
 const hemi = new THREE.HemisphereLight(0xcfe8ff, 0xcbb893, 1.0);
 scene.add(hemi);
@@ -4060,6 +4285,7 @@ function startDrivingFromGarage(rec) {
   applyBusInstalled(bus, new Array(8).fill(true));
   bus.traverse((o) => { if (o.isMesh) o.castShadow = false; });
   scene.add(bus);
+  blurTagHero(bus);   /* 시승 중인 차고지 버스도 모션 블러에서 제외(선명 유지) */
   const x = GARAGE.x, z = GARAGE.z, yaw = Math.PI;
   bus.position.set(x, 0, z); bus.rotation.set(0, yaw, 0); bus.scale.setScalar(1);
   drive.on = true; drive.speed = 0; drive.steer = 0; drive.yaw = yaw; drive.pos.x = x; drive.pos.z = z; drive.hornT = 0;
@@ -4294,6 +4520,7 @@ const UI = {
   rareEternal: $('#rareEternal'), rareCosmic: $('#rareCosmic'), rareDivine: $('#rareDivine'),
   rareBanner: $('#rareBanner'), guideBar: $('#guideBar'),
   shLvl: $('#shLvl'), shCur: $('#shCur'), shPips: $('#shPips'), shNext: $('#shNext'), shBuy: $('#shBuy'), rarityTally: $('#rarityTally'),
+  blurBtn: $('#blurBtn'), blurState: $('#blurState'),
 };
 function setText(el, t) { if (el && el.textContent !== t) el.textContent = t; }
 
@@ -4350,6 +4577,26 @@ function toggleSound() {
 function updateTitleRecord() {
   setText(UI.titleRecord, `최고 기록 · 완성 ${save.completed}대 · 최고 코인 ${fmtWon(save.best || 0)}`);
 }
+/* v4: 모션 블러 토글 UI / 상태 */
+function updateBlurUI() {
+  const b = UI.blurBtn; if (!b) return;
+  b.classList.toggle('off', !BLUR.on);
+  b.setAttribute('aria-pressed', String(!!BLUR.on));
+  b.dataset.on = BLUR.on ? 'on' : 'off';
+  b.dataset.ready = BLUR.ready && BLUR.supported ? '1' : '0';
+  setText(UI.blurState, BLUR.on ? 'ON' : 'OFF');
+  b.title = BLUR.on
+    ? (BLUR.ready && BLUR.supported ? '모션 블러 끄기 — 배경 번짐 제거' : '모션 블러 끄기 (이 기기에서는 직접 렌더로 동작)')
+    : '모션 블러 켜기 — 달릴 때 배경만 번지게 (내 버스·정비사는 선명)';
+}
+function setMotionBlur(on) {
+  BLUR.on = !!on;
+  if (!BLUR.on) BLUR.fade = 0;
+  save.motionBlur = BLUR.on; markSave();
+  updateBlurUI();
+  return BLUR.on;
+}
+function toggleMotionBlur() { Sfx.uiClick(); return setMotionBlur(!BLUR.on); }
 
 function initUI() {
   UI.progBar.innerHTML = '';
@@ -5031,7 +5278,7 @@ function frame(now) {
   if (dt > 0) state.fps = lerp(state.fps || 0, 1 / dt, 0.08);
   update(dt);
   /* modal open = paused & static 3D → skip re-render to save GPU (canvas keeps last frame) */
-  if (!state.modalOpen) renderer.render(scene, camera);
+  if (!state.modalOpen) renderFrame(dt);
   if (state.started) {
     radarAcc += dt;
     if (radarAcc >= 0.066) { radarAcc = 0; drawRadar(); }
@@ -5083,6 +5330,7 @@ function bindEvents() {
   $('#modalBackdrop').addEventListener('click', () => closeModal());
   UI.speedChip.addEventListener('click', () => openModal('shop'));
   UI.garageBtn.addEventListener('click', () => openGarage());
+  UI.blurBtn.addEventListener('click', () => toggleMotionBlur());
   UI.garageClose.addEventListener('click', () => closeModal());
   UI.garageBackdrop.addEventListener('click', () => closeModal());
   UI.shBuy.addEventListener('click', () => { if (!UI.shBuy.disabled) buyUpgrade('speed'); });
@@ -5205,7 +5453,7 @@ function bindEvents() {
   });
   document.addEventListener('gesturestart', (e) => e.preventDefault()); // iOS Safari pinch page-zoom guard
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { persistNow(); Sfx.setBgmPaused(true); }
+    if (document.hidden) { persistNow(); Sfx.setBgmPaused(true); BLUR.hasPrev = false; BLUR.hasCam = false; BLUR.fade = 0; }
     else { Sfx.setBgmPaused(false); }
   });
   window.addEventListener('pagehide', () => persistNow());
@@ -5215,6 +5463,7 @@ function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  blurResize();
   document.body.classList.toggle('touch', window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760);
 }
 
@@ -5281,6 +5530,10 @@ async function boot() {
 
   state.mode = 'title';
   updateTitleCamera();
+  blurTagHero(player.ch.root);
+  blurTagHero(bays[0].bus);
+  blurInit();
+  updateBlurUI();
   renderer.render(scene, camera);
 
   UI.loader.classList.add('done');
@@ -5324,7 +5577,7 @@ window.__busHeist = {
       loose: looseParts.map((e) => ({ key: e.key, rarity: e.rarity })),
       drive: { on: drive.on, speed: +drive.speed.toFixed(2), x: +drive.pos.x.toFixed(2), z: +drive.pos.z.toFixed(2), yaw: +drive.yaw.toFixed(3), fromGarage: !!drive.fromGarage, topSpeedMs: +drive.topSpeedMs.toFixed(2), recTier: drive.rec ? drive.rec.tier : null },
       upgrades: { ...save.upgrades },
-      fx: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, fps: Math.round(state.fps || 0), frames: state.frames || 0, time: +state.time.toFixed(1),
+      fx: { calls: sceneFx.calls, triangles: sceneFx.triangles }, fps: Math.round(state.fps || 0), frames: state.frames || 0, time: +state.time.toFixed(1),
       save: { best: save.best, completed: save.completed, muted: save.muted, stolen: save.stolen },
       audio: Sfx.bgmState(), income: { passivePerPart: PASSIVE_INCOME_PER_PART, mult: statIncomeMult(), cruise: CRUISE_INCOME, rate: +((installedCount(bays[0]) * PASSIVE_INCOME_PER_PART + (state.mode === 'drive' ? CRUISE_INCOME : 0)) * statIncomeMult()).toFixed(2) },
       conveyor: { rarityWeights: Object.fromEntries(CONVEYOR_RARITY_W), topChance: +((14 + 10 + 8) / CONVEYOR_RARITY_TOTAL).toFixed(3) },
@@ -5422,13 +5675,28 @@ window.__busHeist = {
     });
   },
   zoneDebug() { return { zones: ZONES.map((z) => ({ id: z.id, x: z.x, z: z.z, r: z.r, css: z.css })), nodes: nodes.length, nodeRarities: nodes.reduce((a, n) => { const r = n.ent ? n.ent.rarity : 'none'; a[r] = (a[r] || 0) + 1; return a; }, {}) }; },
-  fxDebug() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
+  fxDebug() { return { calls: sceneFx.calls, triangles: sceneFx.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
   simWalk(sec = 1, sprint = false) {
     keys.add('KeyW'); if (sprint) keys.add('ShiftLeft');
     const p0 = { x: player.pos.x, z: player.pos.z };
     let t = 0; while (t < sec) { update(0.04); t += 0.04; }
     keys.delete('KeyW'); keys.delete('ShiftLeft');
     return { dist: +Math.hypot(player.pos.x - p0.x, player.pos.z - p0.z).toFixed(2), speed: +statSpeed().toFixed(2), sprinting: !!player.sprinting, carrySlow: +statCarrySlow().toFixed(2) };
+  },
+  /* v4: 모션 블러 테스트 헬퍼 */
+  toggleBlur() { return toggleMotionBlur(); },
+  setBlur(on) { return setMotionBlur(on); },
+  blurDebug() {
+    return {
+      on: BLUR.on, supported: BLUR.supported, ready: BLUR.ready, failed: BLUR.failed, reason: BLUR.reason,
+      fade: +BLUR.fade.toFixed(3), strength: BLUR.strength, maxBlur: BLUR.maxBlur, samples: BLUR.samples,
+      minMotion: BLUR.minMotion, lastMotion: BLUR.lastMotion, path: BLUR.lastPath,
+      framesBlur: BLUR.framesBlur, framesDirect: BLUR.framesDirect,
+      width: BLUR.width, height: BLUR.height, halfFloat: !!(BLUR.rt && BLUR.rt.texture.type === THREE.HalfFloatType),
+      msaa: BLUR.msaa, softwareGL, glLost,
+      heroMeshes: { player: heroLayerCount(player.ch && player.ch.root), baseBus: heroLayerCount(bays[0] && bays[0].bus), driveBus: heroLayerCount(drive.bus) },
+      btn: UI.blurBtn ? { text: UI.blurBtn.innerText.replace(/\s+/g, ' ').trim(), on: UI.blurBtn.dataset.on, pressed: UI.blurBtn.getAttribute('aria-pressed'), cls: UI.blurBtn.className } : null,
+    };
   },
   simDrive(sec = 1.0) {
     if (state.mode !== 'drive') return null;

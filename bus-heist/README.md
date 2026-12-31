@@ -5,6 +5,8 @@
 > **v2 대규모 업그레이드** — ① 영원(Eternal)·코스믹(Cosmic)·디바인(Divine) 최상위 등급 + 희귀 공급 구역 3곳 ② 220×220m 오픈월드(기존 90m의 2.44배) + 미니맵·방향 가이드 ③ 기본 이동속도 7.0 → 10.0 m/s 상향 + 10단계 속도 상점(작업화 → 디바인 질주) ④ 12베이 3D 버스 차고지(BUS GARAGE) 자동 보관·재시승.
 >
 > **v3 (2026-12-31) ♻ 차고지 버스 폐차 · 고철 환급** — 차고지 모달의 각 보관 버스 카드에 **`♻ 폐차하기` 버튼 + 예상 환급 코인**을 추가하고, 2단계 확인 모달 → 고철 코인 환급 → 3D 베이 즉시 제거 → 토스트·파티클·효과음 → `localStorage` 즉시 저장까지 연결했습니다(아래 전용 섹션 참조).
+>
+> **v4 (2027-01-01) 💨 per-pixel 모션 블러** — 앞 프레임 카메라 행렬 + 깊이 버퍼(DepthTexture)로 픽셀마다 화면 속도를 구해 방향성 블러(7샘플)를 적용하고, **주인공 정비사 · 내 버스(베이스·시승)** 는 마스크 패스로 제외해 달리거나 터보 시승 중에도 칼같이 선명하게 유지합니다. 우상단 **`💨 모션 블러 ON/OFF`** 토글(기본 ON, 약~중 강도) + 정지 시 스킵 + WebGL2/DepthTexture 미지원·컨텍스트 손실 시 직접 렌더 폴백(아래 전용 섹션 참조).
 
 - 경로: `bus-heist/index.html` (단일 파일 · HTML + CSS + JS + Canvas 텍스처, 외부 의존은 CDN 4개뿐)
 - 라이브: `https://mickey0183.github.io/every-ai-vision/bus-heist/`
@@ -155,6 +157,32 @@
 - **성능**: 전시 버스는 `makeDisplayBus()`가 같은 재질끼리 메시를 병합해 버스당 약 20 draw call로 표시(12대 가득 차도 가볍게), 정적이므로 그림자 패스 제외, 재전시 시 이전 지오메트리·재질·텍스처 즉시 dispose. 플레이어가 차고지에서 76m 이상 떨어지면 전시 그룹 렌더 제외. 차고지 모달이 열려 있는 동안(일시정지)에는 3D 재렌더를 건너뜁니다.
 - 3D 차고지 자체는 도보로 걸어 들어가 버스를 구경할 수 있고, 점유된 베이 버스는 충돌체로 막힙니다.
 
+## 💨 모션 블러 (per-pixel · v4 · 2027-01-01)
+
+### 1) 동작 원리 (`BLUR` · `blurRenderPass()` · `renderFrame()`)
+- **1차 렌더**: 3D 씬을 `WebGLRenderTarget`(HalfFloat 색 + `DepthTexture`)에 렌더 → 풀스크린 후처리 셰이더에서 `uInvViewProj`(현재 프레임 역 view-proj)로 픽셀의 깊이를 월드 좌표로 복원하고, **이전 프레임의 view-proj**(`uPrevViewProj`)으로 다시 투영해 **화면 속도(velocity = 현재 uv − 이전 uv)** 를 계산합니다.
+- **방향성 블러**: velocity 방향으로 **7샘플**(`BLUR.samples = 7`)을 평균 — `uStrength = 0.62` · `uMaxBlur = 0.042`(화면 uv 기준 최대 번짐 상한, 약~중 강도로 멀미 방지). 후처리 패스가 톤매핑(ACES)과 sRGB 출력까지 직접 수행해 직접 렌더와 색이 일치합니다.
+- **하늘(깊이 1.0)**: far 평면(640m) 지점으로 복원해 카메라 회전만큼 자연스럽게 번집니다.
+- **앞 프레임 카메라 갱신**: 매 렌더 프레임 끝에 `camera.projectionMatrix × camera.matrixWorldInverse` 와 카메라 위치·쿼터니언을 저장합니다.
+
+### 2) 히어로 제외(선명 유지) — 레이어 1 마스크 패스
+- **제외 대상**: 주인공 정비사(`player.ch.root` — 몸·안전모·스패너·링) · **내 베이스 버스**(`bays[0].bus`) · **시승 버스**(`drive.bus`, 베이스 버스 또는 차고지에서 꺼낸 버스). `blurTagHero(root)` 가 해당 메시 전부에 **레이어 1**을 부여합니다(차고지 출고 버스는 `startDrivingFromGarage()` 에서 등록, 시승 종료 시 자동 해제).
+- **마스크 패스**: 메인 렌더 후 카메라 `layers=1` + `scene.overrideMaterial = 흰색 MeshBasicMaterial` 로 하프 해상도 마스크 RT에 실루엣을 그립니다(그림자 패스는 `shadowMap.autoUpdate=false` 로 중단).
+- **합성**: 후처리에서 마스크 `smoothstep(0.32, 0.58)` 로 히어로 픽셀은 **현재 프레임 원본(무블러)** 으로 복원하고, 주변 배경 샘플이 히어로 안에 들어가면 가중치 0으로 버려 선명한 히어로 색이 배경으로 번지는 고스트도 막습니다.
+- 결과: **달리거나 터보 시승할 때도 내 버스와 정비사는 칼같이 선명, 배경·도로만 속도감 있게 번짐**. (플로팅 이름표 스프라이트는 월드 라벨이라 번짐에 포함됩니다.)
+
+### 3) 성능 & 안전 폴백
+- **정지 스킵**: 카메라 이동량(위치 m/s + 회전 rad/s×4)이 `minMotion=0.55` 미만이면 `fade→0`(지수 감쇠) 후 **블러 패스를 아예 건너뛰고 기존 직접 렌더**(`renderer.render(scene, camera)`) → 정지 화면은 흐려지지 않고 GPU도 절약. 타이틀 화면·모달 일시정지 중에도 직접 렌더.
+- **폴백 1 (미지원)**: WebGL2가 아니거나 프레임버퍼가 완성되지 않으면 `BLUR.ready=false` → 직접 렌더. 초기화·패스 중 예외도 catch 후 직접 렌더로 영구 폴백.
+- **폴백 2 (컨텍스트 손실)**: `webglcontextlost` → `glLost=true` + `BLUR.failed=true`(`reason='context-lost'`) → **기존 직접 렌더로 영구 폴백**(복구 후에도 블러를 다시 켜지 않아 검은 화면·GL 경고 0).
+- **RT 관리**: 크기는 `renderer.getDrawingBufferSize()`(dpr≤2), 리사이즈 시 재생성. 하드웨어 GPU는 **4× MSAA RT**, 소프트웨어 GL(SwiftShader 등)은 MSAA 생략(`BLUR.msaa=0`). 색 버퍼는 `EXT_color_buffer_float/half_float` 지원 시 HalfFloat, 아니면 UnsignedByte.
+- **QA 훅**: `window.__busHeist.blurDebug()` — `on/supported/ready/failed/reason/fade/strength/maxBlur/samples/minMotion/lastMotion/path('blur'|'direct')/framesBlur/framesDirect/width/height/halfFloat/msaa/softwareGL/glLost/heroMeshes{player,baseBus,driveBus}/btn{text,on,pressed,cls}` · `setBlur(on)` · `toggleBlur()`. `state().fx`·`fxDebug()` 는 블러 경로에서도 **장면(1차) 렌더의 draw call/삼각형 수**를 기록합니다.
+
+### 4) UI 토글
+- **우상단 컨트롤**(`#hudTR`, `.tr-row` 아래)에 작은 **`💨 모션 블러 ON/OFF`** 버튼(`#blurBtn`, pill) — 기본 **ON**, 클릭할 때마다 ON↔OFF(파란 ON 칩 / 회색 OFF, `aria-pressed`, `data-on`). OFF 는 즉시 `fade=0` 으로 직접 렌더.
+- 설정은 `localStorage` `busHeist.save.v1.motionBlur` 로 저장(기존 세이브 호환: 값이 없으면 기본 ON).
+- 모바일(≤760px)에서는 더 작은 폰트·패딩으로 줄여 우상단 컨트롤 폭(132px) 안에 들어갑니다.
+
 ## 속도 · 상점 시스템
 
 ### 기본 이동속도
@@ -220,7 +248,7 @@
 
 - **타이틀**: 실시간 3D 오픈월드 야드 배경의 반투명 스타트 카드 — v2 안내 3단계, 키 안내(`Shift` 질주 · `G` 차고지 · `V` 속도 상점 포함), 큰 `게임 시작 ▶`, 소리 토글, 최고 기록.
 - **HUD 좌상단**: 코인·초당 수익·현재 차종 칩·`X/8` 게이지 8칸(등급 색) + **속도 칩**(현재 m/s · Lv.명칭, 클릭 시 상점) + **등급 스트립**(영원/코스믹/디바인 획득 수, 각 등급 색).
-- **HUD 우상단**: 소리 · 도감/상점 · **차고지(배지: 보관 수, 가득 참 주황, 대기 중 `!`)** · 초기화, 방어막 배지, **미니맵 + 방향 가이드 바**.
+- **HUD 우상단**: 소리 · 도감/상점 · **차고지(배지: 보관 수, 가득 참 주황, 대기 중 `!`)** · 초기화, **💨 모션 블러 ON/OFF 토글**(v4), 방어막 배지, **미니맵 + 방향 가이드 바**.
 - **상단 중앙**: 토스트 · 경고 배너 · **등급 배너**.
 - **하단 중앙**: 컨텍스트 프롬프트(등급 배지 포함) + 컨텍스트 버튼 + `휘두르기`·`방어막`·`시승`·`다음 버스 조립` (+ 차고지 근처에서 `차고지`).
 - **도감 · 정비사 상점 모달**: 등급별 획득 현황 8칩, 8종 도감 카드(현재 등급·가치·설치됨), **속도 히어로**, 업그레이드 4종(운반·방어막·스패너·수익). 열면 일시정지, Esc·배경 클릭 닫기.
@@ -241,6 +269,7 @@
 - **차고지**: 위 구조 참조 — 바닥 데칼(베이 번호·차선·화살표·유도등), 지붕 트러스·스카이라이트, 행잉 램프, 간판 2면.
 - **캐릭터**: v1 그대로 — 블록리-쿿 공장복 4팀(파랑·초록·빨강·주황), 형광 반사 조끼, 안전모, 공구 벨트·스패너, 작업 장갑·작업화. 걷기·달리기·운반·스패너 스윙·스턴·사이렌.
 - **이펙트**: 스파크/색종이/먼지 파티클 풀(800점), 설치 바운스, 방어막 셔터, LED 펄스, 신화 무지개 링, **영원·코스믹·디바인 오라(링·스핀·스파크·광선·빔)**, 등급 배너, 카메라 셰이크, 코인 팝.
+- **모션 블러 (v4)**: RT(색+깊이) → 레이어1 마스크(하프 해상도) → 풀스크린 7샘플 후처리의 3패스. 정지 시엔 1패스(직접 렌더)로 스킵.
 - **성능 최적화**: 등급 오라·라벨은 근접(34m)·공급 노드는 66m 이내에서만 표시(LOD), 전시 버스 메시 병합(버스당 ~20 draw call) + 그림자 제외 + 76m 컷, 차고지 모달 중 렌더 스킵, 그림자 맵 1024(±66m), 공유 지오메트리/재질·InstancedMesh, 파티클 풀, 리빌드 시 GPU 리소스 dispose. 일반 플레이 화면 약 130~200 draw call / 3만 내외 삼각형.
 
 ## 사운드 (Web Audio API 합성 · 외부 파일 없음)
@@ -262,14 +291,43 @@
 | 사운드 | Web Audio API (Oscillator + Noise Buffer 합성) |
 | 텍스처 | 100% 프로시저럴 Canvas (지면 2048px, 벨트, 방어막, LED 4종, 간판, 부품 라벨 8종×8등급 캐시, 구역 간판 3종, 차고지 간판·바닥 데칼·번호판 12·홀로그램 정보판, 글로우, 스카이 돔, 파티클) |
 | 저장 | `localStorage` `busHeist.save.v1` (위 저장 항목 참조) |
-| QA 훅 | `window.__busHeist` — `state()` 읽기(오디오 `audio`·수익 `income`(rate 포함)·차고지 `garage`(레코드 id·refund·active, activeBusId, pending) 포함) + 테스트용 `teleport/teleportToNode/setCoins/grant/setInstalled/setRarities/setBelt/addLoose/clearLoose/setCamera/fastForward/forceRivalState/resetRivals/openShop/openGarage/closeModal/buy/takeOut/placePending/setSpeedLevel/sampleRarity/nodeInfo/forceNodeRespawn/fillGarage/garageDebug/zoneDebug/fxDebug/interiorInfo/simWalk/simDrive` + **v3: `scrapQuote(slot, pending)`/`openScrap(slot, pending)`/`confirmScrap()`/`cancelScrap()`/`scrapDebug()`** (게임 밸런스·동작에는 영향 없음) |
+| QA 훅 | `window.__busHeist` — `state()` 읽기(오디오 `audio`·수익 `income`(rate 포함)·차고지 `garage`(레코드 id·refund·active, activeBusId, pending) 포함) + 테스트용 `teleport/teleportToNode/setCoins/grant/setInstalled/setRarities/setBelt/addLoose/clearLoose/setCamera/fastForward/forceRivalState/resetRivals/openShop/openGarage/closeModal/buy/takeOut/placePending/setSpeedLevel/sampleRarity/nodeInfo/forceNodeRespawn/fillGarage/garageDebug/zoneDebug/fxDebug/interiorInfo/simWalk/simDrive` + **v3: `scrapQuote(slot, pending)`/`openScrap(slot, pending)`/`confirmScrap()`/`cancelScrap()`/`scrapDebug()`** + **v4: `blurDebug()`/`setBlur(on)`/`toggleBlur()`** (게임 밸런스·동작에는 영향 없음) |
 
 ### 파일
 
-- `bus-heist/index.html` — 단일 파일 본체 (약 5,457줄 · 318KB)
+- `bus-heist/index.html` — 단일 파일 본체 (약 5,724줄 · 341KB)
 - `bus-heist/README.md` — 이 문서
 
 ## 검증 (Playwright headless Chromium · SwiftShader WebGL2 · 로컬 HTTP 서빙)
+
+**v4 모션 블러 64 / 64 checks passed** (데스크톱 1280×800 **45/45** · 모바일 390×844 **19/19**) + 스크린샷·선명도 분석 세션 **pass** (히어로 선명 유지 1.06× vs 배경 0.58~0.74×) — 콘솔 error/warning 0 · pageerror 0 · 4xx/5xx 0 · 요청 실패 0 · 가로 오버플로 0px
+
+> 검증 노트: 이 환경의 SwiftShader 가상 GPU는 부하가 클 때 간헐적으로 WebGL 컨텍스트를 잃습니다(같은 조건에서 변경 전 `main` 기준으로도 재현됨). 그래서 기능 검증은 `verify_desktop.py`(45) · `verify_mobile.py`(19) 세션, 데스크톱 스크린샷·선명도 분석은 전용 `shots_desktop.py` 세션으로 분리해 각각 클린 통과했습니다. 컨텍스트 손실 폴백은 검증 안에서 `WEBGL_lose_context` 로 일부러 손실→복구를 시뮬레이션해 확인했습니다.
+
+### v4 모션 블러 체크 요약
+- **초기화·파이프라인**: WebGL2+DepthTexture `ready` · 기본 ON · 7샘플 · 강도 0.62 · 최대 0.042 · HalfFloat 색 RT(+DepthTexture) · 하드웨어 GPU 4× MSAA / 소프트웨어 GL 0× · 히어로 레이어1 메시(정비사 47 · 베이스 버스 146).
+- **우상단 토글**: `#blurBtn` 이 `#hudTR` 안·뷰포트 안, 방어막 배지·미니맵과 겹침 0, 데스크톱 ≤140×34px · 모바일 ≤132×30px, 라벨 `💨 모션 블러 ON`·`aria-pressed=true`.
+- **정지 스킵**: 유휴 시 `fade=0` · `path=direct` · `lastMotion=0 < 0.55` · `framesBlur` 고정(`framesDirect`만 증가) → 화면 흐려짐 없음.
+- **달리기·시승**: 스프린트(`Shift+W`)·내 버스 시승(`T`+`W`, 38→45 km/h)·차고지 출고 시승 모두 `path=blur` · `fade≈1` · `lastMotion>0.55` · 블러 프레임 증가. 블러 경로에서도 `fx.calls`(장면 1차 렌더) > 120 유지.
+- **히어로 제외 수치 검증(정지 씬 카메라 회전 ON/OFF, 같은 시퀀스)**: 선명도(평균 그래디언트) 비 **정비사 1.06×**(그대로 선명) vs **정비사 C 외벽 0.735× · 컨베이어 0.584×**(번짐) → 히어로만 블러에서 빠짐.
+- **토글 ON/OFF·지속**: 버튼 클릭 OFF → 라벨 OFF·`aria-pressed=false`·`fade=0`·`path=direct`·회전 중에도 블러 프레임 0 → 다시 ON → `path=blur` 재개. OFF/ON 상태는 `localStorage.motionBlur` 로 새로고침 후에도 유지.
+- **컨텍스트 손실 폴백**: `WEBGL_lose_context.loseContext()` → `glLost=true` · `failed=true` · `reason='context-lost'` · `path=direct` · `fade=0` (게임 루프 생존) → `restoreContext()` 후에도 직접 렌더 유지, 장면 draw call > 100 으로 정상 렌더(검은 화면 없음), 콘솔 경고 0.
+- **모바일 390×844**: 토글 버튼 배치·크기·겹침 0 · 탭 OFF/ON · 가상 조이스틱 전진 유지로 45 km/h 시승 중 `path=blur`·`fade=1`·히어로 레이어 유지·blur 해상도 390×844 · 가로/세로 오버플로 0 · `mobile-blur.png` 캡처.
+
+### 스크린샷 · 산출물 (`browser/bus-heist-blur-pr/`)
+
+| 파일 | 내용 |
+| --- | --- |
+| `desktop-blur-drive.png` | 1280×800 — 내 버스 시승 43 km/h: **버스는 선명**, 간판(`내 베이스 8/8`)·컨베이어·건물이 속도감 있게 번짐, 우상단 `💨 모션 블러 ON` |
+| `mobile-blur.png` | 390×844 — 모바일 시승 40 km/h(가상 조이스틱 전진): 버스 선명 + 배경 번짐, 상단 `💨 모션 블러 ON` 토글 |
+| `desktop-blur-walk.png` | 1280×800 — 스프린트 달리기: 정비사 선명 + 공장 전체 번짐 |
+| `desktop-blur-drive-off.png` | 1280×800 — 같은 시승 중 토글 OFF(직접 렌더): 배경까지 또렷, 버튼 `OFF` |
+| `desktop-blur-rot-on-canvas.png` · `desktop-blur-rot-off-canvas.png` | WebGL 캔버스 픽셀(결정적 캡처) — 같은 카메라 회전 ON/OFF 페어: 배경만 번지고 정비사는 선명 |
+| `results-desktop.json` · `results-mobile.json` · `results-shots.json` | 체크 결과(45 + 19) · 선명도 분석 수치 |
+| `verification-log-desktop.txt` · `verification-log-mobile.txt` · `verification-log-shots.txt` | 실행 로그 |
+| `verify_desktop.py` · `verify_mobile.py` · `shots_desktop.py` | 기능 검증(데스크톱/모바일) · 스크린샷·선명도 분석 스크립트 |
+
+> ⚠️ 이 폴더는 **PR 전용**입니다. 머지·배포는 저장소 소유자 승인 후 진행합니다.
 
 **v3 폐차 109 / 109 checks passed** (데스크톱 1280×800 **90/90** · 모바일 390×844 **19/19**) — 콘솔 error/warning 0 · pageerror 0 · 4xx/5xx 0 · 요청 실패 0 · 가로 오버플로 0px
 (v2 기능은 이 PR의 검증에 함께 포함되어 97/97 → 109/109 로 확장: 오픈월드·희귀 부품·속도 상점·차고지·공장 4동·BGM·줌 등 무회귀 체크 포함)
