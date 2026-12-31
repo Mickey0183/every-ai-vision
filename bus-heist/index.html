@@ -218,6 +218,7 @@ body.touch #joyZone{display:block}
 .t-live-tag i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4b3e;margin-right:5px;animation:liveBlink 1s infinite alternate}
 @keyframes liveBlink{from{opacity:.35}to{opacity:1}}
 #titleSoundBtn .muted{text-decoration:line-through;opacity:.6}
+#titleSoundBtn{white-space:nowrap}
 
 @media (max-width:760px),(pointer:coarse){
   #titleOverlay{padding:12px;align-items:center;justify-content:center;
@@ -456,7 +457,7 @@ body.touch #joyZone{display:block}
 
     <div id="hudTR">
       <div class="tr-row">
-        <button id="soundBtn" class="ibtn" title="소리 (M)" aria-label="소리 켜기/끄기"></button>
+        <button id="soundBtn" class="ibtn" title="소리·BGM 켜기/끄기 (M)" aria-label="소리·BGM 켜기/끄기" data-bgm="off"></button>
         <button id="shopBtn" class="ibtn" title="부품 도감 · 상점 (Tab)" aria-label="부품 도감 및 상점 열기"></button>
         <button id="garageBtn" class="ibtn" title="내 버스 차고지 (G)" aria-label="버스 차고지 열기"></button>
         <button id="resetBtn" class="ibtn" title="새로 시작 (초기화)" aria-label="새로 시작"></button>
@@ -512,7 +513,7 @@ body.touch #joyZone{display:block}
       <div class="t-tip">📱 왼쪽 조이스틱으로 이동 · 오른쪽 버튼으로 줍기·휘두르기·방어막</div>
       <div class="t-actions">
         <button id="startBtn" class="btn-start">게임 시작 <span class="bs-arrow">▶</span></button>
-        <button id="titleSoundBtn" class="btn-ghost" aria-label="소리 켜기/끄기">🔊 소리 켜짐</button>
+        <button id="titleSoundBtn" class="btn-ghost" aria-label="소리·BGM 켜기/끄기" data-bgm="off">🔊 소리·BGM 켜짐</button>
       </div>
       <div class="t-foot"><span id="titleRecord">최고 기록 · 완성 0대 · 최고 코인 ₩0</span><span class="t-tip-desk">모바일: 왼쪽 조이스틱 + 오른쪽 버튼</span></div>
     </div>
@@ -672,6 +673,7 @@ const BELT_SLOTS = [-5.6, -2.8, 0, 2.8, 5.6];
 const BELT_Z = 0, BELT_TOP = 0.93;
 const CONVEYOR_BOX = { minX: -8.75, maxX: 8.75, minZ: -1.7, maxZ: 1.7 };
 const CRUISE_INCOME = 24; // coins/sec while driving (before multiplier)
+const PASSIVE_INCOME_PER_PART = 0.3; // coins/sec per installed part (before multiplier) — 2026-12-31: 0.6 → ×0.5 (자동 수익 하향, 훔치기·시승 보상은 유지)
 
 /* ---- Bus garage (12 bays, 2 rows × 6) ---- */
 const GARAGE = { x: -42, z: 72, w: 27, d: 26, h: 8.4 };
@@ -704,10 +706,10 @@ const CONVEYOR_RARITY_TOTAL = CONVEYOR_RARITY_W.reduce((a, b) => a + b[1], 0);
 
 /* ---- Buildings (axis-aligned · colliders) ---- */
 const HANGARS = [
-  { x: -18, z: -13, rot: 0,       w: 14, d: 10, h: 7.2, wall: 0, door: 0, accentHex: 0x2f7ee6, accentCss: '#2f7ee6', sign: '부품 창고 A' },
-  { x: 18,  z: -13, rot: 0,       w: 14, d: 10, h: 7.2, wall: 1, door: 1, accentHex: 0xe2702a, accentCss: '#e2702a', sign: '도색·판금 공장' },
-  { x: -18, z: 13,  rot: 0,       w: 14, d: 10, h: 7.2, wall: 2, door: 2, accentHex: 0x2cae62, accentCss: '#2cae62', sign: '정비고 C' },
-  { x: 18,  z: 13,  rot: 0,       w: 14, d: 10, h: 7.2, wall: 0, door: 3, accentHex: 0xe9a91a, accentCss: '#e9a91a', sign: '부품 조립동 D' },
+  { x: -18, z: -13, rot: 0,       w: 14, d: 10, h: 7.2, wall: 0, door: 0, accentHex: 0x2f7ee6, accentCss: '#2f7ee6', sign: '부품 창고 A', enterable: true, interior: 'warehouse', bonus: { x: 0, z: -3.5, amount: 600 } },
+  { x: 18,  z: -13, rot: 0,       w: 14, d: 10, h: 7.2, wall: 1, door: 1, accentHex: 0xe2702a, accentCss: '#e2702a', sign: '도색·판금 공장', enterable: true, interior: 'paint', bonus: { x: 2.7, z: 0.9, amount: 700 } },
+  { x: -18, z: 13,  rot: 0,       w: 14, d: 10, h: 7.2, wall: 2, door: 2, accentHex: 0x2cae62, accentCss: '#2cae62', sign: '정비고 C', enterable: true, interior: 'garage', bonus: { x: -0.4, z: -3.7, amount: 800 } },
+  { x: 18,  z: 13,  rot: 0,       w: 14, d: 10, h: 7.2, wall: 0, door: 3, accentHex: 0xe9a91a, accentCss: '#e9a91a', sign: '부품 조립동 D', enterable: true, interior: 'assembly', bonus: { x: 0, z: -3.6, amount: 900 } },
   { x: -66, z: -66, rot: 0,       w: 22, d: 12, h: 9.0, wall: 1, door: 0, accentHex: 0x2f7ee6, accentCss: '#2f7ee6', sign: '타이어·부품 창고' },
   { x: 66,  z: -66, rot: 0,       w: 22, d: 12, h: 9.0, wall: 2, door: 2, accentHex: 0xe0452f, accentCss: '#e0452f', sign: '엔진 공장' },
   { x: 62,  z: 64,  rot: Math.PI, w: 22, d: 12, h: 8.6, wall: 0, door: 1, accentHex: 0xffc81e, accentCss: '#ffc81e', sign: '완성차 출고장' },
@@ -805,8 +807,38 @@ const topRarityOf = (rarities) => {
 /* ---------------------------------------------------------------
    3. Audio — Web Audio API synth (no external files)
    --------------------------------------------------------------- */
+/* ---- BGM (procedural factory/arcade loop · 16 bars · 4/4 · 16th-step grid) ---- */
+const BGM_BPM_NORMAL = 124, BGM_BPM_DRIVE = 132;
+const BGM_BAR_COUNT = 16, BGM_STEP_COUNT = BGM_BAR_COUNT * 16;
+const BGM_LEVEL = 0.16, BGM_DUCK = 0.38, BGM_DRIVE_GAIN = 1.06;
+const BGM_FILTER_NORMAL = 3000, BGM_FILTER_DRIVE = 5200;
+const BGM_CHORDS = [
+  { root: 45, tones: [57, 60, 64] }, // Am · A2 / A3 C4 E4
+  { root: 41, tones: [53, 57, 60] }, // F  · F2 / F3 A3 C4
+  { root: 48, tones: [52, 55, 60] }, // C  · C3 / E3 G3 C4
+  { root: 43, tones: [50, 55, 59] }, // G  · G2 / D3 G3 B3
+];
+const BGM_CHORD_SEQ = [0, 1, 2, 3, 0, 1, 2, 3]; // 8-bar phrase (Am–F–C–G ×2), played twice = 16 bars
+const BGM_BASS = [0, 0, 12, 0, 7, 0, 12, 7];   // 8th-note bass offsets (semitones from chord root)
+const BGM_KICK =  [1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,1,0];
+const BGM_SNARE = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1];
+const BGM_HAT =   [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,1];
+const BGM_OPENHAT = [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0];
+const BGM_MELODY = [ // 8 bars × 16 sixteenth-steps (MIDI note, 0 = rest) — bouncy arcade hook over Am–F–C–G
+  [69,0,72,0, 76,0,72,0, 69,0,72,0, 76,0,74,0],
+  [72,0,69,0, 65,0,69,0, 72,0,77,0, 76,0,72,0],
+  [76,0,79,0, 76,0,72,0, 74,0,76,0, 72,0,67,0],
+  [74,0,71,0, 67,0,71,0, 74,0,79,0, 74,0,71,0],
+  [76,0,72,76, 0,74,0,76, 79,0,76,0, 72,69,0,0],
+  [72,0,69,72, 0,74,0,77, 76,0,72,0, 69,0,0,0],
+  [79,0,76,79, 0,76,0,72, 74,0,76,0, 79,0,76,0],
+  [74,0,71,74, 0,79,0,74, 71,0,74,0, 67,0,0,0],
+];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const Sfx = {
-  ctx: null, master: null, muted: !!save.muted, unlocked: false,
+  ctx: null, master: null, bgmGain: null, bgmFilter: null, muted: !!save.muted, unlocked: false,
+  _noiseBuf: null, _unlockPrimed: false, unlockCount: 0, resumeCount: 0,
+  bgm: { want: false, playing: false, paused: false, ducked: false, mode: 'normal', bpm: BGM_BPM_NORMAL, step: 0, nextT: 0, timer: null, nodes: 0, steps: 0, notes: 0 },
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -816,11 +848,40 @@ const Sfx = {
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 0.5;
       this.master.connect(this.ctx.destination);
+      /* BGM bus: voices → lowpass filter → bgmGain (0.16) → master (0.5) → destination */
+      this.bgmFilter = this.ctx.createBiquadFilter();
+      this.bgmFilter.type = 'lowpass';
+      this.bgmFilter.frequency.value = BGM_FILTER_NORMAL;
+      this.bgmFilter.Q.value = 0.6;
+      this.bgmGain = this.ctx.createGain();
+      this.bgmGain.gain.value = 0;
+      this.bgmFilter.connect(this.bgmGain);
+      this.bgmGain.connect(this.master);
+      this.ctx.onstatechange = () => { if (this.ctx && this.ctx.state === 'running') this._maybeStartBgm(); };
     } catch (e) { this.ctx = null; }
+  },
+  /* 모바일 정책 대응: 첫 제스처에서 resume() + 1샘플 무음 버퍼 재생으로 오디오 출력 언락 */
+  unlock() {
+    this.init();
+    if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') { this.resumeCount++; this.ctx.resume().catch(() => {}); }
+    if (!this._unlockPrimed) {
+      try {
+        const buf = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        src.connect(this.ctx.destination); src.start(0);
+        this._unlockPrimed = true; this.unlocked = true; this.unlockCount++;
+      } catch (e) {}
+    }
+    this._maybeStartBgm();
+    return true;
   },
   setMuted(m) {
     this.muted = m; save.muted = m; markSave();
     if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.02);
+    if (m) { this._stopBgmScheduler(); }
+    else { this.unlock(); }
+    this._applyBgmMix();
     updateSoundUI();
   },
   ok() { return this.ctx && !this.muted && this.ctx.state !== 'closed'; },
@@ -913,6 +974,157 @@ const Sfx = {
     this.tone(523.25, 0.14, { type: 'triangle', vol: 0.14 });
     this.tone(659.25, 0.14, { type: 'triangle', vol: 0.14, delay: 0.1 });
     this.tone(1046.5, 0.34, { type: 'sine', vol: 0.14, delay: 0.2 });
+  },
+  /* ---- BGM public API ---- */
+  startBgm() {
+    this.bgm.want = true;
+    this.init();
+    this._maybeStartBgm();
+    this._applyBgmMix();
+  },
+  stopBgm() {
+    this.bgm.want = false;
+    this._stopBgmScheduler();
+    this.bgm.step = 0;
+    this._applyBgmMix();
+  },
+  setBgmPaused(paused) {
+    const b = this.bgm; paused = !!paused;
+    b.paused = paused;
+    if (paused) { this._stopBgmScheduler(); }
+    else { this.unlock(); }
+    this._applyBgmMix();
+  },
+  setBgmMode(mode) {
+    const b = this.bgm; mode = mode === 'drive' ? 'drive' : 'normal';
+    if (b.mode === mode) return;
+    b.mode = mode; b.bpm = mode === 'drive' ? BGM_BPM_DRIVE : BGM_BPM_NORMAL;
+    this._applyBgmMix();
+  },
+  setBgmDuck(on) {
+    this.bgm.ducked = !!on;
+    this._applyBgmMix();
+  },
+  bgmState() {
+    const b = this.bgm;
+    return {
+      playing: b.playing, want: b.want, paused: b.paused, ducked: b.ducked, mode: b.mode, bpm: b.bpm, step: b.step, steps: b.steps, nodes: b.nodes, notes: b.notes,
+      gain: +(this.bgmGain ? this.bgmGain.gain.value : 0).toFixed(4),
+      filterHz: Math.round(this.bgmFilter ? this.bgmFilter.frequency.value : 0),
+      muted: this.muted, ctxState: this.ctx ? this.ctx.state : 'none', unlocked: this.unlocked, unlockCount: this.unlockCount, resumeCount: this.resumeCount,
+    };
+  },
+  _stopBgmScheduler() {
+    const b = this.bgm;
+    b.playing = false;
+    if (b.timer != null) { clearInterval(b.timer); b.timer = null; }
+  },
+  _maybeStartBgm() {
+    const b = this.bgm;
+    if (!b.want || b.paused || this.muted || b.playing) return;
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    b.playing = true;
+    b.nextT = this.ctx.currentTime + 0.06;
+    if (b.timer != null) clearInterval(b.timer);
+    b.timer = setInterval(() => this._bgmTick(), 25);
+    this._applyBgmMix();
+    this._bgmTick();
+  },
+  _applyBgmMix() {
+    if (!this.ctx || !this.bgmGain) return;
+    const b = this.bgm, t = this.ctx.currentTime;
+    const target = b.playing ? BGM_LEVEL * (b.ducked ? BGM_DUCK : 1) * (b.mode === 'drive' ? BGM_DRIVE_GAIN : 1) : 0;
+    this.bgmGain.gain.setTargetAtTime(target, t, 0.06);
+    this.bgmFilter.frequency.setTargetAtTime(b.mode === 'drive' ? BGM_FILTER_DRIVE : BGM_FILTER_NORMAL, t, 0.12);
+    updateSoundUI();
+  },
+  _bgmTick() {
+    const b = this.bgm;
+    if (!b.playing || !this.ctx || this.ctx.state !== 'running') return;
+    const stepDur = 60 / b.bpm / 4;
+    if (b.nextT < this.ctx.currentTime - 0.2) b.nextT = this.ctx.currentTime + 0.05;
+    while (b.nextT < this.ctx.currentTime + 0.12) {
+      this._bgmStep(b.step, b.nextT, stepDur);
+      b.step = (b.step + 1) % BGM_STEP_COUNT;
+      b.nextT += stepDur;
+    }
+  },
+  _bgmStep(step, t0, stepDur) {
+    const bar = Math.floor(step / 16), s = step % 16, phraseBar = bar % 8;
+    const chord = BGM_CHORDS[BGM_CHORD_SEQ[phraseBar]];
+    this.bgm.steps++;
+    /* bass — 8th-note bounce */
+    if ((s & 1) === 0) {
+      const slot = s >> 1;
+      this._bgmVoice(mtof(chord.root + BGM_BASS[slot]), t0, stepDur * 1.55, { type: 'triangle', vol: 0.55, attack: 0.006 });
+    }
+    /* lead — square + triangle octave-body */
+    const mel = BGM_MELODY[phraseBar][s];
+    if (mel) this._bgmVoice(mtof(mel), t0, stepDur * 1.7, { type: 'square', vol: 0.24, attack: 0.005, second: 'triangle', secondVol: 0.2 });
+    /* second half (bars 9–16): soft sine arpeggio sparkle */
+    if (bar >= 8 && (s & 1) === 0) {
+      this._bgmVoice(mtof(chord.tones[(s >> 1) % 3] + 12), t0, stepDur * 0.9, { type: 'sine', vol: 0.09, attack: 0.004 });
+    }
+    /* drums */
+    if (BGM_KICK[s]) this._bgmKick(t0);
+    if (BGM_SNARE[s]) this._bgmSnare(t0);
+    if (BGM_HAT[s]) this._bgmHat(t0, BGM_OPENHAT[s] === 1);
+  },
+  _bgmVoice(freq, t0, dur, opt = {}) {
+    if (!this.ctx || !this.bgmFilter) return;
+    const mk = (type, vol) => {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + (opt.attack ?? 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(this.bgmFilter);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+      this.bgm.nodes++;
+    };
+    mk(opt.type || 'square', opt.vol ?? 0.1);
+    if (opt.second) mk(opt.second, opt.secondVol ?? 0.1);
+    this.bgm.notes++;
+  },
+  _bgmNoise(t0, dur, type, freq, q, vol) {
+    if (!this.ctx || !this.bgmFilter) return;
+    if (!this._noiseBuf) {
+      const len = Math.floor(this.ctx.sampleRate * 1.0);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this._noiseBuf = buf;
+    }
+    const src = this.ctx.createBufferSource(); src.buffer = this._noiseBuf;
+    const flt = this.ctx.createBiquadFilter(); flt.type = type; flt.frequency.value = freq; flt.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(this.bgmGain); // drums bypass the melodic lowpass so hats stay crisp
+    const off = Math.random() * 0.45;
+    src.start(t0, off, dur + 0.02); src.stop(t0 + dur + 0.03);
+    this.bgm.nodes++;
+  },
+  _bgmKick(t0) {
+    if (!this.ctx || !this.bgmFilter) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t0);
+    o.frequency.exponentialRampToValueAtTime(46, t0 + 0.09);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.8, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
+    o.connect(g); g.connect(this.bgmGain);
+    o.start(t0); o.stop(t0 + 0.2);
+    this.bgm.nodes++;
+  },
+  _bgmSnare(t0) {
+    this._bgmNoise(t0, 0.12, 'bandpass', 1900, 0.9, 0.3);
+    this._bgmVoice(190, t0, 0.06, { type: 'triangle', vol: 0.14, attack: 0.003 });
+  },
+  _bgmHat(t0, open) {
+    this._bgmNoise(t0, open ? 0.09 : 0.035, 'highpass', 7200, 0.8, open ? 0.06 : 0.08);
   },
 };
 
@@ -1590,37 +1802,239 @@ function buildSkyAndGround() {
   ground.rotation.x = -Math.PI / 2; world.add(ground);
 }
 
-function buildHangar(o) {
+/* ---- Enterable factory halls (A·B·C·D): animated state + low-draw-call interior instancing ---- */
+const hangarStates = {};
+const HS_BOX = new THREE.BoxGeometry(1, 1, 1);
+const HS_CYL = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);
+const HS_TIRE = new THREE.TorusGeometry(0.46, 0.21, 6, 14);
+function hsBoxes(parent, mat, list, cast = true) {
+  if (!list || !list.length) return null;
+  const im = new THREE.InstancedMesh(HS_BOX, mat, list.length);
+  const d = new THREE.Object3D();
+  list.forEach((it, i) => { d.position.set(it.x, it.y, it.z); d.rotation.set(0, it.ry || 0, 0); d.scale.set(it.w, it.h, it.d); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
+  im.instanceMatrix.needsUpdate = true; im.castShadow = cast; im.receiveShadow = true; parent.add(im); return im;
+}
+function hsCyls(parent, mat, list, cast = true) {
+  if (!list || !list.length) return null;
+  const im = new THREE.InstancedMesh(HS_CYL, mat, list.length);
+  const d = new THREE.Object3D();
+  list.forEach((it, i) => { d.position.set(it.x, it.y, it.z); d.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0); d.scale.set(it.r * 2, it.h, it.r * 2); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
+  im.instanceMatrix.needsUpdate = true; im.castShadow = cast; im.receiveShadow = true; parent.add(im); return im;
+}
+function hsTires(parent, mat, list) {
+  if (!list || !list.length) return null;
+  const im = new THREE.InstancedMesh(HS_TIRE, mat, list.length);
+  const d = new THREE.Object3D();
+  list.forEach((it, i) => { d.position.set(it.x, it.y, it.z); d.rotation.set(Math.PI / 2, 0, it.rz || 0); d.scale.setScalar(it.s || 1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
+  im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.receiveShadow = true; parent.add(im); return im;
+}
+function buildHangarInterior(o, g, accentMat) {
+  const W = o.w, D = o.d, H = o.h, T = 0.32;
+  const floorMat = (o.interior === 'paint' || o.interior === 'garage') ? M.deck : M.concrete;
+  g.add(boxAt(W - 2 * T - 0.06, 0.05, D - 2 * T - 0.06, floorMat, 0, 0.025, 0, false, true));
+  /* ceiling light strips (stay visible when the roof is cut away) */
+  const lightList = [
+    { x: -3.6, y: H - 0.55, z: 0, w: 0.5, h: 0.1, d: 4.2 },
+    { x: 0, y: H - 0.55, z: 0, w: 0.5, h: 0.1, d: 4.2 },
+    { x: 3.6, y: H - 0.55, z: 0, w: 0.5, h: 0.1, d: 4.2 },
+  ];
+  if (o.interior === 'garage') lightList.push({ x: -2.4, y: H - 0.5, z: 0, w: 0.75, h: 0.12, d: 4.6 }, { x: 2.4, y: H - 0.5, z: 0, w: 0.75, h: 0.12, d: 4.6 });
+  hsBoxes(g, M.lampGlow, lightList, false);
+
+  if (o.interior === 'warehouse') {
+    /* 부품 창고 A — shelving racks, pallets, crates */
+    const steel = [], wood = [], dark = [];
+    for (const sx of [-1, 1]) for (const cz of [-2.5, 1.0]) {
+      const rx = sx * 5.75, len = 2.6;
+      for (const px of [-0.52, 0.52]) for (const pz of [-len / 2 + 0.06, len / 2 - 0.06]) steel.push({ x: rx + px, y: 1.65, z: cz + pz, w: 0.1, h: 3.3, d: 0.1 });
+      for (const sy of [0.75, 1.75, 2.75]) wood.push({ x: rx, y: sy, z: cz, w: 1.15, h: 0.07, d: len });
+      for (const sy of [0.75, 1.75, 2.75]) for (const pz of [-0.62, 0.58]) dark.push({ x: rx + (pz < 0 ? -0.02 : 0.04), y: sy + 0.3, z: cz + pz, w: 0.72, h: 0.52, d: 0.86 });
+    }
+    wood.push({ x: -3.0, y: 0.08, z: -3.6, w: 1.4, h: 0.14, d: 1.2 }, { x: 3.1, y: 0.08, z: -3.5, w: 1.4, h: 0.14, d: 1.2 });
+    dark.push({ x: -3.05, y: 0.45, z: -3.65, w: 1.1, h: 0.6, d: 0.95 }, { x: -2.9, y: 1.02, z: -3.55, w: 0.8, h: 0.5, d: 0.7 }, { x: 3.1, y: 0.47, z: -3.5, w: 1.15, h: 0.64, d: 1.0 }, { x: 3.3, y: 1.05, z: -3.4, w: 0.72, h: 0.5, d: 0.66 });
+    hsBoxes(g, M.steel, steel); hsBoxes(g, M.wood, wood); hsBoxes(g, M.woodDark, dark);
+  } else if (o.interior === 'paint') {
+    /* 도색·판금 공장 — paint booth, drums, air compressor, floor safety lines */
+    const white = [], steel = [], yellow = [];
+    white.push({ x: -3.6, y: 1.72, z: -4.15, w: 3.4, h: 3.44, d: 0.14 }, { x: -5.32, y: 1.72, z: -2.6, w: 0.14, h: 3.44, d: 3.1 },
+      { x: -1.88, y: 1.72, z: -2.6, w: 0.14, h: 3.44, d: 3.1 }, { x: -3.6, y: 3.5, z: -2.6, w: 3.4, h: 0.16, d: 3.1 },
+      { x: -3.6, y: 0.065, z: -2.6, w: 3.05, h: 0.02, d: 2.85 });
+    hsBoxes(g, M.white, white);
+    g.add(boxAt(2.5, 1.9, 0.06, M.windowGlow, -3.6, 2.05, -4.05, false, false));
+    hsCyls(g, M.barrelRed, [[4.9, -3.5], [5.65, -2.65], [4.75, -2.55], [3.95, -3.7], [5.3, -4.0]].map(([x, z]) => ({ x, y: 0.54, z, r: 0.34, h: 1.05 })));
+    hsCyls(g, M.barrelBlue, [[2.95, -4.0], [3.55, -3.05], [2.4, -3.2]].map(([x, z]) => ({ x, y: 0.54, z, r: 0.34, h: 1.05 })));
+    hsCyls(g, M.steel, [{ x: 4.9, y: 0.6, z: 1.9, r: 0.42, h: 1.5, rz: Math.PI / 2 }]);       // compressor tank
+    steel.push({ x: 4.9, y: 1.15, z: 1.9, w: 0.8, h: 0.75, d: 0.7 }, { x: 5.5, y: 0.35, z: 2.45, w: 0.14, h: 0.7, d: 0.14 }); // motor + exhaust pipe
+    hsBoxes(g, M.steel, steel);
+    yellow.push({ x: -3.6, y: 0.07, z: -0.75, w: 3.6, h: 0.02, d: 0.12 }, { x: -1.6, y: 0.07, z: 1.6, w: 0.12, h: 0.02, d: 5.6 }, { x: 1.6, y: 0.07, z: 1.6, w: 0.12, h: 0.02, d: 5.6 });
+    hsBoxes(g, M.yellow, yellow, false);
+  } else if (o.interior === 'garage') {
+    /* 정비고 C — vehicle lift, red tool cart, workbench, tire stack */
+    const steel = [], yellow = [], red = [], wood = [];
+    steel.push({ x: -3.7, y: 0.55, z: -0.4, w: 3.2, h: 0.22, d: 4.4 });
+    for (const sx of [-1.35, 1.35]) for (const sz of [-1.95, 1.95]) steel.push({ x: -3.7 + sx, y: 0.22, z: -0.4 + sz, w: 0.26, h: 0.44, d: 0.26 });
+    yellow.push({ x: -3.7, y: 0.68, z: 1.76, w: 3.2, h: 0.03, d: 0.14 }, { x: -3.7, y: 0.68, z: -2.56, w: 3.2, h: 0.03, d: 0.14 });
+    g.add(boxAt(3.2, 0.05, 0.16, M.hazardFine, -3.7, 0.045, 2.05, false, false)); // hazard line in front of lift
+    red.push({ x: 4.3, y: 0.62, z: 2.65, w: 1.15, h: 0.95, d: 0.62 });            // red tool cart
+    steel.push({ x: 4.3, y: 0.88, z: 2.33, w: 0.95, h: 0.05, d: 0.03 }, { x: 4.3, y: 0.58, z: 2.33, w: 0.95, h: 0.05, d: 0.03 }, { x: 4.3, y: 0.28, z: 2.33, w: 0.95, h: 0.05, d: 0.03 });
+    wood.push({ x: 5.5, y: 1.05, z: -1.2, w: 0.95, h: 0.1, d: 3.2 });             // workbench top
+    for (const pz of [-2.6, -1.2, 0.2]) steel.push({ x: 5.15, y: 0.52, z: pz, w: 0.09, h: 1.04, d: 0.09 }, { x: 5.9, y: 0.52, z: pz, w: 0.09, h: 1.04, d: 0.09 });
+    red.push({ x: 5.5, y: 1.28, z: -1.75, w: 0.42, h: 0.34, d: 0.5 }, { x: 5.5, y: 1.24, z: -0.55, w: 0.32, h: 0.26, d: 0.42 });
+    hsBoxes(g, M.steel, steel); hsBoxes(g, M.redTool, red); hsBoxes(g, M.wood, wood); hsBoxes(g, M.yellow, yellow, false);
+    hsTires(g, M.tire, [{ x: 4.7, y: 0.25, z: -4.0 }, { x: 4.7, y: 0.66, z: -4.0 }, { x: 4.7, y: 1.07, z: -4.0 }, { x: 4.7, y: 1.48, z: -4.0 }]);
+  } else {
+    /* 부품 조립동 D — assembly benches, overhead crane beam, robot arm, spare-part crates */
+    const steel = [], wood = [], dark = [], yellow = [];
+    for (const sx of [-1, 1]) {
+      wood.push({ x: sx * 5.55, y: 1.05, z: -0.4, w: 0.95, h: 0.1, d: 3.6 });
+      for (const pz of [-2.0, -0.4, 1.2]) steel.push({ x: sx * 5.15, y: 0.52, z: pz, w: 0.09, h: 1.04, d: 0.09 }, { x: sx * 5.95, y: 0.52, z: pz, w: 0.09, h: 1.04, d: 0.09 });
+      dark.push({ x: sx * 5.5, y: 1.3, z: -1.4, w: 0.55, h: 0.4, d: 0.7 }, { x: sx * 5.5, y: 1.26, z: 0.3, w: 0.5, h: 0.32, d: 0.55 });
+    }
+    yellow.push({ x: 0, y: 5.45, z: -0.9, w: 11.8, h: 0.3, d: 0.3 }, { x: 1.8, y: 3.25, z: -0.9, w: 0.55, h: 0.32, d: 0.4 });
+    steel.push({ x: -5.7, y: 5.35, z: -0.9, w: 0.5, h: 0.5, d: 1.3 }, { x: 5.7, y: 5.35, z: -0.9, w: 0.5, h: 0.5, d: 1.3 }, { x: 1.8, y: 5.05, z: -0.9, w: 0.9, h: 0.5, d: 0.7 }, { x: 1.8, y: 4.1, z: -0.9, w: 0.06, h: 1.5, d: 0.06 });
+    dark.push({ x: 4.6, y: 0.4, z: -3.75, w: 1.1, h: 0.8, d: 0.9 }, { x: 4.7, y: 1.0, z: -3.7, w: 0.8, h: 0.4, d: 0.7 }, { x: 3.6, y: 0.33, z: -3.95, w: 0.9, h: 0.66, d: 0.8 }, { x: -4.3, y: 0.35, z: -3.8, w: 1.0, h: 0.7, d: 0.85 }, { x: -3.1, y: 0.3, z: -3.9, w: 0.85, h: 0.6, d: 0.8 });
+    hsBoxes(g, M.steel, steel); hsBoxes(g, M.wood, wood); hsBoxes(g, M.woodDark, dark); hsBoxes(g, M.yellow, yellow);
+    /* robot arm (back centre-right) */
+    const armG = new THREE.Group(); armG.position.set(2.0, 0, -3.45); g.add(armG);
+    armG.add(cylAt(0.5, 0.56, 0.36, 14, M.steelDark, 0, 0.18, 0));
+    armG.add(cylAt(0.2, 0.26, 1.1, 12, M.yellow, 0, 0.9, 0));
+    const a1 = boxAt(1.9, 0.22, 0.26, M.yellow, 0.87, 1.84, 0); a1.rotation.z = 0.42; armG.add(a1);
+    const a2 = boxAt(1.5, 0.18, 0.22, accentMat, 2.44, 1.97, 0); a2.rotation.z = -0.35; armG.add(a2);
+    armG.add(boxAt(0.16, 0.5, 0.3, M.steel, 3.15, 1.45, 0));
+    armG.add(boxAt(0.3, 0.12, 0.38, M.steelDark, 3.15, 1.7, 0));
+  }
+}
+function buildHangar(o, hIdx) {
   const g = new THREE.Group(); g.position.set(o.x, 0, o.z); g.rotation.y = o.rot;
   const wallMat = new THREE.MeshStandardMaterial({ map: TEX.wall[o.wall], roughness: 0.85 });
   const accentMat = new THREE.MeshStandardMaterial({ color: o.accentHex, roughness: 0.5 });
-  const body = meshOf(new THREE.BoxGeometry(o.w, o.h, o.d), wallMat, true, true); body.position.y = o.h / 2; g.add(body);
-  g.add(boxAt(o.w + 0.4, 0.9, o.d + 0.4, M.steelDark, 0, 0.45, 0, false, true));
-  const roof = boxAt(o.w + 1.0, 0.5, o.d + 1.0, M.roof, 0, o.h + 0.25, 0, true, true); g.add(roof);
-  g.add(boxAt(o.w + 1.08, 0.24, o.d + 1.08, accentMat, 0, o.h + 0.02, 0, false, false));
-  for (let i = -1; i <= 1; i++) g.add(boxAt(o.w * 0.2, 0.18, o.d * 0.56, M.skylight, i * o.w * 0.3, o.h + 0.58, 0, false, false));
-  g.add(boxAt(1.7, 1.0, 1.7, M.steel, o.w * 0.3, o.h + 1.0, -o.d * 0.16, true, false));
-  g.add(boxAt(1.2, 0.8, 1.2, M.steel, -o.w * 0.34, o.h + 0.9, o.d * 0.12, true, false));
-  /* roll-up door on the front (+z) */
   const doorW = o.w * 0.42, doorH = o.h * 0.56;
-  const doorMat = new THREE.MeshStandardMaterial({ map: TEX.shutter[o.door], roughness: 0.6, metalness: 0.2 });
-  const door = boxAt(doorW, doorH, 0.28, doorMat, 0, doorH / 2 + 0.1, o.d / 2 + 0.1, false, true); g.add(door);
-  for (const sx of [-1, 1]) g.add(boxAt(0.5, doorH + 0.5, 0.5, accentMat, sx * (doorW / 2 + 0.25), (doorH + 0.5) / 2 + 0.1, o.d / 2 + 0.12, true, false));
-  g.add(boxAt(doorW + 1.0, 0.5, 0.5, accentMat, 0, doorH + 0.45, o.d / 2 + 0.12, true, false));
-  /* sign above door */
   const signW = Math.min(o.w * 0.62, doorW * 1.72), signH = signW * 0.25;
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH), new THREE.MeshBasicMaterial({ map: makeBuildingSignTexture(o.sign, o.accentCss), toneMapped: false }));
-  sign.position.set(0, doorH + 1.06, o.d / 2 + 0.16); g.add(sign);
-  /* side windows & stripe */
-  for (const sx of [-1, 1]) {
-    for (let i = -1; i <= 1; i++) {
-      const w = meshOf(new THREE.BoxGeometry(0.12, 1.0, 1.7), M.windowGlow, false, false);
-      w.position.set(sx * (o.w / 2 + 0.03), o.h * 0.62, i * o.d * 0.27); g.add(w);
+  const addSideWindows = () => {
+    for (const sx of [-1, 1]) {
+      for (let i = -1; i <= 1; i++) {
+        const w = meshOf(new THREE.BoxGeometry(0.12, 1.0, 1.7), M.windowGlow, false, false);
+        w.position.set(sx * (o.w / 2 + 0.03), o.h * 0.62, i * o.d * 0.27); g.add(w);
+      }
+      g.add(boxAt(0.1, 0.45, o.d, accentMat, sx * (o.w / 2 + 0.04), 1.25, 0, false, false));
     }
-    g.add(boxAt(0.1, 0.45, o.d, accentMat, sx * (o.w / 2 + 0.04), 1.25, 0, false, false));
+  };
+  if (!o.enterable) {
+    const body = meshOf(new THREE.BoxGeometry(o.w, o.h, o.d), wallMat, true, true); body.position.y = o.h / 2; g.add(body);
+    g.add(boxAt(o.w + 0.4, 0.9, o.d + 0.4, M.steelDark, 0, 0.45, 0, false, true));
+    const roof = boxAt(o.w + 1.0, 0.5, o.d + 1.0, M.roof, 0, o.h + 0.25, 0, true, true); g.add(roof);
+    g.add(boxAt(o.w + 1.08, 0.24, o.d + 1.08, accentMat, 0, o.h + 0.02, 0, false, false));
+    for (let i = -1; i <= 1; i++) g.add(boxAt(o.w * 0.2, 0.18, o.d * 0.56, M.skylight, i * o.w * 0.3, o.h + 0.58, 0, false, false));
+    g.add(boxAt(1.7, 1.0, 1.7, M.steel, o.w * 0.3, o.h + 1.0, -o.d * 0.16, true, false));
+    g.add(boxAt(1.2, 0.8, 1.2, M.steel, -o.w * 0.34, o.h + 0.9, o.d * 0.12, true, false));
+    /* roll-up door on the front (+z) */
+    const doorMat = new THREE.MeshStandardMaterial({ map: TEX.shutter[o.door], roughness: 0.6, metalness: 0.2 });
+    const door = boxAt(doorW, doorH, 0.28, doorMat, 0, doorH / 2 + 0.1, o.d / 2 + 0.1, false, true); g.add(door);
+    for (const sx of [-1, 1]) g.add(boxAt(0.5, doorH + 0.5, 0.5, accentMat, sx * (doorW / 2 + 0.25), (doorH + 0.5) / 2 + 0.1, o.d / 2 + 0.12, true, false));
+    g.add(boxAt(doorW + 1.0, 0.5, 0.5, accentMat, 0, doorH + 0.45, o.d / 2 + 0.12, true, false));
+    /* sign above door */
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH), new THREE.MeshBasicMaterial({ map: makeBuildingSignTexture(o.sign, o.accentCss), toneMapped: false }));
+    sign.position.set(0, doorH + 1.06, o.d / 2 + 0.16); g.add(sign);
+    addSideWindows();
+    world.add(g);
+    return g;
   }
+  /* ---- enterable factory hall: shell walls + real doorway + cutaway roof + interior ---- */
+  const T = 0.32, W = o.w, D = o.d, H = o.h;
+  /* plinth strips around the perimeter, with a gap at the doorway */
+  const plT = 0.4, gapHalf = doorW / 2 + 0.55;
+  g.add(boxAt(W + 0.4, 0.9, plT, M.steelDark, 0, 0.45, -(D / 2 + 0.2), false, true));
+  for (const sx of [-1, 1]) {
+    g.add(boxAt(plT, 0.9, D + 0.4, M.steelDark, sx * (W / 2 + 0.2), 0.45, 0, false, true));
+    const segW = (W / 2 + 0.2) - gapHalf;
+    g.add(boxAt(segW, 0.9, plT, M.steelDark, sx * (gapHalf + segW / 2), 0.45, D / 2 + 0.2, false, true));
+  }
+  /* walls: back · left · right · front segments left/right of the doorway */
+  g.add(boxAt(W, H, T, wallMat, 0, H / 2, -D / 2 + T / 2, true, true));
+  for (const sx of [-1, 1]) g.add(boxAt(T, H, D, wallMat, sx * (W / 2 - T / 2), H / 2, 0, true, true));
+  const frontSegW = (W - doorW) / 2;
+  for (const sx of [-1, 1]) g.add(boxAt(frontSegW, H, T, wallMat, sx * (doorW / 2 + frontSegW / 2), H / 2, D / 2 - T / 2, true, true));
+  /* door frame pillars stay; lintel + header + sign fade with the roof */
+  for (const sx of [-1, 1]) g.add(boxAt(0.5, doorH + 0.5, 0.5, accentMat, sx * (doorW / 2 + 0.25), (doorH + 0.5) / 2 + 0.1, D / 2 + 0.12, true, false));
+  /* roll-up shutter (rolled up by scaling height from the top) */
+  const doorMat = new THREE.MeshStandardMaterial({ map: TEX.shutter[o.door], roughness: 0.6, metalness: 0.2 });
+  const doorTop = 0.1 + doorH;
+  const door = boxAt(doorW, doorH, 0.18, doorMat, 0, 0.1 + doorH / 2, D / 2 - T / 2, false, true); g.add(door);
+  /* roof group: roof slab, trim, skylights, vents, lintel, header, sign */
+  const roofGroup = new THREE.Group(); g.add(roofGroup);
+  const roofMats = [];
+  const fadeMat = (m) => { const c = m.clone(); c.transparent = true; c.opacity = 1; c.depthWrite = true; roofMats.push(c); return c; };
+  const roofMat = fadeMat(M.roof), trimMat = fadeMat(accentMat), skyMat = fadeMat(M.skylight), roofSteelMat = fadeMat(M.steel), lintelMat = fadeMat(wallMat);
+  roofGroup.add(boxAt(W + 1.0, 0.5, D + 1.0, roofMat, 0, H + 0.25, 0, true, true));
+  roofGroup.add(boxAt(W + 1.08, 0.24, D + 1.08, trimMat, 0, H + 0.02, 0, false, false));
+  for (let i = -1; i <= 1; i++) roofGroup.add(boxAt(W * 0.2, 0.18, D * 0.56, skyMat, i * W * 0.3, H + 0.58, 0, false, false));
+  roofGroup.add(boxAt(1.7, 1.0, 1.7, roofSteelMat, W * 0.3, H + 1.0, -D * 0.16, true, false));
+  roofGroup.add(boxAt(1.2, 0.8, 1.2, roofSteelMat, -W * 0.34, H + 0.9, D * 0.12, true, false));
+  const lintelH = H - doorH;
+  roofGroup.add(boxAt(doorW + 0.2, lintelH, T, lintelMat, 0, doorH + lintelH / 2, D / 2 - T / 2, true, true));
+  roofGroup.add(boxAt(doorW + 1.0, 0.5, 0.5, trimMat, 0, doorH + 0.45, D / 2 + 0.12, true, false));
+  const signMat = new THREE.MeshBasicMaterial({ map: makeBuildingSignTexture(o.sign, o.accentCss), toneMapped: false, transparent: true });
+  roofMats.push(signMat);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH), signMat);
+  sign.position.set(0, doorH + 1.06, D / 2 + 0.16); roofGroup.add(sign);
+  const roofShadow = []; roofGroup.traverse((m) => { if (m.isMesh) roofShadow.push(m); });
+  addSideWindows();
+  /* interior */
+  buildHangarInterior(o, g, accentMat);
+  /* bonus pickup: spinning golden coin stack, respawns after 60s */
+  const bx = o.bonus ? o.bonus.x : 0, bz = o.bonus ? o.bonus.z : -3.5;
+  const coinMat = new THREE.MeshStandardMaterial({ color: 0xffc81e, emissive: 0xffa800, emissiveIntensity: 0.55, metalness: 0.7, roughness: 0.28 });
+  const bonus = new THREE.Group(); bonus.position.set(bx, 1.15, bz);
+  const coin = cylAt(0.42, 0.42, 0.1, 18, coinMat, 0, 0, 0, true, false); coin.rotation.x = Math.PI / 2; bonus.add(coin);
+  bonus.add(boxAt(0.7, 0.05, 0.7, M.yellow, 0, -1.09, 0, false, false));
+  const bGlow = spriteOf(TEX.glow, 0xffd24a, 2.2, 2.2, 0.4, true); bonus.add(bGlow);
+  g.add(bonus);
+  hangarStates[hIdx] = {
+    o, group: g, door, doorH, doorTop, roofGroup, roofMats, roofShadow, roofCast: true,
+    k: 0, roofK: 0, inside: false,
+    bonus, bonusAmount: o.bonus ? o.bonus.amount : 0, bonusWorld: { x: o.x + bx, z: o.z + bz }, bonusT: 0, bonusTaken: 0,
+    doorWorld: { x: o.x + Math.sin(o.rot) * (D / 2), z: o.z + Math.cos(o.rot) * (D / 2) },
+  };
   world.add(g);
   return g;
+}
+/* per-frame: shutter auto open/close (≤4.6m), roof cutaway while inside, bonus coin */
+function updateHangars(dt) {
+  if (!state.started) return;
+  for (const key in hangarStates) {
+    const hs = hangarStates[key], o = hs.o;
+    const dx = player.pos.x - hs.doorWorld.x, dz = player.pos.z - hs.doorWorld.z;
+    const near = (dx * dx + dz * dz) < 4.6 * 4.6;
+    hs.k += ((near ? 1 : 0) - hs.k) * (1 - Math.exp(-dt * 7));
+    if (hs.k < 0.001) hs.k = 0; else if (hs.k > 0.999) hs.k = 1;
+    const sc = 1 - hs.k * 0.94;
+    hs.door.scale.y = sc;
+    hs.door.position.y = hs.doorTop - (hs.doorH * sc) / 2;
+    const lx = player.pos.x - o.x, lz = player.pos.z - o.z;
+    const inside = Math.abs(lx) < o.w / 2 - 0.35 && Math.abs(lz) < o.d / 2 - 0.05;
+    hs.inside = inside;
+    hs.roofK += ((inside ? 1 : 0) - hs.roofK) * (1 - Math.exp(-dt * 6));
+    if (hs.roofK < 0.001) hs.roofK = 0; else if (hs.roofK > 0.999) hs.roofK = 1;
+    const ro = 1 - hs.roofK;
+    for (const m of hs.roofMats) m.opacity = ro;
+    hs.roofGroup.visible = ro > 0.03;
+    const cast = ro > 0.4;
+    if (cast !== hs.roofCast) { hs.roofCast = cast; for (const m of hs.roofShadow) m.castShadow = cast; }
+    const b = hs.bonus;
+    if (b) {
+      if (hs.bonusT > 0) { hs.bonusT -= dt; if (hs.bonusT <= 0) { hs.bonusT = 0; b.visible = true; } }
+      if (b.visible) {
+        b.rotation.y += dt * 2.4;
+        b.position.y = 1.15 + Math.sin(state.time * 3) * 0.1;
+        const bxw = player.pos.x - hs.bonusWorld.x, bzw = player.pos.z - hs.bonusWorld.z;
+        if (state.mode === 'play' && bxw * bxw + bzw * bzw < 1.6 * 1.6) {
+          b.visible = false; hs.bonusT = 60; hs.bonusTaken = (hs.bonusTaken || 0) + 1;
+          addCoins(hs.bonusAmount, '보너스'); Sfx.coin();
+          toast(`🎁 ${o.sign} 숨은 보너스 +${fmtWon(hs.bonusAmount)}`, 'ok');
+        }
+      }
+    }
+  }
 }
 
 function buildTreesAndLamps() {
@@ -2588,7 +3002,9 @@ const player = {
 };
 const rivals = [];
 const drive = { on: false, speed: 0, steer: 0, yaw: Math.PI, pos: { x: 0, z: 38 }, hornT: 0, bus: null, fromGarage: false, topSpeedMs: 14, rec: null }; 
-const cam = { yaw: 0, targetYaw: 0, pitch: 0.95, dist: 18.5, manualT: 0, pos: new THREE.Vector3(0, 14, 26), look: new THREE.Vector3(0, 1.6, 12) };
+const CAM_DIST_MIN = 8, CAM_DIST_MAX = 40, CAM_DIST_DEFAULT = 18.5; // 휠·핀치 줌 공통 범위 (근접 ~ 오픈월드 조망)
+const DRIVE_DIST_BASE = 15.5; // 시승 카메라 기본 거리 = CAM_DIST_DEFAULT × (15.5/18.5)
+const cam = { yaw: 0, targetYaw: 0, pitch: 0.95, dist: CAM_DIST_DEFAULT, manualT: 0, pos: new THREE.Vector3(0, 14, 26), look: new THREE.Vector3(0, 1.6, 12) };
 const camShake = { t: 0, mag: 0 };
 const keys = new Set();
 const joy = { x: 0, y: 0 };
@@ -2613,6 +3029,12 @@ function groundYAt(x, z) {
     const L = bayWorldToLocal(bay.def, x, z);
     if (Math.abs(L.lx) <= 6.3 && Math.abs(L.lz) <= 6.8) return 0.31;
   }
+  /* enterable factory hall interior floor slab */
+  for (let i = 0; i < HANGARS.length; i++) {
+    const h = HANGARS[i];
+    if (!h.enterable) continue;
+    if (Math.abs(x - h.x) < h.w / 2 && Math.abs(z - h.z) < h.d / 2) return 0.05;
+  }
   return 0;
 }
 
@@ -2627,7 +3049,15 @@ function buildStaticColliders() {
   HANGARS.forEach((h) => {
     const hw = (Math.abs(Math.sin(h.rot)) > 0.5 ? h.d : h.w) / 2 + 0.2;
     const hd = (Math.abs(Math.sin(h.rot)) > 0.5 ? h.w : h.d) / 2 + 0.2;
-    staticBoxes.push({ minX: h.x - hw, maxX: h.x + hw, minZ: h.z - hd, maxZ: h.z + hd });
+    if (!h.enterable) { staticBoxes.push({ minX: h.x - hw, maxX: h.x + hw, minZ: h.z - hd, maxZ: h.z + hd }); return; }
+    /* enterable central factory hall: wall colliders only, real doorway at the front (+z, rot 0) */
+    const T = 0.32, doorW = h.w * 0.42;
+    const x0 = h.x - h.w / 2, x1 = h.x + h.w / 2, z0 = h.z - h.d / 2, z1 = h.z + h.d / 2;
+    staticBoxes.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z0 + T });                       // back wall
+    staticBoxes.push({ minX: x0, maxX: x0 + T, minZ: z0, maxZ: z1 });                       // left wall
+    staticBoxes.push({ minX: x1 - T, maxX: x1, minZ: z0, maxZ: z1 });                       // right wall
+    staticBoxes.push({ minX: x0, maxX: h.x - doorW / 2, minZ: z1 - T, maxZ: z1 });          // front wall left of door
+    staticBoxes.push({ minX: h.x + doorW / 2, maxX: x1, minZ: z1 - T, maxZ: z1 });          // front wall right of door
   });
   CONTAINERS.forEach((c) => {
     const hw = (c.rot ? c.d : c.w) / 2 + 0.1, hd = (c.rot ? c.w : c.d) / 2 + 0.1;
@@ -3494,6 +3924,7 @@ function startDriving() {
   drive.bus = bus; drive.fromGarage = false; drive.rec = null;
   drive.topSpeedMs = busTopSpeedMs(currentTier(), bays[0].rarities);
   state.mode = 'drive';
+  Sfx.setBgmMode('drive');
   player.hidden = true; player.ch.root.visible = false; player.ch.siren.visible = false; promptRing.visible = false;
   player.pos.x = wp.x; player.pos.z = wp.z;
   cam.manualT = 0; cam.targetYaw = yaw + Math.PI;
@@ -3514,6 +3945,7 @@ function startDrivingFromGarage(rec) {
   drive.on = true; drive.speed = 0; drive.steer = 0; drive.yaw = yaw; drive.pos.x = x; drive.pos.z = z; drive.hornT = 0;
   drive.bus = bus; drive.fromGarage = true; drive.rec = rec; drive.topSpeedMs = busTopSpeedMs(rec.tier, rec.rarities);
   state.mode = 'drive';
+  Sfx.setBgmMode('drive');
   player.hidden = true; player.ch.root.visible = false; player.ch.siren.visible = false; promptRing.visible = false;
   player.pos.x = x; player.pos.z = z;
   cam.manualT = 0; cam.targetYaw = yaw + Math.PI; snapCam();
@@ -3526,6 +3958,7 @@ function stopDriving(silent = false) {
   const wasGarage = drive.fromGarage, bus = drive.bus;
   const wasYaw = drive.yaw, wasPos = { x: drive.pos.x, z: drive.pos.z };
   drive.on = false; state.mode = 'play';
+  Sfx.setBgmMode('normal');
   if (wasGarage && bus) { scene.remove(bus); disposeOwnObject(bus); }
   drive.bus = null; drive.fromGarage = false; drive.rec = null; drive.topSpeedMs = 14;
   if (wasGarage) {
@@ -3774,14 +4207,21 @@ function popGain(n) {
   setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 1200);
 }
 function updateSoundUI() {
+  const bgmOn = !Sfx.muted && Sfx.bgm.playing;
+  const bgmTag = bgmOn ? 'BGM 재생 중' : (Sfx.muted ? '음소거' : 'BGM 대기');
   UI.soundBtn.innerHTML = Sfx.muted ? ICONS.soundOff : ICONS.soundOn;
-  UI.soundBtn.title = Sfx.muted ? '소리 켜기 (M)' : '소리 끄기 (M)';
+  UI.soundBtn.title = (Sfx.muted ? '소리·BGM 켜기 (M)' : '소리·BGM 끄기 (M)') + ` · ${bgmTag}`;
+  UI.soundBtn.setAttribute('aria-label', Sfx.muted ? '소리·BGM 켜기' : '소리·BGM 끄기');
   UI.soundBtn.setAttribute('aria-pressed', String(!Sfx.muted));
-  UI.titleSoundBtn.innerHTML = Sfx.muted ? '<span class="muted">🔇</span> 소리 꺼짐' : '🔊 소리 켜짐';
+  UI.soundBtn.dataset.bgm = bgmOn ? 'on' : 'off';
+  UI.titleSoundBtn.innerHTML = Sfx.muted ? '<span class="muted">🔇</span> 소리·BGM 꺼짐' : '🔊 소리·BGM 켜짐';
+  UI.titleSoundBtn.setAttribute('aria-pressed', String(!Sfx.muted));
+  UI.titleSoundBtn.dataset.bgm = bgmOn ? 'on' : 'off';
 }
 function toggleSound() {
-  Sfx.init(); Sfx.setMuted(!Sfx.muted);
+  Sfx.unlock(); Sfx.setMuted(!Sfx.muted);
   if (!Sfx.muted) Sfx.uiClick();
+  updateSoundUI();
   markSave();
 }
 function updateTitleRecord() {
@@ -3818,7 +4258,7 @@ function updateHUD() {
   const C = Math.floor(state.coins);
   setText(UI.coin, C.toLocaleString('en-US'));
   const cnt = installedCount(bays[0]);
-  const rate = cnt * 0.6 * statIncomeMult() + (state.mode === 'drive' ? CRUISE_INCOME * statIncomeMult() : 0);
+  const rate = cnt * PASSIVE_INCOME_PER_PART * statIncomeMult() + (state.mode === 'drive' ? CRUISE_INCOME * statIncomeMult() : 0);
   setText(UI.income, `+${rate.toFixed(1)}/초`);
   if (hudState.prog !== cnt || hudState.tier !== currentTier()) {
     hudState.prog = cnt; hudState.tier = currentTier();
@@ -4011,6 +4451,7 @@ function buyUpgrade(id) {
 function openModal(kind = 'shop') {
   if (!state.started || state.modalOpen) return;
   state.modalOpen = true; state.modalKind = kind;
+  Sfx.setBgmDuck(true);
   if (kind === 'garage') { UI.garageModal.classList.remove('hidden'); refreshGarageModal(); }
   else { UI.modal.classList.remove('hidden'); refreshCodex(); refreshUpgrades(); }
   Sfx.uiClick();
@@ -4020,6 +4461,7 @@ function openGarage() { openModal('garage'); }
 function closeModal() {
   if (!state.modalOpen) return;
   state.modalOpen = false; state.modalKind = null;
+  Sfx.setBgmDuck(false);
   UI.modal.classList.add('hidden'); UI.garageModal.classList.add('hidden');
   Sfx.uiClick(); updateHUD(); markSave();
 }
@@ -4183,7 +4625,7 @@ function drawRadar() {
    --------------------------------------------------------------- */
 function startGame() {
   if (state.started) return;
-  Sfx.init(); Sfx.init();
+  Sfx.unlock(); Sfx.startBgm();
   state.started = true; state.mode = 'play';
   save.plays = (save.plays || 0) + 1; markSave();
   UI.titleOverlay.classList.add('closing');
@@ -4192,12 +4634,13 @@ function startGame() {
   const sp = bayLocalToWorld(bays[0].def, 0, 6.2);
   player.pos.x = sp.x; player.pos.z = sp.z; player.heading = Math.PI; player.stunT = 0; player.swingT = 0; player.swingCd = 0; player.hidden = false;
   player.ch.root.visible = true;
-  cam.manualT = 0; cam.targetYaw = 0; cam.yaw = 0; cam.pitch = 0.95; cam.dist = 18.5;
+  cam.manualT = 0; cam.targetYaw = 0; cam.yaw = 0; cam.pitch = 0.95; cam.dist = CAM_DIST_DEFAULT;
   snapCam();
   rivals.forEach((rv, i) => { rv.raidTimer = 20 + i * 7 + Math.random() * 6; });
   Sfx.fanfare();
   hudState.prog = -1; hudState.complete = null; hudState.mode = '';
   updateHUD(); refreshProgress(); drawRadar();
+  updateSoundUI();
   toast('컨베이어에서 [E]로 부품을 줍고, 내 베이스 출고 패드에 설치하세요!', 'ok');
 }
 function onResetClick() {
@@ -4220,7 +4663,7 @@ function shakeCam(m) { camShake.t = 0.28; camShake.mag = m; }
 function snapCam() {
   cam.yaw = cam.targetYaw;
   const pitch = state.mode === 'drive' ? 0.5 : cam.pitch;
-  const dist = state.mode === 'drive' ? 15.5 : cam.dist;
+  const dist = state.mode === 'drive' ? DRIVE_DIST_BASE * (cam.dist / CAM_DIST_DEFAULT) : cam.dist;
   const f = state.mode === 'drive' ? drive.pos : player.pos;
   const R = dist * Math.cos(pitch), H = dist * Math.sin(pitch);
   cam.pos.set(f.x + Math.sin(cam.yaw) * R, H + 0.8, f.z + Math.cos(cam.yaw) * R);
@@ -4242,6 +4685,7 @@ function animateWorldItems(dt) {
     const f = state.mode === 'drive' ? drive.pos : player.pos;
     garageDisplay.visible = dist2(f.x, f.z, GARAGE.x, GARAGE.z) < 76;
   }
+  updateHangars(dt);
 }
 function updateTitleCamera() {
   const a = state.time * 0.07 + 0.62, r = 64, h = 31;
@@ -4256,7 +4700,7 @@ function updateCamera(dt) {
   if (driving) cam.targetYaw = angDamp(cam.targetYaw, drive.yaw + Math.PI, 2.4, dt);
   cam.yaw = angDamp(cam.yaw, cam.targetYaw, 5.5, dt);
   const pitch = driving ? 0.5 : cam.pitch;
-  const dist = driving ? 15.5 : cam.dist;
+  const dist = driving ? DRIVE_DIST_BASE * (cam.dist / CAM_DIST_DEFAULT) : cam.dist;
   const R = dist * Math.cos(pitch), H = dist * Math.sin(pitch);
   const dx2 = f.x + Math.sin(cam.yaw) * R, dy2 = H + 0.8, dz2 = f.z + Math.cos(cam.yaw) * R;
   const k = 1 - Math.exp(-dt * 6.5);
@@ -4311,8 +4755,8 @@ function update(dt) {
   tickBayShields(dt);
   spawnT -= dt; if (spawnT <= 0) { spawnT = 1.25; spawnBeltPart(); }
 
-  /* passive income from installed parts */
-  const passive = installedCount(bays[0]) * 0.6 * statIncomeMult();
+  /* passive income from installed parts (2026-12-31: 0.6 → 0.3/part, half of before) */
+  const passive = installedCount(bays[0]) * PASSIVE_INCOME_PER_PART * statIncomeMult();
   if (passive > 0) {
     state.coins += passive * dt;
     if (state.coins > (save.best || 0)) save.best = Math.floor(state.coins);
@@ -4379,7 +4823,7 @@ function bindEvents() {
     else if (code === 'KeyG') openGarage();
     else if (code === 'KeyV') openModal('shop');
     else if (code === 'KeyR') {
-      cam.manualT = 0; cam.pitch = 0.95; cam.dist = 18.5;
+      cam.manualT = 0; cam.pitch = 0.95; cam.dist = CAM_DIST_DEFAULT;
       cam.targetYaw = (state.mode === 'drive' ? drive.yaw : player.heading) + Math.PI;
     }
     else if (code === 'KeyB' || code === 'Tab') openModal('shop');
@@ -4422,15 +4866,40 @@ function bindEvents() {
     if (btn && !btn.disabled) buyUpgrade(btn.dataset.id);
   });
 
-  /* camera drag */
-  let dragId = null, lastX = 0, lastY = 0;
+  /* camera drag + two-finger pinch zoom (canvas only; joystick & action buttons never reach here) */
   const cv = renderer.domElement;
+  const touchPtrs = new Map();
+  let dragId = null, lastX = 0, lastY = 0, pinchPrev = 0;
+  const pinchDistance = () => {
+    const pts = [...touchPtrs.values()];
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  };
   cv.addEventListener('pointerdown', (e) => {
     if (!state.started || state.modalOpen || state.mode === 'title') return;
-    dragId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
+    touchPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    if (touchPtrs.size === 2) {
+      /* second finger → switch to pinch; cancel single-finger rotation so they never fight */
+      dragId = null; pinchPrev = pinchDistance();
+      e.preventDefault();
+      return;
+    }
+    if (touchPtrs.size > 2) { pinchPrev = pinchDistance(); return; }
+    dragId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
   });
   cv.addEventListener('pointermove', (e) => {
+    const p = touchPtrs.get(e.pointerId);
+    if (p) { p.x = e.clientX; p.y = e.clientY; }
+    if (touchPtrs.size === 2) {
+      const d = pinchDistance();
+      if (pinchPrev > 0 && d > 0) {
+        /* fingers apart (d↑) → ratio < 1 → cam.dist↓ = zoom in; pinch together → zoom out */
+        cam.dist = clamp(cam.dist * (pinchPrev / d), CAM_DIST_MIN, CAM_DIST_MAX);
+        e.preventDefault();
+      }
+      pinchPrev = d;
+      return;
+    }
     if (e.pointerId !== dragId) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
     if (state.mode === 'title') return;
@@ -4438,13 +4907,18 @@ function bindEvents() {
     cam.manualT = 3.5;
     if (state.mode !== 'drive') cam.pitch = clamp(cam.pitch + dy * 0.0035, 0.5, 1.25);
   });
-  const dragEnd = (e) => { if (e.pointerId === dragId) dragId = null; };
+  const dragEnd = (e) => {
+    touchPtrs.delete(e.pointerId);
+    if (e.pointerId === dragId) dragId = null;
+    if (touchPtrs.size < 2) pinchPrev = 0;
+    /* a single finger left over after a pinch does not rotate until it lifts and touches again */
+  };
   cv.addEventListener('pointerup', dragEnd);
   cv.addEventListener('pointercancel', dragEnd);
   cv.addEventListener('wheel', (e) => {
     if (!state.started || state.mode !== 'play' || state.modalOpen) return;
     e.preventDefault();
-    cam.dist = clamp(cam.dist + e.deltaY * 0.012, 11, 28);
+    cam.dist = clamp(cam.dist + e.deltaY * 0.012, CAM_DIST_MIN, CAM_DIST_MAX);
   }, { passive: false });
 
   /* virtual joystick */
@@ -4471,7 +4945,15 @@ function bindEvents() {
   UI.joyBase.addEventListener('pointercancel', joyEnd);
 
   window.addEventListener('resize', onResize);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) persistNow(); });
+  /* mobile audio unlock: first pointerdown / touchstart / click / keydown resumes AudioContext + plays a silent buffer */
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((ev) => {
+    window.addEventListener(ev, () => { Sfx.unlock(); }, { capture: true, passive: true });
+  });
+  document.addEventListener('gesturestart', (e) => e.preventDefault()); // iOS Safari pinch page-zoom guard
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { persistNow(); Sfx.setBgmPaused(true); }
+    else { Sfx.setBgmPaused(false); }
+  });
   window.addEventListener('pagehide', () => persistNow());
 }
 function onResize() {
@@ -4499,7 +4981,7 @@ async function boot() {
 
   buildStaticColliders();
   buildSkyAndGround();
-  HANGARS.forEach(buildHangar);
+  HANGARS.forEach((h, i) => buildHangar(h, i));
   buildTreesAndLamps();
   buildProps();
   buildConveyor();
@@ -4562,7 +5044,7 @@ window.__busHeist = {
     return {
       mode: state.mode, started: state.started, modalOpen: state.modalOpen, modalKind: state.modalKind, coins: Math.floor(state.coins), tier: currentTier(), completed: save.completed,
       ctx: ctx ? { type: ctx.type, text: ctx.text || '', key: ctx.key || '', rarity: ctx.rarity || null } : null,
-      cam: { yaw: +cam.yaw.toFixed(3), targetYaw: +cam.targetYaw.toFixed(3), pitch: +cam.pitch.toFixed(2), dist: +cam.dist.toFixed(1), x: +cam.pos.x.toFixed(1), y: +cam.pos.y.toFixed(1), z: +cam.pos.z.toFixed(1), manualT: cam.manualT },
+      cam: { yaw: +cam.yaw.toFixed(3), targetYaw: +cam.targetYaw.toFixed(3), pitch: +cam.pitch.toFixed(2), dist: +cam.dist.toFixed(2), x: +cam.pos.x.toFixed(1), y: +cam.pos.y.toFixed(1), z: +cam.pos.z.toFixed(1), manualT: cam.manualT },
       installed: bays[0].installed.map(Boolean),
       installedRarity: bays[0].rarities ? bays[0].rarities.slice() : [],
       carrying: player.carrying ? player.carrying.key : null,
@@ -4588,6 +5070,7 @@ window.__busHeist = {
       upgrades: { ...save.upgrades },
       fx: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, fps: Math.round(state.fps || 0), frames: state.frames || 0, time: +state.time.toFixed(1),
       save: { best: save.best, completed: save.completed, muted: save.muted, stolen: save.stolen },
+      audio: Sfx.bgmState(), income: { passivePerPart: PASSIVE_INCOME_PER_PART, mult: statIncomeMult(), cruise: CRUISE_INCOME },
       conveyor: { rarityWeights: Object.fromEntries(CONVEYOR_RARITY_W), topChance: +((14 + 10 + 8) / CONVEYOR_RARITY_TOTAL).toFixed(3) },
     };
   },
@@ -4656,6 +5139,14 @@ window.__busHeist = {
     markSave(); persistNow(); rebuildGarageDisplay(); updateHUD();
   },
   garageDebug() { return { slots: GARAGE_SLOTS.length, garage: { x: GARAGE.x, z: GARAGE.z, w: GARAGE.w, d: GARAGE.d }, gate: GARAGE_GATE, displayChildren: garageDisplay ? garageDisplay.children.length : 0, rings: garageFx.rings.length, holos: garageFx.holos.length }; },
+  interiorInfo() {
+    return Object.keys(hangarStates).map((k) => {
+      const hs = hangarStates[k];
+      let instanced = 0, meshes = 0;
+      hs.group.traverse((m) => { if (m.isInstancedMesh) instanced++; else if (m.isMesh) meshes++; });
+      return { idx: +k, sign: hs.o.sign, interior: hs.o.interior, x: hs.o.x, z: hs.o.z, w: hs.o.w, d: hs.o.d, doorWorld: hs.doorWorld, doorOpen: +hs.k.toFixed(3), doorScaleY: +hs.door.scale.y.toFixed(3), doorY: +hs.door.position.y.toFixed(2), inside: hs.inside, roofFade: +hs.roofK.toFixed(3), roofVisible: hs.roofGroup.visible, roofOpacity: +hs.roofMats[0].opacity.toFixed(3), instanced, meshes, bonus: { x: hs.bonusWorld.x, z: hs.bonusWorld.z, visible: hs.bonus.visible, amount: hs.bonusAmount, taken: hs.bonusTaken, cooldown: +hs.bonusT.toFixed(1) } };
+    });
+  },
   zoneDebug() { return { zones: ZONES.map((z) => ({ id: z.id, x: z.x, z: z.z, r: z.r, css: z.css })), nodes: nodes.length, nodeRarities: nodes.reduce((a, n) => { const r = n.ent ? n.ent.rarity : 'none'; a[r] = (a[r] || 0) + 1; return a; }, {}) }; },
   fxDebug() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
   simWalk(sec = 1, sprint = false) {
