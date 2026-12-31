@@ -755,6 +755,8 @@ body:not(.free-move) #joystick, body:not(.free-move) #btnAction, body:not(.free-
 .ihb-ava svg{width:100%;height:100%;display:block}
 .ihb-chip{font-size:10px;font-weight:800;color:#0a4b3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ihb-act{font-family:var(--display);font-weight:700;font-size:10px;padding:1px 5px;border-radius:99px;border:1.5px solid #7c5cf0;background:#efe9ff;color:#4d2fb8;white-space:nowrap;flex:none}
+.blur-btn{font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.01em}
+.blur-btn:not(.on){opacity:.5;filter:grayscale(.6)}
 .ihb-vs{margin-left:auto;flex:none;font-family:var(--display);font-weight:700;font-size:10.5px;padding:2px 7px;border-radius:99px;border:2px solid var(--navy);background:linear-gradient(180deg,#b9a6ff,#7c5cf0);color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(31,42,68,.8);white-space:nowrap;line-height:1.3}
 .ihb-vs:active{transform:translateY(1px);box-shadow:none}
 #intHudBar.solo .ihb-vs{display:none}
@@ -994,6 +996,265 @@ body.cine-on #modal .modal-card{max-height:calc(100dvh - 26px - 5.5vh)}
   .cine-cap{white-space:normal;line-height:1.2;font-size:11.5px;padding:0 12px;text-overflow:clip}
   #cineLayer.on .cine-cap{cursor:pointer}
 }
+
+/* ============================================================
+   2027-01-01 PR #16 — 주인공 전신 스테이지 액터 · 제스처 모션 ·
+   피팅룸/새 집/쇼케이스 팝업 · 코스별 시네마틱 엔딩 · 은행 전광판 겹침 수정
+   ============================================================ */
+
+/* ---- 1) 모든 실내 배경·동적 오브젝트를 #intHudBar 아래 안전 여백에서 시작 ---- */
+:root{--intSafeTop:102px}
+@media (max-width:760px), (pointer:coarse){:root{--intSafeTop:84px}}
+#intStage .int-bg, #intStage .int-front { top: var(--intSafeTop) !important; bottom: 0 !important; left: 0 !important; right: 0 !important; }
+#intStage #intFx { top: var(--intSafeTop) !important; bottom: 0 !important; left: 0 !important; right: 0 !important; }
+
+/* ---- 실내 전신 히어로 액터 (#intHeroActor) ---- */
+.int-hero{position:absolute;left:1.2%;top:calc(var(--intSafeTop) + 2px);bottom:142px;width:28%;max-width:240px;z-index:4;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:none}
+.int-hero:focus-visible{outline:3px solid #3f97f5;outline-offset:2px;border-radius:12px}
+.int-hero-svg{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 7px 8px rgba(10,20,40,.28));transform-origin:50% 96%;animation:heroIdleBob 3.2s ease-in-out infinite}
+.int-hero-svg svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes heroIdleBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.008)}}
+.hero-name{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--navy);color:#ffd166;border:1.5px solid #fff;border-radius:99px;font-family:var(--display);font-weight:700;font-size:10px;padding:1px 8px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.3);z-index:3;pointer-events:none;line-height:1.45}
+.hero-pop{position:absolute;left:50%;top:2%;transform:translateX(-50%) scale(.5);opacity:0;background:#fffdf7;border:2px solid var(--navy);border-radius:12px;padding:3px 9px;font-family:var(--display);font-weight:700;font-size:11.5px;color:var(--ink);white-space:nowrap;box-shadow:0 3px 0 rgba(31,42,68,.85),0 6px 14px rgba(10,20,40,.2);z-index:6;pointer-events:none}
+.hero-pop.on{animation:heroPopIn 1.55s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes heroPopIn{0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.5)}16%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.1)}28%{transform:translateX(-50%) scale(1)}78%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.96)}}
+
+/* 제스처 모션 클래스 — 액션 순간 히어로 전신이 즉시 움직인다 */
+.int-hero.hero-anim-enter .int-hero-svg{animation:heroEnter .7s cubic-bezier(.2,.9,.3,1) 1, heroIdleBob 3.2s ease-in-out .7s infinite}
+@keyframes heroEnter{0%{transform:translateX(-46px) scale(.92);opacity:0}60%{opacity:1}100%{transform:translateX(0) scale(1);opacity:1}}
+.int-hero.hero-anim-wave .int-hero-svg{animation:heroWave .9s ease-in-out 2}
+@keyframes heroWave{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-4deg) translateY(-4px)}50%{transform:rotate(3deg) translateY(0)}75%{transform:rotate(-2deg) translateY(-3px)}}
+.int-hero.hero-anim-jump .int-hero-svg{animation:heroJump .9s cubic-bezier(.2,.8,.3,1) 2}
+@keyframes heroJump{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(4px) scale(1.06,.92)}42%{transform:translateY(-24px) scale(.96,1.06)}62%{transform:translateY(0) scale(1.05,.94)}78%{transform:translateY(-10px) scale(.98,1.02)}100%{transform:translateY(0) scale(1)}}
+.int-hero.hero-anim-wink .int-hero-svg{animation:heroWink .8s ease-out 1}
+@keyframes heroWink{0%{transform:rotate(0) scale(1)}30%{transform:rotate(-6deg) scale(1.06)}60%{transform:rotate(4deg) scale(1.03)}100%{transform:rotate(0) scale(1)}}
+.int-hero.hero-anim-cheer .int-hero-svg{animation:heroCheer .8s cubic-bezier(.2,1.3,.3,1) 2}
+@keyframes heroCheer{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-20px) scale(1.05)}55%{transform:translateY(0) scale(1.02,.96)}75%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+.int-hero.hero-anim-promote .int-hero-svg{animation:heroCheer .8s cubic-bezier(.2,1.3,.3,1) 2}
+.int-hero.hero-anim-work .int-hero-svg{animation:heroType .32s ease-in-out 4}
+@keyframes heroType{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px)}50%{transform:translateX(2px)}75%{transform:translateX(-1.5px)}}
+.int-hero.hero-anim-study .int-hero-svg{animation:heroNod .7s ease-in-out 2}
+@keyframes heroNod{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(2.5deg) translateY(2px)}60%{transform:rotate(-1.5deg) translateY(-2px)}}
+.int-hero.hero-anim-capToss .int-hero-svg{animation:heroJump 1s cubic-bezier(.2,.8,.3,1) 2}
+.int-hero.hero-anim-eat .int-hero-svg{animation:heroChomp .38s ease-in-out 4}
+@keyframes heroChomp{0%,100%{transform:scale(1)}50%{transform:scale(1.035,.97) translateY(2px)}}
+.int-hero.hero-anim-rest .int-hero-svg{animation:heroSway 1.1s ease-in-out 2}
+@keyframes heroSway{0%,100%{transform:rotate(0)}40%{transform:rotate(-3deg) translateY(-3px)}75%{transform:rotate(3deg)}}
+.int-hero.hero-anim-shop .int-hero-svg{animation:heroCheer .7s cubic-bezier(.2,1.3,.3,1) 2}
+.int-hero.hero-anim-investWin .int-hero-svg{animation:heroCheer .75s cubic-bezier(.2,1.3,.3,1) 2}
+.int-hero.hero-anim-investLoss .int-hero-svg{animation:heroDroop .9s ease-in-out 2}
+@keyframes heroDroop{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-4deg) translateY(4px) scale(1,.97)}70%{transform:rotate(-2deg) translateY(3px)}}
+.int-hero.hero-anim-deny .int-hero-svg{animation:heroDeny .55s ease-out 2}
+@keyframes heroDeny{0%{transform:translateX(0) rotate(0)}30%{transform:translateX(-14px) rotate(-9deg) scale(.97)}65%{transform:translateX(-6px) rotate(-5deg)}100%{transform:translateX(-10px) rotate(-6deg)}}
+
+/* ---- 실내 HUD 집 아이콘 칩 (#ihHouse) ---- */
+.ihb-house{display:flex;align-items:center;gap:2px;padding:1px 6px 1px 4px;border:1.5px solid #e0a94a;background:#fff6de;border-radius:99px;cursor:pointer;flex:none;font-family:inherit;white-space:nowrap;line-height:1.3;box-shadow:0 1.5px 0 rgba(180,120,10,.5)}
+.ihb-house:active{transform:translateY(1px);box-shadow:none}
+.ihb-house-ico{font-size:12px;font-family:var(--emoji);line-height:1}
+.ihb-house-name{font-size:9.5px;font-weight:800;color:#7a3b00}
+@media (max-width:760px), (pointer:coarse){
+  .int-hero{left:1%;bottom:118px;width:29%;max-width:175px;top:calc(var(--intSafeTop) + 2px)}
+  .hero-name{font-size:8px;padding:0 5px;bottom:0}
+  .hero-pop{font-size:9.5px;padding:2px 6px;top:0}
+  .ihb-house{padding:0 4px 0 3px;border-width:1px}
+  .ihb-house-ico{font-size:10px}
+  .ihb-house-name{font-size:8px}
+}
+@media (max-width:420px){
+  .ihb-act{display:none}
+  .ihb-house-name{font-size:7.5px}
+}
+
+/* ---- 공통 히어로 모달 (피팅룸 · 새 집 · 쇼케이스) ---- */
+.hero-modal{z-index:88;background:rgba(8,12,24,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:12px;overflow-y:auto}
+.hero-modal.hidden{display:none !important}
+.hm-card{position:relative;width:min(720px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--paper);border:3px solid var(--navy);border-radius:22px;box-shadow:0 8px 0 rgba(31,42,68,.9),0 24px 60px rgba(0,0,0,.5);animation:modalIn .25s cubic-bezier(.2,1.15,.4,1);padding:14px 14px 14px}
+.hm-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding-right:40px}
+.hm-head .hm-emoji{font-size:26px;font-family:var(--emoji);line-height:1}
+.hm-head b{display:block;font-family:var(--display);font-weight:700;font-size:19px;line-height:1.15}
+.hm-head small{display:block;font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+.hm-close{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--navy);background:#fff;font-weight:900;font-size:16px;cursor:pointer;z-index:8;box-shadow:0 2px 0 rgba(31,42,68,.8);line-height:1}
+.hm-close:active{transform:translateY(1px);box-shadow:none}
+.hm-btn{font-family:var(--display);font-weight:700;font-size:13px;border:2.5px solid var(--navy);border-radius:12px;background:linear-gradient(180deg,#ffd166,#ff9f1c);padding:8px 14px;cursor:pointer;box-shadow:0 3px 0 rgba(31,42,68,.85);white-space:nowrap}
+.hm-btn:active{transform:translateY(1px);box-shadow:none}
+.hm-btn.ghost{background:#fff}
+.hm-btn:disabled{opacity:.45;filter:grayscale(.5);cursor:not-allowed}
+
+/* ---- 피팅룸 팝업 (#fittingModal) ---- */
+#fittingModal{padding:12px}
+.fitting-card{width:min(640px,100%);background:linear-gradient(180deg,#fff7fb,#ffe9f3);border:3px solid var(--navy);border-radius:24px;position:relative;padding:14px 14px 13px;text-align:center;box-shadow:0 8px 0 rgba(31,42,68,.9),0 24px 60px rgba(0,0,0,.5);animation:modalIn .25s cubic-bezier(.2,1.15,.4,1);overflow:hidden}
+.fit-top{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:8px}
+.fit-badge{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.12em;color:#fff;background:#d4507f;border:2px solid var(--navy);border-radius:99px;padding:2px 10px;box-shadow:0 2px 0 rgba(31,42,68,.8)}
+.fit-title{font-family:var(--display);font-weight:700;font-size:16px;color:var(--navy)}
+.fit-room{position:relative;border-radius:16px;border:2.5px solid var(--navy);overflow:hidden;min-height:292px;box-shadow:inset 0 3px 12px rgba(60,20,60,.18)}
+.fit-room-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fit-stage{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:18px 8px 8px;min-height:292px}
+.fit-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:2}
+.fit-slot .fit-tag{font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:1px 9px;border-radius:99px;border:2px solid var(--navy);background:#fff;margin-bottom:3px;box-shadow:0 2px 0 rgba(31,42,68,.7)}
+.fit-slot.before .fit-tag{background:#e7e3da;color:#6b6658}
+.fit-slot.after .fit-tag{background:#ffe27a;color:#7a3b00}
+.fit-hero{position:relative;width:128px;height:192px;display:flex;align-items:flex-end;justify-content:center;transform-style:preserve-3d}
+.fit-hero svg{width:100%;height:100%;display:block}
+.fit-slot.before .fit-hero{animation:fitBefore 1.9s ease forwards}
+@keyframes fitBefore{0%{opacity:0;transform:translateX(-16px)}22%{opacity:1;transform:translateX(0)}55%{opacity:.92;transform:rotate(-3deg) scale(.98)}100%{opacity:.55;transform:rotate(-5deg) scale(.95);filter:grayscale(.35) saturate(.8)}}
+.fit-slot.after .fit-hero{animation:fitAfterSpin 1.9s cubic-bezier(.2,1.15,.3,1) forwards}
+@keyframes fitAfterSpin{0%{opacity:0;transform:perspective(520px) rotateY(900deg) scale(.55)}35%{opacity:1}62%{transform:perspective(520px) rotateY(0deg) scale(1.14)}78%{transform:perspective(520px) rotateY(0deg) scale(.97)}100%{transform:perspective(520px) rotateY(0deg) scale(1);opacity:1}}
+.fit-arrow{position:relative;z-index:2;align-self:center;font-size:28px;color:#d4507f;filter:drop-shadow(0 2px 0 #fff);margin:0 2px;animation:fitArrowPulse .8s ease-in-out infinite alternate}
+@keyframes fitArrowPulse{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+.fit-spark{position:absolute;z-index:3;font-size:20px;font-family:var(--emoji);pointer-events:none;animation:fitSpark .7s ease-in-out infinite alternate}
+.fit-spark.s1{left:6%;top:10%}.fit-spark.s2{right:8%;top:16%;animation-delay:.2s}.fit-spark.s3{left:14%;bottom:12%;animation-delay:.35s}.fit-spark.s4{right:14%;bottom:8%;animation-delay:.5s}
+@keyframes fitSpark{from{opacity:.2;transform:scale(.7) rotate(-12deg)}to{opacity:1;transform:scale(1.22) rotate(10deg)}}
+.fit-room::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.42) 48%,transparent 62%);animation:fitShine 1.6s ease-out .5s both}
+@keyframes fitShine{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+.fit-meta{position:relative;z-index:3;margin-top:9px;display:flex;flex-direction:column;gap:2px}
+.fit-name{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.2;color:var(--navy)}
+.fit-sub{font-size:11.5px;font-weight:800;color:#0a6b4f}
+.fit-actions{display:flex;justify-content:center;margin-top:9px}
+@media (max-width:760px), (pointer:coarse){
+  .fit-hero{width:98px;height:148px}
+  .fit-room,.fit-stage{min-height:224px}
+  .fit-stage{padding:14px 4px 6px}
+  .fit-arrow{font-size:22px}
+  .fit-title{font-size:14px}
+  .fit-name{font-size:16px}
+  .fit-sub{font-size:10.5px}
+}
+
+/* ---- 새 집 이사 쇼케이스 팝업 (#houseModal) ---- */
+.house-card{width:min(660px,100%);background:var(--paper);border:3px solid var(--navy);border-radius:24px;overflow:hidden;position:relative;box-shadow:0 8px 0 rgba(31,42,68,.9),0 24px 60px rgba(0,0,0,.5);animation:modalIn .25s cubic-bezier(.2,1.15,.4,1)}
+.house-scene{position:relative;height:330px;border-bottom:3px solid var(--navy);overflow:hidden;background:#dfe8f5}
+.house-scene-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.house-hero{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);height:88%;width:42%;display:flex;align-items:flex-end;justify-content:center;z-index:2;filter:drop-shadow(0 6px 8px rgba(10,20,40,.35));animation:houseHeroIn .7s cubic-bezier(.2,1.2,.3,1) both,houseHeroHop 1.1s ease-in-out .7s 2}
+.house-hero svg{width:100%;height:100%;display:block}
+@keyframes houseHeroIn{from{opacity:0;transform:translateX(-50%) translateY(26px) scale(.86)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes houseHeroHop{0%,100%{transform:translateX(-50%) translateY(0)}40%{transform:translateX(-50%) translateY(-14px) scale(1.03)}}
+.house-badge{position:absolute;left:12px;top:12px;z-index:3;display:flex;align-items:center;gap:6px;background:rgba(255,253,247,.96);border:2px solid var(--navy);border-radius:13px;padding:5px 11px 5px 8px;font-family:var(--display);font-weight:700;font-size:15px;box-shadow:0 3px 0 rgba(31,42,68,.82)}
+.house-badge .hb-ico{font-size:22px;font-family:var(--emoji)}
+.house-new{position:absolute;right:12px;top:12px;z-index:3;font-family:var(--display);font-weight:700;font-size:11.5px;letter-spacing:.06em;background:#e8590c;color:#fff;border:2px solid var(--navy);border-radius:99px;padding:2px 10px;box-shadow:0 2px 0 rgba(31,42,68,.8);animation:qwPulse .6s ease-in-out infinite alternate}
+.house-ribbon{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;background:linear-gradient(180deg,#ffd166,#ff9f1c);border:2.5px solid var(--navy);border-radius:99px;padding:4px 14px;font-family:var(--display);font-weight:700;font-size:13px;color:#4a2600;box-shadow:0 3px 0 rgba(31,42,68,.85);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.house-info{padding:12px 14px 14px;text-align:center}
+.house-info h3{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:20px;line-height:1.2}
+.house-info p{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--ink-soft);line-height:1.45}
+.house-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 10px}
+.house-stats>div{background:#fff;border:2px solid var(--navy);border-radius:11px;padding:5px 4px;box-shadow:0 2px 0 rgba(31,42,68,.8)}
+.house-stats small{display:block;font-size:9.5px;font-weight:800;color:var(--ink-soft)}
+.house-stats b{display:block;font-family:var(--display);font-size:13.5px;line-height:1.25}
+.house-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+@media (max-width:760px), (pointer:coarse){
+  .house-scene{height:224px}
+  .house-hero{height:86%;width:46%}
+  .house-badge{font-size:12.5px;padding:3px 8px 3px 6px;left:8px;top:8px}
+  .house-badge .hb-ico{font-size:18px}
+  .house-new{font-size:9.5px;right:8px;top:8px;padding:2px 7px}
+  .house-ribbon{font-size:11px;padding:3px 10px;bottom:8px}
+  .house-info{padding:9px 10px 11px}
+  .house-info h3{font-size:17px}
+  .house-info p{font-size:11px}
+  .house-stats b{font-size:12px}
+}
+
+/* ---- 내 캐릭터 & 내 집 쇼케이스 팝업 (#showcaseModal) ---- */
+.show-card{width:min(760px,100%);background:var(--paper);border:3px solid var(--navy);border-radius:24px;overflow:hidden;position:relative;box-shadow:0 8px 0 rgba(31,42,68,.9),0 24px 60px rgba(0,0,0,.5);animation:modalIn .25s cubic-bezier(.2,1.15,.4,1);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.show-scene{position:relative;height:268px;border-bottom:3px solid var(--navy);overflow:hidden;background:#dfe8f5;flex:none}
+.show-scene .house-scene-bg{position:absolute;inset:0;width:100%;height:100%}
+.show-hero{position:absolute;left:8%;bottom:-2px;height:92%;width:34%;display:flex;align-items:flex-end;justify-content:center;z-index:2;filter:drop-shadow(0 6px 8px rgba(10,20,40,.32))}
+.show-hero svg{width:100%;height:100%;display:block}
+.show-idcard{position:absolute;right:10px;top:10px;z-index:3;background:rgba(255,253,247,.96);border:2px solid var(--navy);border-radius:13px;padding:6px 10px;box-shadow:0 3px 0 rgba(31,42,68,.82);max-width:54%;text-align:right}
+.show-idcard b{display:block;font-family:var(--display);font-weight:700;font-size:15px;line-height:1.2}
+.show-idcard small{display:block;font-size:10px;font-weight:800;color:var(--ink-soft);line-height:1.4}
+.show-housebar{position:absolute;left:10px;bottom:10px;z-index:3;background:linear-gradient(180deg,#ffd166,#ff9f1c);border:2px solid var(--navy);border-radius:99px;padding:3px 11px;font-family:var(--display);font-weight:700;font-size:12px;color:#4a2600;box-shadow:0 2px 0 rgba(31,42,68,.82);white-space:nowrap}
+.show-body{padding:11px 13px 14px}
+.show-sec{margin-bottom:11px}
+.show-sec h4{margin:0 0 6px;font-family:var(--display);font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:5px}
+.show-sec h4 small{font-family:var(--font);font-size:10px;font-weight:700;color:var(--ink-soft)}
+.show-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.show-grid.houses{grid-template-columns:repeat(4,1fr)}
+.show-item{position:relative;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:4px 4px 5px;text-align:center;box-shadow:0 2px 0 rgba(31,42,68,.82);cursor:pointer;font-family:inherit;min-width:0;transition:transform .08s}
+.show-item:hover{transform:translateY(-2px)}
+.show-item .si-av{height:74px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:8px;background:#eef4fb}
+.show-item .si-av svg{height:100%;width:auto;display:block}
+.show-item .si-av.room svg{height:100%;width:100%;display:block}
+.show-item b{display:block;font-family:var(--display);font-weight:700;font-size:9.5px;line-height:1.2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.show-item small{display:block;font-size:8.5px;font-weight:800;color:var(--ink-soft);line-height:1.25}
+.show-item.worn{border-color:#d4507f;background:#fff2f7;box-shadow:0 2px 0 #d4507f,0 0 0 2px #ffc2dc}
+.show-item.current-house{border-color:#2f9471;background:#effaf5;box-shadow:0 2px 0 #2f9471,0 0 0 2px #a6e6cf}
+.show-item.locked{filter:grayscale(.7);opacity:.62;cursor:not-allowed}
+.show-item .si-tag{position:absolute;left:50%;top:-7px;transform:translateX(-50%);font-size:8px;font-weight:800;padding:0 6px;border-radius:99px;background:#d4507f;color:#fff;border:1.5px solid #fff;white-space:nowrap;line-height:1.5;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.show-item.locked .si-tag{background:#6b6658}
+.show-item.current-house .si-tag{background:#2f9471}
+@media (max-width:760px), (pointer:coarse){
+  .show-scene{height:198px}
+  .show-hero{height:90%;width:36%;left:5%}
+  .show-idcard b{font-size:13px}
+  .show-grid{grid-template-columns:repeat(5,1fr);gap:4px}
+  .show-grid.houses{grid-template-columns:repeat(4,1fr)}
+  .show-item .si-av{height:58px}
+  .show-item b{font-size:8.5px}
+  .show-item small{font-size:7.5px}
+}
+
+/* ---- VS 존 팝업 — 나 vs 존 집 배경 + 전신 아바타 ---- */
+.vs-scene{position:relative;height:142px;margin:0 auto 5px;border-radius:10px;overflow:hidden;border:2px solid var(--navy);background:#dbeafe}
+.vs-scene svg.vs-room{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vs-hero{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);height:96%;width:58%;display:flex;align-items:flex-end;justify-content:center;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.vs-hero svg{width:100%;height:100%;display:block}
+.vs-house-tag{position:absolute;left:4px;bottom:4px;z-index:3;font-size:8.5px;font-weight:800;background:rgba(255,253,247,.94);border:1.5px solid var(--navy);border-radius:99px;padding:0 6px;line-height:1.6;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px), (pointer:coarse){
+  .vs-scene{height:104px}
+  .vs-house-tag{font-size:7.5px;padding:0 4px}
+}
+
+/* ---- 코스별 시네마틱 엔딩 스테이지 ---- */
+.ending-card{width:min(720px,100%)}
+.end-stage{position:relative;height:252px;border-radius:18px;border:3px solid var(--navy);overflow:hidden;margin:0 0 10px;text-align:left;background:#16203c;box-shadow:0 4px 0 rgba(31,42,68,.85),inset 0 0 0 2px rgba(255,255,255,.22);isolation:isolate}
+.end-stage .es-bg{position:absolute;inset:0}
+.end-stage .es-bg svg{width:100%;height:100%;display:block}
+.end-stage .es-vig{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 46% 42%, transparent 38%, rgba(4,7,18,.52) 100%)}
+#endConfetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.es-kicker{position:absolute;left:12px;top:10px;z-index:4;font-family:var(--display);font-weight:700;font-size:9.5px;letter-spacing:.13em;color:#ffe9a8;background:rgba(8,13,30,.6);border:1.5px solid rgba(255,209,102,.7);padding:1px 8px;border-radius:99px;white-space:nowrap}
+.es-title{position:absolute;left:12px;top:28px;z-index:4;font-family:var(--display);font-weight:700;font-size:19px;line-height:1.15;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 16px rgba(0,0,0,.35);max-width:34%;word-break:keep-all}
+.es-sub{position:absolute;left:12px;top:80px;z-index:4;font-size:10px;font-weight:700;color:rgba(255,255,255,.9);max-width:31%;line-height:1.42;text-shadow:0 1px 2px rgba(0,0,0,.65);word-break:keep-all}
+.es-hero{position:absolute;left:37%;bottom:-2px;height:96%;width:26%;z-index:3;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 5px 10px rgba(0,0,0,.4));transform-origin:50% 96%;animation:esHeroBob 2.1s ease-in-out infinite alternate}
+.es-hero svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes esHeroBob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-6px) rotate(1deg)}}
+.es-hero[data-pose="crown"]{animation:esHeroBob 1.5s ease-in-out infinite alternate}
+.es-hero[data-pose="scholar"],.es-hero[data-pose="capToss"]{animation:esHeroHop 1.1s cubic-bezier(.2,.8,.3,1) infinite}
+@keyframes esHeroHop{0%,100%{transform:translateY(0)}42%{transform:translateY(-12px) scale(1.02)}}
+.es-result{position:absolute;left:11px;bottom:10px;z-index:4;display:flex;align-items:center;gap:7px;background:rgba(255,253,247,.96);border:2px solid var(--navy);border-radius:12px;padding:5px 9px;box-shadow:0 3px 0 rgba(31,42,68,.82);max-width:34%}
+.es-result .esr-ico{font-size:24px;font-family:var(--emoji);flex:none;line-height:1}
+.es-result small{display:block;font-size:8px;font-weight:800;color:#b45309;letter-spacing:.04em;line-height:1.3}
+.es-result b{display:block;font-family:var(--display);font-size:10.5px;line-height:1.22;color:var(--ink);word-break:keep-all}
+.es-john{position:absolute;right:4px;bottom:6px;z-index:4;width:22%;height:62%;display:flex;align-items:flex-end;justify-content:center}
+.es-john-av{height:100%;width:78%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transform-origin:50% 96%;animation:johnReact 1.2s ease-in-out infinite alternate}
+.es-john-av svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes johnReact{from{transform:translateY(0) rotate(0)}to{transform:translateY(-4px) rotate(2deg)}}
+.es-john[data-reaction="lose"] .es-john-av{animation:johnSmugBob 1.6s ease-in-out infinite alternate}
+@keyframes johnSmugBob{from{transform:translateY(0) scale(1)}to{transform:translateY(-3px) scale(1.03)}}
+.es-john-bubble{position:absolute;right:8px;top:9px;z-index:5;width:min(180px,28%);background:#fffdf7;border:2px solid #6a4be0;border-radius:12px 12px 4px 12px;padding:4px 8px 5px;box-shadow:0 3px 0 rgba(40,20,100,.55);font-size:9.5px;line-height:1.35;color:var(--ink)}
+.es-john-bubble b{display:block;font-family:var(--display);font-size:9.5px;color:#4d2fb8;line-height:1.25}
+.es-john-bubble span{display:block;font-weight:700;word-break:keep-all}
+.es-crown-ribbon{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.1em;color:#4a2600;background:linear-gradient(180deg,#ffe27a,#ffb703);border:1.5px solid #7a4a00;border-radius:99px;padding:1px 9px;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+@media (max-width:760px), (pointer:coarse){
+  #ending{padding:10px 6px}
+  .ending-card{padding:12px 10px 11px}
+  .end-stage{height:214px;border-radius:15px;border-width:2.5px;margin-bottom:8px}
+  .es-kicker{left:8px;top:7px;font-size:7.5px;padding:0 6px;letter-spacing:.08em}
+  .es-title{left:8px;top:20px;font-size:13.5px;max-width:41%}
+  .es-sub{left:8px;top:59px;font-size:8px;max-width:39%;line-height:1.32}
+  .es-hero{left:44.5%;width:26%;height:94%}
+  .es-result{left:6px;bottom:6px;max-width:40%;padding:3px 5px;gap:4px;border-width:1.5px}
+  .es-result .esr-ico{font-size:17px}
+  .es-result small{font-size:6.5px}
+  .es-result b{font-size:8.5px}
+  .es-john{right:2px;bottom:4px;width:21%;height:48%}
+  .es-john-bubble{right:5px;top:5px;width:33%;padding:3px 6px;font-size:7.8px;border-width:1.5px}
+  .es-john-bubble b{font-size:8px}
+  .es-crown-ribbon{font-size:8px;top:6px;padding:0 6px}
+}
+/* PR #16 — 전신 히어로·금리 전광판과 겹치지 않도록 NPC 초상 폭 조정 */
+@media (min-width:761px) and (pointer:fine){ #intStage .int-portrait{width:min(32%,270px);right:2.5%} }
+@media (max-width:760px), (pointer:coarse){ #intStage .int-portrait{width:32%;max-width:160px;right:4px} }
+
 </style>
 </head>
 <body class="no-touch-ui">
@@ -1041,6 +1302,7 @@ body.cine-on #modal .modal-card{max-height:calc(100dvh - 26px - 5.5vh)}
       <div id="minimapWrap" class="panel"><canvas id="minimap" width="336" height="336"></canvas></div>
       <div class="tr-row">
         <button id="btnFilm" class="ibtn" title="🎞 인생 필름 — 나의 이야기 타임라인">🎞</button>
+        <button id="btnBlur" class="ibtn blur-btn on" type="button" aria-pressed="true" title="모션 블러 ON/OFF">MB</button>
         <button id="btnQuick" class="ibtn" title="빠른 이동 — 원하는 건물로 슝!">🚕</button>
         <button id="btnFreeMove" class="ibtn" title="자유이동 (조이스틱·WASD) 켜기/끄기">🕹</button>
         <button id="btnSound" class="ibtn sound-btn" title="소리 켜기/끄기 (M)">🔊</button>
@@ -1171,6 +1433,11 @@ body.cine-on #modal .modal-card{max-height:calc(100dvh - 26px - 5.5vh)}
           <span class="ib-tap">탭 ▸</span>
         </div>
         <div class="int-front" id="intFront"></div>
+        <div id="intHeroActor" class="int-hero" role="button" tabindex="0" aria-label="내 캐릭터 — 탭하면 포즈와 한마디" data-pose="idle" data-outfit="0" data-house="0" data-char="miki">
+          <div class="hero-pop" id="heroPop"></div>
+          <div class="int-hero-svg" id="intHeroSvg"></div>
+          <div class="hero-name" id="intHeroName">나 · 미키</div>
+        </div>
         <div id="intHudBar" class="hidden" aria-label="실내 상시 상태 바">
           <span class="ihb-week" id="ihWeek">W1</span>
           <span class="ihb-clock" id="ihClock" title="남은 시간 — 아날로그 시계">
@@ -1188,6 +1455,7 @@ body.cine-on #modal .modal-card{max-height:calc(100dvh - 26px - 5.5vh)}
           <span class="ihb-prog"><i id="ihBar"></i></span>
           <span class="ihb-warn-tag" id="ihWarnTag">마감 임박</span>
           <span class="ihb-cash" id="ihCashWrap"><span class="ihb-won">₩</span><b id="ihCash">1,000,000</b><span id="ihCashPops"></span></span>
+          <button class="ihb-house" id="ihHouse" type="button" title="내 캐릭터 &amp; 내 집 쇼케이스"><span class="ihb-house-ico" id="ihHouseIco">🏚️</span><span class="ihb-house-name" id="ihHouseName">반지하</span></button>
           <button class="ihb-me" id="ihMe" type="button" title="내 캐릭터 · 인생 필름 보기"><span class="ihb-ava" id="ihAva"></span><span class="ihb-chip" id="ihChip">무직 · 낡은 트레이닝복</span></button>
           <span class="ihb-act" id="ihAct" title="현재 인생 챕터">제1막</span>
           <button class="ihb-vs" id="ihVs" type="button" title="나 vs 존 비교">⚔ VS 존</button>
@@ -1249,6 +1517,11 @@ body.cine-on #modal .modal-card{max-height:calc(100dvh - 26px - 5.5vh)}
       <div class="sp-body" id="spBody"></div>
     </div>
   </div>
+
+  <!-- ===== Hero modals (피팅룸 · 새 집 이사 쇼케이스 · 내 캐릭터 & 내 집 쇼케이스) ===== -->
+  <div id="fittingModal" class="overlay hero-modal hidden" role="dialog" aria-label="피팅룸 — 옷 갈아입기"></div>
+  <div id="houseModal" class="overlay hero-modal hidden" role="dialog" aria-label="새 집 이사 쇼케이스"></div>
+  <div id="showcaseModal" class="overlay hero-modal hidden" role="dialog" aria-label="내 캐릭터 &amp; 내 집 쇼케이스"></div>
 
   <!-- ===== Loader ===== -->
   <div id="loader">
@@ -2494,7 +2767,7 @@ function actBuyClothing(level) {
   if (err) return deny(err);
   const oldLevel = state.clothing;
   spendTime(1);
-  state.cash -= c.cost; state.totalSpent += c.cost; state.clothing = level;
+  state.cash -= c.cost; state.totalSpent += c.cost; state.clothing = level; state.worn = level;
   Sfx.levelUp();
   if (typeof confettiBurst === 'function') confettiBurst(18);
   if (typeof onClothingChange === 'function') onClothingChange();
@@ -4374,7 +4647,7 @@ function startLoop() {
     drawMinimap();
     if (state && cam.mode === 'play' && posDirty && performance.now() - lastPosSave > 1200) persistPos();
     if (typeof tickUI === 'function') tickUI(dt);
-    renderer.render(scene, camera);
+    if (typeof renderFrameWithBlur === "function") renderFrameWithBlur(); else renderer.render(scene, camera);
   };
   requestAnimationFrame(frame);
 }
@@ -5262,13 +5535,19 @@ function renderEnding(rep) {
   const el = $('ending');
   const win = rep.result === 'win';
   const g = s.goals;
+  const course = (typeof endingCourseOf === 'function') ? endingCourseOf(s, rep) : null;
+  const reaction = (typeof endingJohnReaction === 'function') ? endingJohnReaction(rep, s) : null;
+  const worn = (typeof wornLevelOf === 'function') ? wornLevelOf(s) : s.clothing;
+  const ch = chapterOf(s);
   const eg = [
     { l: '💰 부', v: `${fmtShort(rep.net)} / ${fmtShort(g.wealth)}`, pct: rep.me.wealth, c: '#ffb703' },
     { l: '😊 행복', v: `${rep.hap} / ${g.happiness}`, pct: rep.me.happiness, c: '#1fb89a' },
     { l: '🎓 학력', v: `${EDU_LEVELS[s.edu].short} / ${EDU_LEVELS[g.edu].short}`, pct: rep.me.education, c: '#3f97f5' },
     { l: '🚀 커리어', v: `${CAREER_SHORT[s.career]} / ${CAREER_SHORT[g.career]}`, pct: rep.me.career, c: '#7c5cf0' },
   ];
+  const stageHtml = (course && reaction && typeof endingStageHtml === 'function') ? endingStageHtml(course, reaction, s, worn, ch) : '';
   el.innerHTML = `<div class="ending-card">
+    ${stageHtml}
     <div class="ending-kicker">${win ? '🏆 인생 완주! 4대 목표 달성' : '🏁 라이벌 존이 먼저 은퇴했어요'}</div>
     <h2>${win ? '미키의 라이프 성적표' : '아쉽지만 준우승 — 라이프 성적표'}</h2>
     <div class="grade-badge grade-${rep.grade}"><span>${rep.grade}</span><small>GRADE</small></div>
@@ -5288,6 +5567,9 @@ function renderEnding(rep) {
   if (typeof injectEndingFilm === 'function') injectEndingFilm(el);
   el.classList.remove('hidden');
   confettiBurst(win ? 70 : 20);
+  if (typeof stopEndingConfetti === 'function') stopEndingConfetti();
+  if (course && typeof startEndingConfetti === 'function') startEndingConfetti(course.id);
+  if (typeof Sfx !== 'undefined' && typeof Sfx.endingFanfare === 'function') Sfx.endingFanfare(course ? course.id : 'challenger');
   updatePromptUI();
 }
 
@@ -5550,6 +5832,7 @@ async function boot() {
   await loadFonts();
   try {
     initScene();
+    if (typeof initMotionBlur === "function") initMotionBlur();
     drawMinimap();
     Sfx.setTrack('title');
     showOpening('menu');
@@ -5608,7 +5891,7 @@ window.__ML = {
     if (what === 'hours') state.hours = v;
     if (what === 'edu') state.edu = v;
     if (what === 'career') state.career = v;
-    if (what === 'clothing') { state.clothing = v; onClothingChange(); }
+    if (what === 'clothing') { state.clothing = v; state.worn = v; onClothingChange(); }
     if (what === 'housing') { state.housing = v; state.deposit = HOUSING[v].deposit; }
     if (what === 'hunger') state.hunger = v;
     if (what === 'relax') state.relax = v;
@@ -6046,11 +6329,11 @@ const INTERIORS = {
       <rect x="900" y="40" width="70" height="580" fill="url(#bg-bk-col)" stroke="#b9ad90" stroke-width="3"/>
       <rect x="880" y="40" width="120" height="26" rx="6" fill="#efe6cd" stroke="#b9ad90" stroke-width="3"/>
       <!-- 금리 전광판 -->
-      <rect x="110" y="70" width="380" height="230" rx="12" fill="#14243d" stroke="#c9a227" stroke-width="8"/>
-      <text x="300" y="112" text-anchor="middle" font-family="GmarketSans, sans-serif" font-size="24" font-weight="700" fill="#ffd166">📊 오늘의 금리</text>
-      ${[['예적금', '주 2.5%'], ['소액대출', '주 4.0%'], ['배당·리츠', '주 0.5%'], ['S&P500', '▲ 변동']].map((r, i)=>`<text x="136" y="${160 + i*38}" font-family="GmarketSans, sans-serif" font-size="22" fill="#d6e6ff">${r[0]}</text><text x="462" y="${160 + i*38}" text-anchor="end" font-family="GmarketSans, sans-serif" font-size="22" font-weight="700" fill="#7dffb8">${r[1]}</text>`).join('')}
+      <rect x="280" y="70" width="360" height="230" rx="12" fill="#14243d" stroke="#c9a227" stroke-width="8"/>
+      <text x="460" y="112" text-anchor="middle" font-family="GmarketSans, sans-serif" font-size="24" font-weight="700" fill="#ffd166">📊 오늘의 금리</text>
+      ${[['예적금', '주 2.5%'], ['소액대출', '주 4.0%'], ['배당·리츠', '주 0.5%'], ['S&P500', '▲ 변동']].map((r, i)=>`<text x="306" y="${160 + i*38}" font-family="GmarketSans, sans-serif" font-size="22" fill="#d6e6ff">${r[0]}</text><text x="622" y="${160 + i*38}" text-anchor="end" font-family="GmarketSans, sans-serif" font-size="22" font-weight="700" fill="#7dffb8">${r[1]}</text>`).join('')}
       <!-- 금고 -->
-      <g transform="translate(540,220)"><circle cx="80" cy="80" r="80" fill="#9aa5b5" stroke="#3a4656" stroke-width="10"/><circle cx="80" cy="80" r="52" fill="#b9c4d4" stroke="#3a4656" stroke-width="6"/>
+      <g transform="translate(665,255)"><circle cx="80" cy="80" r="80" fill="#9aa5b5" stroke="#3a4656" stroke-width="10"/><circle cx="80" cy="80" r="52" fill="#b9c4d4" stroke="#3a4656" stroke-width="6"/>
         ${[0,1,2,3,4,5,6,7].map((i)=>`<line x1="${80 + Math.cos(i*Math.PI/4)*52}" y1="${80 + Math.sin(i*Math.PI/4)*52}" x2="${80 + Math.cos(i*Math.PI/4)*78}" y2="${80 + Math.sin(i*Math.PI/4)*78}" stroke="#3a4656" stroke-width="6"/>`).join('')}
         <circle cx="80" cy="80" r="22" fill="#e9dfc4" stroke="#3a4656" stroke-width="6"/><rect x="74" y="62" width="12" height="36" fill="#3a4656"/></g>
       <!-- 그래프 모니터 -->
@@ -6259,6 +6542,7 @@ function playCutin(type, d = {}) {
     }
   }
   if (cutinHold) el.dataset.hold = '1'; else setTimeout(() => el.remove(), 1700);
+  if (typeof heroReactToCutin === 'function') heroReactToCutin(type, d);
 }
 
 /* ---------------- 캐릭터 선택 카드 초상 (커스텀 SVG) ---------------- */
@@ -6535,8 +6819,8 @@ function openVsModal() {
     <div class="vsg-bars"><div class="vsg-bar me"><i style="width:${clamp(a, 0, 100)}%"></i></div><div class="vsg-bar jo"><i style="width:${clamp(b, 0, 100)}%"></i></div></div></div>`;
   const html = `
     <div class="vs-grid">
-      <div class="vs-side me"><div class="vs-av">${avatarSvg(s.charId, s.clothing, meCh)}</div><b>나 · ${C.name}</b><small>${JOB_CHIP[s.career]} · ${CLOTHING[s.clothing].name}<br>제${meCh}막 · ${ACT_TITLES[meCh]}</small></div>
-      <div class="vs-side jo"><div class="vs-av">${avatarSvg('jones', J.clothing, joCh)}</div><b>존 (John)</b><small>${JOB_CHIP[J.career]} · ${CLOTHING[J.clothing].name}<br>제${joCh}막 · ${ACT_TITLES[joCh]}</small></div>
+      <div class="vs-side me"><div class="vs-scene">${houseRoomSvg(s.housing, { cls: 'vs-room' })}<div class="vs-hero">${heroActorSvg(s.charId, wornLevelOf(s), meCh, 'idle')}</div><span class="vs-house-tag">${HOUSING[s.housing].emoji} ${HOUSING[s.housing].name}</span></div><b>나 · ${C.name}</b><small>${JOB_CHIP[s.career]} · ${CLOTHING[wornLevelOf(s)].name}<br>제${meCh}막 · ${ACT_TITLES[meCh]}</small></div>
+      <div class="vs-side jo"><div class="vs-scene">${houseRoomSvg(J.housing, { cls: 'vs-room' })}<div class="vs-hero">${heroActorSvg('jones', J.clothing, joCh, 'idle')}</div><span class="vs-house-tag">${HOUSING[J.housing].emoji} ${HOUSING[J.housing].name}</span></div><b>존 (John)</b><small>${JOB_CHIP[J.career]} · ${CLOTHING[J.clothing].name}<br>제${joCh}막 · ${ACT_TITLES[joCh]}</small></div>
     </div>
     <div class="vs-table">
       ${row('종합', Math.round(meP.overall) + '%', Math.round(joP.overall) + '%')}
@@ -6717,15 +7001,20 @@ function updateIntHud() {
       spawnCashPop(s.cash - from);
     }
   }
-  /* 내 미니 아바타 + 직업·의상 칩 */
+  /* 내 미니 아바타 + 직업·의상 칩 (실제 착용 의상 worn 반영) */
   const ch = chapterOf(s);
+  const worn = (typeof wornLevelOf === 'function') ? wornLevelOf(s) : s.clothing;
   const ava = $('ihAva');
   if (ava) {
-    const key = `${s.charId}|${s.clothing}|${ch}`;
-    if (ava.dataset.key !== key) { ava.dataset.key = key; ava.innerHTML = avatarSvg(s.charId, s.clothing, ch, { transparent: true }); }
+    const key = `${s.charId}|${worn}|${ch}`;
+    if (ava.dataset.key !== key) { ava.dataset.key = key; ava.innerHTML = avatarSvg(s.charId, worn, ch, { transparent: true }); }
   }
-  const chip = $('ihChip'); if (chip) { const narrow = (window.innerWidth || 1000) <= 430; chip.textContent = `${narrow ? JOB_CHIP_SHORT[s.career] : JOB_CHIP[s.career]} · ${OUTFIT_SHORT[s.clothing]}`; chip.title = `${JOB_CHIP[s.career]} · ${CLOTHING[s.clothing].name}`; }
+  const chip = $('ihChip'); if (chip) { const narrow = (window.innerWidth || 1000) <= 430; chip.textContent = `${narrow ? JOB_CHIP_SHORT[s.career] : JOB_CHIP[s.career]} · ${OUTFIT_SHORT[worn]}`; chip.title = `${JOB_CHIP[s.career]} · ${CLOTHING[worn].name}`; }
   const act = $('ihAct'); if (act) act.textContent = `제${ch}막`;
+  const hIco = $('ihHouseIco'), hName = $('ihHouseName');
+  if (hIco) hIco.textContent = HOUSING[s.housing].emoji;
+  if (hName) hName.textContent = (typeof HOUSE_SHORT !== 'undefined' ? HOUSE_SHORT[s.housing] : HOUSING[s.housing].name);
+  if (typeof renderHeroActor === 'function') renderHeroActor();
   if (openBuildingId) applyInteriorScene(openBuildingId);
 }
 function updateTopHudDyn() {
@@ -6853,7 +7142,7 @@ function buildInteriorFx(id) {
   } else if (id === 'realty') {
     h += `<div class="fxw fx-key-glint" style="left:56%;top:84%">🔑</div><div class="fxw fx-spark" style="left:76%;top:14%;animation-delay:.5s">🏅</div><div class="fxw fx-spark" style="left:88%;top:15%;animation-delay:.9s">📜</div>`;
   } else if (id === 'bank') {
-    h += `<div class="fxw" style="left:11%;top:44%;width:38%;height:14px;overflow:hidden;border-radius:4px;background:rgba(8,18,34,.72)"><div class="fx-ticker">예적금 주 2.5% ▲ · S&P500 ▲ · 배당·리츠 주 0.5% · 소액대출 주 4.0% · 환율 1,340원 · 금리 동결</div></div>`;
+    h += `<div class="fxw" style="left:30%;top:43%;width:34%;height:14px;overflow:hidden;border-radius:4px;background:rgba(8,18,34,.72)"><div class="fx-ticker">예적금 주 2.5% ▲ · S&P500 ▲ · 배당·리츠 주 0.5% · 소액대출 주 4.0% · 환율 1,340원 · 금리 동결</div></div>`;
     h += `<div class="fxw fx-coin-flip" style="left:53%;top:36%"></div><div class="fxw fx-coin-flip" style="left:58%;top:40%;animation-delay:-1.3s"></div><div class="fxw fx-spark" style="left:60%;top:44%;animation-delay:.4s">✨</div>`;
   } else if (id === 'park') {
     const cols = ['#ff9fb9', '#ffd166', '#b197fc', '#8fe08f', '#ff8f6b'];
@@ -6932,6 +7221,7 @@ function onInteriorEnter(id, fresh = true) {
     save();
   }
   applyInteriorScene(id);
+  if (typeof enterHeroStage === 'function') enterHeroStage(id, fresh !== false);
 }
 
 /* ============================================================
@@ -7120,6 +7410,7 @@ function npcDynamicLine(id, s) {
 
 /* ---------- 피팅 체인지 컷인 ---------- */
 function playFittingCutin(c, oldLevel) {
+  if (typeof openFittingModal === 'function') { openFittingModal(c, oldLevel); return; }
   const layer = $('fxLayer'); if (!layer) return;
   const inInt = interiorOpen && $('interior') && !$('interior').classList.contains('hidden');
   layer.classList.toggle('over-interior', inInt);
@@ -7329,6 +7620,1066 @@ function initDynamicUI() {
   }
 }
 initDynamicUI();
+
+/* ============================================================
+   2027-01-01 PR #16 — HERO MOTION & ENDINGS
+   주인공 전신 스테이지 액터 · 제스처 모션 · 피팅룸/새 집/쇼케이스 팝업 ·
+   코스별 시네마틱 엔딩 · 라이벌 존 리액션 · 은행 전광판 안전 여백
+   ============================================================ */
+
+const HOUSE_SHORT = ['반지하', '오피스텔', '아파트', '펜트하우스'];
+function wornLevelOf(s) {
+  if (!s) return 0;
+  const w = (s.worn == null) ? s.clothing : s.worn;
+  return clamp(Math.min(w | 0, s.clothing | 0), 0, 4);
+}
+function hex6(v, fb) {
+  if (typeof v === 'number') return '#' + v.toString(16).padStart(6, '0');
+  const t = String(v || fb || '#888888').replace('#', '');
+  return '#' + t.padStart(6, '0');
+}
+function heroArmPts(side, spec) {
+  const SH = side === 'l' ? [53, 80] : [97, 80];
+  const D = Math.PI / 180;
+  const a1 = (spec && spec[0]) || 0, a2 = (spec && spec[1]) || 0;
+  const e = [SH[0] + Math.sin(a1 * D) * 19, SH[1] + Math.cos(a1 * D) * 19];
+  const h = [e[0] + Math.sin(a2 * D) * 21, e[1] + Math.cos(a2 * D) * 21];
+  const f = (n) => Math.round(n * 10) / 10;
+  return { s: SH, e: [f(e[0]), f(e[1])], h: [f(h[0]), f(h[1])] };
+}
+const HE_POSES = {
+  idle:         { l: [-7, -4],     r: [7, 4],       expr: 'smile', prop: 'auto' },
+  enter:        { l: [-8, -5],     r: [152, 172],   expr: 'grin', fx: ['wave'] },
+  wave:         { l: [-12, -8],    r: [152, 172],   expr: 'grin', fx: ['wave'] },
+  jump:         { l: [-158, -172], r: [158, 172],   expr: 'grin', fx: ['spark'] },
+  wink:         { l: [-18, 28],    r: [128, 150],   expr: 'wink', fx: ['spark'] },
+  cheer:        { l: [-158, -172], r: [158, 172],   expr: 'grin', fx: ['conf'] },
+  promote:      { l: [-158, -172], r: [158, 172],   expr: 'grin', prop: 'papers', fx: ['conf'] },
+  work:         { l: [-30, 50],    r: [30, -50],    expr: 'focus', prop: 'laptop' },
+  study:        { l: [-28, 54],    r: [28, -54],    expr: 'focus', prop: 'book' },
+  capToss:      { l: [-158, -172], r: [158, 172],   expr: 'grin', prop: 'capAir', fx: ['spark', 'conf'] },
+  eat:          { l: [-10, 24],    r: [140, -98],   expr: 'yum', prop: 'burger', fx: ['spark'] },
+  rest:         { l: [-150, -166], r: [100, 170],   expr: 'happyClosed', prop: 'coffee', fx: ['heart'] },
+  shop:         { l: [-9, -5],     r: [152, 170],   expr: 'grin', prop: 'bags', fx: ['spark'] },
+  investWin:    { l: [-36, 30],    r: [155, 172],   expr: 'grin', prop: 'coin', fx: ['coins', 'chart'] },
+  investLoss:   { l: [-150, 150],  r: [150, -150],  expr: 'worried', fx: ['sweat'] },
+  deny:         { l: [-20, 95],    r: [20, -95],    expr: 'worried', fx: ['sweat', 'lines'] },
+  crown:        { l: [-152, -168], r: [155, 172],   expr: 'grin', prop: 'trophy', fx: ['coins', 'spark'] },
+  aiLeader:     { l: [-28, 54],    r: [100, 168],   expr: 'grin', prop: 'aiPack', fx: ['spark'] },
+  rich:         { l: [-108, -100], r: [108, 100],   expr: 'grin', prop: 'shades', fx: ['coins', 'spark'] },
+  scholar:      { l: [-158, -172], r: [158, 172],   expr: 'grin', prop: 'capAir', fx: ['conf', 'spark'] },
+  worklife:     { l: [-10, -6],    r: [110, 170],   expr: 'happyClosed', prop: 'coffee', fx: ['heart'] },
+  challenger:   { l: [-24, 40],    r: [138, 174],   expr: 'grin', fx: ['spark'] },
+  johnClap:     { l: [-18, 82],    r: [18, -82],    expr: 'smile', fx: ['clap'] },
+  johnAdmire:   { l: [-18, 34],    r: [120, 168],   expr: 'worried', fx: ['sweat', 'spark'] },
+  johnSmug:     { l: [-16, 100],   r: [16, -100],   expr: 'smug', prop: 'trophy', fx: ['spark'] },
+  johnHighfive: { l: [-12, -8],    r: [128, 170],   expr: 'grin', fx: ['clap', 'spark'] },
+};
+
+function heroFaceBody(expr, iris, hair) {
+  const dark = '#1f2a44';
+  const browC = avShade(hair, -26);
+  const eyeOpen = (x) => `<ellipse cx="${x}" cy="45" rx="5.2" ry="6" fill="#fff" stroke="${dark}" stroke-width="1.7"/><circle cx="${x}" cy="45.6" r="3" fill="${iris}"/><circle cx="${x - 1.1}" cy="44.2" r="1.1" fill="#fff"/>`;
+  const eyeArc = (x) => `<path d="M${x - 5.6} 46.5 Q${x} 39.5 ${x + 5.6} 46.5" fill="none" stroke="${dark}" stroke-width="2.8" stroke-linecap="round"/>`;
+  const brows = (tilt = 0) => `<path d="M58.5 ${34.5 - tilt} Q65 31.5 71.5 ${34.5 - tilt}" fill="none" stroke="${browC}" stroke-width="2.4" stroke-linecap="round"/><path d="M78.5 ${34.5 - tilt} Q85 31.5 91.5 ${34.5 - tilt}" fill="none" stroke="${browC}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const blush = `<ellipse cx="56.5" cy="55.5" rx="5" ry="3" fill="#ff9f9f" opacity=".5"/><ellipse cx="93.5" cy="55.5" rx="5" ry="3" fill="#ff9f9f" opacity=".5"/>`;
+  const smile = `<path d="M67 59.5 Q75 66.5 83 59.5" fill="none" stroke="#7a3b2e" stroke-width="2.8" stroke-linecap="round"/>`;
+  const grin = `<path d="M63.5 56.5 Q75 76 86.5 56.5 Z" fill="#7a3b2e" stroke="#5a2418" stroke-width="2"/><path d="M69 57.5 h12 v3.5 h-12 z" fill="#fff"/><path d="M69.5 68 Q75 74 80.5 68 Q75 70.5 69.5 68Z" fill="#ff8f8f"/>`;
+  switch (expr) {
+    case 'grin': return `${eyeArc(65)}${eyeArc(85)}${brows()}${grin}${blush}`;
+    case 'happyClosed': return `${eyeArc(65)}${eyeArc(85)}${brows()}${smile}${blush}`;
+    case 'wink': return `${eyeOpen(65)}${eyeArc(85)}${brows()}${grin}${blush}<text x="100" y="34" font-size="12" style="font-family:var(--emoji)">✨</text>`;
+    case 'focus': return `${eyeOpen(65)}${eyeOpen(85)}<path d="M58 33 L72 36.5 M92 33 L78 36.5" fill="none" stroke="${browC}" stroke-width="2.4" stroke-linecap="round"/><path d="M70 61 h10" stroke="#7a3b2e" stroke-width="2.6" stroke-linecap="round"/>`;
+    case 'yum': return `${eyeArc(65)}${eyeArc(85)}${brows()}${blush}<ellipse cx="75" cy="64" rx="7" ry="6.5" fill="#7a3b2e" stroke="#5a2418" stroke-width="2"/><ellipse cx="75" cy="66.5" rx="4" ry="2.4" fill="#ff8f8f"/><circle cx="60" cy="64" r="1.8" fill="#c98a4a"/><circle cx="90" cy="66" r="1.5" fill="#c98a4a"/>`;
+    case 'worried': return `${eyeOpen(65)}${eyeOpen(85)}<path d="M58 37 L71 33 M92 37 L79 33" fill="none" stroke="${browC}" stroke-width="2.4" stroke-linecap="round"/><path d="M68 62 Q71 59 75 62 Q79 65 82 62" fill="none" stroke="#7a3b2e" stroke-width="2.6" stroke-linecap="round"/>`;
+    case 'smug': return `<path d="M59 44 h11" stroke="${dark}" stroke-width="2.4" stroke-linecap="round"/><circle cx="66" cy="46.5" r="2.8" fill="${iris}"/><path d="M79 44.5 Q85 41 91 44.5" fill="none" stroke="${dark}" stroke-width="2.6" stroke-linecap="round"/><circle cx="84" cy="46.5" r="2.8" fill="${iris}"/><path d="M58 34 L71 31 M79 33 L92 36" fill="none" stroke="${browC}" stroke-width="2.6" stroke-linecap="round"/><path d="M67 61 Q77 68 85 57" fill="none" stroke="#7a3b2e" stroke-width="2.8" stroke-linecap="round"/>`;
+    case 'surprised': return `<ellipse cx="65" cy="45" rx="6" ry="7" fill="#fff" stroke="${dark}" stroke-width="1.8"/><circle cx="65" cy="45.5" r="3.2" fill="${iris}"/><ellipse cx="85" cy="45" rx="6" ry="7" fill="#fff" stroke="${dark}" stroke-width="1.8"/><circle cx="85" cy="45.5" r="3.2" fill="${iris}"/><ellipse cx="75" cy="62" rx="4.5" ry="5" fill="#7a3b2e"/>`;
+    default: return `${eyeOpen(65)}${eyeOpen(85)}${brows()}${smile}`;
+  }
+}
+
+function heroActorSvg(charId, clothing, stage, pose = 'idle', opts = {}) {
+  const C = AVATAR_CHARS[charId] || CHARACTERS.miki;
+  const lvl = clamp(clothing | 0, 0, 4);
+  const P = HE_POSES[pose] || HE_POSES.idle;
+  const O = lvl === 0 ? { top: C.top, pants: C.pants, shoe: C.shoe } : OUTFITS[lvl];
+  const top = hex6(O.top), pants = hex6(O.pants), skin = hex6(C.skin), hair = hex6(C.hair), iris = hex6(C.iris || 0x3b2a20);
+  const shoe = hex6(lvl === 0 ? C.shoe : O.shoe);
+  const dark = '#1f2a44';
+  const hairEdge = avShade(hair, -42);
+  const uid = 'hs' + (heroActorSvg._n = (heroActorSvg._n || 0) + 1);
+  const pts = { l: heroArmPts('l', P.l), r: heroArmPts('r', P.r) };
+
+  let out = '';
+  /* 그림자 */
+  out += `<ellipse cx="75" cy="187" rx="37" ry="8" fill="rgba(12,18,34,.24)"/>`;
+
+  /* ---- 다리 ---- */
+  const isShorts = lvl === 0 && C.shorts;
+  if (isShorts) {
+    out += `<rect x="59" y="121" width="13" height="27" rx="5" fill="${pants}" stroke="${dark}" stroke-width="3"/><rect x="78" y="121" width="13" height="27" rx="5" fill="${pants}" stroke="${dark}" stroke-width="3"/>`;
+    out += `<rect x="62" y="145" width="8" height="22" rx="3.5" fill="${skin}" stroke="${dark}" stroke-width="2.4"/><rect x="80" y="145" width="8" height="22" rx="3.5" fill="${skin}" stroke="${dark}" stroke-width="2.4"/>`;
+  } else {
+    out += `<rect x="58" y="120" width="14" height="47" rx="5.5" fill="${pants}" stroke="${dark}" stroke-width="3"/><rect x="78" y="120" width="14" height="47" rx="5.5" fill="${pants}" stroke="${dark}" stroke-width="3"/>`;
+    if (lvl >= 3) out += `<line x1="65" y1="126" x2="65" y2="162" stroke="${avShade(pants, 30)}" stroke-width="1.6" opacity=".65"/><line x1="85" y1="126" x2="85" y2="162" stroke="${avShade(pants, 30)}" stroke-width="1.6" opacity=".65"/>`;
+  }
+  /* ---- 신발 ---- */
+  if (lvl >= 3) {
+    out += `<path d="M52 165 q0 -3.5 4 -3.5 h14 q3.5 0 3.5 4 l-1 8 q-1 3.2 -5 3.2 h-10 q-5.5 0 -5.5 -4.2 z" fill="${shoe}" stroke="${dark}" stroke-width="2.8"/><path d="M78 165 q0 -3.5 4 -3.5 h14 q3.5 0 3.5 4 l-1 8 q-1 3.2 -5 3.2 h-10 q-5.5 0 -5.5 -4.2 z" transform="translate(19 0)" fill="${shoe}" stroke="${dark}" stroke-width="2.8"/>`;
+    if (lvl === 4) out += `<path d="M56 164 h16 M79 164 h16" stroke="#d4a017" stroke-width="2.4" stroke-linecap="round"/>`;
+  } else {
+    out += `<rect x="52" y="163" width="20" height="14" rx="6" fill="${shoe}" stroke="${dark}" stroke-width="2.8"/><rect x="78" y="163" width="20" height="14" rx="6" fill="${shoe}" stroke="${dark}" stroke-width="2.8"/>`;
+    out += `<path d="M56 168 h12 M82 168 h12" stroke="${lvl === 2 ? '#ff8a65' : '#9fb0c6'}" stroke-width="2" stroke-linecap="round"/>`;
+  }
+
+  /* ---- 몸통 ---- */
+  out += `<path d="M51 78 Q51 67 62 66 L88 66 Q99 67 99 78 L96 124 Q75 130 54 124 Z" fill="${top}" stroke="${dark}" stroke-width="3"/>`;
+  if (lvl === 0) {
+    if (C.pattern === 'floral') out += `<g fill="#ff8fb0"><circle cx="61" cy="94" r="3.2"/><circle cx="89" cy="88" r="3.2"/><circle cx="66" cy="112" r="2.8"/><circle cx="86" cy="110" r="2.8"/><circle cx="76" cy="94" r="2.2"/></g><g fill="#5fd6b4"><circle cx="71" cy="101" r="2.5"/><circle cx="60" cy="106" r="2.3"/><circle cx="91" cy="102" r="2.3"/></g>`;
+    out += `<path d="M64 67 Q75 78 86 67" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity=".92"/><path d="M56 118 h10 M84 118 h10" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>`;
+  } else if (lvl === 1) {
+    out += `<path d="M65 67 Q75 76 85 67" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/><rect x="84" y="99" width="11" height="11" rx="2.5" fill="rgba(255,255,255,.36)" stroke="${dark}" stroke-width="1.4"/><path d="M55 120 Q75 126 95 120" fill="none" stroke="${avShade(top, -28)}" stroke-width="2.4"/>`;
+  } else if (lvl === 2) {
+    out += `<path d="M66 67 L75 84 L84 67 Z" fill="#fff" stroke="${dark}" stroke-width="1.4"/><path d="M58 67 L75 83 L92 67" fill="none" stroke="${avShade(top, -34)}" stroke-width="5" stroke-linejoin="round"/><line x1="75" y1="84" x2="75" y2="126" stroke="${dark}" stroke-width="2"/><rect x="54" y="119" width="42" height="7.5" rx="3.5" fill="${avShade(top, -30)}" stroke="${dark}" stroke-width="1.6"/><path d="M55 100 h12" stroke="rgba(255,255,255,.7)" stroke-width="2.6" stroke-linecap="round"/>`;
+  } else if (lvl === 3) {
+    out += `<path d="M64 66 L75 96 L86 66 Z" fill="#fff" stroke="${dark}" stroke-width="1.6"/><path d="M56 68 L66 67 L75 96 L63 103 Z" fill="${avShade(top, -22)}" stroke="${dark}" stroke-width="1.8"/><path d="M94 68 L84 67 L75 96 L87 103 Z" fill="${avShade(top, -22)}" stroke="${dark}" stroke-width="1.8"/><polygon points="75,69 80,76 78,100 75,105 72,100 70,76" fill="#c0392b" stroke="#7a1f16" stroke-width="1.4"/><circle cx="68" cy="109" r="2.3" fill="#d4a017"/><circle cx="68" cy="117" r="2.3" fill="#d4a017"/><path d="M84 101 h9 v7 h-9 z" fill="#fff" stroke="${dark}" stroke-width="1.2"/><path d="M84 101 l4.5 4 l4.5 -4" fill="#3f97f5"/>`;
+  } else {
+    out += `<path d="M52 78 L42 154 L60 154 L62 102 Z" fill="#1b1b25" stroke="${dark}" stroke-width="2.4"/><path d="M98 78 L108 154 L90 154 L88 102 Z" fill="#1b1b25" stroke="${dark}" stroke-width="2.4"/>`;
+    out += `<path d="M64 66 L75 96 L86 66 Z" fill="#fff" stroke="${dark}" stroke-width="1.6"/><path d="M56 68 L66 67 L75 96 L63 103 Z" fill="#2a2a36" stroke="#05060a" stroke-width="1.8"/><path d="M94 68 L84 67 L75 96 L87 103 Z" fill="#2a2a36" stroke="#05060a" stroke-width="1.8"/><polygon points="75,69 80,76 78,100 75,105 72,100 70,76" fill="#ffcf4d" stroke="#8a5a00" stroke-width="1.4"/><circle cx="68" cy="109" r="2.4" fill="#ffd166"/><circle cx="68" cy="117" r="2.4" fill="#ffd166"/><line x1="53" y1="76" x2="64" y2="72" stroke="#d4a017" stroke-width="3.2" stroke-linecap="round"/><line x1="97" y1="76" x2="86" y2="72" stroke="#d4a017" stroke-width="3.2" stroke-linecap="round"/><circle cx="87" cy="98" r="5.4" fill="#ffd166" stroke="#8a5a00" stroke-width="1.8"/><path d="M87 94.6 l1.2 2.3 2.6 .3 -1.9 1.8 .5 2.5 -2.4 -1.4 -2.4 1.4 .5 -2.5 -1.9 -1.8 2.6 -.3z" fill="#8a5a00"/><path d="M84 108 q8 4 0 10" fill="none" stroke="#d4a017" stroke-width="1.8" stroke-dasharray="2 2"/>`;
+  }
+
+  /* ---- 목 · 머리 ---- */
+  out += `<rect x="68" y="59" width="14" height="16" rx="5" fill="${skin}" stroke="${dark}" stroke-width="2.6"/>`;
+  out += `<circle cx="50" cy="46" r="5.5" fill="${skin}" stroke="${dark}" stroke-width="2.4"/><circle cx="100" cy="46" r="5.5" fill="${skin}" stroke="${dark}" stroke-width="2.4"/>`;
+  out += `<ellipse cx="75" cy="44" rx="24" ry="27" fill="${skin}" stroke="${dark}" stroke-width="3"/>`;
+  /* 헤어 */
+  const HS = C.hairStyle || 'short';
+  if (HS === 'bob') {
+    out += `<path d="M47 49 Q43 10 75 10 Q107 10 103 49 Q106 67 97 71 L95 43 L95 59 Q75 71 55 59 L55 43 L53 71 Q44 67 47 49 Z" fill="${hair}" stroke="${hairEdge}" stroke-width="2.8" stroke-linejoin="round"/><path d="M53 32 Q75 17 97 32 L96 24 Q75 13 54 24 Z" fill="${hair}" stroke="${hairEdge}" stroke-width="2"/>`;
+  } else if (HS === 'wavy') {
+    out += `<path d="M47 49 Q42 13 75 11 Q108 13 103 49 Q107 69 98 75 Q101 57 96 47 L96 35 L54 35 L54 47 Q49 57 52 75 Q43 69 47 49 Z" fill="${hair}" stroke="${hairEdge}" stroke-width="2.8" stroke-linejoin="round"/><path d="M54 33 Q75 19 96 33 Q88 21 75 20 Q62 21 54 33 Z" fill="${hair}" stroke="${hairEdge}" stroke-width="2"/>`;
+  } else if (HS === 'side') {
+    out += `<path d="M52 43 Q49 15 75 13 Q101 15 98 43 Q96 29 84 24 Q72 18 60 25 Q55 29 52 43 Z" fill="${hair}" stroke="${hairEdge}" stroke-width="2.8" stroke-linejoin="round"/><path d="M93 24 Q102 36 98 46 Q104 34 98 23 Z" fill="${hair}" stroke="${hairEdge}" stroke-width="1.6"/><path d="M71 17 Q79 24 77 32" fill="none" stroke="${hairEdge}" stroke-width="1.5" opacity=".55"/>`;
+  } else {
+    out += `<path d="M51 43 Q48 14 75 12 Q102 14 99 43 Q96 27 85 23 Q75 18 65 23 Q54 27 51 43 Z" fill="${hair}" stroke="${hairEdge}" stroke-width="2.8" stroke-linejoin="round"/>`;
+  }
+  /* 표정 */
+  out += heroFaceBody(P.expr, iris, hair);
+  /* 안경 · 선글라스 */
+  if (propIsShades(P, pose)) {
+    out += `<rect x="55" y="38" width="19" height="13" rx="5" fill="#241a08" stroke="#d4a017" stroke-width="2.6"/><rect x="76" y="38" width="19" height="13" rx="5" fill="#241a08" stroke="#d4a017" stroke-width="2.6"/><line x1="73" y1="43" x2="77" y2="43" stroke="#d4a017" stroke-width="2.8"/><line x1="51" y1="41" x2="46" y2="39" stroke="#d4a017" stroke-width="2.4"/><line x1="99" y1="41" x2="104" y2="39" stroke="#d4a017" stroke-width="2.4"/><path d="M58 41 l4 0" stroke="#fff8c8" stroke-width="1.6" opacity=".7"/>`;
+  } else if (C.eyewear === 'sunglasses') {
+    out += `<rect x="54" y="38" width="19" height="13" rx="4.5" fill="#16161d" stroke="${dark}" stroke-width="2.2"/><rect x="77" y="38" width="19" height="13" rx="4.5" fill="#16161d" stroke="${dark}" stroke-width="2.2"/><line x1="72" y1="43" x2="78" y2="43" stroke="${dark}" stroke-width="2.6"/>`;
+  } else if (C.eyewear === 'glasses') {
+    out += `<circle cx="65" cy="44.5" r="9" fill="rgba(255,255,255,.3)" stroke="#24242c" stroke-width="2.2"/><circle cx="85" cy="44.5" r="9" fill="rgba(255,255,255,.3)" stroke="#24242c" stroke-width="2.2"/><line x1="74" y1="44.5" x2="76" y2="44.5" stroke="#24242c" stroke-width="2.4"/><line x1="56" y1="43" x2="50" y2="41" stroke="#24242c" stroke-width="2"/><line x1="94" y1="43" x2="100" y2="41" stroke="#24242c" stroke-width="2"/>`;
+  }
+
+  /* ---- 소품: 몸 뒤(손에 들기 전) ---- */
+  let prop = P.prop || null;
+  if (prop === 'auto') prop = lvl >= 3 ? 'briefcase' : (lvl >= 1 ? 'coffee' : null);
+  const hr = pts.r.h, hl = pts.l.h;
+  if (prop === 'laptop') {
+    out += `<rect x="46" y="114" width="58" height="7" rx="2.5" fill="#c9d4e2" stroke="${dark}" stroke-width="2.2"/><rect x="48" y="83" width="54" height="33" rx="4" fill="#16324f" stroke="${dark}" stroke-width="2.6"/><rect x="52" y="87" width="46" height="25" rx="2" fill="#0d2038"/><polyline points="55,105 62,98 68,101 74,94 81,97 88,90 94,92" fill="none" stroke="#7dffb8" stroke-width="2"/><rect x="55" y="91" width="16" height="2.2" fill="#5fe0c0"/>`;
+  } else if (prop === 'book') {
+    out += `<path d="M44 106 Q60 95 75 104 Q90 95 106 106 L106 124 Q90 114 75 122 Q60 114 44 124 Z" fill="#fffdf7" stroke="${dark}" stroke-width="2.6"/><line x1="75" y1="104" x2="75" y2="122" stroke="${dark}" stroke-width="2"/><path d="M50 109 h18 M50 114 h16 M82 109 h18 M82 114 h16" stroke="#9fb0c6" stroke-width="1.6"/>`;
+  }
+
+  /* ---- 양팔 + 손 ---- */
+  const armSvg = (side, pt) => `<g><line x1="${pt.s[0]}" y1="${pt.s[1]}" x2="${pt.e[0]}" y2="${pt.e[1]}" stroke="${dark}" stroke-width="15" stroke-linecap="round"/><line x1="${pt.e[0]}" y1="${pt.e[1]}" x2="${pt.h[0]}" y2="${pt.h[1]}" stroke="${dark}" stroke-width="13.5" stroke-linecap="round"/><line x1="${pt.s[0]}" y1="${pt.s[1]}" x2="${pt.e[0]}" y2="${pt.e[1]}" stroke="${top}" stroke-width="11" stroke-linecap="round"/><line x1="${pt.e[0]}" y1="${pt.e[1]}" x2="${pt.h[0]}" y2="${pt.h[1]}" stroke="${top}" stroke-width="9.5" stroke-linecap="round"/><circle cx="${pt.h[0]}" cy="${pt.h[1]}" r="6.6" fill="${skin}" stroke="${dark}" stroke-width="2.6"/></g>`;
+  out += armSvg('l', pts.l) + armSvg('r', pts.r);
+
+  /* ---- 소품: 손 앞 ---- */
+  if (prop === 'coffee') {
+    out += `<g transform="translate(${hr[0] - 10},${hr[1] - 22})"><rect x="1" y="8" width="16" height="18" rx="4" fill="#fffdf7" stroke="${dark}" stroke-width="2.4"/><rect x="-1" y="5" width="20" height="6" rx="3" fill="#c98a4a" stroke="${dark}" stroke-width="2"/><rect x="4" y="6" width="10" height="3" rx="1.5" fill="#fff"/><path d="M5 2 q2 -4 0 -7 M11 2 q2 -4 0 -7" fill="none" stroke="#aab6c8" stroke-width="2" stroke-linecap="round"/></g>`;
+  } else if (prop === 'briefcase') {
+    out += `<g transform="translate(${hr[0] - 16},${hr[1] + 2})"><path d="M10 0 v-5 q0 -3 3 -3 h10 q3 0 3 3 v5" fill="none" stroke="#3a2410" stroke-width="2.6"/><rect x="0" y="0" width="32" height="24" rx="4" fill="#8a5a2b" stroke="#3a2410" stroke-width="2.6"/><rect x="13" y="8" width="6" height="6" rx="1.2" fill="#ffd166"/></g>`;
+  } else if (prop === 'papers') {
+    out += `<g transform="translate(${hr[0] - 4},${hr[1] - 18}) rotate(-10)"><rect x="-14" y="-10" width="28" height="36" rx="2" fill="#fff" stroke="${dark}" stroke-width="2.2"/><path d="M-8 -4 h16 M-8 2 h16 M-8 8 h10" stroke="#9fb0c6" stroke-width="1.8"/></g><g transform="translate(${hr[0] + 12},${hr[1] - 26}) rotate(16)"><rect x="-11" y="-8" width="22" height="28" rx="2" fill="#fff8e6" stroke="${dark}" stroke-width="2"/></g>`;
+  } else if (prop === 'capAir') {
+    out += `<path d="M38 22 q-8 -8 -10 -18 M112 22 q8 -8 10 -18" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/><g transform="translate(75,12) rotate(-12)"><polygon points="-22,-2 0,-12 22,-2 0,8" fill="#1f2a44" stroke="#0c1020" stroke-width="2.4"/><rect x="-12" y="-2" width="24" height="9" rx="2" fill="#2b3a66" stroke="#0c1020" stroke-width="2"/><line x1="20" y1="-2" x2="24" y2="18" stroke="#ffd166" stroke-width="2.6"/><circle cx="24" cy="19" r="3" fill="#ffd166" stroke="#7a4a00" stroke-width="1.2"/></g>`;
+  } else if (prop === 'burger') {
+    out += `<g transform="translate(${hr[0] - 1},${hr[1] - 7})"><path d="M-13 0 q13 -14 26 0 z" fill="#f0a13a" stroke="#7a4a1a" stroke-width="2.2"/><rect x="-13" y="0" width="26" height="5" rx="2" fill="#5bbf4a" stroke="#2f6a22" stroke-width="1.6"/><rect x="-12" y="5" width="24" height="5" rx="2" fill="#8a4b1f"/><path d="M-12 10 q12 8 24 0 z" fill="#f0a13a" stroke="#7a4a1a" stroke-width="2.2"/><circle cx="-4" cy="-6" r="1.4" fill="#fff3c4"/><circle cx="4" cy="-7" r="1.4" fill="#fff3c4"/></g>`;
+  } else if (prop === 'bags') {
+    out += `<g transform="translate(${hr[0] - 6},${hr[1]})"><path d="M2 2 q4 -8 10 0" fill="none" stroke="${dark}" stroke-width="2.2"/><rect x="-2" y="2" width="22" height="24" rx="3" fill="#ff8fb0" stroke="${dark}" stroke-width="2.4"/><rect x="14" y="8" width="18" height="21" rx="3" fill="#4fd1c5" stroke="${dark}" stroke-width="2.4"/><path d="M18 9 q5 -7 10 0" fill="none" stroke="${dark}" stroke-width="2"/><circle cx="8" cy="14" r="3" fill="#fff" opacity=".7"/></g>`;
+  } else if (prop === 'coin') {
+    out += `<path d="M18 96 L30 80 L38 86 L52 66" fill="none" stroke="#2ee6a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><polygon points="54,63 43,64 52,75" fill="#2ee6a8"/><g transform="translate(${hr[0]},${hr[1] - 14})"><circle r="12" fill="#ffd166" stroke="#8a5a00" stroke-width="2.4"/><circle r="8" fill="none" stroke="#e0a020" stroke-width="1.6"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#7a4a00" font-family="GmarketSans, sans-serif">₩</text></g><circle cx="30" cy="64" r="5" fill="#ffd166" stroke="#8a5a00" stroke-width="1.6"/><circle cx="128" cy="58" r="4.2" fill="#ffd166" stroke="#8a5a00" stroke-width="1.4"/>`;
+  } else if (prop === 'trophy') {
+    out += `<g transform="translate(${hr[0] - 13},${hr[1] - 42})"><path d="M3 4 q0 16 10 20 q10 -4 10 -20 z" fill="#ffd166" stroke="#7a4a00" stroke-width="2.4"/><path d="M3 8 q-8 0 -7 8 q1 6 7 5 M23 8 q8 0 7 8 q-1 6 -7 5" fill="none" stroke="#c9920a" stroke-width="2.4"/><rect x="10" y="24" width="6" height="7" fill="#d4a017" stroke="#7a4a00" stroke-width="1.6"/><rect x="5" y="31" width="16" height="5" rx="2" fill="#8a5a00"/><text x="13" y="19" text-anchor="middle" font-size="10" font-weight="700" fill="#7a4a00" font-family="GmarketSans, sans-serif">1</text></g>`;
+  } else if (prop === 'crown') {
+    out += `<g transform="translate(75,10)"><polygon points="-17,6 -20,-8 -9,0 0,-12 9,0 20,-8 17,6" fill="#ffd166" stroke="#7a4a00" stroke-width="2.4" stroke-linejoin="round"/><rect x="-17" y="4" width="34" height="6" rx="2.4" fill="#ffb703" stroke="#7a4a00" stroke-width="2"/><circle cx="0" cy="-2" r="2.4" fill="#e03131"/><circle cx="-11" cy="1" r="1.8" fill="#3f97f5"/><circle cx="11" cy="1" r="1.8" fill="#1fb89a"/></g>`;
+  } else if (prop === 'aiPack') {
+    out += `<g transform="translate(114,28)"><circle r="17" fill="rgba(80,220,255,.2)" stroke="#5fe0ff" stroke-width="1.8" stroke-dasharray="4 3"/><rect x="-9" y="-9" width="18" height="18" rx="4" fill="rgba(10,40,80,.72)" stroke="#7dffb8" stroke-width="2"/><text y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#7dffb8" font-family="GmarketSans, sans-serif">AI</text></g>`;
+  } else if (prop === 'diploma') {
+    out += `<g transform="translate(${hl[0] - 8},${hl[1] - 14}) rotate(-20)"><rect x="0" y="0" width="26" height="10" rx="5" fill="#fff7e0" stroke="${dark}" stroke-width="2.2"/><line x1="8" y1="0" x2="8" y2="10" stroke="#c0392b" stroke-width="2.4"/></g>`;
+  }
+
+  if (pose === 'crown') out += `<g transform="translate(75,10)"><polygon points="-17,6 -20,-8 -9,0 0,-12 9,0 20,-8 17,6" fill="#ffd166" stroke="#7a4a00" stroke-width="2.4" stroke-linejoin="round"/><rect x="-17" y="4" width="34" height="6" rx="2.4" fill="#ffb703" stroke="#7a4a00" stroke-width="2"/><circle cx="0" cy="-2" r="2.4" fill="#e03131"/><circle cx="-11" cy="1" r="1.8" fill="#3f97f5"/><circle cx="11" cy="1" r="1.8" fill="#1fb89a"/></g>`;
+  if (pose === 'scholar') out += `<g transform="translate(${hl[0] - 8},${hl[1] - 14}) rotate(-20)"><rect x="0" y="0" width="26" height="10" rx="5" fill="#fff7e0" stroke="${dark}" stroke-width="2.2"/><line x1="8" y1="0" x2="8" y2="10" stroke="#c0392b" stroke-width="2.4"/></g>`;
+
+  /* ---- FX ---- */
+  const fx = P.fx || [];
+  if (fx.includes('wave')) out += `<path d="M126 32 q8 8 2 20 M133 27 q11 13 3 30" fill="none" stroke="#ffb703" stroke-width="2.8" stroke-linecap="round"/>`;
+  if (fx.includes('spark')) out += `<text x="116" y="24" font-size="17" style="font-family:var(--emoji)">✨</text><text x="22" y="52" font-size="13" style="font-family:var(--emoji)">✨</text>`;
+  if (fx.includes('conf')) out += `<g>${[[28, 22, '#ff6b6b', -20], [48, 12, '#ffd166', 25], [102, 16, '#4fd1c5', 40], [122, 34, '#b197fc', -15], [130, 12, '#ff8fb0', 20], [20, 44, '#3f97f5', 10], [112, 48, '#ffb703', -30], [64, 8, '#1fb89a', 55]].map(([x, y, c, r]) => `<rect x="${x}" y="${y}" width="5.5" height="9" rx="1.4" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('')}</g>`;
+  if (fx.includes('heart')) out += `<text x="116" y="24" font-size="16" style="font-family:var(--emoji)">💛</text><text x="24" y="40" font-size="14" style="font-family:var(--emoji)">❤️</text>`;
+  if (fx.includes('coins')) out += `<circle cx="30" cy="30" r="6" fill="#ffd166" stroke="#8a5a00" stroke-width="1.6"/><circle cx="46" cy="54" r="4.5" fill="#ffd166" stroke="#8a5a00" stroke-width="1.4"/><circle cx="128" cy="52" r="5.5" fill="#ffd166" stroke="#8a5a00" stroke-width="1.6"/><circle cx="138" cy="30" r="4" fill="#ffd166" stroke="#8a5a00" stroke-width="1.2"/>`;
+  if (fx.includes('chart')) out += '';
+  if (fx.includes('sweat')) out += `<path d="M99 26 q5 8 0 12 q-5 -4 0 -12z" fill="#5aa8ff" stroke="#1f5fa8" stroke-width="1.2"/><path d="M46 30 q3.5 6 0 9 q-3.5 -3 0 -9z" fill="#5aa8ff" stroke="#1f5fa8" stroke-width="1"/>`;
+  if (fx.includes('lines')) out += `<path d="M14 74 l-9 5 M13 88 l-10 2 M14 102 l-9 -2" stroke="${dark}" stroke-width="2.6" opacity=".45" stroke-linecap="round"/>`;
+  if (fx.includes('clap')) out += `<path d="M61 98 l-7 -4 M63 106 l-8 0 M89 98 l7 -4 M87 106 l8 0" stroke="#ffb703" stroke-width="2.8" stroke-linecap="round"/><text x="88" y="70" font-size="13" style="font-family:var(--emoji)">✨</text>`;
+
+  return `<svg viewBox="0 0 150 200" class="hero-svg hero-pose-${pose}${pose.indexOf('john') === 0 || charId === 'jones' ? ' hero-john' : ''}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${out}</svg>`;
+}
+function propIsShades(P, pose) {
+  return P.prop === 'shades' || pose === 'rich';
+}
+
+/* ---------- 집(주거) 4단계 방 일러스트 SVG ---------- */
+function houseRoomSvg(level, opts = {}) {
+  const lv = clamp(level | 0, 0, 3);
+  const cls = opts.cls || 'house-room-svg';
+  const id = 'hr' + lv + '_' + (houseRoomSvg._n = (houseRoomSvg._n || 0) + 1);
+  let s = '';
+  if (lv === 0) {
+    s += `<defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7b0a8"/><stop offset="1" stop-color="#79847f"/></linearGradient><linearGradient id="${id}win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f8"/><stop offset="1" stop-color="#7f9db5"/></linearGradient><radialGradient id="${id}lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient></defs>`;
+    s += `<rect width="800" height="440" fill="url(#${id}w)"/><rect y="330" width="800" height="110" fill="#58635f"/><path d="M0 352 H800 M0 392 H800" stroke="#4a5450" stroke-width="3"/>`;
+    s += `<rect x="556" y="50" width="184" height="92" rx="6" fill="url(#${id}win)" stroke="#d9d2c1" stroke-width="9"/><path d="M598 50 v92 M648 50 v92 M698 50 v92" stroke="#d9d2c1" stroke-width="5"/><rect x="560" y="104" width="176" height="30" fill="#c8b89c" opacity=".85"/><circle cx="620" cy="92" r="9" fill="#fff2b0" opacity=".8"/><rect x="636" y="86" width="18" height="26" fill="#6f7d8c" opacity=".8"/><rect x="690" y="78" width="22" height="34" fill="#6f7d8c" opacity=".8"/>`;
+    s += `<path d="M0 34 H300 Q344 34 344 78 V150" fill="none" stroke="#8c7c66" stroke-width="15"/><path d="M0 30 H298" stroke="#b3a48e" stroke-width="4"/><rect x="330" y="66" width="28" height="18" rx="3" fill="#b85c3a" stroke="#6a2e1a" stroke-width="3"/>`;
+    s += `<g opacity=".35" fill="#4b5a52"><circle cx="80" cy="80" r="26"/><circle cx="116" cy="104" r="16"/><circle cx="500" cy="64" r="20"/></g>`;
+    s += `<ellipse cx="400" cy="56" rx="90" ry="16" fill="url(#${id}lamp)"/><line x1="400" y1="0" x2="400" y2="30" stroke="#4a4a4a" stroke-width="4"/><circle cx="400" cy="38" r="11" fill="#fff3b0" stroke="#c9a227" stroke-width="3"/>`;
+    s += `<rect x="60" y="296" width="286" height="72" rx="14" fill="#d7c7a8" stroke="#7a6a4c" stroke-width="6"/><rect x="66" y="292" width="78" height="42" rx="13" fill="#fff6e4" stroke="#7a6a4c" stroke-width="5"/><path d="M160 306 h170 M160 324 h170 M160 342 h170" stroke="#b9a47e" stroke-width="5"/>`;
+    s += `<rect x="428" y="278" width="210" height="16" rx="4" fill="#a9804f" stroke="#5a3a1a" stroke-width="5"/><rect x="442" y="294" width="14" height="56" fill="#8a5a2b"/><rect x="612" y="294" width="14" height="56" fill="#8a5a2b"/>`;
+    s += `<path d="M486 278 v-42" stroke="#3a3a3a" stroke-width="5"/><path d="M466 240 l20 -30 l20 30 z" fill="#e0a94a" stroke="#7a4a1a" stroke-width="4"/><ellipse cx="486" cy="246" rx="62" ry="26" fill="url(#${id}lamp)"/><rect x="512" y="252" width="72" height="26" rx="4" fill="#3a4656" stroke="#1f2a44" stroke-width="4"/><rect x="518" y="257" width="60" height="15" fill="#8fd7ff"/>`;
+    s += `<rect x="664" y="286" width="94" height="72" rx="4" fill="#c99a5e" stroke="#6a4420" stroke-width="5"/><line x1="711" y1="286" x2="711" y2="358" stroke="#e8d3ac" stroke-width="6"/><rect x="672" y="268" width="70" height="22" rx="3" fill="#b9884f" stroke="#6a4420" stroke-width="4"/>`;
+  } else if (lv === 1) {
+    s += `<defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#d6e4f7"/></linearGradient><linearGradient id="${id}win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ecbff"/><stop offset=".7" stop-color="#ffe9c4"/><stop offset="1" stop-color="#ffc48f"/></linearGradient></defs>`;
+    s += `<rect width="800" height="440" fill="url(#${id}w)"/><rect y="322" width="800" height="118" fill="#d9b98c"/><path d="M0 348 H800 M0 388 H800 M0 424 H800" stroke="#c19c6d" stroke-width="3"/>`;
+    s += `<rect x="52" y="56" width="380" height="216" rx="10" fill="url(#${id}win)" stroke="#ffffff" stroke-width="12"/><rect x="52" y="56" width="380" height="216" rx="10" fill="none" stroke="#7f9fc4" stroke-width="4"/><line x1="242" y1="56" x2="242" y2="272" stroke="#fff" stroke-width="9"/><line x1="52" y1="164" x2="432" y2="164" stroke="#fff" stroke-width="9"/>`;
+    s += `<g fill="#8aa7cd" opacity=".85"><rect x="70" y="190" width="42" height="80"/><rect x="122" y="160" width="34" height="110"/><rect x="166" y="200" width="48" height="70"/><rect x="258" y="176" width="38" height="94"/><rect x="306" y="196" width="46" height="74"/><rect x="362" y="156" width="40" height="114"/></g><g fill="#fff6c8" opacity=".9">${Array.from({ length: 18 }, (_, i) => `<rect x="${76 + (i % 6) * 28}" y="${182 + Math.floor(i / 6) * 26}" width="8" height="10"/>`).join('')}</g><circle cx="390" cy="92" r="22" fill="#fff3b0"/><ellipse cx="300" cy="112" rx="46" ry="14" fill="#fff" opacity=".9"/>`;
+    s += `<rect x="470" y="238" width="270" height="90" rx="14" fill="#e9eef7" stroke="#6b7d9a" stroke-width="6"/><rect x="470" y="226" width="90" height="46" rx="14" fill="#ffffff" stroke="#6b7d9a" stroke-width="5"/><path d="M570 272 h150 M570 292 h150 M570 310 h150" stroke="#b8c6dc" stroke-width="5"/><rect x="470" y="224" width="270" height="10" rx="5" fill="#7c9cc7"/>`;
+    s += `<rect x="110" y="282" width="230" height="14" rx="4" fill="#c79a63" stroke="#6a4420" stroke-width="4"/><rect x="124" y="296" width="12" height="52" fill="#9a7444"/><rect x="314" y="296" width="12" height="52" fill="#9a7444"/><rect x="168" y="244" width="94" height="40" rx="4" fill="#2c3e5c" stroke="#16233a" stroke-width="4"/><rect x="174" y="250" width="82" height="28" fill="#8fd7ff"/><rect x="244" y="284" width="12" height="2" fill="#eee" opacity=".8"/>`;
+    s += `<rect x="604" y="300" width="10" height="60" fill="#8a6a48"/><path d="M574 300 q35 -70 70 0 z" fill="#e07b1c" opacity=".9"/><circle cx="626" cy="272" r="22" fill="#58b866" stroke="#2f7a4a" stroke-width="4"/><circle cx="606" cy="292" r="16" fill="#6fc677" stroke="#2f7a4a" stroke-width="3"/><rect x="612" y="300" width="28" height="32" rx="4" fill="#c96a4a" stroke="#7a3a22" stroke-width="4"/>`;
+  } else if (lv === 2) {
+    s += `<defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#ffe9cd"/></linearGradient><linearGradient id="${id}win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93d2ff"/><stop offset=".65" stop-color="#e7f4ff"/><stop offset="1" stop-color="#fff0c8"/></linearGradient></defs>`;
+    s += `<rect width="800" height="440" fill="url(#${id}w)"/><rect y="320" width="800" height="120" fill="#d9b98a"/><path d="M0 350 H800 M0 392 H800 M0 426 H800" stroke="#c19c6d" stroke-width="3"/>`;
+    s += `<rect x="120" y="52" width="560" height="230" rx="8" fill="url(#${id}win)" stroke="#ffffff" stroke-width="14"/><rect x="120" y="52" width="560" height="230" rx="8" fill="none" stroke="#8ba6c4" stroke-width="4"/><line x1="400" y1="52" x2="400" y2="282" stroke="#fff" stroke-width="10"/><line x1="120" y1="168" x2="680" y2="168" stroke="#fff" stroke-width="10"/>`;
+    s += `<g fill="#9fb9d8" opacity=".8"><rect x="140" y="196" width="52" height="86"/><rect x="206" y="170" width="44" height="112"/><rect x="262" y="206" width="56" height="76"/><rect x="420" y="182" width="48" height="100"/><rect x="480" y="160" width="40" height="122"/><rect x="532" y="196" width="58" height="86"/><rect x="602" y="176" width="46" height="106"/></g><g fill="#fff6c8" opacity=".9">${Array.from({ length: 22 }, (_, i) => `<rect x="${146 + (i % 11) * 44}" y="${196 + Math.floor(i / 11) * 28}" width="9" height="11"/>`).join('')}</g><circle cx="590" cy="96" r="26" fill="#fff3b0"/><ellipse cx="300" cy="100" rx="58" ry="16" fill="#fff"/>`;
+    s += `<rect x="70" y="330" width="420" height="30" rx="8" fill="#e9f3ff" opacity=".55"/><rect x="110" y="278" width="260" height="58" rx="14" fill="#7fb6a8" stroke="#2f6a5c" stroke-width="5"/><rect x="120" y="246" width="110" height="46" rx="12" fill="#8fc7b9" stroke="#2f6a5c" stroke-width="5"/><rect x="290" y="240" width="42" height="52" rx="10" fill="#6fa395" stroke="#2f6a5c" stroke-width="5"/><rect x="176" y="272" width="44" height="30" rx="6" fill="#ffe27a" stroke="#b98a1a" stroke-width="3"/><rect x="224" y="272" width="34" height="30" rx="6" fill="#ff9f9c" stroke="#b9534f" stroke-width="3"/>`;
+    s += `<rect x="168" y="312" width="120" height="14" rx="4" fill="#a9804f" stroke="#5a3a1a" stroke-width="4"/><rect x="180" y="326" width="10" height="24" fill="#8a5a2b"/><rect x="266" y="326" width="10" height="24" fill="#8a5a2b"/><rect x="190" y="304" width="34" height="9" rx="3" fill="#fff" stroke="#5a3a1a" stroke-width="2.5"/><circle cx="238" cy="302" r="9" fill="#ffd166" stroke="#7a5a00" stroke-width="2.5"/>`;
+    s += `<rect x="520" y="208" width="196" height="118" rx="10" fill="#251b14" stroke="#0f0a06" stroke-width="6"/><rect x="530" y="218" width="176" height="86" rx="4" fill="#3a6f9e"/><polyline points="540,286 570,258 598,270 626,236 654,248 690,222" fill="none" stroke="#7dffb8" stroke-width="5"/><rect x="600" y="326" width="36" height="10" fill="#3a3a3a"/>`;
+    s += `<rect x="696" y="286" width="70" height="78" rx="4" fill="#c9a066" stroke="#6a4420" stroke-width="5"/><circle cx="710" cy="256" r="26" fill="#58b866" stroke="#2f7a4a" stroke-width="4"/><circle cx="735" cy="274" r="18" fill="#6fc677" stroke="#2f7a4a" stroke-width="3"/><rect x="716" y="296" width="30" height="40" rx="4" fill="#c96a4a" stroke="#7a3a22" stroke-width="4"/>`;
+  } else {
+    s += `<defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a3a"/><stop offset="1" stop-color="#1c2952"/></linearGradient><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080f2c"/><stop offset=".55" stop-color="#1c3566"/><stop offset=".8" stop-color="#3b5b96"/><stop offset="1" stop-color="#12203f"/></linearGradient><linearGradient id="${id}riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6fb8"/><stop offset="1" stop-color="#16305e"/></linearGradient></defs>`;
+    s += `<rect width="800" height="440" fill="url(#${id}w)"/><rect y="336" width="800" height="104" fill="#20263f"/><path d="M0 360 H800 M0 398 H800" stroke="#39415f" stroke-width="3"/>`;
+    s += `<rect x="40" y="34" width="720" height="292" rx="8" fill="url(#${id}sky)" stroke="#d4a017" stroke-width="8"/><line x1="280" y1="34" x2="280" y2="326" stroke="#d4a017" stroke-width="5" opacity=".65"/><line x1="520" y1="34" x2="520" y2="326" stroke="#d4a017" stroke-width="5" opacity=".65"/><line x1="40" y1="196" x2="760" y2="196" stroke="#d4a017" stroke-width="4" opacity=".55"/>`;
+    s += `<circle cx="650" cy="84" r="26" fill="#fff6c8" opacity=".95"/><circle cx="640" cy="78" r="22" fill="#0d1838"/><g fill="#fff" opacity=".85">${Array.from({ length: 26 }, (_, i) => `<circle cx="${60 + (i * 73) % 680}" cy="${44 + (i * 37) % 110}" r="${1.4 + (i % 3) * 0.6}"/>`).join('')}</g>`;
+    s += `<g fill="#0b1330"><rect x="60" y="200" width="34" height="72"/><rect x="104" y="176" width="26" height="96"/><rect x="142" y="210" width="38" height="62"/><rect x="320" y="188" width="28" height="84"/><rect x="356" y="168" width="36" height="104"/><rect x="402" y="200" width="30" height="72"/><rect x="560" y="176" width="30" height="96"/><rect x="598" y="200" width="44" height="72"/><rect x="654" y="164" width="30" height="108"/><rect x="692" y="202" width="40" height="70"/></g>`;
+    s += `<g fill="#ffd98a" opacity=".92">${Array.from({ length: 34 }, (_, i) => `<rect x="${64 + (i % 17) * 38}" y="${182 + Math.floor(i / 17) * 32}" width="8" height="10"/>`).join('')}</g>`;
+    s += `<rect x="40" y="258" width="720" height="68" fill="url(#${id}riv)"/><g stroke="#9fc6ff" stroke-width="2.5" opacity=".65">${Array.from({ length: 12 }, (_, i) => `<line x1="${70 + (i % 6) * 118}" y1="${272 + Math.floor(i / 6) * 24}" x2="${116 + (i % 6) * 118}" y2="${272 + Math.floor(i / 6) * 24}"/>`).join('')}</g>`;
+    s += `<path d="M180 278 H620" stroke="#d4a017" stroke-width="5"/><path d="M220 278 v-18 M300 278 v-24 M380 278 v-18 M460 278 v-24 M540 278 v-18" stroke="#d4a017" stroke-width="3"/><g fill="#ffe9a8">${[220, 300, 380, 460, 540].map((x) => `<circle cx="${x}" cy="${278 - (x === 300 || x === 460 ? 26 : 20)}" r="3.4"/>`).join('')}</g>`;
+    s += `<line x1="400" y1="0" x2="400" y2="26" stroke="#d4a017" stroke-width="4"/><ellipse cx="400" cy="36" rx="56" ry="10" fill="#ffe9a8" stroke="#d4a017" stroke-width="3"/><g fill="#fff3c4">${[-40, -20, 0, 20, 40].map((d) => `<circle cx="${400 + d}" cy="44" r="4"/>`).join('')}</g>`;
+    s += `<rect x="94" y="300" width="270" height="56" rx="14" fill="#2a3358" stroke="#0c1024" stroke-width="5"/><rect x="102" y="272" width="110" height="42" rx="12" fill="#35406e" stroke="#0c1024" stroke-width="5"/><rect x="300" y="270" width="40" height="46" rx="10" fill="#232c4e" stroke="#0c1024" stroke-width="5"/><rect x="176" y="294" width="44" height="28" rx="6" fill="#ffd166" stroke="#8a5a00" stroke-width="3"/><circle cx="240" cy="304" r="9" fill="#ffe9a8" stroke="#8a5a00" stroke-width="2.5"/>`;
+    s += `<rect x="520" y="316" width="220" height="16" rx="4" fill="#10121c" stroke="#d4a017" stroke-width="3"/><rect x="540" y="332" width="14" height="34" fill="#10121c"/><rect x="706" y="332" width="14" height="34" fill="#10121c"/><rect x="558" y="272" width="146" height="44" rx="6" fill="#141826" stroke="#d4a017" stroke-width="3"/><g stroke="#fff" stroke-width="2.5"><line x1="580" y1="282" x2="580" y2="306"/><line x1="590" y1="282" x2="590" y2="306"/><line x1="580" y1="288" x2="590" y2="288"/><line x1="580" y1="296" x2="590" y2="296"/><line x1="608" y1="282" x2="608" y2="306"/><line x1="616" y1="282" x2="616" y2="306"/><line x1="608" y1="288" x2="616" y2="288"/><line x1="608" y1="296" x2="616" y2="296"/><line x1="636" y1="282" x2="636" y2="306"/><line x1="644" y1="282" x2="644" y2="306"/><line x1="636" y1="288" x2="644" y2="288"/><line x1="636" y1="296" x2="644" y2="296"/><line x1="662" y1="282" x2="662" y2="306"/><line x1="672" y1="282" x2="672" y2="306"/><line x1="662" y1="294" x2="672" y2="294"/></g>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- 피팅룸 배경 SVG ---------- */
+function fittingRoomSvg() {
+  return `<svg class="fit-room-bg" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="frWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6f2"/><stop offset="1" stop-color="#ffd0e4"/></linearGradient>
+      <radialGradient id="frSpot" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff8d0" stop-opacity=".95"/><stop offset="1" stop-color="#fff8d0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="frMirror" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3f1ff"/><stop offset="1" stop-color="#b9d4f0"/></radialGradient>
+    </defs>
+    <rect width="800" height="440" fill="url(#frWall)"/>
+    <rect y="330" width="800" height="110" fill="#e7b8d4"/>
+    <path d="M0 344 H800 M0 386 H800" stroke="#d69bc0" stroke-width="3"/>
+    <polygon points="220,0 580,0 660,340 140,340" fill="url(#frSpot)" opacity=".9"/>
+    <rect x="284" y="48" width="232" height="290" rx="116" fill="url(#frMirror)" stroke="#d4a017" stroke-width="14"/>
+    <rect x="300" y="64" width="200" height="258" rx="100" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>
+    <path d="M330 110 l52 -32 M370 90 l34 -22" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+    <g>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M38 ${40 + i * 2} Q20 150 ${44 + i * 6} 372 L${86 + i * 6} 372 Q${70 + i * 4} 150 ${92 - i * 2} 40 Z" fill="${i % 2 ? '#e578a8' : '#d9669a'}" stroke="#a8457a" stroke-width="3"/>`).join('')}</g>
+    <line x1="0" y1="36" x2="120" y2="36" stroke="#c9a227" stroke-width="10"/>
+    <g transform="translate(640,70)"><rect x="0" y="0" width="130" height="10" rx="5" fill="#c9a227" stroke="#7a5a00" stroke-width="3"/><path d="M10 0 v230 M120 0 v230" stroke="#c9a227" stroke-width="8"/></g>
+    ${[0, 1, 2, 3].map((i) => `<g transform="translate(${662 + i * 26},${30 + (i % 2) * 8})"><path d="M0 0 q12 -10 24 0 l4 56 q-16 12 -32 0 z" fill="${['#7fb6ff', '#ffb3c9', '#ffe08a', '#a6e6cf'][i]}" stroke="#1f2a44" stroke-width="3"/><line x1="12" y1="-8" x2="12" y2="0" stroke="#1f2a44" stroke-width="3"/></g>`).join('')}
+    <ellipse cx="400" cy="356" rx="160" ry="26" fill="#f7d9ea" stroke="#c986ad" stroke-width="5"/>
+    <ellipse cx="400" cy="348" rx="132" ry="18" fill="#fff" opacity=".55"/>
+    <text x="24" y="420" font-family="GmarketSans, sans-serif" font-size="22" font-weight="700" fill="#fff" opacity=".9">✨ FITTING ROOM · OUTFIT CHANGE ✨</text>
+  </svg>`;
+}
+
+
+/* ---------- 코스별 시네마틱 엔딩 (6개 코스 + 존 리액션 + 컨페티 Canvas + 팡파르) ---------- */
+const ENDING_COURSES = {
+  ceo: {
+    id: 'ceo', emoji: '👑', title: '대표이사 · 제국 건설', tag: 'CEO COURSE · EMPIRE BUILDER', pose: 'crown',
+    sub: '회의실 문을 열면 모두가 일어선다 — 황금 도시의 주인이 되었다.',
+    resultIcon: '🏆', resultLabel: '결과물 · 올해의 경영인', result: '올해의 경영인 트로피 & 황금 명함',
+    colors: ['#ffd166', '#ffb703', '#fff3c4', '#ffffff', '#ff8fab'],
+  },
+  ai: {
+    id: 'ai', emoji: '💻', title: 'AI 아키텍트 · 테크 리더', tag: 'AI ARCHITECT COURSE · TECH LEADER', pose: 'aiLeader',
+    sub: '네온빛 연구실 — 그가 설계한 AI가 세상을 바꾸기 시작했다.',
+    resultIcon: '🤖', resultLabel: '결과물 · 글로벌 무대', result: '글로벌 AI 컨퍼런스 키노트 초청장',
+    colors: ['#5fe0ff', '#7dffb8', '#b197fc', '#ffffff', '#ff8fd0'],
+  },
+  wealth: {
+    id: 'wealth', emoji: '💰', title: '자산가 · 투자 마스터', tag: 'WEALTH MASTER · INVESTOR COURSE', pose: 'rich',
+    sub: '한강뷰 펜트하우스에서 황금빛 코인 샤워를 맞으며 환호한다.',
+    resultIcon: '💳', resultLabel: '결과물 · 자산 포트폴리오', result: '블랙 멤버십 & 펜트하우스 등기부',
+    colors: ['#ffd166', '#ffe9a8', '#ffffff', '#ffb703', '#7dffb8'],
+  },
+  scholar: {
+    id: 'scholar', emoji: '🎓', title: '석학 · 연구자', tag: 'SCHOLAR COURSE · ACADEMIA', pose: 'scholar',
+    sub: '벚꽃 피는 캠퍼스 대강당 — 학사모가 하늘로 날아올랐다.',
+    resultIcon: '📜', resultLabel: '결과물 · 학술 성과', result: '최우수 논문 표창 & 학위증',
+    colors: ['#ffb7d5', '#ffd166', '#ffffff', '#b197fc', '#8fd6ff'],
+  },
+  worklife: {
+    id: 'worklife', emoji: '🌿', title: '워라밸 · 행복 장인', tag: 'WORK-LIFE COURSE · LIFE ARTISAN', pose: 'worklife',
+    sub: '노을빛 테라스에서 커피 한 잔 — 인생을 진짜로 즐길 줄 아는 사람.',
+    resultIcon: '✈️', resultLabel: '결과물 · 여유로운 삶', result: '세계일주 항공권 & 베스트 라이프 뱃지',
+    colors: ['#ffd166', '#ff9f6b', '#ff8fab', '#fff3c4', '#7dffb8'],
+  },
+  challenger: {
+    id: 'challenger', emoji: '🏃', title: '끝까지 완주한 도전자', tag: 'LIFE RACE COURSE · CHALLENGER', pose: 'challenger',
+    sub: '해질녘 도시 옥상 — 멈추지 않고 달려온 그에게 메달이 주어진다.',
+    resultIcon: '🎖', resultLabel: '결과물 · 인생 레이스', result: '인생 레이스 완주 메달',
+    colors: ['#ffd166', '#ff6b6b', '#ffffff', '#3f97f5', '#1fb89a'],
+  },
+};
+function endingCourseOf(s, rep) {
+  if (!s) return ENDING_COURSES.challenger;
+  const g = s.goals || { wealth: 5000000, happiness: 65, edu: 3, career: 4 };
+  const net = rep && rep.net != null ? rep.net : netWorthOf(s);
+  const hap = rep && rep.hap != null ? rep.hap : lifeHappiness(s);
+  const lose = rep && rep.result === 'lose';
+  let id = 'challenger';
+  if (!lose) {
+    if (s.career >= 6) id = 'ceo';
+    else if (s.career >= 5 && s.edu >= 4) id = 'ai';
+    else if (net >= Math.max(g.wealth * 1.5, g.wealth + 3000000) || (net >= g.wealth * 1.25 && typeof holdingsValueOf === 'function' && holdingsValueOf(s) >= net * 0.3)) id = 'wealth';
+    else if (s.edu >= 5 || (s.edu >= 4 && s.career < 5)) id = 'scholar';
+    else if (hap >= Math.max(85, g.happiness)) id = 'worklife';
+    else id = 'challenger';
+  } else {
+    if (s.edu >= 4) id = 'scholar';
+    else if (hap >= 80) id = 'worklife';
+    else if (s.career >= 5) id = 'ai';
+    else id = 'challenger';
+  }
+  return ENDING_COURSES[id] || ENDING_COURSES.challenger;
+}
+function endingJohnReaction(rep, s) {
+  if (s && s.rival === false) return { kind: 'solo', pose: 'johnClap', name: '존 (관전)', line: '관전했어! 정말 멋진 레이스였어. 👏' };
+  const win = rep && rep.result === 'win';
+  const diff = Math.abs((rep && rep.me ? rep.me.overall : 0) - (rep && rep.jo ? rep.jo.overall : 0));
+  if (win) {
+    if (diff <= 3) return { kind: 'draw', pose: 'johnHighfive', name: '존 (John) · 무승부', line: '막상막하였군! 다음엔 진짜로 이겨 주지. 하이파이브! ✋' };
+    if (diff <= 25) return { kind: 'admire', pose: 'johnAdmire', name: '존 (John) · 인정', line: '…인정하지. 자네가 한 수 위였어. (땀)' };
+    return { kind: 'win', pose: 'johnClap', name: '존 (John) · 박수', line: '박수! 자네 승리가 정말 자랑스러워. 🎉' };
+  }
+  return { kind: 'lose', pose: 'johnSmug', name: '존 (John) · 승리', line: '역시 라이벌은 나였지 ㅎㅎ 트로피는 내가 가져간다!' };
+}
+
+function endingBgSvg(id) {
+  const bg = (a, b, c) => `<defs><linearGradient id="esg_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="800" height="360" fill="url(#esg_${id})"/>`;
+  const stars = (n, seed) => `<g fill="#fff" opacity=".85">${Array.from({ length: n }, (_, i) => `<circle cx="${(i * 97 + seed * 31) % 800}" cy="${(i * 53 + seed * 17) % 170}" r="${0.9 + (i % 3) * 0.55}"/>`).join('')}</g>`;
+  let s = '';
+  if (id === 'ceo') {
+    s += bg('#1a1240', '#4a2a6a', '#c97a1e');
+    s += stars(34, 3);
+    s += `<circle cx="640" cy="74" r="46" fill="#ffe9a8" opacity=".95"/><circle cx="640" cy="74" r="76" fill="#ffe9a8" opacity=".16"/>`;
+    s += `<g opacity=".35"><polygon points="120,360 260,40 300,40" fill="#ffe9a8"/><polygon points="680,360 560,20 520,20" fill="#ffe9a8"/><polygon points="420,360 360,60 390,60" fill="#ffb703"/></g>`;
+    s += `<g fill="#1a1026"><rect x="0" y="214" width="66" height="146"/><rect x="70" y="176" width="48" height="184"/><rect x="122" y="230" width="70" height="130"/><rect x="196" y="190" width="44" height="170"/><rect x="244" y="242" width="76" height="118"/><rect x="442" y="220" width="54" height="140"/><rect x="500" y="168" width="58" height="192"/><rect x="562" y="212" width="44" height="148"/><rect x="610" y="186" width="66" height="174"/><rect x="680" y="226" width="44" height="134"/><rect x="728" y="196" width="72" height="164"/></g>`;
+    s += `<g fill="#ffd166" opacity=".95">${Array.from({ length: 48 }, (_, i) => `<rect x="${10 + (i % 16) * 48}" y="${196 + Math.floor(i / 16) * 44}" width="9" height="12"/>`).join('')}</g>`;
+    s += `<rect y="322" width="800" height="38" fill="#120c1e"/><path d="M0 322 H800" stroke="#ffd166" stroke-width="3" opacity=".7"/>`;
+    s += `<g fill="#ffe9a8" opacity=".8">${[[60, 300, 5], [160, 290, 4], [300, 300, 6], [470, 288, 4], [590, 298, 5], [720, 286, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+  } else if (id === 'ai') {
+    s += bg('#070b26', '#1b1150', '#0d2a52');
+    s += `<g stroke="#2ad4ff" stroke-width="1.4" opacity=".28">${Array.from({ length: 11 }, (_, i) => `<line x1="0" y1="${200 + i * 16}" x2="800" y2="${200 + i * 16}"/>`).join('')}${Array.from({ length: 16 }, (_, i) => `<line x1="${(i - 8) * 80 + 400}" y1="200" x2="${(i - 8) * 190 + 400}" y2="360"/>`).join('')}</g>`;
+    s += `<circle cx="565" cy="120" r="82" fill="none" stroke="#5fe0ff" stroke-width="2.4" opacity=".55" stroke-dasharray="10 8"/><circle cx="565" cy="120" r="56" fill="rgba(95,224,255,.12)" stroke="#7dffb8" stroke-width="2" opacity=".8"/><text x="565" y="132" text-anchor="middle" font-family="GmarketSans, sans-serif" font-size="34" font-weight="700" fill="#7dffb8" opacity=".9">AI</text>`;
+    s += `<g fill="rgba(10,26,60,.75)" stroke="#5fe0ff" stroke-width="2">${[[40, 68, 92, 54], [150, 40, 74, 44], [600, 200, 100, 46], [706, 60, 76, 50]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`).join('')}</g>`;
+    s += `<g stroke="#5fe0ff" stroke-width="2.4" opacity=".8">${[[48, 82, 120, 110], [158, 52, 210, 64], [608, 214, 700, 222], [714, 76, 770, 104]].map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`).join('')}</g>`;
+    s += `<g fill="#ff8fd0" opacity=".85">${Array.from({ length: 22 }, (_, i) => `<rect x="${(i * 113 + 30) % 780}" y="${(i * 47 + 20) % 150}" width="${2 + (i % 3)}" height="${8 + (i % 4) * 4}" rx="1"/>`).join('')}</g>`;
+    s += `<rect x="610" y="264" width="176" height="74" rx="8" fill="rgba(8,20,48,.86)" stroke="#7dffb8" stroke-width="2.5"/><polyline points="624,318 646,300 668,308 692,282 716,292 744,272 772,278" fill="none" stroke="#7dffb8" stroke-width="4"/><circle cx="772" cy="278" r="5" fill="#7dffb8"/>`;
+    s += `<ellipse cx="260" cy="344" rx="220" ry="18" fill="#5fe0ff" opacity=".18"/>`;
+  } else if (id === 'wealth') {
+    s += bg('#070f2c', '#16295a', '#244a84');
+    s += stars(28, 5);
+    s += `<circle cx="660" cy="66" r="30" fill="#fff3c4"/><circle cx="650" cy="60" r="24" fill="#0b1736"/>`;
+    s += `<g fill="#0a1230"><rect x="30" y="150" width="42" height="86"/><rect x="82" y="122" width="34" height="114"/><rect x="126" y="164" width="48" height="72"/><rect x="188" y="132" width="30" height="104"/><rect x="486" y="140" width="38" height="96"/><rect x="534" y="112" width="30" height="124"/><rect x="572" y="154" width="44" height="82"/><rect x="628" y="126" width="34" height="110"/><rect x="672" y="160" width="52" height="76"/><rect x="734" y="138" width="36" height="98"/></g>`;
+    s += `<g fill="#ffd98a" opacity=".95">${Array.from({ length: 36 }, (_, i) => `<rect x="${36 + (i % 18) * 42}" y="${140 + Math.floor(i / 18) * 34}" width="8" height="10"/>`).join('')}</g>`;
+    s += `<rect y="236" width="800" height="124" fill="url(#esw_riv)"/><defs><linearGradient id="esw_riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6fb8"/><stop offset="1" stop-color="#10224a"/></linearGradient></defs>`;
+    s += `<g stroke="#9fc6ff" stroke-width="2.4" opacity=".6">${Array.from({ length: 14 }, (_, i) => `<line x1="${40 + (i % 7) * 110}" y1="${252 + Math.floor(i / 7) * 34}" x2="${86 + (i % 7) * 110}" y2="${252 + Math.floor(i / 7) * 34}"/>`).join('')}</g>`;
+    s += `<path d="M120 258 H640" stroke="#ffd166" stroke-width="5"/><path d="M170 258 v-22 M260 258 v-30 M350 258 v-22 M440 258 v-30 M530 258 v-22" stroke="#ffd166" stroke-width="3"/><g fill="#fff3c4">${[170, 260, 350, 440, 530].map((x) => `<circle cx="${x}" cy="${258 - (x === 260 || x === 440 ? 32 : 24)}" r="3.6"/>`).join('')}</g>`;
+    s += `<g fill="#ffd166" opacity=".85">${[[70, 70, 7], [140, 100, 4.5], [250, 60, 5.5], [420, 46, 6], [520, 90, 4], [730, 56, 6.5], [770, 120, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+    s += `<g stroke="#d4a017" stroke-width="4" opacity=".7"><line x1="0" y1="26" x2="800" y2="26"/><line x1="90" y1="26" x2="90" y2="236"/><line x1="710" y1="26" x2="710" y2="236"/></g>`;
+  } else if (id === 'scholar') {
+    s += bg('#8fd0ff', '#ffe1ec', '#ffd1a8');
+    s += `<circle cx="620" cy="70" r="42" fill="#fff6c0"/><circle cx="620" cy="70" r="76" fill="#fff6c0" opacity=".28"/><ellipse cx="250" cy="76" rx="80" ry="22" fill="#fff" opacity=".85"/><ellipse cx="330" cy="90" rx="56" ry="18" fill="#fff" opacity=".75"/>`;
+    s += `<g fill="#e8d6c2"><rect x="310" y="176" width="210" height="124"/><polygon points="415,120 560,176 270,176" fill="#d9c3ab"/></g>`;
+    s += `<g fill="#c9b49a"><rect x="328" y="190" width="14" height="110"/><rect x="362" y="190" width="14" height="110"/><rect x="396" y="190" width="14" height="110"/><rect x="430" y="190" width="14" height="110"/><rect x="464" y="190" width="14" height="110"/><rect x="498" y="190" width="14" height="110"/></g>`;
+    s += `<rect x="382" y="252" width="70" height="48" rx="4" fill="#8a5a2b"/><circle cx="415" cy="156" r="18" fill="#fff8e6" stroke="#c9a227" stroke-width="4"/>`;
+    s += `<g stroke="#7a4a2a" stroke-width="5" opacity=".85"><path d="M0 40 Q90 70 170 46 Q120 96 42 108 Q16 120 0 110 Z" fill="#8a5a3a" stroke="none"/><path d="M800 30 Q720 76 640 52 Q700 104 770 116 Q790 124 800 116 Z" fill="#8a5a3a" stroke="none"/></g>`;
+    s += `<g fill="#ffb7d5">${Array.from({ length: 26 }, (_, i) => `<g transform="translate(${(i * 89 + 50) % 790},${(i * 43 + 20) % 220}) rotate(${(i * 37) % 360})"><ellipse rx="5.5" ry="3" opacity=".9"/></g>`).join('')}</g>`;
+    s += `<rect y="300" width="800" height="60" fill="#8ecf8a"/><path d="M0 312 Q400 292 800 312 L800 360 L0 360 Z" fill="#6fbe6a"/>`;
+    s += `<g stroke="#4a9a55" stroke-width="4" fill="none"><path d="M120 360 Q140 300 120 250"/><path d="M690 360 Q670 300 694 248"/></g><g fill="#ffb7d5"><circle cx="118" cy="252" r="16"/><circle cx="140" cy="272" r="12"/><circle cx="694" cy="250" r="17"/><circle cx="670" cy="272" r="12"/></g>`;
+  } else if (id === 'worklife') {
+    s += bg('#ff9a62', '#ffc27a', '#ffe4b8');
+    s += `<circle cx="620" cy="150" r="58" fill="#fff3b0"/><circle cx="620" cy="150" r="96" fill="#fff3b0" opacity=".28"/>`;
+    s += `<ellipse cx="200" cy="96" rx="90" ry="26" fill="#fff" opacity=".65"/><ellipse cx="500" cy="70" rx="70" ry="20" fill="#fff" opacity=".55"/>`;
+    s += `<g fill="#8a5a6a" opacity=".55"><rect x="20" y="214" width="50" height="92"/><rect x="78" y="186" width="38" height="120"/><rect x="124" y="222" width="56" height="84"/><rect x="640" y="200" width="44" height="106"/><rect x="692" y="180" width="40" height="126"/><rect x="740" y="214" width="50" height="92"/></g>`;
+    s += `<rect y="300" width="800" height="60" fill="#6aa76a"/><path d="M0 312 Q400 292 800 312 L800 360 L0 360 Z" fill="#54935a"/>`;
+    s += `<g><rect x="60" y="220" width="16" height="110" fill="#7a4a2a"/><circle cx="68" cy="196" r="46" fill="#3f8f5a"/><circle cx="40" cy="222" r="30" fill="#4fa568"/><circle cx="100" cy="224" r="32" fill="#4fa568"/></g>`;
+    s += `<g fill="#ffd166" opacity=".9">${[[180, 52], [260, 68], [340, 56], [420, 74], [500, 58], [580, 72], [660, 60], [740, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6"/>`).join('')}</g><path d="M170 58 Q460 100 750 66" fill="none" stroke="#7a4a2a" stroke-width="2.4" opacity=".7"/>`;
+    s += `<g stroke="#fff3e0" stroke-width="5"><line x1="0" y1="292" x2="800" y2="292"/><line x1="60" y1="292" x2="60" y2="344"/><line x1="200" y1="292" x2="200" y2="344"/><line x1="340" y1="292" x2="340" y2="344"/><line x1="600" y1="292" x2="600" y2="344"/><line x1="740" y1="292" x2="740" y2="344"/></g>`;
+    s += `<g transform="translate(700,292)"><rect x="-34" y="-60" width="68" height="12" rx="5" fill="#c98a4b"/><rect x="-30" y="-34" width="60" height="40" fill="none" stroke="#c98a4b" stroke-width="5"/></g>`;
+  } else {
+    s += bg('#2c2a5e', '#c95c7a', '#ffb066');
+    s += stars(18, 9);
+    s += `<circle cx="560" cy="190" r="72" fill="#fff0b0" opacity=".9"/><circle cx="560" cy="190" r="120" fill="#ffd166" opacity=".18"/>`;
+    s += `<g fill="#1c1b3a"><rect x="0" y="232" width="58" height="104"/><rect x="62" y="200" width="44" height="136"/><rect x="112" y="240" width="62" height="96"/><rect x="180" y="216" width="36" height="120"/><rect x="222" y="248" width="64" height="88"/><rect x="640" y="214" width="48" height="122"/><rect x="694" y="188" width="40" height="148"/><rect x="738" y="232" width="62" height="104"/></g>`;
+    s += `<g fill="#ffd98a" opacity=".9">${Array.from({ length: 28 }, (_, i) => `<rect x="${8 + (i % 14) * 52}" y="${206 + Math.floor(i / 14) * 36}" width="8" height="10"/>`).join('')}</g>`;
+    s += `<rect y="300" width="800" height="60" fill="#191832"/>`;
+    s += `<g stroke="#ffd166" stroke-width="5" opacity=".85"><line x1="40" y1="300" x2="760" y2="300"/><line x1="80" y1="300" x2="80" y2="344"/><line x1="240" y1="300" x2="240" y2="344"/><line x1="400" y1="300" x2="400" y2="344"/><line x1="560" y1="300" x2="560" y2="344"/><line x1="720" y1="300" x2="720" y2="344"/></g>`;
+    s += `<g><path d="M60 258 Q400 178 740 258" fill="none" stroke="#ff6b6b" stroke-width="9"/><rect x="44" y="252" width="72" height="18" rx="6" fill="#ff6b6b" stroke="#fff" stroke-width="2.5"/><rect x="684" y="252" width="72" height="18" rx="6" fill="#ff6b6b" stroke="#fff" stroke-width="2.5"/></g>`;
+    s += `<text x="400" y="240" text-anchor="middle" font-family="GmarketSans, sans-serif" font-size="22" font-weight="700" fill="#fff6d8" opacity=".95">🏁 FINISH</text>`;
+  }
+  return `<svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
+}
+
+function endingStageHtml(course, reaction, s, worn, ch) {
+  const J = (s && s.jones) || {};
+  const joCh = chapterOf(J);
+  return `<div class="end-stage course-${course.id}" id="endingStage" data-course="${course.id}" data-reaction="${reaction.kind}" data-pose="${course.pose}">
+    <div class="es-bg">${endingBgSvg(course.id)}</div>
+    <div class="es-vig"></div>
+    <canvas id="endConfetti"></canvas>
+    <div class="es-kicker">${course.tag}</div>
+    <div class="es-title">${course.emoji} ${course.title}</div>
+    <div class="es-sub">${course.sub}</div>
+    <div class="es-hero" data-pose="${course.pose}">${heroActorSvg(s.charId, worn, ch, course.pose)}</div>
+    <div class="es-result" id="esResult"><span class="esr-ico">${course.resultIcon}</span><div><small>${course.resultLabel}</small><b>${course.result}</b></div></div>
+    <div class="es-john-bubble"><b>${reaction.name}</b><span>${reaction.line}</span></div>
+    <div class="es-john" data-reaction="${reaction.kind}"><div class="es-john-av">${heroActorSvg('jones', J.clothing | 0, joCh, reaction.pose)}</div></div>
+  </div>`;
+}
+
+/* ---------- 꽃가루 Canvas 파티클 (엔딩 스테이지) ---------- */
+const _endConfetti = { raf: 0, parts: [], active: false, palette: [], t0: 0 };
+function stopEndingConfetti() {
+  if (_endConfetti.raf) cancelAnimationFrame(_endConfetti.raf);
+  _endConfetti.raf = 0; _endConfetti.active = false; _endConfetti.parts = [];
+}
+function startEndingConfetti(courseId) {
+  stopEndingConfetti();
+  const cv = $('endConfetti'); if (!cv) return;
+  const course = ENDING_COURSES[courseId] || ENDING_COURSES.challenger;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(200, Math.round(rect.width || 640)), h = Math.max(120, Math.round(rect.height || 252));
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext('2d'); if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const palette = course.colors || ['#ffd166', '#ff8fab', '#fff', '#5fe0ff', '#7dffb8'];
+  const parts = [];
+  for (let i = 0; i < 90; i++) {
+    parts.push({
+      x: Math.random() * w, y: Math.random() * -h, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
+      c: palette[i % palette.length], vy: 55 + Math.random() * 95, vx: (Math.random() - 0.5) * 36,
+      rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 5, sway: Math.random() * Math.PI * 2, shape: i % 4 === 0 ? 'circle' : 'rect',
+    });
+  }
+  _endConfetti.parts = parts; _endConfetti.active = true; _endConfetti.palette = palette;
+  let last = performance.now(); _endConfetti.t0 = last;
+  const frame = (now) => {
+    if (!_endConfetti.active) return;
+    const endingEl = $('ending');
+    if (!endingEl || endingEl.classList.contains('hidden')) { stopEndingConfetti(); return; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of parts) {
+      p.sway += dt * 2.2;
+      p.y += p.vy * dt; p.x += (p.vx + Math.sin(p.sway) * 22) * dt; p.rot += p.vr * dt;
+      if (p.y > h + 16) { p.y = -16; p.x = Math.random() * w; }
+      if (p.x < -20) p.x = w + 16; else if (p.x > w + 20) p.x = -16;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.globalAlpha = 0.92;
+      if (p.shape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, p.w * 0.55, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * (0.55 + 0.45 * Math.abs(Math.cos(p.sway))));
+      ctx.restore();
+    }
+    _endConfetti.raf = requestAnimationFrame(frame);
+  };
+  _endConfetti.raf = requestAnimationFrame(frame);
+}
+
+/* ---------- 엔딩 팡파르 신스 BGM (코스별 키) ---------- */
+Sfx.lastEndingFanfare = null;
+Sfx.endingFanfare = function (courseId) {
+  this.lastEndingFanfare = { course: courseId || 'challenger', at: Date.now() };
+  if (!this.ok()) return;
+  const base = { ceo: 523.25, ai: 493.88, wealth: 587.33, scholar: 440, worklife: 392, challenger: 466.16 }[courseId] || 523.25;
+  [1, 1.25, 1.5, 2, 2.5, 3].forEach((m, i) => {
+    const f = base * m;
+    this.tone(f, 0.28, { type: 'triangle', vol: 0.17, delay: i * 0.11 });
+    this.tone(f / 2, 0.3, { type: 'sawtooth', vol: 0.05, delay: i * 0.11 });
+    this.tone(f * 1.5, 0.22, { type: 'sine', vol: 0.08, delay: i * 0.11 + 0.05 });
+  });
+  [1, 1.25, 1.5, 2].forEach((m) => this.tone(base * m, 1.0, { type: 'triangle', vol: 0.1, delay: 0.72 }));
+  this.tone(base * 2, 1.2, { type: 'sine', vol: 0.13, delay: 0.78 });
+  this.noise(0.5, { freq: 5200, q: 1, vol: 0.055, delay: 0.68 });
+};
+
+
+/* ---------- 실내 히어로 스테이지 컨트롤 (탭 포즈 · 액션 제스처) ---------- */
+const heroState = { pose: 'idle', pop: '', until: 0, timer: null, popTimer: null, seqTimer: null };
+let _heroKey = '';
+function heroPopText(text, dur = 1500) {
+  const el = $('heroPop'); if (!el || !text) return;
+  el.textContent = text;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(heroState.popTimer);
+  heroState.popTimer = setTimeout(() => { if (el) el.classList.remove('on'); }, dur + 100);
+}
+function renderHeroActor(force = false) {
+  if (!state) return;
+  const host = $('intHeroActor'); if (!host) return;
+  const s = state;
+  const worn = wornLevelOf(s), ch = chapterOf(s);
+  const now = performance.now();
+  const pose = (heroState.pose && now < heroState.until) ? heroState.pose : 'idle';
+  const key = `${s.charId}|${worn}|${ch}|${pose}|${s.housing}`;
+  host.dataset.outfit = String(worn);
+  host.dataset.house = String(s.housing);
+  host.dataset.pose = pose;
+  host.dataset.char = s.charId || 'miki';
+  if (force || key !== _heroKey) {
+    _heroKey = key;
+    const wrap = $('intHeroSvg');
+    if (wrap) wrap.innerHTML = heroActorSvg(s.charId, worn, ch, pose);
+    const nm = $('intHeroName');
+    if (nm) nm.textContent = `나 · ${(AVATAR_CHARS[s.charId] || CHARACTERS.miki).name}`;
+  }
+}
+function playHeroPose(pose, opts = {}) {
+  if (!state) return;
+  const dur = opts.dur != null ? opts.dur : 1700;
+  heroState.pose = pose;
+  heroState.until = performance.now() + dur;
+  const host = $('intHeroActor');
+  if (host) {
+    host.className = 'int-hero';
+    void host.offsetWidth;
+    host.classList.add('hero-anim-' + pose);
+    clearTimeout(heroState.timer);
+    heroState.timer = setTimeout(() => {
+      if (!state) return;
+      if (performance.now() >= heroState.until - 5) {
+        heroState.pose = 'idle'; heroState.until = 0;
+        const h2 = $('intHeroActor'); if (h2) h2.classList.remove('hero-anim-' + pose);
+        renderHeroActor(true);
+      }
+    }, dur + 40);
+  }
+  renderHeroActor(true);
+  if (opts.pop) heroPopText(opts.pop, Math.max(1400, Math.min(2200, dur)));
+  if (opts.sound === 'coin') Sfx.coin();
+  else if (opts.sound === 'fanfare') Sfx.fanfare();
+  else if (opts.sound === 'deny') Sfx.deny();
+}
+function heroSequence(pose1, ms, pop1, pose2, pop2) {
+  playHeroPose(pose1, { dur: ms, pop: pop1 });
+  clearTimeout(heroState.seqTimer);
+  if (pose2) heroState.seqTimer = setTimeout(() => {
+    if (state && interiorOpen) playHeroPose(pose2, { dur: 1900, pop: pop2, sound: 'coin' });
+  }, ms);
+}
+const HERO_ENTER_LINES = {
+  burger: '배고파요~ 🍔', company: '출근 준비 완료! 💼', school: '오늘도 열공! 📚', shop: '옷 구경 가자! 🛍️',
+  realty: '내 집 마련! 🏠', bank: '투자하러 왔어요! 🪙', park: '잠깐 힐링 🌿',
+};
+function enterHeroStage(id, fresh) {
+  if (!state) return;
+  if (fresh === false) { if (typeof renderHeroActor === 'function') renderHeroActor(); return; }
+  heroState.pose = 'idle'; heroState.until = 0;
+  _heroKey = '';
+  const host = $('intHeroActor'); if (host) host.className = 'int-hero';
+  renderHeroActor(true);
+  if (fresh) playHeroPose('enter', { dur: 1500, pop: HERO_ENTER_LINES[id] || '안녕하세요! 👋' });
+}
+function heroTapPose() {
+  if (!state) return;
+  const picks = [
+    { p: 'wave', pop: '안녕하세요! 👋' },
+    { p: 'jump', pop: '신난다! 🎉' },
+    { p: 'wink', pop: '오늘도 화이팅! 😉' },
+  ];
+  const pick = picks[Math.floor(Math.random() * picks.length)];
+  playHeroPose(pick.p, { dur: 1500, pop: pick.pop });
+  Sfx.uiClick();
+}
+function heroReactToCutin(type, d = {}) {
+  if (!state || !interiorOpen) return;
+  if (type === 'deny') playHeroPose('deny', { dur: 1700, pop: d.stamp || '입구컷! 🚫', sound: 'deny' });
+  else if (type === 'promote') playHeroPose('promote', { dur: 2200, pop: (d.stamp || '승진!') + ' 🎉', sound: 'fanfare' });
+  else if (type === 'work') heroSequence('work', 760, '열심히 일하는 중… 💻', 'cheer', `+${fmt(d.amount || 0)}원! 🎉`);
+  else if (type === 'study') {
+    if (d.done) playHeroPose('capToss', { dur: 2300, pop: '학사모 토스! 🎓', sound: 'fanfare' });
+    else playHeroPose('study', { dur: 1800, pop: '열공 중… 📖' });
+  }
+  else if (type === 'eat') playHeroPose('eat', { dur: 1700, pop: `${d.emoji || '🍙'} 냠냠! 😋` });
+  else if (type === 'rest') playHeroPose('rest', { dur: 1900, pop: `${d.emoji || '🌿'} 힐링~ ☕` });
+  else if (type === 'shop') { if (d.emoji === '✈️') playHeroPose('rest', { dur: 1900, pop: '여행 다녀왔어요! ✈️' }); else playHeroPose('shop', { dur: 1700, pop: `${d.emoji || '🛍️'} 쇼핑 완료!` }); }
+  else if (type === 'contract') playHeroPose('cheer', { dur: 1900, pop: '이사 완료! 🏠', sound: 'fanfare' });
+  else if (type === 'pay') playHeroPose('investWin', { dur: 1900, pop: '입금 완료! 🪙', sound: 'coin' });
+}
+
+/* ---------- 피팅룸 팝업 (#fittingModal) — 전신 BEFORE → AFTER 회전 연출 ---------- */
+let _fitTimer = null;
+function openFittingModal(c, oldLevel, opts = {}) {
+  const host = $('fittingModal'); if (!host || !state) return;
+  const s = state;
+  const worn = wornLevelOf(s);
+  const newLvl = clamp((c && c.level != null) ? c.level : worn, 0, 4);
+  const oldLvl = clamp(oldLevel != null ? oldLevel : Math.max(0, newLvl - 1), 0, 4);
+  const ch = chapterOf(s);
+  const C = AVATAR_CHARS[s.charId] || CHARACTERS.miki;
+  const nC = CLOTHING[newLvl] || c || CLOTHING[worn];
+  host.dataset.before = String(oldLvl); host.dataset.after = String(newLvl);
+  host.innerHTML = `<div class="fitting-card">
+    <div class="fit-top"><span class="fit-badge">FITTING ROOM</span><span class="fit-title">피팅룸 · 옷 갈아입기</span></div>
+    <div class="fit-room">
+      ${fittingRoomSvg()}
+      <span class="fit-spark s1">✨</span><span class="fit-spark s2">⭐</span><span class="fit-spark s3">✨</span><span class="fit-spark s4">💖</span>
+      <div class="fit-stage">
+        <div class="fit-slot before"><span class="fit-tag">BEFORE · 전</span><div class="fit-hero" data-level="${oldLvl}">${heroActorSvg(s.charId, oldLvl, ch, 'idle')}</div></div>
+        <div class="fit-arrow">➜</div>
+        <div class="fit-slot after"><span class="fit-tag">AFTER · 후</span><div class="fit-hero" data-level="${newLvl}">${heroActorSvg(s.charId, newLvl, ch, 'wink')}</div></div>
+      </div>
+    </div>
+    <div class="fit-meta">
+      <div class="fit-name">${nC.emoji} ${nC.name}</div>
+      <div class="fit-sub">${C.name} · ${OUTFIT_SHORT[newLvl]}${nC.happy ? ` · 행복 +${nC.happy}` : ''}${nC.cost ? ` · ${won(nC.cost)}` : ''}</div>
+    </div>
+    <div class="fit-actions"><button class="hm-btn" type="button" data-close-fitting>입고 나가기 ✓</button></div>
+  </div>`;
+  host.classList.remove('hidden');
+  clearTimeout(_fitTimer);
+  const hold = !!(opts.hold || cutinHold);
+  if (!hold) _fitTimer = setTimeout(() => closeFittingModal(), 5600);
+  if (typeof Sfx !== 'undefined') Sfx.levelUp();
+}
+function closeFittingModal() { clearTimeout(_fitTimer); const el = $('fittingModal'); if (el) el.classList.add('hidden'); }
+
+/* ---------- 새 집 이사 쇼케이스 팝업 (#houseModal) ---------- */
+let _houseTimer = null;
+function openHouseModal(level, opts = {}) {
+  const host = $('houseModal'); if (!host || !state) return;
+  level = clamp(level | 0, 0, 3);
+  const s = state, H = HOUSING[level], prev = HOUSING[Math.max(0, level - 1)];
+  const ch = chapterOf(s), worn = wornLevelOf(s);
+  const happyDelta = level > 0 ? (H.happy - prev.happy) : H.happy;
+  host.dataset.level = String(level);
+  host.innerHTML = `<div class="house-card">
+    <button class="hm-close" type="button" data-close-house aria-label="닫기">✕</button>
+    <div class="house-scene">
+      ${houseRoomSvg(level, { cls: 'house-scene-bg' })}
+      <div class="house-badge"><span class="hb-ico">${H.emoji}</span><span>${H.name}</span></div>
+      <div class="house-new">🎉 NEW HOME!</div>
+      <div class="house-hero">${heroActorSvg(s.charId, worn, ch, 'cheer')}</div>
+      <div class="house-ribbon">${(AVATAR_CHARS[s.charId] || CHARACTERS.miki).name}의 새 집 · ${H.emoji} ${H.name}</div>
+    </div>
+    <div class="house-info">
+      <h3>${H.emoji} ${H.name} 입주 완료!</h3>
+      <p>${H.desc}</p>
+      <div class="house-stats">
+        <div><small>월세</small><b>${won(H.rent)}</b></div>
+        <div><small>보증금</small><b>${won(H.deposit)}</b></div>
+        <div><small>행복 변화</small><b>${happyDelta >= 0 ? '+' : ''}${happyDelta}</b></div>
+      </div>
+      <div class="house-actions">
+        <button class="hm-btn ghost" type="button" data-open-showcase>👕 내 캐릭터 &amp; 집 컬렉션 보기</button>
+        <button class="hm-btn" type="button" data-close-house>확인 ✓</button>
+      </div>
+    </div>
+  </div>`;
+  host.classList.remove('hidden');
+  clearTimeout(_houseTimer);
+  const hold = !!(opts.hold || cutinHold);
+  if (!hold) _houseTimer = setTimeout(() => closeHouseModal(), 6500);
+  if (typeof confettiBurst === 'function') confettiBurst(34);
+  if (typeof Sfx !== 'undefined') Sfx.fanfare();
+}
+function closeHouseModal() { clearTimeout(_houseTimer); const el = $('houseModal'); if (el) el.classList.add('hidden'); }
+
+/* ---------- 내 캐릭터 & 내 집 쇼케이스 팝업 (#showcaseModal) ---------- */
+let _showSelHouse = null, _showSelOutfit = null;
+function openShowcaseModal() {
+  if (!state) return;
+  _showSelHouse = state.housing;
+  _showSelOutfit = wornLevelOf(state);
+  renderShowcaseModal();
+  const el = $('showcaseModal'); if (el) el.classList.remove('hidden');
+  Sfx.uiClick();
+}
+function closeShowcaseModal() { const el = $('showcaseModal'); if (el) el.classList.add('hidden'); }
+function wearOutfit(level) {
+  if (!state) return;
+  level = clamp(level | 0, 0, state.clothing);
+  state.worn = level;
+  save();
+  _showSelOutfit = level;
+  renderShowcaseModal();
+  if (typeof updateIntHud === 'function') updateIntHud();
+  if (typeof updateHUD === 'function') updateHUD();
+  if (typeof toast === 'function') toast(`👔 ${CLOTHING[level].emoji} ${CLOTHING[level].name}(으)로 갈아입었어요!`, 'good');
+  Sfx.uiClick();
+}
+function renderShowcaseModal() {
+  const host = $('showcaseModal'); if (!host || !state) return;
+  const s = state, C = AVATAR_CHARS[s.charId] || CHARACTERS.miki;
+  const worn = wornLevelOf(s), ch = chapterOf(s);
+  const selHouse = _showSelHouse == null ? s.housing : clamp(_showSelHouse, 0, s.housing);
+  const selOut = _showSelOutfit == null ? worn : clamp(_showSelOutfit, 0, s.clothing);
+  const H = HOUSING[selHouse];
+  const outfits = CLOTHING.map((c) => {
+    const owned = c.level <= s.clothing;
+    const isWorn = c.level === worn;
+    const isSel = c.level === selOut;
+    return `<button class="show-item ${isWorn ? 'worn' : ''} ${isSel ? 'current-house' : ''} ${owned ? '' : 'locked'}" type="button" ${owned ? `data-wear-outfit="${c.level}"` : 'disabled'} data-outfit-item="${c.level}">
+      ${isWorn ? '<span class="si-tag">입는 중</span>' : (owned ? '' : `<span class="si-tag">🔒 ${fmtShort(c.cost)}원</span>`)}
+      <span class="si-av">${heroActorSvg(s.charId, c.level, ch, 'idle')}</span>
+      <b>${c.emoji} ${OUTFIT_SHORT[c.level]}</b>
+      <small>${owned ? (isWorn ? '현재 착용' : '눌러서 입기') : '쇼핑몰에서 구매'}</small>
+    </button>`;
+  }).join('');
+  const houses = HOUSING.map((h) => {
+    const owned = h.level <= s.housing;
+    const isCur = h.level === s.housing;
+    return `<button class="show-item ${isCur ? 'current-house' : ''} ${owned ? '' : 'locked'}" type="button" ${owned ? `data-show-house="${h.level}"` : 'disabled'} data-house-item="${h.level}">
+      ${isCur ? '<span class="si-tag">현재 집</span>' : (owned ? '' : '<span class="si-tag">🔒</span>')}
+      <span class="si-av room">${houseRoomSvg(h.level, { cls: 'show-room-svg' })}</span>
+      <b>${h.emoji} ${HOUSE_SHORT[h.level]}</b>
+      <small>${owned ? (isCur ? '거주 중' : '구경하기') : fmtShort(h.deposit) + '원'}</small>
+    </button>`;
+  }).join('');
+  host.innerHTML = `<div class="show-card">
+    <button class="hm-close" type="button" data-close-showcase aria-label="닫기">✕</button>
+    <div class="show-scene">
+      ${houseRoomSvg(selHouse, { cls: 'house-scene-bg' })}
+      <div class="show-hero">${heroActorSvg(s.charId, selOut, ch, 'wave')}</div>
+      <div class="show-idcard"><b>${C.name} · ${JOB_CHIP[s.career]}</b><small>${CLOTHING[selOut].emoji} ${CLOTHING[selOut].name} · 제${ch}막 ${ACT_TITLES[ch]}</small></div>
+      <div class="show-housebar">${H.emoji} ${H.name}${selHouse === s.housing ? ' · 현재 사는 집' : ' · 컬렉션 구경'}</div>
+    </div>
+    <div class="show-body">
+      <section class="show-sec"><h4>👔 내 의상 컬렉션 <small>보유한 옷을 눌러 바로 갈아입어요 (${s.clothing + 1}/5)</small></h4><div class="show-grid">${outfits}</div></section>
+      <section class="show-sec"><h4>🏠 내 집 컬렉션 <small>지금까지 마련한 집 (${s.housing + 1}/4)</small></h4><div class="show-grid houses">${houses}</div></section>
+    </div>
+  </div>`;
+}
+
+function initHeroDynamics() {
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+  on('intHeroActor', 'click', (e) => { e.stopPropagation(); heroTapPose(); });
+  on('intHeroActor', 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); heroTapPose(); } });
+  on('ihHouse', 'click', (e) => { e.stopPropagation(); openShowcaseModal(); });
+  const bindBackdrop = (id, closeFn) => { const el = $(id); if (el) el.addEventListener('pointerdown', (e) => { if (e.target === el) closeFn(); }); };
+  bindBackdrop('fittingModal', closeFittingModal);
+  bindBackdrop('houseModal', closeHouseModal);
+  bindBackdrop('showcaseModal', closeShowcaseModal);
+  document.addEventListener('click', (e) => {
+    if (!e.target || !e.target.closest) return;
+    const t = e.target;
+    if (t.closest('[data-close-fitting]')) { closeFittingModal(); return; }
+    if (t.closest('[data-close-house]')) { closeHouseModal(); return; }
+    if (t.closest('[data-open-showcase]')) { closeHouseModal(); openShowcaseModal(); return; }
+    if (t.closest('[data-close-showcase]')) { closeShowcaseModal(); return; }
+    const wo = t.closest('[data-wear-outfit]');
+    if (wo) { wearOutfit(Number(wo.dataset.wearOutfit)); return; }
+    const sh = t.closest('[data-show-house]');
+    if (sh) { _showSelHouse = Number(sh.dataset.showHouse); renderShowcaseModal(); Sfx.uiClick(); return; }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape' && e.key !== 'Escape') return;
+    if (!document.getElementById('fittingModal').classList.contains('hidden')) closeFittingModal();
+    else if (!document.getElementById('houseModal').classList.contains('hidden')) closeHouseModal();
+    else if (!document.getElementById('showcaseModal').classList.contains('hidden')) closeShowcaseModal();
+  });
+
+  /* dispatch 래핑 — 이사/투자 손익 같은 상태 전환에 맞춰 쇼케이스·제스처 트리거 */
+  const _origDispatch = dispatch;
+  dispatch = function (kind, a, b) {
+    if (!state) return _origDispatch(kind, a, b);
+    const before = { career: state.career, edu: state.edu, clothing: state.clothing, housing: state.housing, hours: state.hours, cash: state.cash };
+    const res = _origDispatch(kind, a, b);
+    if (!state) return res;
+    const changed = state.career !== before.career || state.edu !== before.edu || state.clothing !== before.clothing || state.housing !== before.housing || state.hours !== before.hours || state.cash !== before.cash;
+    if (changed && !state.over) {
+      if (kind === 'move' && state.housing > before.housing) {
+        openHouseModal(state.housing);
+      } else if (kind === 'buyAsset') {
+        if (interiorOpen) playHeroPose('investWin', { dur: 1900, pop: '매수 완료! 📈', sound: 'coin' });
+      } else if (kind === 'sellAsset') {
+        const A = ASSETS.find((x) => x.id === a);
+        const loss = A && state.price[a] < A.price0 * 0.98;
+        if (interiorOpen) {
+          if (loss) playHeroPose('investLoss', { dur: 1900, pop: '손절… 😩' });
+          else playHeroPose('investWin', { dur: 1900, pop: '익절! 📈', sound: 'coin' });
+        }
+      } else if (kind === 'repay') {
+        if (interiorOpen) playHeroPose('investWin', { dur: 1700, pop: '대출 상환! 💳', sound: 'coin' });
+      }
+    }
+    return res;
+  };
+  if (window.__ML) {
+    window.__ML.dispatch = dispatch;
+    Object.assign(window.__ML, {
+      wornLevelOf, heroActorSvg, houseRoomSvg,
+      hero: () => {
+        const host = $('intHeroActor');
+        const r = host ? host.getBoundingClientRect() : null;
+        return host ? {
+          pose: host.dataset.pose, outfit: Number(host.dataset.outfit), house: Number(host.dataset.house), char: host.dataset.char,
+          visible: !!(r && r.width > 0 && r.height > 0 && interiorOpen), cls: host.className, svgLen: (host.querySelector('svg') || { outerHTML: '' }).outerHTML.length,
+          rect: r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom), right: Math.round(r.right) } : null,
+        } : null;
+      },
+      playHeroPose, enterHeroStage, heroTapPose, heroReactToCutin, heroSequence,
+      openFittingModal, closeFittingModal, openHouseModal, closeHouseModal,
+      openShowcaseModal, closeShowcaseModal, wearOutfit, renderShowcaseModal,
+      endingCourseOf: (rep) => (state ? endingCourseOf(state, rep || computeReport(state.over || 'win')) : null),
+      endingCourses: () => Object.keys(ENDING_COURSES),
+      endingStage: () => {
+        const st = $('endingStage'); if (!st) return null;
+        return { course: st.dataset.course, reaction: st.dataset.reaction, title: (st.querySelector('.es-title') || {}).textContent || '', result: (st.querySelector('.es-result') || {}).innerText || '', john: st.dataset.reaction };
+      },
+      endingConfetti: () => ({ active: _endConfetti.active, count: _endConfetti.parts.length }),
+      startEndingConfetti, stopEndingConfetti,
+      lastEndingFanfare: () => Sfx.lastEndingFanfare || null,
+    });
+  }
+}
+
+initHeroDynamics();
+
+/* ============================================================
+   2027-01-01 PR #16 (steering) — per-pixel 모션 블러 포스트프로세스
+   앞 프레임 카메라 행렬 + DepthTexture 로 화면 속도(velocity)를 계산해
+   배경만 방향성 블러(7탭), 주인공(player)은 레이어 마스크로 선명하게 합성.
+   정지 상태 스킵 · 확장/컨텍스트 미지원 시 자동 폴백 · ON/OFF 토글.
+   ============================================================ */
+const MB_STATE = {
+  ready: false, supported: false, enabled: true,
+  rt: null, mat: null, postScene: null, postCam: null,
+  curVP: null, prevVP: null, invVP: null, hasPrev: false,
+  tagged: null, lightsTagged: null, motion: 0, frames: 0, rtW: 0, rtH: 0,
+  active: false, lastPath: 'direct', strength: 0.9, maxBlur: 0.02, _size: null,
+};
+const MB_VERT = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`;
+const MB_FRAG = `
+precision highp float;
+uniform sampler2D tColor;
+uniform sampler2D tDepth;
+uniform mat4 uInvViewProj;
+uniform mat4 uPrevViewProj;
+uniform float uStrength;
+uniform float uMaxBlur;
+uniform float uHasPrev;
+varying vec2 vUv;
+
+void main() {
+  vec4 base = texture2D(tColor, vUv);
+  if (uHasPrev < 0.5 || uStrength <= 0.001) { gl_FragColor = base; return; }
+  float d = texture2D(tDepth, vUv).x;
+  vec4 ndc = vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+  vec4 world = uInvViewProj * ndc;
+  world /= max(world.w, 1e-5);
+  vec4 prevClip = uPrevViewProj * vec4(world.xyz, 1.0);
+  vec2 prevUv = prevClip.xy / max(prevClip.w, 1e-5) * 0.5 + 0.5;
+  vec2 vel = vUv - prevUv;
+  float len = length(vel);
+  if (len < 0.0007) { gl_FragColor = base; return; }
+  vec2 dir = vel / len;
+  float amt = min(len * uStrength, uMaxBlur);
+  vec3 acc = base.rgb * 0.16;
+  float wsum = 0.16;
+  for (int i = 0; i < 9; i++) {
+    float t = (float(i) - 4.0) / 4.0;
+    float w = 1.0 - abs(t) * 0.5;
+    vec2 uv2 = clamp(vUv + dir * amt * t, vec2(0.001), vec2(0.999));
+    acc += texture2D(tColor, uv2).rgb * w;
+    wsum += w;
+  }
+  gl_FragColor = vec4(acc / wsum, 1.0);
+}`;
+
+function initMotionBlur() {
+  try {
+    if (!renderer || !camera) return false;
+    camera.layers.enable(1); /* 레이어 0 = 마을 배경, 레이어 1 = 주인공(선명 유지) */
+    const gl = renderer.getContext();
+    const isWebGL2 = renderer.capabilities && renderer.capabilities.isWebGL2 !== false;
+    const hasDepth = isWebGL2 || (renderer.extensions && renderer.extensions.has && renderer.extensions.has('WEBGL_depth_texture'));
+    if (!gl || (gl.isContextLost && gl.isContextLost()) || !hasDepth) { MB_STATE.supported = false; MB_STATE.ready = false; return false; }
+    const depthTexture = new THREE.DepthTexture(4, 4);
+    depthTexture.format = THREE.DepthFormat;
+    depthTexture.type = isWebGL2 ? THREE.UnsignedIntType : THREE.UnsignedShortType;
+    depthTexture.minFilter = THREE.NearestFilter;
+    depthTexture.magFilter = THREE.NearestFilter;
+    const rt = new THREE.WebGLRenderTarget(4, 4, {
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: THREE.UnsignedByteType,
+      depthBuffer: true, stencilBuffer: false, depthTexture,
+    });
+    rt.texture.generateMipmaps = false;
+    try { rt.texture.colorSpace = THREE.SRGBColorSpace; } catch (e) {}
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        tColor: { value: rt.texture }, tDepth: { value: depthTexture },
+        uInvViewProj: { value: new THREE.Matrix4() }, uPrevViewProj: { value: new THREE.Matrix4() },
+        uStrength: { value: MB_STATE.strength }, uMaxBlur: { value: MB_STATE.maxBlur }, uHasPrev: { value: 0 },
+      },
+      vertexShader: MB_VERT, fragmentShader: MB_FRAG, depthTest: false, depthWrite: false,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    quad.frustumCulled = false;
+    const postScene = new THREE.Scene(); postScene.add(quad);
+    const postCam = new THREE.Camera();
+    MB_STATE.rt = rt; MB_STATE.mat = mat; MB_STATE.postScene = postScene; MB_STATE.postCam = postCam;
+    MB_STATE.curVP = new THREE.Matrix4(); MB_STATE.prevVP = new THREE.Matrix4(); MB_STATE.invVP = new THREE.Matrix4();
+    MB_STATE._size = new THREE.Vector2();
+    MB_STATE.supported = true; MB_STATE.ready = true; MB_STATE.hasPrev = false; MB_STATE.frames = 0; MB_STATE.lightsTagged = null;
+    try {
+      canvasEl.addEventListener('webglcontextlost', () => { MB_STATE.ready = false; MB_STATE.active = false; }, false);
+    } catch (e) {}
+    updateBlurUI();
+    return true;
+  } catch (e) {
+    MB_STATE.supported = false; MB_STATE.ready = false;
+    return false;
+  }
+}
+function motionBlurAllowed() {
+  if (!MB_STATE.ready || !MB_STATE.enabled) return false;
+  if (!(cam.mode === 'play' || cam.mode === 'demo')) return false;
+  if (interiorOpen || modalOpen) return false;
+  if (state && state.over) return false;
+  return true;
+}
+function renderFrameWithBlur() {
+  if (!MB_STATE.ready || !MB_STATE.enabled) { MB_STATE.lastPath = 'direct'; MB_STATE.active = false; MB_STATE.hasPrev = false; renderer.render(scene, camera); return; }
+  if (!(cam.mode === 'play' || cam.mode === 'demo')) { MB_STATE.lastPath = 'direct'; MB_STATE.active = false; MB_STATE.hasPrev = false; renderer.render(scene, camera); return; }
+  if (interiorOpen || modalOpen || (state && state.over)) { MB_STATE.lastPath = 'direct'; MB_STATE.active = false; MB_STATE.hasPrev = false; renderer.render(scene, camera); return; }
+  try {
+    const gl = renderer.getContext();
+    if (!gl || (gl.isContextLost && gl.isContextLost())) { MB_STATE.ready = false; renderer.render(scene, camera); return; }
+    /* 주인공 그룹 → 레이어 1 (새로 만들어진 캐릭터 그룹은 1회만 태깅) */
+    const pg = player.group;
+    if (pg && MB_STATE.tagged !== pg) { pg.traverse((o) => { o.layers.set(1); }); MB_STATE.tagged = pg; }
+    if (MB_STATE.lightsTagged !== scene) {
+      scene.traverse((o) => { if (o && o.isLight) o.layers.enable(1); });
+      MB_STATE.lightsTagged = scene;
+    }
+    camera.updateMatrixWorld();
+    const curVP = MB_STATE.curVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    let motion = 0;
+    if (MB_STATE.hasPrev) {
+      const a = curVP.elements, b = MB_STATE.prevVP.elements;
+      for (let i = 0; i < 16; i++) motion += Math.abs(a[i] - b[i]);
+    }
+    MB_STATE.motion = Math.round(motion * 10000) / 10000;
+    /* 정지 상태(모션 ≈ 0)는 블러를 건너뛰고 직접 렌더 → 선명·저비용 */
+    if (!MB_STATE.hasPrev || motion < 0.0009) {
+      camera.layers.mask = 3;
+      MB_STATE.lastPath = 'skip-still'; MB_STATE.active = false;
+      renderer.render(scene, camera);
+      MB_STATE.prevVP.copy(curVP); MB_STATE.hasPrev = true;
+      return;
+    }
+    /* RT 크기 — 최대 1280px, 성능 안전 */
+    const size = renderer.getDrawingBufferSize(MB_STATE._size);
+    const scale = Math.min(1, 1280 / Math.max(size.x, size.y, 1));
+    const w = Math.max(64, Math.round(size.x * scale)), h = Math.max(64, Math.round(size.y * scale));
+    if (MB_STATE.rtW !== w || MB_STATE.rtH !== h) {
+      MB_STATE.rt.setSize(w, h); MB_STATE.rtW = w; MB_STATE.rtH = h;
+    }
+    /* 1) 배경(레이어 0)만 RT(color + depth)로 렌더 */
+    const oldBg = scene.background;
+    camera.layers.mask = 1;
+    renderer.setRenderTarget(MB_STATE.rt);
+    renderer.clear(true, true, true);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    /* 2) 풀스크린 모션 블러 패스 (현재 depth → 월드 → 이전 viewProj → velocity) */
+    const mat = MB_STATE.mat;
+    mat.uniforms.tColor.value = MB_STATE.rt.texture;
+    mat.uniforms.tDepth.value = MB_STATE.rt.depthTexture;
+    MB_STATE.invVP.copy(curVP).invert();
+    mat.uniforms.uInvViewProj.value.copy(MB_STATE.invVP);
+    mat.uniforms.uPrevViewProj.value.copy(MB_STATE.prevVP);
+    mat.uniforms.uHasPrev.value = 1;
+    mat.uniforms.uStrength.value = MB_STATE.strength;
+    mat.uniforms.uMaxBlur.value = MB_STATE.maxBlur;
+    renderer.render(MB_STATE.postScene, MB_STATE.postCam);
+    /* 3) 주인공(레이어 1)만 선명하게 위에 합성 — 번지지 않음 */
+    scene.background = null;
+    camera.layers.mask = 2;
+    const oldAuto = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(scene, camera);
+    renderer.autoClear = oldAuto;
+    scene.background = oldBg;
+    camera.layers.mask = 3;
+    MB_STATE.prevVP.copy(curVP); MB_STATE.hasPrev = true;
+    MB_STATE.frames++; MB_STATE.active = true; MB_STATE.lastPath = 'rt';
+  } catch (e) {
+    MB_STATE.ready = false; MB_STATE.active = false;
+    try { renderer.setRenderTarget(null); camera.layers.mask = 3; } catch (e2) {}
+    try { renderer.render(scene, camera); } catch (e3) {}
+  }
+}
+function updateBlurUI() {
+  const btn = $('btnBlur'); if (!btn) return;
+  btn.classList.toggle('on', !!MB_STATE.enabled);
+  btn.textContent = MB_STATE.enabled ? 'MB' : 'MB';
+  btn.title = MB_STATE.enabled ? '모션 블러 ON — 배경만 번지고 내 캐릭터는 선명 (누르면 OFF)' : '모션 블러 OFF — 누르면 ON';
+  btn.setAttribute('aria-pressed', MB_STATE.enabled ? 'true' : 'false');
+}
+function setMotionBlur(v) {
+  MB_STATE.enabled = !!v;
+  if (MB_STATE.enabled && MB_STATE.supported && !MB_STATE.ready) initMotionBlur();
+  updateBlurUI();
+  if (typeof toast === 'function') toast(MB_STATE.enabled ? '🌀 모션 블러 ON — 배경만 부드럽게 번져요 (내 캐릭터는 선명)' : '✨ 모션 블러 OFF — 모든 화면을 또렷하게', 'good');
+  return MB_STATE.enabled;
+}
+function toggleMotionBlur() {
+  if (!MB_STATE.supported) { if (typeof toast === 'function') toast('이 기기에서는 모션 블러를 지원하지 않아 기본 렌더로 동작해요', 'bad'); return false; }
+  return setMotionBlur(!MB_STATE.enabled);
+}
+function initMotionBlurUI() {
+  const btn = $('btnBlur');
+  if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); Sfx.unlock(); Sfx.uiClick(); toggleMotionBlur(); });
+  updateBlurUI();
+}
+if (window.__ML) {
+  Object.assign(window.__ML, {
+    initMotionBlur, toggleMotionBlur, setMotionBlur, renderFrameWithBlur,
+    motionBlur: () => ({
+      supported: MB_STATE.supported, enabled: MB_STATE.enabled, ready: MB_STATE.ready, active: MB_STATE.active,
+      path: MB_STATE.lastPath, motion: MB_STATE.motion, frames: MB_STATE.frames, rtW: MB_STATE.rtW, rtH: MB_STATE.rtH,
+      strength: MB_STATE.strength, maxBlur: MB_STATE.maxBlur, hasPrev: MB_STATE.hasPrev, hasDepthTexture: !!(MB_STATE.rt && MB_STATE.rt.depthTexture),
+    }),
+  });
+}
+initMotionBlurUI();
 
 </script>
 </body>
