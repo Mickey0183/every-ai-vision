@@ -304,3 +304,77 @@ mickey-life/
 - 스크립트: `scratch/mickey-dyn/verify.py` — **67/67 통과**, 콘솔 에러 0 · pageerror 0 · 4xx/5xx 0.
 - 데스크톱 1280×800 · 태블릿 768×1024(터치) · 모바일 390×844(터치, DPR 2) 모두 가로 오버플로 0px, HUD 내부 넘침 0, 말풍선↔초상↔HUD 겹침 없음.
 - 스크린샷: `browser/mickey-life-dynamic-pr/` — `tablet-interior-hud.png`, `desktop-week-summary.png`, `desktop-outfit-change.png`, `mobile-interior-hud.png`, `desktop-vs-john.png`, `desktop-life-film.png`, `desktop-chapter-cutin.png`, `desktop-chapter2-cutin.png`, `desktop-warn-imminent.png`, `desktop-sunset-park.png`, `desktop-night-park.png`, `desktop-ending-film.png`, `tablet-week-summary.png`, `mobile-week-summary.png`.
+
+---
+
+## 16. 2027-01-01 — 주인공 전신 모션·엔딩 · 피팅룸/새 집/쇼케이스 · 은행 겹침 수정 · per-pixel 모션 블러 (PR #16)
+
+태블릿 실플레이 피드백(“선택한 사람이 존의 생활처럼 옷도 바뀌고 사는 곳도 바뀌고 팝업에 띄워서 입고 있는 옷도 바뀌어 주고, 움직이는 동작도 중간중간 보여 주고, 마지막은 코스에 따라서 다양한 제스처와 결과물이 나오는 것이 맞는데 끝까지 단조롭네~”)과 추가 요청(“모션 블러(per-pixel)를 넣어 줘. 앞 프레임의 카메라와 깊이로 픽셀마다 움직인 만큼 번지게 하고, 내 배(내 캐릭터)는 번지지 않게 빼 줘.”)를 반영했습니다.
+
+### 16.1 실내 전신 히어로 액터 `#intHeroActor` — 내가 고른 캐릭터 그대로
+- 7동 실내 무대 왼쪽에 내가 선택한 캐릭터(**미키/수진/기홍/지민** — 고유 헤어·피부·안경/선글라스·체형)의 **큰 전신 SVG 아바타**(`heroActorSvg`)를 세우고, 우측 NPC 초상과 마주 보는 구도로 배치합니다(데스크톱 1280·태블릿 768·모바일 390에서 HUD·말풍선·NPC·배경 오브젝트와 겹침 0).
+- **착용 의상 5단계**(기본 트레이닝복 → 데일리룩 → 캐주얼 OOTD → 비즈니스 정장 → 임원 테일러드 수트)에 따라 상의·하의·재킷·셔츠·넥타이(빨강/금색)·신발·소품(커피·서류가방·황금 배지)이 실시간으로 바뀝니다. `state.worn`(실제 착용 의상)이 추가되어 상점 구매·쇼케이스 갈아입기·HUD 미니 아바타·3D 캐릭터가 즉시 연동됩니다.
+- **히어로를 탭/클릭**하면 랜덤 포즈(👋 손 흔들기 / 점프 / 윙크) + 한마디 말풍선(`#heroPop`)이 터집니다.
+
+### 16.2 중간중간 움직이는 제스처 모션 (Action Motion & Pop!)
+행동 버튼을 누르면 숫자만 바뀌지 않고 실내 주인공 전신이 즉시 움직입니다(`hero-anim-*` CSS 모션 + `#heroPop` 한마디).
+| 행동 | 히어로 모션 |
+| --- | --- |
+| 일·알바·사이드 프로젝트 | 💻 타이핑(`work`) → 점프·만세 환호(`cheer`) + `+₩…` |
+| 취업·승진 | 📄 서류 들고 점프 환호(`promote`, `승진! 🎉`) |
+| 공부 / 학위 취득 | 📖 책 펼치기·끄덕임(`study`) → 🎓 학사모 공중 토스(`capToss`) |
+| 먹기 / 휴식·여행 | 🍙 냠냠(`eat`) / ☕ 기지개·하트(`rest`) |
+| 쇼핑·가전 | 🛍️ 쇼핑백 들고 환호(`shop`) |
+| 은행·투자 | 🪙 동전 던지기·그래프 상승(`investWin`) vs 😩 머리 감싸고 한숨(`investLoss`) |
+| 조건 미달·입구컷 | 💦 뒤로 밀리며 땀방울·머쓱(`deny`) |
+| 새 건물 입장 | 문 앞으로 슬라이드 등장 + 건물별 한마디(`enter`) |
+
+### 16.3 중앙 피팅룸 팝업 `#fittingModal` · 새 집 이사 쇼케이스 `#houseModal`
+- **피팅룸**: 옷을 사면 중앙 큰 팝업이 열려 피팅룸 일러스트(커튼·거울·스포트라이트·옷걸이) 안에서 **BEFORE 전신 → AFTER 전신**이 빙글 회전(`fitAfterSpin`)하며 옷 갈아입는 연출 + 반짝이·색종이·행복/가격 안내.
+- **새 집 이사 쇼케이스**: 이사하면 **반지하 원룸 → 역세권 오피스텔 → 신축 아파트 → 한강뷰 펜트하우스** 4단계 각각의 방 일러스트(가구·창밖 풍경·조명까지 고유 SVG) 위에서 새 집 앞에 선 내 전신 캐릭터가 환호(`hero-pose-cheer`)하고, 월세·보증금·행복 변화 스탯 + `🎉 NEW HOME!` 리본을 보여 줍니다.
+
+### 16.4 내 집 시각화 상시 연결 · `VS 존` 업그레이드
+- 실내 HUD(`#intHudBar`)에 **집 아이콘·이름 칩(`#ihHouse`)**을 추가(🏚️ 반지하 / 🏢 오피스텔 / 🏡 아파트 / 🏙️ 펜트하우스). 클릭하면 언제든 **‘내 캐릭터 & 내 집 쇼케이스’ 팝업(`#showcaseModal`)**이 열려 현재 모습(전신·의상·직업·막·집 배경)과 **보유 의상 5종·집 4종 컬렉션**을 구경하고 보유 의상으로 **바로 갈아입기**가 가능합니다.
+- **`⚔ VS 존` 팝업**을 나와 존의 **집 방 배경 + 전신 히어로**를 나란히 비교하도록 업그레이드했습니다(집 이름 태그 포함).
+
+### 16.5 코스별 시네마틱 엔딩 스테이지 — 단조로운 성적표 탈피
+엔딩(`미키의 라이프 성적표`) 맨 위에 **화려한 엔딩 스테이지(`#endingStage`)**를 신설, 최종 상태에 따라 **6개 고유 코스**로 분기합니다.
+| 코스 | 조건(우선순위) | 배경 | 주인공 제스처 | 결과물 |
+| --- | --- | --- | --- | --- |
+| 👑 대표이사·제국 건설 | CEO(career 6) | 골든 시티 야경·스포트라이트 | 왕관 + 황금 트로피 양팔 번쩍(`crown`) | 🏆 올해의 경영인 트로피 & 황금 명함 |
+| 💻 AI 아키텍트·테크 리더 | AI 아키텍트·임원(career 5) + 석·박사(edu 4+) | 네온 테크 연구실·AI 홀로그램 | 노트북 + AI 홀로그램 엄지 척(`aiLeader`) | 🤖 글로벌 AI 컨퍼런스 키노트 초청장 |
+| 💰 자산가·투자 마스터 | 순자산이 부 목표를 크게 초과(1.5배+ 또는 투자 비중 30%+) | 한강뷰 펜트하우스 야경 | 선글라스 + 코인 샤워 환호(`rich`) | 💳 블랙 멤버십 & 펜트하우스 등기부 |
+| 🎓 석학·연구자 | 박사(edu 5) 또는 석사 + 커리어 < 5 | 캠퍼스 벚꽃·대강당 | 학사모 공중 토스 + 점프(`scholar`) | 📜 최우수 논문 표창 & 학위증 |
+| 🌿 워라밸·행복 장인 | 행복도 85+ (부 목표 압도 제외) | 노을빛 공원 테라스 | 커피 들고 활짝 웃는 휴식(`worklife`) | ✈️ 세계일주 항공권 & 베스트 라이프 뱃지 |
+| 🏃 끝까지 완주한 도전자 | 기본·균형 달성 | 해질녘 도시 옥상·FINISH 아치 | 주먹 불끈 파이팅(`challenger`) | 🎖 인생 레이스 완주 메달 |
+- **라이벌 존 엔딩 리액션**: 스테이지 우측에 존 전신 아바타 + 말풍선 — 승리 시 **박수/감탄(땀방울)**, 접전 승리 시 **하이파이브(무승부 리액션)**, 패배 시 **우쭐한 손짓+트로피**, 솔로 플레이 시 관전 박수.
+- **꽃가루 Canvas 파티클**(`#endConfetti`, 90개 입자·코스별 팔레트·중력/회전/흔들림) + **코스별 키의 엔딩 팡파르 신스 BGM**(`Sfx.endingFanfare`)이 함께 재생되고, 기존 등급·칭호·스탯·인생 필름·다시 도전/타이틀 버튼은 그대로 유지됩니다.
+
+### 16.6 은행 상단 레이아웃 겹침 수정(전 7동 공통 안전 여백)
+- `--intSafeTop`(데스크톱 102px · 터치 84px)을 도입해 **7동 실내 배경(`.int-bg`/`.int-front`/`#intFx`)이 `#intHudBar` 아래에서 시작**하도록 정리했습니다.
+- 은행 `오늘의 금리` 전광판을 중앙으로 옮기고(좌측 히어로·우측 NPC와 겹침 0) NPC 초상 폭을 화면별로 조정해, 태블릿·모바일·데스크톱 모두 **전광판 제목·금리 행이 가려지지 않습니다**.
+
+### 16.7 per-pixel 모션 블러 포스트프로세스 (steering 추가 요청)
+- 3D 마을을 **`WebGLRenderTarget` + `DepthTexture`**에 1차 렌더한 뒤, 풀스크린 셰이더에서 **현재 픽셀 depth → `uInvViewProj`로 월드 좌표 복원 → 이전 프레임 `uPrevViewProj`로 재투영 → 화면 속도(velocity)**를 계산해 **9탭 방향성 블러**(`uStrength 0.9`, `uMaxBlur 0.02`, 클램프)를 적용합니다.
+- **주인공은 번지지 않음**: 배경 패스는 `camera.layers.mask = 1`(레이어 0)로 렌더하고, 주인공 그룹은 **레이어 1**로 태깅해 모션 블러 패스 뒤에 **깊이 초기화 + 선명 합성**합니다. 빠른 자동 이동·카메라 패닝 중에도 내 캐릭터만 또렷합니다.
+- **성능 안전장치**: 정지 상태(`motion < 0.0009`)에서는 블러 패스를 건너뛰고 직접 렌더(선명·저비용), RT는 최대 1280px 이하로 제한. `WEBGL_depth_texture`/WebGL2 미지원·컨텍스트 손실·예외 시 자동으로 직접 렌더로 폴백합니다.
+- HUD 우상단 **`MB` 토글 버튼(`#btnBlur`, 기본 ON)**으로 언제든 켜고 끌 수 있습니다.
+
+### 16.8 검증 (Playwright · headless Chromium SwiftShader · 2027-01-01)
+- 스크립트: `scratch/mickey-hero/verify.py` — **80/80 checks passed**, 콘솔 에러 0 · pageerror 0 · 4xx/5xx 0.
+- 데스크톱 1280×800 · 태블릿 768×1024(터치) · 모바일 390×844(터치, DPR2): 가로 오버플로 0px, 히어로 가시·겹침 0, 은행 금리 보드가 HUD 아래(겹침 0), 의상 변경 시 전신 SVG·HUD 칩 즉시 교체, 행동별 제스처(`work→cheer`, `deny`, `study→capToss`, `eat`, `rest`, `investWin/investLoss`) 확인.
+- 피팅룸(#fittingModal) BEFORE→AFTER 전신·회전 연출·닫기, 새 집 쇼케이스(#houseModal) 방 일러스트+환호 전신, 쇼케이스(#showcaseModal) 의상 5·집 4 컬렉션·갈아입기, VS 존 집 배경+전신 비교 확인.
+- 엔딩 6개 코스(AI 아키텍트·대표이사·자산가·석학·워라밸·도전자) 분기 + 존 리액션(승리/패배) + Canvas 꽃가루 + 팡파르 BGM, 스테이지 요소 겹침 0·잘림 0 확인.
+- 모션 블러: 초기화(DepthTexture)·정지 시 스킵·ON/OFF 토글·자동 이동/카메라 패닝 중 RT 패스 활성(배경 번짐)·주인공 전 노드 레이어 1 제외 확인.
+
+### 16.9 스크린샷 (`browser/mickey-life-hero-pr/`)
+| 파일 | 내용 |
+| --- | --- |
+| `tablet-bank-hero.png` | 768×1024 — 은행 전광판 무겹침 + 좌측 전신 히어로 + 우측 최냉철 NPC + HUD 집 칩 |
+| `desktop-fitting-popup.png` | 1280×800 — 피팅룸 팝업 전신 BEFORE→AFTER 회전 연출 |
+| `desktop-house-showcase.png` | 1280×800 — 신축 아파트 새 집 이사 쇼케이스(방 일러스트 + 환호 전신) |
+| `desktop-ending-ai.png` | 1280×800 — AI 아키텍트 코스 엔딩 스테이지 + 존 리액션 + 결과물 + 꽃가루 |
+| `mobile-ending.png` | 390×844 — 모바일 엔딩 스테이지 무겹침 |
+| `desktop-motion-blur.png` / `desktop-motion-blur-pan.png` | 모션 블러 ON — 빠른 자동 이동·카메라 패닝 중 배경 번짐 + 주인공 선명 |
+| `desktop-motion-blur-still.png` | 정지 상태 — 블러 스킵(선명) |
+| 추가 | `desktop-bank-hero.png`, `mobile-bank-hero.png`, `desktop-showcase-modal.png`, `tablet-showcase-modal.png`, `tablet-vs-john.png`, `desktop-vs-john.png`, `tablet-fitting-popup.png`, `mobile-fitting-popup.png`, `tablet-house-showcase.png`, `desktop-ending-ceo.png`, `desktop-ending-wealth.png`, `tablet-ending.png`, `verify_results.json` |
