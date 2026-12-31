@@ -377,6 +377,43 @@ body.touch #joyZone{display:block}
 .gbtn{font-family:inherit;font-weight:800;font-size:11px;padding:6px 9px;border-radius:10px;border:2px solid var(--line);background:var(--paper);box-shadow:0 2.5px 0 var(--line);cursor:pointer;white-space:nowrap}
 .gbtn:active{transform:translateY(2px);box-shadow:0.5px 0 var(--line)}
 .gbtn.primary{background:var(--yellow)}
+/* ===== v3: garage scrap (고철 환급) ===== */
+.gm-note.full{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#a63a0c;background:#ffe9d6;border:1.5px solid #f0a35a;border-radius:99px;padding:1px 8px}
+.gc-active{display:inline-block;font-size:8.5px;font-weight:800;background:#2f8cff;color:#fff;border-radius:99px;padding:1px 5px;vertical-align:middle;margin-left:3px;letter-spacing:0}
+.gbtn.scrap{background:linear-gradient(180deg,#ff8f3d 0%,#f15a2b 100%);color:#fff;border-color:#8c2512;box-shadow:0 2.5px 0 #8c2512;text-shadow:0 1px 0 rgba(0,0,0,.22)}
+.gbtn.scrap small{display:block;font-size:8.5px;font-weight:800;line-height:1.15;opacity:.96}
+.gbtn.scrap:active{box-shadow:.5px 0 #8c2512}
+.gbtn.scrap.big{font-size:13px;padding:9px 14px;border-radius:12px}
+.gbtn.scrap.big small{display:inline;font-size:10.5px;margin-left:5px}
+.gbtn.scrap[data-act="scrapPending"]{display:inline-flex;align-items:center;gap:4px}
+.gbtn.scrap[data-act="scrapPending"] small{display:inline;margin-left:3px}
+.garage-pending .gbtn + .gbtn{margin-left:0}
+.gcard .gc-actions .gbtn.scrap{min-width:74px}
+#scrapModal{z-index:46}
+.scrap-card{width:min(540px,100%);max-height:min(92vh,720px)}
+.scrap-body{padding:12px 16px 15px;overflow:auto;min-height:0;background:#fbf7ec}
+.scrap-bus{display:flex;align-items:center;gap:10px;padding:9px 11px;border:2px solid rgba(23,36,58,.16);border-radius:13px;background:#fff;margin-bottom:9px}
+.sb-num{width:44px;height:44px;flex:none;border-radius:11px;background:linear-gradient(180deg,#ff8f3d,#f15a2b);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;border:2px solid #8c2512}
+.sb-main{flex:1;min-width:0}
+.sb-tier{font-weight:900;font-size:14px;line-height:1.2}
+.sb-rar{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.sb-meta{font-size:10.5px;font-weight:700;color:var(--ink-soft);margin-top:3px}
+.scrap-warn{border:2px solid #c2370c;background:#fff0e2;color:#7a2608;border-radius:12px;padding:8px 11px;font-size:11.5px;font-weight:800;line-height:1.42;margin-bottom:9px}
+.scrap-parts{border:2px solid rgba(23,36,58,.14);border-radius:13px;background:#fff;padding:8px 10px 9px;margin-bottom:9px}
+.sp-title{font-size:11px;font-weight:900;color:var(--ink-soft);margin-bottom:5px}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+.sp-row{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;min-width:0}
+.sp-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-val{font-family:var(--display);font-size:10.5px;white-space:nowrap}
+.scrap-calc{border:2px dashed #b0730a;border-radius:13px;background:#fff4d6;padding:8px 11px;margin-bottom:10px}
+.sc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#5b4a24;padding:1.5px 0}
+.sc-row b{font-family:var(--display);font-size:12px;color:#2a2416;white-space:nowrap}
+.sc-row.total{border-top:1.5px solid rgba(176,115,10,.45);margin-top:4px;padding-top:5px;color:#7a2608;font-size:12.5px}
+.sc-row.total b{font-size:19px;color:#c2370c}
+.scrap-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.scrap-actions .gbtn{min-width:92px;text-align:center}
+.scrap-confirm-pop{animation:scrapPop .26s ease-out}
+@keyframes scrapPop{from{transform:scale(.94);opacity:.6}to{transform:scale(1);opacity:1}}
 /* rarity tally in codex */
 .rarity-tally{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
 .rt-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;padding:1.5px 6px;border-radius:99px;border:1.5px solid rgba(23,36,58,.35)}
@@ -408,6 +445,16 @@ body.touch #joyZone{display:block}
   .gc-tier{font-size:11px}
   .gc-meta{font-size:9px}
   .gbtn{font-size:10px;padding:5px 7px}
+  .gbtn.scrap{font-size:9.5px;padding:5px 6px}
+  .gcard .gc-actions .gbtn.scrap{min-width:64px}
+  .gm-note.full{font-size:9.5px}
+  .scrap-card{max-height:94vh;border-radius:18px}
+  .scrap-body{padding:9px 10px 12px}
+  .sp-grid{grid-template-columns:1fr;gap:2px}
+  .sb-num{width:38px;height:38px;font-size:13px}
+  .sb-tier{font-size:12.5px}
+  .scrap-actions .gbtn{min-width:0;flex:1;font-size:12px;padding:8px 9px}
+  .scrap-actions .gbtn.scrap.big{font-size:12px;padding:8px 9px}
   .speed-hero{padding:8px 9px 9px}
   .sh-ico{width:34px;height:34px;font-size:20px}
   .sh-cur b{font-size:21px}
@@ -572,6 +619,21 @@ body.touch #joyZone{display:block}
       </div>
     </div>
   </div>
+
+  <!-- ===== Scrap confirm modal (2단계 실수 방지 확인) ===== -->
+  <div id="scrapModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="scrapTitle">
+    <div class="modal-backdrop" id="scrapBackdrop"></div>
+    <div class="modal-card scrap-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="scrapTitle">♻ 버스 폐차 확인</h2>
+          <p class="modal-sub">폐차한 버스는 되돌릴 수 없어요 · 고철 코인으로 환급됩니다</p>
+        </div>
+        <button id="scrapClose" class="ibtn" aria-label="취소">✕</button>
+      </div>
+      <div class="scrap-body" id="scrapBody"></div>
+    </div>
+  </div>
 </div>
 
 <script type="importmap">
@@ -727,6 +789,27 @@ const CONTAINERS = [
    2. Save data (localStorage)
    --------------------------------------------------------------- */
 const SAVE_KEY = 'busHeist.save.v1';
+/* ---- v3: garage scrap (고철 환급) ---- */
+const SCRAP_RATE = 0.3;                        // 부품 가치 합계의 30% 를 고철로 환급
+const SCRAP_BASE = 150;                        // 기본 고철값
+const TIER_SCRAP_MULT = [1.0, 1.2, 1.4, 1.7];  // 차종 배수 (마을버스 → 시내버스 → 광역버스 → 골든 투어버스)
+let scrapIdSeq = 0;
+const newBusId = () => 'b' + Date.now().toString(36) + '-' + (scrapIdSeq++).toString(36) + Math.floor(Math.random() * 1296).toString(36);
+function scrapQuote(rec) {
+  if (!rec) return null;
+  const rows = []; let partsValue = 0;
+  PARTS.forEach((p, i) => {
+    const r = validRarity(rec.rarities && rec.rarities[i]) ? rec.rarities[i] : p.rarity;
+    const value = partValue(p, r);
+    partsValue += value;
+    rows.push({ idx: i, key: p.key, name: p.name, rarity: r, rarityName: RARITY[r].name, value });
+  });
+  const tierMult = TIER_SCRAP_MULT[rec.tier] || 1;
+  const partRefund = Math.round(partsValue * SCRAP_RATE);
+  const baseRefund = partRefund + SCRAP_BASE;
+  const refund = Math.round(baseRefund * tierMult);
+  return { partsValue, rate: SCRAP_RATE, partRefund, base: SCRAP_BASE, baseRefund, tier: rec.tier, tierMult, refund, rows };
+}
 function validRarity(r) { return typeof r === 'string' && !!RARITY[r]; }
 function defaultSave() {
   return {
@@ -735,7 +818,7 @@ function defaultSave() {
     installed: [false, false, false, false, false, false, false, false],
     installedRarity: [null, null, null, null, null, null, null, null],
     collected: { common: 0, rare: 0, epic: 0, legendary: 0, mythic: 0, eternal: 0, cosmic: 0, divine: 0 },
-    garage: [], garagePending: null,
+    garage: [], garagePending: null, activeBusId: null,
     muted: false, stolen: 0, plays: 0,
   };
 }
@@ -745,6 +828,7 @@ function sanitizeBusRecord(r) {
   const rarities = Array.isArray(r.rarities) ? r.rarities.slice(0, 8).map((x) => (validRarity(x) ? x : PARTS[0].rarity)) : new Array(8).fill(null);
   while (rarities.length < 8) rarities.push(PARTS[rarities.length].rarity);
   return {
+    id: (typeof r.id === 'string' && r.id) ? r.id.slice(0, 40) : newBusId(),
     tier, rarities, builtAt: Number.isFinite(+r.builtAt) ? +r.builtAt : Date.now(),
     topSpeed: Math.round(+r.topSpeed || 0) || null,
   };
@@ -768,6 +852,7 @@ function loadSave() {
     for (const rec of s.garage) if (!rec.topSpeed) rec.topSpeed = calcTopSpeedKmh(rec.tier, rec.rarities);
     s.garagePending = sanitizeBusRecord(d.garagePending);
     if (s.garagePending && !s.garagePending.topSpeed) s.garagePending.topSpeed = calcTopSpeedKmh(s.garagePending.tier, s.garagePending.rarities);
+    s.activeBusId = typeof d.activeBusId === 'string' ? d.activeBusId : null;
     s.muted = !!s.muted; s.stolen = Math.floor(+s.stolen || 0); s.plays = Math.floor(+s.plays || 0);
     return s;
   } catch (e) { return defaultSave(); }
@@ -803,6 +888,32 @@ const topRarityOf = (rarities) => {
   for (const r of (rarities || [])) if (validRarity(r) && RARITY[r].rank > RARITY[best].rank) best = r;
   return best;
 };
+/* ---- v3: active-bus link (내 베이스에서 지금 전시·시승 중인 완성 버스 ↔ 차고지 레코드) ---- */
+function findBusRecord(id) {
+  if (!id) return null;
+  for (let i = 0; i < save.garage.length; i++) if (save.garage[i] && save.garage[i].id === id) return { rec: save.garage[i], slot: i, pending: false };
+  if (save.garagePending && save.garagePending.id === id) return { rec: save.garagePending, slot: -1, pending: true };
+  return null;
+}
+function sameRarities(a, b) {
+  for (let i = 0; i < 8; i++) if (((a && a[i]) || PARTS[i].rarity) !== ((b && b[i]) || PARTS[i].rarity)) return false;
+  return true;
+}
+function ensureActiveBusLink() {
+  if (save.activeBusId && !findBusRecord(save.activeBusId)) save.activeBusId = null;
+  if (!save.activeBusId && bays.length && isComplete()) {
+    /* v2 세이브 호환: 내 베이스의 완성 버스와 같은 차종·등급 조합인 가장 최근 차고지 레코드를 연결 */
+    let best = null;
+    save.garage.forEach((rec) => {
+      if (rec.tier !== currentTier() || !sameRarities(rec.rarities, bays[0].rarities)) return;
+      if (!best || rec.builtAt >= best.rec.builtAt) best = { rec };
+    });
+    if (save.garagePending && save.garagePending.tier === currentTier() && sameRarities(save.garagePending.rarities, bays[0].rarities)) {
+      if (!best || save.garagePending.builtAt >= best.rec.builtAt) best = { rec: save.garagePending };
+    }
+    if (best) { save.activeBusId = best.rec.id; markSave(); }
+  }
+}
 
 /* ---------------------------------------------------------------
    3. Audio — Web Audio API synth (no external files)
@@ -974,6 +1085,15 @@ const Sfx = {
     this.tone(523.25, 0.14, { type: 'triangle', vol: 0.14 });
     this.tone(659.25, 0.14, { type: 'triangle', vol: 0.14, delay: 0.1 });
     this.tone(1046.5, 0.34, { type: 'sine', vol: 0.14, delay: 0.2 });
+  },
+  scrap() {
+    /* 고철 압축 크런치 + 환급 코인 차임 */
+    this.noise(0.24, { freq: 1600, to: 260, q: 0.8, vol: 0.3 });
+    this.tone(210, 0.24, { type: 'square', vol: 0.15, to: 68 });
+    this.noise(0.12, { freq: 3400, q: 3.2, vol: 0.14, delay: 0.05 });
+    this.tone(880, 0.1, { type: 'triangle', vol: 0.12, delay: 0.16 });
+    this.tone(1320, 0.16, { type: 'sine', vol: 0.14, delay: 0.22 });
+    this.tone(1760, 0.24, { type: 'sine', vol: 0.12, delay: 0.29 });
   },
   /* ---- BGM public API ---- */
   startBgm() {
@@ -4070,7 +4190,8 @@ function onBusComplete() {
   for (let i = 0; i < 4; i++) sparkBurst({ x: bp.x + rnd(-3, 3), y: 2 + rnd(2.5), z: bp.z + rnd(-2, 2) }, pick([0xffc81e, 0x2f8cff, 0xff4fa3, 0x12c27a, 0xff8a1a]), 34, 7, 1.3);
   /* auto-park the finished bus in the 3D garage (localStorage) */
   const rarities = bays[0].rarities.map((r, i) => (validRarity(r) ? r : PARTS[i].rarity));
-  const rec = { tier: currentTier(), rarities, builtAt: Date.now(), topSpeed: busTopSpeedKmh(currentTier(), rarities) };
+  const rec = { id: newBusId(), tier: currentTier(), rarities, builtAt: Date.now(), topSpeed: busTopSpeedKmh(currentTier(), rarities) };
+  save.activeBusId = rec.id;   /* 내 베이스의 완성 버스 ↔ 차고지 레코드 연결 (폐차 시 베이스 버스 교체 판단) */
   const parkRes = parkBus(rec);
   if (parkRes.placed) toast(`🎉 ${T.name} 완성! 보너스 +${fmtWon(bonus)} · 차고지 ${String(parkRes.slot).padStart(2, '0')}번 베이에 자동 보관!`, 'ok');
   else toast(`🎉 ${T.name} 완성! 보너스 +${fmtWon(bonus)} · 차고지 12칸이 가득! [G] 차고지에서 교체할 버스를 선택하세요`, 'warn');
@@ -4091,6 +4212,7 @@ function nextBus() {
   save.completed = (save.completed || 0) + 1;
   save.installed = [false, false, false, false, false, false, false, false];
   save.installedRarity = [null, null, null, null, null, null, null, null];
+  save.activeBusId = null;   /* 새 버스 조립 시작 → 내 베이스에 전시·시승 중인 완성 버스 없음 */
   bays[0].installed = save.installed;
   bays[0].rarities = save.installedRarity;
   const tier = currentTier();
@@ -4167,6 +4289,7 @@ const UI = {
   resetBtn: $('#resetBtn'), loader: $('#loader'), loaderText: $('#loaderText'), startBtn: $('#startBtn'),
   joyBase: $('#joyBase'), joyKnob: $('#joyKnob'),
   garageBtn: $('#garageBtn'), garageBadge: null, garageModal: $('#garageModal'), garageClose: $('#garageClose'), garageBackdrop: $('#garageBackdrop'), garageGrid: $('#garageGrid'), garagePending: $('#garagePending'), garageMeta: $('#garageMeta'), garageSub: $('#garageSub'),
+  scrapModal: $('#scrapModal'), scrapBackdrop: $('#scrapBackdrop'), scrapClose: $('#scrapClose'), scrapBody: $('#scrapBody'),
   speedChip: $('#speedChip'), speedValHud: $('#speedValHud'), speedLvHud: $('#speedLvHud'),
   rareEternal: $('#rareEternal'), rareCosmic: $('#rareCosmic'), rareDivine: $('#rareDivine'),
   rareBanner: $('#rareBanner'), guideBar: $('#guideBar'),
@@ -4461,8 +4584,9 @@ function openGarage() { openModal('garage'); }
 function closeModal() {
   if (!state.modalOpen) return;
   state.modalOpen = false; state.modalKind = null;
+  scrapTarget = null;
   Sfx.setBgmDuck(false);
-  UI.modal.classList.add('hidden'); UI.garageModal.classList.add('hidden');
+  UI.modal.classList.add('hidden'); UI.garageModal.classList.add('hidden'); UI.scrapModal.classList.add('hidden');
   Sfx.uiClick(); updateHUD(); markSave();
 }
 function fmtBuiltAt(ts) {
@@ -4477,27 +4601,33 @@ function raritySummaryHtml(rarities) {
 function refreshGarageModal() {
   if (!UI.garageGrid) return;
   const pending = save.garagePending;
-  UI.garageSub.textContent = `완성한 버스는 자동으로 차고지 베이에 보관됩니다 · 보관 ${save.garage.length}/${GARAGE_MAX}대 · 원하는 버스를 선택해 언제든 다시 시승!`;
+  const full = save.garage.length >= GARAGE_MAX;
+  UI.garageSub.textContent = `완성한 버스는 자동으로 차고지 베이에 보관됩니다 · 보관 ${save.garage.length}/${GARAGE_MAX}대 · 원하는 버스를 선택해 언제든 다시 시승·폐차!`;
   if (pending) {
-    const PT = TIERS[pending.tier];
+    const PT = TIERS[pending.tier], pq = scrapQuote(pending);
     UI.garagePending.classList.remove('hidden');
-    UI.garagePending.innerHTML = `<span>🆕 새 버스 완성: <b style="color:${PT.css}">${PT.name}</b> (${pending.topSpeed} km/h) · 차고지가 가득 찼어요. 교체할 베이를 선택하세요!</span><button class="gbtn" data-act="discardPending">대기 취소</button>`;
+    UI.garagePending.innerHTML = `<span>🆕 새 버스 완성: <b style="color:${PT.css}">${PT.name}</b> (${pending.topSpeed} km/h) · 차고지가 가득 찼어요. 교체할 베이를 선택하거나 폐차하세요!</span><button class="gbtn scrap" data-act="scrapPending" data-refund="${pq.refund}" title="대기 중인 새 버스를 폐차하고 고철 코인 환급">♻ 폐차하기 <small>+${fmtWon(pq.refund)}</small></button><button class="gbtn" data-act="discardPending">대기 취소</button>`;
   } else { UI.garagePending.classList.add('hidden'); UI.garagePending.innerHTML = ''; }
-  UI.garageMeta.innerHTML = `<span>보관 <b>${save.garage.length}/${GARAGE_MAX}</b>대</span><span>·</span><span>가득 차면 새 버스가 대기 → 교체할 베이 선택</span><span>·</span><span>3D 차고지: 남서쪽 (-42, 72)</span>`;
+  UI.garageMeta.innerHTML = `<span>보관 <b>${save.garage.length}/${GARAGE_MAX}</b>대</span><span>·</span>` +
+    (full ? `<span class="gm-note full">🔒 12베이 가득 참 — ♻ 폐차하기로 자리를 비우면 고철 코인 환급 + 새 버스 전시 가능!</span>`
+          : `<span>가득 차면 새 버스가 대기 → 교체할 베이 선택</span>`) +
+    `<span>·</span><span>3D 차고지: 남서쪽 (-42, 72)</span>`;
   let html = '';
   for (let i = 0; i < GARAGE_MAX; i++) {
     const rec = save.garage[i];
     if (rec) {
-      const T = TIERS[rec.tier], top = topRarityOf(rec.rarities);
+      const T = TIERS[rec.tier], top = topRarityOf(rec.rarities), q = scrapQuote(rec);
+      const active = !!(save.activeBusId && rec.id === save.activeBusId);
       html += `<div class="gcard ${pending ? 'pending-target' : ''}" data-slot="${i}">
         <div class="gc-num">${String(i + 1).padStart(2, '0')}</div>
         <div class="gc-main">
-          <div class="gc-tier" style="color:${T.css}">${T.name} · ${T.colorName}</div>
+          <div class="gc-tier" style="color:${T.css}">${T.name} · ${T.colorName}${active ? ' <span class="gc-active" title="지금 내 베이스에서 전시·시승 중인 버스">시승·전시 중</span>' : ''}</div>
           <div class="gc-rar">${raritySummaryHtml(rec.rarities)}</div>
           <div class="gc-meta">제작 ${fmtBuiltAt(rec.builtAt)} · 최고 시속 ${rec.topSpeed} km/h · TOP ${RARITY[top].name}</div>
         </div>
         <div class="gc-actions">
           <button class="gbtn primary" data-act="drive" data-slot="${i}">🚌 시승</button>
+          <button class="gbtn scrap" data-act="scrap" data-slot="${i}" data-refund="${q.refund}" title="이 버스를 폐차하고 고철 코인 환급">♻ 폐차하기<small>+${fmtWon(q.refund)} 환급</small></button>
           ${pending ? `<button class="gbtn" data-act="replace" data-slot="${i}">교체 전시</button>` : ''}
         </div>
       </div>`;
@@ -4510,6 +4640,115 @@ function refreshGarageModal() {
     }
   }
   UI.garageGrid.innerHTML = html;
+}
+/* ---- v3: 폐차(고철 환급) 확인 모달 · 실행 ---- */
+let scrapTarget = null;
+function openScrapConfirm(slot, pending = false) {
+  const rec = pending ? save.garagePending : save.garage[slot];
+  if (!rec || !UI.scrapModal) return false;
+  scrapTarget = { slot, pending: !!pending };
+  const q = scrapQuote(rec), T = TIERS[rec.tier], top = topRarityOf(rec.rarities);
+  const drivingThis = state.mode === 'drive' && drive.fromGarage && drive.rec === rec;
+  const activeThis = !!(save.activeBusId && rec.id === save.activeBusId);
+  const bayLabel = pending ? '대기' : String(slot + 1).padStart(2, '0');
+  const warns = [];
+  if (activeThis) warns.push('지금 내 베이스에서 <b>전시·시승 중인 버스</b>예요. 폐차하면 내 베이스 버스가 <b>다음 차종</b>으로 초기화되고 자동 수익(초당 수익)도 꺼져요.');
+  if (drivingThis) warns.push('지금 <b>시승 중인 버스</b>예요. 폐차하면 시승이 끝나고 차고지 입구로 이동해요.');
+  UI.scrapBody.innerHTML = `
+    <div class="scrap-bus">
+      <div class="sb-num">${bayLabel}</div>
+      <div class="sb-main">
+        <div class="sb-tier" style="color:${T.css}">${pending ? '대기 버스 · ' : ''}${T.name} · ${T.colorName}</div>
+        <div class="sb-rar">${raritySummaryHtml(rec.rarities)}</div>
+        <div class="sb-meta">제작 ${fmtBuiltAt(rec.builtAt)} · 최고 시속 ${rec.topSpeed} km/h · TOP ${RARITY[top].name}</div>
+      </div>
+    </div>
+    ${warns.length ? `<div class="scrap-warn">⚠️ ${warns.join(' ')}</div>` : ''}
+    <div class="scrap-parts">
+      <div class="sp-title">부품 구성 (8개 · 등급·가치)</div>
+      <div class="sp-grid">${q.rows.map((r) => `<div class="sp-row"><span class="sp-name">${r.name}</span>${rarityChipHtml(r.rarity)}<b class="sp-val">${fmtWon(r.value)}</b></div>`).join('')}</div>
+    </div>
+    <div class="scrap-calc">
+      <div class="sc-row"><span>부품 가치 합계</span><b>${fmtWon(q.partsValue)}</b></div>
+      <div class="sc-row"><span>× 고철 환급률 ${Math.round(q.rate * 100)}% + 기본 ${fmtWon(q.base)}</span><b>${fmtWon(q.baseRefund)}</b></div>
+      <div class="sc-row"><span>× 차종 배수 (${T.short})</span><b>×${q.tierMult.toFixed(2)}</b></div>
+      <div class="sc-row total"><span>♻ 고철 환급 코인</span><b>+${fmtWon(q.refund)}</b></div>
+    </div>
+    <div class="scrap-actions">
+      <button class="gbtn" data-sact="cancel" id="scrapCancel">취소</button>
+      <button class="gbtn scrap big scrap-confirm-pop" data-sact="confirm" id="scrapConfirm">♻ 폐차 확정 <small>+${fmtWon(q.refund)}</small></button>
+    </div>`;
+  UI.scrapModal.classList.remove('hidden');
+  Sfx.uiClick();
+  return true;
+}
+function closeScrapConfirm() {
+  if (!scrapTarget && UI.scrapModal.classList.contains('hidden')) return;
+  scrapTarget = null;
+  UI.scrapModal.classList.add('hidden');
+  Sfx.uiClick();
+}
+function resetBaseBusAfterScrap() {
+  /* 내 베이스에서 전시·시승 중인 완성 버스 → 기본/다음 차종으로 안전 교체 (유령 메쉬·자동 수익 정리) */
+  if (state.mode === 'drive' && !drive.fromGarage) stopDriving(true);
+  attachBusToBay();
+  save.completed = (save.completed || 0) + 1;
+  save.installed = [false, false, false, false, false, false, false, false];
+  save.installedRarity = [null, null, null, null, null, null, null, null];
+  save.activeBusId = null;
+  bays[0].installed = save.installed;
+  bays[0].rarities = save.installedRarity;
+  bays[0].tier = currentTier();
+  setBusTier(bays[0].bus, bays[0].tier);
+  applyBusInstalled(bays[0].bus, save.installed);
+  syncBaySign(bays[0]);
+  refreshProgress(); hudState.prog = -1; hudState.complete = null;
+}
+function confirmScrap() {
+  if (!scrapTarget) return false;
+  const { slot, pending } = scrapTarget;
+  const rec = pending ? save.garagePending : save.garage[slot];
+  if (!rec) { closeScrapConfirm(); return false; }
+  const q = scrapQuote(rec), T = TIERS[rec.tier];
+  const bayLabel = pending ? '대기 버스' : `${String(slot + 1).padStart(2, '0')}번 베이`;
+  const activeThis = !!(save.activeBusId && rec.id === save.activeBusId);
+  const drivingThis = state.mode === 'drive' && drive.fromGarage && drive.rec === rec;
+  scrapTarget = null;
+  /* 1) 시승 중인 버스면 먼저 안전하게 내리기 (시승용 메쉬 제거 · 차고지 입구로) */
+  if (drivingThis) stopDriving(true);
+  /* 2) 내 베이스의 전시·시승 중인 버스면 다음 차종으로 초기화 (자동 수익 재계산) */
+  if (activeThis) resetBaseBusAfterScrap();
+  /* 3) 레코드 제거 */
+  if (pending) save.garagePending = null;
+  else save.garage.splice(slot, 1);
+  if (activeThis) save.activeBusId = null;
+  /* 4) 고철 코인 환급 + 즉시 저장 */
+  const before = state.coins;
+  state.coins += q.refund;
+  if (state.coins > (save.best || 0)) save.best = Math.floor(state.coins);
+  popGain(q.refund);
+  markSave(); persistNow();
+  /* 5) 3D 차고지 베이 즉시 갱신 (버스·링·마커·홀로그램·충돌체 제거) */
+  rebuildGarageDisplay();
+  if (!pending) {
+    const sd = GARAGE_SLOTS[slot];
+    if (sd) {
+      const pos = garageSlotPos(sd);
+      for (let k = 0; k < 3; k++) sparkBurst({ x: pos.x + rnd(-1.6, 1.6), y: 1.0 + k * 1.4, z: pos.z + rnd(-1.6, 1.6) }, pick([0xff8a1a, 0xffc81e, 0xff5a2e, 0xbfd0e2]), 36, 6.5, 1.1);
+    }
+    shakeCam(0.26);
+  }
+  /* 6) 연출음 + 모달 정리 (3D 차고지 베이·토스트가 바로 보이게) */
+  UI.scrapModal.classList.add('hidden');
+  closeModal();
+  refreshGarageModal();
+  Sfx.scrap();
+  hudState.prog = -1; hudState.complete = null;
+  updateHUD();
+  updateTitleRecord();
+  const diff = Math.floor(state.coins) - Math.floor(before);
+  toast(`♻ ${bayLabel} ${T.short} 폐차 완료! +${fmtWon(diff)} 고철 환급 · 빈 베이 확보 (보관 ${save.garage.length}/${GARAGE_MAX})`, 'ok');
+  return true;
 }
 function takeOutBus(slot) {
   const rec = save.garage[slot]; if (!rec) return false;
@@ -4814,7 +5053,11 @@ function bindEvents() {
       return;
     }
     if (!state.started) return;
-    if (state.modalOpen) { if (code === 'Escape' || code === 'Tab' || code === 'KeyB' || code === 'KeyG' || code === 'KeyV') closeModal(); return; }
+    if (state.modalOpen) {
+      if (scrapTarget) { if (code === 'Escape') closeScrapConfirm(); return; }   /* 폐차 확인 모달 → Esc 만 취소(차고지 모달로 복귀) */
+      if (code === 'Escape' || code === 'Tab' || code === 'KeyB' || code === 'KeyG' || code === 'KeyV') closeModal();
+      return;
+    }
     if (code === 'KeyE') doAction();
     else if (code === 'Space') { if (state.mode === 'drive') honkHorn(); else swingWrench(); }
     else if (code === 'KeyF' || code === 'KeyQ') tryShield();
@@ -4849,10 +5092,21 @@ function bindEvents() {
     Sfx.uiClick();
     if (act === 'drive') takeOutBus(slot);
     else if (act === 'replace') placePending(slot);
+    else if (act === 'scrap') openScrapConfirm(slot, false);
   });
   UI.garagePending.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-act="discardPending"]'); if (!btn) return;
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    if (btn.dataset.act === 'scrapPending') { Sfx.uiClick(); openScrapConfirm(-1, true); return; }
+    if (btn.dataset.act !== 'discardPending') return;
+    if (save.garagePending && save.garagePending.id === save.activeBusId) save.activeBusId = null;
     save.garagePending = null; markSave(); persistNow(); refreshGarageModal(); Sfx.uiClick();
+  });
+  UI.scrapClose.addEventListener('click', () => closeScrapConfirm());
+  UI.scrapBackdrop.addEventListener('click', () => closeScrapConfirm());
+  UI.scrapBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-sact]'); if (!btn) return;
+    if (btn.dataset.sact === 'cancel') closeScrapConfirm();
+    else if (btn.dataset.sact === 'confirm') confirmScrap();
   });
   UI.resetBtn.addEventListener('click', () => onResetClick());
   UI.shieldPill.addEventListener('click', () => tryShield());
@@ -4993,6 +5247,7 @@ async function boot() {
   bays[0].installed = save.installed;
   bays[0].rarities = save.installedRarity;
   bays[0].tier = currentTier();
+  ensureActiveBusLink();
   setBusTier(bays[0].bus, bays[0].tier);
   for (let i = 1; i < 4; i++) {
     bays[i].installed = new Array(8).fill(false);
@@ -5058,8 +5313,9 @@ window.__busHeist = {
       collected: { ...save.collected },
       garage: {
         count: save.garage.length, max: GARAGE_MAX,
-        pending: save.garagePending ? { tier: save.garagePending.tier, topSpeed: save.garagePending.topSpeed } : null,
-        records: save.garage.map((r) => ({ tier: r.tier, tierName: TIERS[r.tier].name, rarities: r.rarities.slice(), builtAt: r.builtAt, topSpeed: r.topSpeed })),
+        pending: save.garagePending ? { tier: save.garagePending.tier, topSpeed: save.garagePending.topSpeed, id: save.garagePending.id, refund: scrapQuote(save.garagePending).refund, active: save.garagePending.id === save.activeBusId } : null,
+        activeBusId: save.activeBusId || null,
+        records: save.garage.map((r) => ({ id: r.id, tier: r.tier, tierName: TIERS[r.tier].name, rarities: r.rarities.slice(), builtAt: r.builtAt, topSpeed: r.topSpeed, refund: scrapQuote(r).refund, active: r.id === save.activeBusId })),
         displayCount: garageDisplay ? garageDisplay.children.length : 0,
       },
       shield: { active: bays[0].shield.active, t: +bays[0].shield.t.toFixed(1), cd: +bays[0].shield.cd.toFixed(1) },
@@ -5070,7 +5326,7 @@ window.__busHeist = {
       upgrades: { ...save.upgrades },
       fx: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, fps: Math.round(state.fps || 0), frames: state.frames || 0, time: +state.time.toFixed(1),
       save: { best: save.best, completed: save.completed, muted: save.muted, stolen: save.stolen },
-      audio: Sfx.bgmState(), income: { passivePerPart: PASSIVE_INCOME_PER_PART, mult: statIncomeMult(), cruise: CRUISE_INCOME },
+      audio: Sfx.bgmState(), income: { passivePerPart: PASSIVE_INCOME_PER_PART, mult: statIncomeMult(), cruise: CRUISE_INCOME, rate: +((installedCount(bays[0]) * PASSIVE_INCOME_PER_PART + (state.mode === 'drive' ? CRUISE_INCOME : 0)) * statIncomeMult()).toFixed(2) },
       conveyor: { rarityWeights: Object.fromEntries(CONVEYOR_RARITY_W), topChance: +((14 + 10 + 8) / CONVEYOR_RARITY_TOTAL).toFixed(3) },
     };
   },
@@ -5134,11 +5390,29 @@ window.__busHeist = {
     const start = save.garage.length;
     for (let i = start; i < Math.min(n, GARAGE_MAX); i++) {
       const t = (tier + (i - start)) % TIERS.length, rr2 = RA.slice();
-      save.garage.push({ tier: t, rarities: rr2, builtAt: Date.now() - (i + 1) * 1800000, topSpeed: busTopSpeedKmh(t, rr2) });
+      save.garage.push({ id: newBusId(), tier: t, rarities: rr2, builtAt: Date.now() - (i + 1) * 1800000, topSpeed: busTopSpeedKmh(t, rr2) });
     }
     markSave(); persistNow(); rebuildGarageDisplay(); updateHUD();
   },
-  garageDebug() { return { slots: GARAGE_SLOTS.length, garage: { x: GARAGE.x, z: GARAGE.z, w: GARAGE.w, d: GARAGE.d }, gate: GARAGE_GATE, displayChildren: garageDisplay ? garageDisplay.children.length : 0, rings: garageFx.rings.length, holos: garageFx.holos.length }; },
+  garageDebug() { return { slots: GARAGE_SLOTS.length, garage: { x: GARAGE.x, z: GARAGE.z, w: GARAGE.w, d: GARAGE.d }, gate: GARAGE_GATE, displayChildren: garageDisplay ? garageDisplay.children.length : 0, rings: garageFx.rings.length, holos: garageFx.holos.length, boxes: garageBusBoxes.length }; },
+  /* v3: 폐차 테스트 헬퍼 */
+  scrapQuote(slot, pending = false) { const rec = pending ? save.garagePending : save.garage[slot]; return rec ? scrapQuote(rec) : null; },
+  openScrap(slot, pending = false) { return openScrapConfirm(slot, pending); },
+  confirmScrap() { return confirmScrap(); },
+  cancelScrap() { closeScrapConfirm(); },
+  scrapDebug() {
+    return {
+      scrapModalOpen: UI.scrapModal ? !UI.scrapModal.classList.contains('hidden') : false,
+      garageModalOpen: UI.garageModal ? !UI.garageModal.classList.contains('hidden') : false,
+      target: scrapTarget ? { ...scrapTarget } : null,
+      activeBusId: save.activeBusId || null,
+      boxes: garageBusBoxes.length, displayChildren: garageDisplay ? garageDisplay.children.length : 0,
+      rings: garageFx.rings.length, holos: garageFx.holos.length, full: save.garage.length >= GARAGE_MAX,
+      confirmText: UI.scrapBody ? UI.scrapBody.innerText : '',
+      metaText: UI.garageMeta ? UI.garageMeta.innerText : '',
+      pendingText: UI.garagePending ? UI.garagePending.innerText : '',
+    };
+  },
   interiorInfo() {
     return Object.keys(hangarStates).map((k) => {
       const hs = hangarStates[k];
