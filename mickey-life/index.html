@@ -708,6 +708,292 @@ body:not(.free-move) #joystick, body:not(.free-move) #btnAction, body:not(.free-
   .qd-btn .qd-name { font-size: 8.5px; letter-spacing: -.02em; }
   #trackChip { display: none; }
 }
+
+/* ============================================================
+   2027-01-01 — 동적 실내 HUD · 아날로그 시계 · 주간 정산 리포트 ·
+   의상/성장 아바타 · 시네마틱 챕터 & 인생 필름
+   ============================================================ */
+.act-chip{font-family:var(--display);font-weight:700;font-size:10.5px;padding:2px 7px;border-radius:99px;border:2px solid #b45309;background:#fff1c7;color:#7a3b00;white-space:nowrap;box-shadow:0 2px 0 rgba(180,120,10,.6);flex:none}
+
+/* ---- 실내 상시 슬림 HUD 바 ---- */
+#intHudBar{position:absolute;left:8px;right:8px;top:56px;z-index:9;display:flex;align-items:center;gap:4px;padding:3px 5px;background:rgba(255,253,247,.97);border:2px solid var(--navy);border-radius:14px;box-shadow:0 3px 0 rgba(31,42,68,.85),0 8px 18px rgba(10,20,40,.16);font-family:inherit;overflow:hidden;min-height:38px}
+#intHudBar.hidden{display:none !important}
+.ihb-week{font-family:var(--display);font-weight:700;font-size:12.5px;background:var(--sun);border:2px solid var(--navy);border-radius:99px;padding:0 7px;white-space:nowrap;flex:none;line-height:1.55}
+.ihb-clock{display:flex;align-items:center;gap:3px;padding:1px 5px 1px 1px;border-radius:99px;border:1.5px solid #8cbdf5;background:#eef6ff;flex:none;transition:background .3s, border-color .3s}
+.ihb-clock svg{width:28px;height:28px;display:block;flex:none}
+#ihClockHour,#ihClockMin,#ihClockSecond{transform-box:view-box;transform-origin:16px 16px}
+#ihClockHour{transition:transform .65s cubic-bezier(.2,1.05,.3,1)}
+#ihClockMin{transition:transform .65s cubic-bezier(.2,1.05,.3,1)}
+#ihClockSecond{animation:ihSecond 9s linear infinite}
+@keyframes ihSecond{to{transform:rotate(360deg)}}
+#ihRing{transition:stroke-dashoffset .65s cubic-bezier(.2,1,.3,1), stroke .3s}
+.ihb-hours{display:flex;align-items:baseline;gap:1px;white-space:nowrap}
+.ihb-hours b{font-family:var(--display);font-size:13.5px;line-height:1}
+.ihb-hours small{font-size:9px;font-weight:800;color:var(--ink-soft)}
+.ihb-prog{width:42px;height:7px;border-radius:99px;background:#ece3cf;border:1.5px solid var(--navy);overflow:hidden;flex:none}
+.ihb-prog i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd166,#ff9f1c);border-radius:99px;transition:width .55s cubic-bezier(.2,1,.3,1), background .3s}
+#intHudBar.warn-12 .ihb-clock{border-color:#e0a020;background:#fff4d6;animation:ihAmber 1s ease-in-out infinite alternate}
+#intHudBar.warn-12 .ihb-prog i{background:linear-gradient(90deg,#ffc44d,#e08a00)}
+#intHudBar.warn-4 .ihb-clock{border-color:#d92d20;background:#ffe4e0;animation:ihRed .5s ease-in-out infinite alternate}
+#intHudBar.warn-4 .ihb-prog i{background:linear-gradient(90deg,#ff8a7a,#e03131)}
+#intHudBar.warn-4 .ihb-hours b{color:#c0281e}
+@keyframes ihAmber{from{box-shadow:0 0 0 0 rgba(255,183,3,.0)}to{box-shadow:0 0 0 4px rgba(255,183,3,.6)}}
+@keyframes ihRed{from{box-shadow:0 0 0 0 rgba(230,60,50,.12)}to{box-shadow:0 0 0 5px rgba(230,60,50,.65)}}
+.ihb-warn-tag{display:none;font-size:9.5px;font-weight:800;color:#a41f1f;background:#ffe1e1;border:1.5px solid #e08080;border-radius:99px;padding:0 5px;white-space:nowrap;flex:none}
+#intHudBar.warn-12 .ihb-warn-tag{display:inline-block;color:#7a5200;background:#fff3c4;border-color:#e0b020}
+#intHudBar.warn-4 .ihb-warn-tag{display:inline-block;animation:qwPulse .6s ease-in-out infinite alternate}
+.ihb-cash{position:relative;display:flex;align-items:baseline;gap:1px;padding:1px 5px;border-radius:9px;background:#fff8e2;border:1.5px solid #e8b06a;flex:none;white-space:nowrap}
+.ihb-won{font-family:var(--display);font-size:11px;font-weight:700;color:#9a4a00}
+.ihb-cash b{font-family:var(--display);font-size:14px;line-height:1.15;letter-spacing:-.01em;min-width:52px;text-align:right}
+#ihCashPops{position:absolute;left:50%;top:-2px;width:0;height:0;pointer-events:none}
+.ihb-pop{position:absolute;left:50%;top:0;transform:translate(-50%,0);font-family:var(--display);font-weight:700;font-size:12px;white-space:nowrap;text-shadow:0 1px 0 #fff,0 0 4px #fff;animation:ihPop 1.15s ease-out forwards}
+.ihb-pop.plus{color:#0a7a5c}.ihb-pop.minus{color:#c0392b}
+@keyframes ihPop{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-32px) scale(1)}}
+.ihb-me{display:flex;align-items:center;gap:3px;padding:1px 6px 1px 1px;border:1.5px solid #9fd0ae;background:#f0faf5;border-radius:99px;cursor:pointer;min-width:0;flex:1 1 auto;overflow:hidden;font-family:inherit}
+.ihb-me:active{transform:translateY(1px)}
+.ihb-ava{width:24px;height:32px;flex:none;display:block;overflow:hidden;border-radius:8px;background:#dbeafe;border:1.5px solid var(--navy)}
+.ihb-ava svg{width:100%;height:100%;display:block}
+.ihb-chip{font-size:10px;font-weight:800;color:#0a4b3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ihb-act{font-family:var(--display);font-weight:700;font-size:10px;padding:1px 5px;border-radius:99px;border:1.5px solid #7c5cf0;background:#efe9ff;color:#4d2fb8;white-space:nowrap;flex:none}
+.ihb-vs{margin-left:auto;flex:none;font-family:var(--display);font-weight:700;font-size:10.5px;padding:2px 7px;border-radius:99px;border:2px solid var(--navy);background:linear-gradient(180deg,#b9a6ff,#7c5cf0);color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(31,42,68,.8);white-space:nowrap;line-height:1.3}
+.ihb-vs:active{transform:translateY(1px);box-shadow:none}
+#intHudBar.solo .ihb-vs{display:none}
+@media (max-width:760px), (pointer:coarse){
+  #intHudBar{top:46px;left:5px;right:5px;gap:3px;padding:2px 4px;border-width:1.5px;border-radius:11px;min-height:34px}
+  .ihb-week{font-size:10.5px;padding:0 5px;border-width:1.5px}
+  .ihb-clock svg{width:24px;height:24px}
+  .ihb-hours b{font-size:11.5px}.ihb-hours small{font-size:8px}
+  .ihb-prog{width:26px;height:6px;border-width:1px}
+  .ihb-cash{padding:0 4px;border-width:1px}
+  .ihb-won{font-size:9px}.ihb-cash b{font-size:11.5px;min-width:44px}
+  .ihb-me{padding:0 4px 0 0;gap:2px}
+  .ihb-ava{width:19px;height:26px;border-radius:6px;border-width:1px}
+  .ihb-chip{font-size:8.5px}
+  .ihb-act{font-size:8.5px;padding:0 4px;border-width:1px}
+  .ihb-vs{font-size:9px;padding:1px 5px;border-width:1.5px}
+  .ihb-warn-tag{display:none !important}
+  .ihb-prog{display:none}
+}
+
+/* ---- 행동 버튼 시간 배지 & 주 마감 예고 ---- */
+.chip.time.th{background:#e3efff;border-color:#6ea8ee;color:#0f4c9a;font-family:var(--display);font-weight:700}
+.act.over-week{border-color:#d92d20;background:#fff5f3;box-shadow:0 3px 0 rgba(190,40,46,.55)}
+.mini-card.over-week{border-color:#d92d20;background:#fff5f3}
+.chip.warn-week{background:#ffe1e1;border-color:#e08080;color:#a41f1f;font-weight:800;animation:qwPulse .7s ease-in-out infinite alternate;white-space:nowrap}
+@keyframes qwPulse{from{transform:scale(1)}to{transform:scale(1.055)}}
+.act .a-title .chip.warn-week{margin-left:2px}
+
+/* ---- NPC 말풍선: 좌측 배경 카드와 겹치지 않게 하단 배치 + 타이핑 + 호흡 ---- */
+#intStage .int-portrait{top:104px}
+#intStage .int-bubble{left:12px;top:auto;bottom:44px;width:min(46%,330px);cursor:pointer}
+#intStage .int-bubble::after{top:42%}
+@media (max-width:760px), (pointer:coarse){
+  #intStage .int-portrait{top:86px}
+  #intStage .int-bubble{left:6px;top:auto;bottom:34px;width:55%}
+}
+.int-portrait .ip-clip{transform-origin:50% 86%;animation:npcBreath 3.4s ease-in-out infinite}
+@keyframes npcBreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.012)}}
+.int-portrait.mood-happy .ip-clip{animation-duration:1.1s}
+.int-portrait.mood-strict .ip-clip{animation-duration:2s}
+.int-portrait{cursor:pointer}
+#ibSay{min-height:2.7em}
+#ibSay.typing::after{content:'▌';margin-left:1px;color:#7c5cf0;animation:typeCaret .55s steps(1) infinite}
+@keyframes typeCaret{50%{opacity:0}}
+.int-bubble .ib-tap{display:none;position:absolute;right:8px;bottom:-9px;font-size:8.5px;font-weight:800;background:var(--navy);color:#ffd166;border-radius:99px;padding:0 6px;line-height:1.5;opacity:.85}
+.int-bubble.say-typing .ib-tap{display:inline-block}
+
+/* ---- 실내 시간대(낮→노을→밤) & 동적 환경 애니메이션 ---- */
+#intTint{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s ease, background .9s ease}
+#intStage.phase-sunset #intTint{opacity:1;background:linear-gradient(180deg, rgba(255,140,60,.34) 0%, rgba(255,110,110,.20) 48%, rgba(70,35,95,.34) 100%)}
+#intStage.phase-night #intTint{opacity:1;background:linear-gradient(180deg, rgba(10,20,64,.66) 0%, rgba(16,28,76,.46) 50%, rgba(6,9,26,.62) 100%)}
+#intStage.phase-day .int-bg{filter:none}
+#intStage.phase-sunset .int-bg{filter:sepia(.22) saturate(1.12) brightness(1.02)}
+#intStage.phase-night .int-bg{filter:brightness(.66) saturate(.82) hue-rotate(-12deg)}
+.int-fx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.int-fx .fxw{position:absolute;pointer-events:none}
+.int-fx .fx-sky{opacity:0;transition:opacity .9s ease;mix-blend-mode:multiply;border-radius:6px}
+#intStage.phase-day .fx-sky{opacity:0}
+#intStage.phase-sunset .fx-sky{opacity:.62;background:linear-gradient(180deg,#ffb066 0%,#ff8a8a 55%,#6d3b8a 100%)}
+#intStage.phase-night .fx-sky{opacity:.8;background:linear-gradient(180deg,#0a1a4a 0%,#17336e 55%,#0a1028 100%)}
+.fx-neon{animation:fxNeon 2.6s steps(1) infinite}
+@keyframes fxNeon{0%,100%{opacity:1}42%{opacity:1}46%{opacity:.45}49%{opacity:1}63%{opacity:.7}66%{opacity:1}80%{opacity:.5}83%{opacity:1}}
+.fx-steam-col{width:14px;height:54px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.85));filter:blur(1.5px);animation:fxSteamRise 2.6s ease-in-out infinite}
+@keyframes fxSteamRise{0%{transform:translateY(14px) scaleY(.5);opacity:0}30%{opacity:.9}100%{transform:translateY(-42px) translateX(-8px) scaleY(1.25);opacity:0}}
+.fx-pend-sway{transform-origin:50% 0;animation:fxSway 3.6s ease-in-out infinite alternate}
+@keyframes fxSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.fx-cloud{background:rgba(255,255,255,.9);border-radius:99px;filter:blur(.4px);animation:fxCloudDrift linear infinite}
+@keyframes fxCloudDrift{from{transform:translateX(-30%)}to{transform:translateX(160%)}}
+.fx-monitor-line{background:linear-gradient(90deg,rgba(95,224,192,0),#5fe0c0,rgba(95,224,192,0));border-radius:99px;animation:fxLineSweep 2.2s linear infinite}
+@keyframes fxLineSweep{0%{transform:translateX(-40%);opacity:.2}30%{opacity:1}100%{transform:translateX(120%);opacity:.2}}
+.fx-spark{position:absolute;font-size:13px;animation:fxSparkTwinkle 1.6s ease-in-out infinite alternate}
+@keyframes fxSparkTwinkle{from{opacity:.15;transform:scale(.65) rotate(-14deg)}to{opacity:1;transform:scale(1.2) rotate(10deg)}}
+.fx-chalk-dot{width:5px;height:5px;border-radius:50%;background:#fff8d0;box-shadow:0 0 8px 2px rgba(255,248,200,.9);animation:fxChalk 2.4s ease-in-out infinite}
+@keyframes fxChalk{0%,100%{opacity:0;transform:translateY(0) scale(.5)}45%{opacity:1;transform:translateY(-10px) scale(1.15)}80%{opacity:.2}}
+.fx-spot{background:radial-gradient(ellipse at 50% 0%, rgba(255,248,200,.75), rgba(255,248,200,0) 70%);animation:fxSpotSweep 4.2s ease-in-out infinite alternate}
+@keyframes fxSpotSweep{from{transform:translateX(-8%) rotate(-6deg)}to{transform:translateX(8%) rotate(6deg)}}
+.fx-curtain{transform-origin:50% 0;background:repeating-linear-gradient(90deg,#e578a8 0 8px,#d9669a 8px 16px);border-radius:0 0 8px 8px;animation:fxCurtainSwing 3.2s ease-in-out infinite alternate}
+@keyframes fxCurtainSwing{from{transform:skewX(-5deg)}to{transform:skewX(5deg)}}
+.fx-leaf{width:10px;height:7px;border-radius:60% 10% 60% 10%;animation:fxLeafFall linear infinite}
+@keyframes fxLeafFall{0%{transform:translate(0,-30px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(var(--lx,40px),320px) rotate(540deg);opacity:.15}}
+.fx-ticker{white-space:nowrap;font-family:var(--display);font-weight:700;font-size:11px;color:#7dffb8;letter-spacing:.04em;animation:fxTicker 9s linear infinite}
+@keyframes fxTicker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.fx-coin-flip{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffb703 70%);border:1.5px solid #8a5a00;animation:fxCoinFlip 2.8s ease-in-out infinite}
+@keyframes fxCoinFlip{0%,100%{transform:translateY(0) rotateY(0);opacity:.85}50%{transform:translateY(-16px) rotateY(180deg);opacity:1}}
+.fx-key-glint{font-size:14px;animation:fxSparkTwinkle 2s ease-in-out infinite alternate}
+.fx-sky-body{position:absolute;inset:0;pointer-events:none}
+#intStage.phase-night .fx-sky-body .fx-sun{opacity:.9;background:radial-gradient(circle,#fff8dc 0%,rgba(255,248,220,.25) 70%,rgba(255,248,220,0) 100%)}
+.fx-sun{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff6c0 0%,rgba(255,240,160,.45) 55%,rgba(255,240,160,0) 100%);transition:background .9s, opacity .9s}
+#intStage.phase-sunset .fx-sun{background:radial-gradient(circle,#ffb066 0%,rgba(255,140,90,.45) 55%,rgba(255,140,90,0) 100%)}
+#intStage.phase-night .fx-sun{background:radial-gradient(circle,#f6f2dc 0%,rgba(240,240,220,.35) 60%,rgba(240,240,220,0) 100%)}
+.fx-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:0;transition:opacity .8s}
+#intStage.phase-night .fx-star{opacity:.9;animation:fxStarBlink 1.8s ease-in-out infinite alternate}
+@keyframes fxStarBlink{from{opacity:.25}to{opacity:1}}
+
+/* ---- 시네마 레터박스 + 자막 ---- */
+#cineLayer{position:absolute;inset:0;z-index:82;pointer-events:none;overflow:hidden}
+.cine-bar{position:absolute;left:0;right:0;height:5.5vh;background:linear-gradient(180deg,#06070d,#0d1019);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.cine-bar.top{top:0;transform:translateY(-102%)}
+.cine-bar.bottom{bottom:0;transform:translateY(102%)}
+#cineLayer.on .cine-bar{transform:translateY(0)}
+.cine-cap{position:absolute;left:0;right:0;top:0;height:5.5vh;display:flex;align-items:center;justify-content:center;padding:0 18px;color:#fdf6e3;font-family:var(--display);font-weight:500;font-size:clamp(12px,1.65vw,17px);letter-spacing:.01em;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8);opacity:0;transition:opacity .35s;line-height:1.25;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cineLayer.on .cine-cap{opacity:1;pointer-events:auto;cursor:pointer}
+body.cine-on #modal{padding-top:calc(14px + 5.5vh)}
+body.cine-on #modal .modal-card{max-height:calc(100dvh - 26px - 5.5vh)}
+
+/* ---- 챕터(막) 컷인 ---- */
+#chapterCutin{position:absolute;inset:0;z-index:86;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%, rgba(24,30,58,.72), rgba(4,6,14,.93));opacity:0;transition:opacity .45s ease;color:#fff;text-align:center;padding:20px;cursor:pointer}
+#chapterCutin.on{opacity:1}
+#chapterCutin.hidden{display:none !important}
+.ch-cut-card{animation:chCardIn 1s cubic-bezier(.2,.9,.2,1) both}
+@keyframes chCardIn{from{opacity:0;transform:scale(.92) translateY(14px);letter-spacing:.2em}to{opacity:1;transform:none;letter-spacing:.02em}}
+.ch-act{font-family:var(--display);font-weight:700;letter-spacing:.5em;color:#ffd166;font-size:clamp(12px,2vw,16px);margin-bottom:6px;text-indent:.5em}
+.ch-line{width:64px;height:2px;background:linear-gradient(90deg,transparent,#ffd166,transparent);margin:8px auto 12px}
+.ch-title{font-family:var(--display);font-weight:700;font-size:clamp(34px,6.4vw,64px);line-height:1.12;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(255,209,102,.3);color:#fff8e6}
+.ch-sub{font-size:clamp(12px,1.8vw,15px);font-weight:600;color:rgba(255,248,230,.82);margin-top:10px;line-height:1.5}
+.ch-skip{font-size:11px;font-weight:700;color:rgba(255,255,255,.55);margin-top:22px;letter-spacing:.08em}
+
+/* ---- 사이드 팝업 (인생 필름 · VS 존) ---- */
+#sidePop{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(8,12,24,.6);backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px)}
+#sidePop.hidden{display:none !important}
+.sp-card{width:min(700px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;border:3px solid var(--navy);border-radius:20px;background:#141826;box-shadow:0 8px 0 rgba(0,0,0,.55),0 24px 60px rgba(0,0,0,.5);animation:modalIn .22s cubic-bezier(.2,1.15,.4,1)}
+.sp-head{display:flex;align-items:center;gap:8px;padding:11px 14px;background:linear-gradient(90deg,#1f2a44,#2b3a66);color:#fff;flex:none}
+.sp-head b{flex:1;min-width:0;font-family:var(--display);font-weight:700;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-close{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(0,0,0,.25);color:#fff;font-weight:900;font-size:15px;cursor:pointer;flex:none;line-height:1}
+.sp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:12px 12px 16px;background:linear-gradient(180deg,#1b2138,#10131f);color:#fff}
+.film-meta{font-size:11.5px;font-weight:800;color:#ffd166;margin:0 4px 8px;letter-spacing:.02em}
+.film-strip{position:relative;display:flex;flex-direction:column;gap:9px;padding:14px 6px}
+.film-strip::before,.film-strip::after{content:'';position:absolute;top:0;bottom:0;width:13px;background:radial-gradient(circle,#6b76a0 2.6px,transparent 3.2px) center/13px 16px repeat-y;opacity:.95}
+.film-strip::before{left:0}.film-strip::after{right:0}
+.film-frame{display:flex;align-items:center;gap:9px;margin:0 12px;padding:7px 10px;background:#fffdf5;color:var(--ink);border:2.5px solid #080a12;border-radius:9px;box-shadow:0 3px 0 rgba(0,0,0,.55)}
+.film-frame.tone-chapter{background:linear-gradient(90deg,#fff3c4,#ffe1a0);border-color:#b45309}
+.film-frame.tone-gold{background:linear-gradient(90deg,#fff8e0,#ffe9b3)}
+.ff-week{flex:none;font-family:var(--display);font-weight:700;font-size:10.5px;background:var(--navy);color:#ffd166;border-radius:99px;padding:1px 7px}
+.ff-ico{flex:none;font-size:22px;font-family:var(--emoji);line-height:1}
+.ff-txt{flex:1;min-width:0}
+.ff-txt b{display:block;font-family:var(--display);font-size:13px;line-height:1.25}
+.ff-txt small{display:block;font-size:10.5px;font-weight:600;color:#5a6782;line-height:1.4;margin-top:1px}
+.film-empty{color:#cfd6ea;font-size:12px;font-weight:600;text-align:center;padding:14px}
+.film-foot{display:flex;justify-content:center;margin-top:8px}
+
+/* ---- VS 존 비교 ---- */
+.vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.vs-side{background:#fffdf7;color:var(--ink);border:2.5px solid #0b0e18;border-radius:14px;padding:8px 9px;box-shadow:0 3px 0 rgba(0,0,0,.45);text-align:center}
+.vs-side.jo{background:#f3efff}
+.vs-av{width:86px;height:122px;margin:0 auto 4px;border-radius:10px;overflow:hidden;border:2px solid var(--navy);background:#dbeafe}
+.vs-av svg{width:100%;height:100%;display:block}
+.vs-side b{display:block;font-family:var(--display);font-size:14px}
+.vs-side small{display:block;font-size:10.5px;font-weight:800;color:var(--ink-soft);margin-top:1px;line-height:1.35}
+.vs-table{background:#fffdf7;color:var(--ink);border:2.5px solid #0b0e18;border-radius:14px;padding:8px 10px;box-shadow:0 3px 0 rgba(0,0,0,.45);margin-bottom:9px}
+.vs-tr{display:grid;grid-template-columns:1fr 88px 1fr;gap:6px;align-items:center;font-size:11.5px;font-weight:800;padding:4px 0;border-bottom:1px dashed #d8cdb4}
+.vs-tr:last-child{border-bottom:0}
+.vs-tr .vs-l{text-align:left}.vs-tr .vs-r{text-align:right}
+.vs-tr .vs-k{text-align:center;font-family:var(--display);font-size:10.5px;color:var(--ink-soft)}
+.vs-tr .win{color:#0a7a5c}.vs-tr .lose{color:#8a6d6d}
+.vs-goals{background:#fffdf7;color:var(--ink);border:2.5px solid #0b0e18;border-radius:14px;padding:8px 10px;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.vs-goal{margin-bottom:6px}
+.vs-goal:last-child{margin-bottom:0}
+.vsg-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:2px}
+.vsg-bars{display:flex;flex-direction:column;gap:2px}
+.vsg-bar{height:7px;border-radius:99px;background:#ece3cf;overflow:hidden}
+.vsg-bar i{display:block;height:100%;border-radius:99px}
+.vsg-bar.me i{background:linear-gradient(90deg,#4fe0c0,#1fb89a)}
+.vsg-bar.jo i{background:linear-gradient(90deg,#a58cff,#7c5cf0)}
+
+/* ---- 주간 정산 리포트 (시네마틱) ---- */
+.settle-cause{display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,#1f2a44,#33477a);color:#fff8e6;border-radius:12px;padding:8px 11px;font-size:12px;font-weight:700;line-height:1.4;margin-bottom:8px;box-shadow:0 3px 0 rgba(10,15,30,.55)}
+.settle-cause b{color:#ffd166;font-family:var(--display);font-weight:700}
+.settle-me-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:7px}
+.sm-card{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:6px 8px;box-shadow:0 2px 0 rgba(31,42,68,.8);min-width:0}
+.sm-card small{display:block;font-size:9.5px;font-weight:800;color:var(--ink-soft);margin-bottom:1px}
+.sm-card b{display:block;font-family:var(--display);font-size:14px;line-height:1.2;white-space:nowrap}
+.sm-card span{display:block;font-size:9px;font-weight:600;color:var(--ink-soft);line-height:1.35;margin-top:2px;word-break:keep-all}
+.settle-fit-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;font-weight:700;background:#fff8e2;border:1.5px dashed #e0a94a;border-radius:10px;padding:6px 9px;margin-bottom:8px;color:#6b3f00}
+.settle-jones{background:linear-gradient(135deg,#f3efff,#fff8fb);border:2.5px solid #6a4be0;border-radius:15px;padding:8px 10px;margin-bottom:9px;box-shadow:0 3px 0 rgba(90,60,190,.55)}
+.sj-title{font-family:var(--display);font-weight:700;font-size:13px;color:#4d2fb8;margin-bottom:5px}
+.sj-title small{font-weight:700;font-size:10.5px;color:var(--ink-soft)}
+.sj-show{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sj-av{position:relative;width:58px;height:82px;border-radius:9px;overflow:hidden;border:2px solid var(--navy);background:#dbeafe;flex:none}
+.sj-av svg{width:100%;height:100%;display:block}
+.sj-av .sj-tag{position:absolute;left:2px;top:2px;font-size:8px;font-weight:800;background:rgba(31,42,68,.86);color:#fff;border-radius:99px;padding:0 5px;line-height:1.5;z-index:2}
+.sj-av.after{border-color:#d4a017;box-shadow:0 0 0 2px rgba(255,209,102,.6)}
+.sj-av.after .sj-tag{background:#b45309}
+.sj-arrow{font-size:20px;color:#7c5cf0;flex:none}
+.sj-badges{flex:1;min-width:130px;display:flex;flex-direction:column;gap:3px}
+.sj-badges .chip{align-self:flex-start;white-space:normal;line-height:1.35}
+.sj-story{margin:6px 0 0;padding:0 0 0 16px;display:flex;flex-direction:column;gap:2px}
+.sj-story li{font-size:11.5px;font-weight:700;line-height:1.45;color:#3b2f6e}
+.sj-story li b{color:#4d2fb8}
+.settle-grid{grid-template-columns:1fr 1fr;gap:7px}
+.settle-grid .s-card{padding:7px 9px}
+.settle-grid .s-card li{font-size:11px}
+@media (max-width:760px), (pointer:coarse){
+  .settle-me-grid{grid-template-columns:1fr 1fr;gap:5px}
+  .sm-card b{font-size:12.5px}
+  .settle-jones{padding:7px 8px}
+  .sj-av{width:48px;height:68px}
+  .sj-badges .chip{font-size:9.5px;padding:0 6px}
+  .sj-story li{font-size:10.5px}
+  .vs-av{width:68px;height:96px}
+  .vs-tr{grid-template-columns:1fr 70px 1fr;font-size:10.5px}
+  .sp-head b{font-size:14px}
+  .ff-txt b{font-size:12px}
+  .ff-txt small{font-size:10px}
+  .ch-skip{margin-top:14px}
+}
+
+/* ---- 엔딩 인생 필름 하이라이트 ---- */
+.end-film{margin:2px 0 10px;background:#141826;border:2px solid var(--navy);border-radius:13px;padding:7px 8px;box-shadow:0 3px 0 rgba(31,42,68,.8);text-align:left}
+.end-film h4{margin:0 0 5px;font-family:var(--display);font-size:11.5px;color:#ffd166;letter-spacing:.03em;display:flex;align-items:center;gap:5px}
+.end-film h4 button{margin-left:auto;font-size:9.5px;font-weight:800;border:1.5px solid #ffd166;background:transparent;color:#ffd166;border-radius:99px;padding:0 7px;cursor:pointer;font-family:inherit;line-height:1.6}
+.end-film-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;touch-action:pan-x}
+.end-film-frame{flex:none;width:132px;background:#fffdf5;color:var(--ink);border:2px solid #05070d;border-radius:8px;padding:5px 6px}
+.end-film-frame .eff-w{font-family:var(--display);font-size:8.5px;font-weight:700;color:#b45309}
+.end-film-frame .eff-i{font-size:16px;line-height:1.1;display:block}
+.end-film-frame b{display:block;font-family:var(--display);font-size:10px;line-height:1.25;margin-top:1px}
+.end-film-frame small{display:block;font-size:8.5px;font-weight:600;color:#5a6782;line-height:1.35;margin-top:1px;white-space:normal}
+
+/* ---- 피팅 체인지 컷인 ---- */
+.fx-fitting .fit-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:#fffdf7;border:3px solid var(--navy);border-radius:20px;padding:8px 16px 7px;box-shadow:0 6px 0 rgba(31,42,68,.88),0 0 0 10px rgba(255,215,80,.32);animation:fitIn 1.85s cubic-bezier(.2,1.3,.4,1) forwards;min-width:150px}
+.fit-spin{position:relative;width:84px;height:116px}
+.fit-av{position:absolute;inset:0}
+.fit-av svg{width:100%;height:100%;display:block;border-radius:10px}
+.fit-av.before{animation:fitBefore 1.85s ease forwards}
+.fit-av.after{opacity:0;animation:fitAfter 1.85s ease forwards}
+@keyframes fitBefore{0%{opacity:0;transform:translateX(-12px) scale(.7)}14%{opacity:1;transform:translateX(0) scale(1)}40%{opacity:1;transform:rotate(-6deg) scale(1.03)}50%{opacity:0;transform:rotate(-16deg) scale(.86)}100%{opacity:0}}
+@keyframes fitAfter{0%,40%{opacity:0;transform:rotate(16deg) scale(.78)}56%{opacity:1;transform:rotate(0) scale(1.14)}68%{transform:scale(1)}100%{opacity:1}}
+.fit-spark{position:absolute;font-size:18px;animation:fitSpark .8s ease-in-out infinite alternate}
+.fit-spark.f1{left:-14px;top:0}.fit-spark.f2{right:-14px;top:24px;animation-delay:.2s}.fit-spark.f3{left:-6px;bottom:4px;animation-delay:.4s}
+@keyframes fitSpark{from{opacity:.25;transform:scale(.7) rotate(-10deg)}to{opacity:1;transform:scale(1.2) rotate(10deg)}}
+.fit-title{font-family:var(--display);font-weight:700;font-size:16px;color:#b45309;letter-spacing:.05em;line-height:1.2}
+.fit-name{font-family:var(--display);font-size:13px;line-height:1.25}
+.fit-sub{font-size:10.5px;font-weight:800;color:#0a6b4f}
+@keyframes fitIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}13%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(2deg)}22%{transform:translate(-50%,-50%) scale(1) rotate(0)}84%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(.94)}}
+
+
+@media (max-width:760px), (pointer:coarse){
+  .cine-cap{white-space:normal;line-height:1.2;font-size:11.5px;padding:0 12px;text-overflow:clip}
+  #cineLayer.on .cine-cap{cursor:pointer}
+}
 </style>
 </head>
 <body class="no-touch-ui">
@@ -721,6 +1007,7 @@ body:not(.free-move) #joystick, body:not(.free-move) #btnAction, body:not(.free-
       <div class="tl-top">
         <span class="brand">🌆 미키의 생활</span>
         <span class="brand-sub">Mickey in the Fast Lane · 2027</span>
+        <span class="act-chip" id="actChip" title="현재 인생 챕터(막)">제1막</span>
         <span class="turn-chip" id="turnChip">1P · 미키</span>
       </div>
       <div class="week-row">
@@ -753,6 +1040,7 @@ body:not(.free-move) #joystick, body:not(.free-move) #btnAction, body:not(.free-
     <div id="hudTR">
       <div id="minimapWrap" class="panel"><canvas id="minimap" width="336" height="336"></canvas></div>
       <div class="tr-row">
+        <button id="btnFilm" class="ibtn" title="🎞 인생 필름 — 나의 이야기 타임라인">🎞</button>
         <button id="btnQuick" class="ibtn" title="빠른 이동 — 원하는 건물로 슝!">🚕</button>
         <button id="btnFreeMove" class="ibtn" title="자유이동 (조이스틱·WASD) 켜기/끄기">🕹</button>
         <button id="btnSound" class="ibtn sound-btn" title="소리 켜기/끄기 (M)">🔊</button>
@@ -867,8 +1155,10 @@ body:not(.free-move) #joystick, body:not(.free-move) #btnAction, body:not(.free-
   <!-- ===== Building Interior (실내 풀씬 + NPC + 도크) ===== -->
   <div id="interior" class="overlay hidden">
     <div class="int-card" id="intCard">
-      <section class="int-stage" id="intStage">
+      <section class="int-stage phase-day" id="intStage" data-phase="day">
         <div class="int-bg" id="intBg"></div>
+        <div id="intTint"></div>
+        <div class="int-fx" id="intFx"></div>
         <div class="int-portrait" id="intPortrait">
           <div class="ip-clip"><img id="intNpcImg" alt="NPC" src=""></div>
           <div class="int-mood" id="intMood"></div>
@@ -878,8 +1168,30 @@ body:not(.free-move) #joystick, body:not(.free-move) #btnAction, body:not(.free-
         <div class="int-bubble" id="intBubble">
           <div class="ib-who"><b id="ibName"></b><small id="ibTitle"></small><span class="mood-chip neutral" id="ibMood">응대 중</span></div>
           <div class="ib-say" id="ibSay"></div>
+          <span class="ib-tap">탭 ▸</span>
         </div>
         <div class="int-front" id="intFront"></div>
+        <div id="intHudBar" class="hidden" aria-label="실내 상시 상태 바">
+          <span class="ihb-week" id="ihWeek">W1</span>
+          <span class="ihb-clock" id="ihClock" title="남은 시간 — 아날로그 시계">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" fill="#ffffff" stroke="#1f2a44" stroke-width="2"/>
+              <circle id="ihRing" cx="16" cy="16" r="12.5" fill="none" stroke="#3f97f5" stroke-width="3" stroke-dasharray="78.54" stroke-dashoffset="0" transform="rotate(-90 16 16)"/>
+              <path d="M16 5.4v2M16 24.6v2M5.4 16h2M24.6 16h2" stroke="#1f2a44" stroke-width="1.3" stroke-linecap="round"/>
+              <line id="ihClockHour" x1="16" y1="16" x2="16" y2="9.6" stroke="#1f2a44" stroke-width="2.8" stroke-linecap="round"/>
+              <line id="ihClockMin" x1="16" y1="16" x2="16" y2="6.6" stroke="#e8590c" stroke-width="1.7" stroke-linecap="round"/>
+              <line id="ihClockSecond" x1="16" y1="16" x2="16" y2="5.6" stroke="#7c5cf0" stroke-width=".9" stroke-linecap="round"/>
+              <circle cx="16" cy="16" r="1.9" fill="#1f2a44"/>
+            </svg>
+            <span class="ihb-hours"><b id="ihHours">60</b><small>/60h</small></span>
+          </span>
+          <span class="ihb-prog"><i id="ihBar"></i></span>
+          <span class="ihb-warn-tag" id="ihWarnTag">마감 임박</span>
+          <span class="ihb-cash" id="ihCashWrap"><span class="ihb-won">₩</span><b id="ihCash">1,000,000</b><span id="ihCashPops"></span></span>
+          <button class="ihb-me" id="ihMe" type="button" title="내 캐릭터 · 인생 필름 보기"><span class="ihb-ava" id="ihAva"></span><span class="ihb-chip" id="ihChip">무직 · 낡은 트레이닝복</span></button>
+          <span class="ihb-act" id="ihAct" title="현재 인생 챕터">제1막</span>
+          <button class="ihb-vs" id="ihVs" type="button" title="나 vs 존 비교">⚔ VS 존</button>
+        </div>
         <div class="int-top">
           <div class="int-badge"><span class="ib-emoji" id="intEmoji">🏢</span><div><b id="intName">건물</b><small id="intBlurb"></small></div></div>
           <button class="exit-btn" id="btnExitInterior" data-act="close">🚪 나가기 <small>DONE</small></button>
@@ -926,6 +1238,16 @@ body:not(.free-move) #joystick, body:not(.free-move) #btnAction, body:not(.free-
     <span class="bgm-note">♪</span>
     <span id="bgmName">오프닝 테마</span>
     <button class="bgm-mute sound-btn" id="bgmMute" title="소리 켜기/끄기 (M)">🔊</button>
+  </div>
+
+  <!-- ===== Cinematic letterbox + chapter cut-in + side pop (인생 필름 · VS 존) ===== -->
+  <div id="cineLayer"><div class="cine-bar top"></div><div class="cine-bar bottom"></div><div class="cine-cap" id="cineCap"></div></div>
+  <div id="chapterCutin" class="hidden"></div>
+  <div id="sidePop" class="hidden">
+    <div class="sp-card">
+      <div class="sp-head"><b id="spTitle"></b><button class="sp-close" id="spClose" aria-label="닫기">✕</button></div>
+      <div class="sp-body" id="spBody"></div>
+    </div>
   </div>
 
   <!-- ===== Loader ===== -->
@@ -1863,6 +2185,7 @@ function newState(goals, preset, opts = {}) {
     preset: preset || 'custom',
     jones: newJones(),
     report: null, over: null, lastEvent: -1,
+    visitCount: {}, chapter: 1, film: [], wkSnap: null, wkLog: null, lastJones: null,
   };
 }
 
@@ -1888,6 +2211,12 @@ function migrateSave(obj) {
   obj.hotseat.active = clamp(obj.hotseat.active | 0, 0, obj.hotseat.count - 1);
   obj.hotseat.chars[obj.hotseat.active] = obj.charId;
   obj.demo = false;
+  if (!obj.visitCount || typeof obj.visitCount !== 'object') obj.visitCount = {};
+  if (!obj.chapter) obj.chapter = 1;
+  if (!Array.isArray(obj.film)) obj.film = [];
+  if (!('wkSnap' in obj)) obj.wkSnap = null;
+  if (!('wkLog' in obj)) obj.wkLog = null;
+  if (!('lastJones' in obj)) obj.lastJones = null;
   obj.version = 4;
   return obj;
 }
@@ -2015,6 +2344,7 @@ function checkMissions() {
 }
 function afterAction() {
   checkMissions();
+  if (typeof dynAfterActionPreSettle === 'function') dynAfterActionPreSettle();
   if (state.hours <= 0) { settleWeek(); save(); return; }
   if (goalProgressOf(state).allDone) { save(); finish('win'); return; }
   if (openBuildingId && typeof renderBuilding === 'function') renderBuilding(openBuildingId);
@@ -2082,6 +2412,9 @@ function actApply(level) {
   if (typeof confettiBurst === 'function') confettiBurst(26);
   if (typeof flashNpc === 'function') flashNpc('happy');
   if (typeof playCutin === 'function') playCutin('promote', { stamp: level === 1 ? '취업!' : '승진!', sub: `${job.emoji} ${job.name} · 시급 ${fmt(job.wage)}원` });
+  if (typeof recordFilm === 'function') recordFilm(level === 1 ? '💼' : '🚀', level === 1 ? `첫 출근 — ${job.name}` : `승진 — ${job.name}`, level === 1 ? `${job.emoji} ${job.name} · 시급 ${fmt(job.wage)}원. 첫 월급의 설렘이 시작됐다.` : `${JOBS[level - 1].name}에서 ${job.name}${josaRo(job.name)}. 책상 위 명함이 한 칸 바뀌었다.`);
+  if (typeof showCineCaption === 'function') showCineCaption(level === 1 ? `${job.emoji} ${job.name} — 그날, 그에게 처음으로 '출근'이라는 단어가 생겼다.` : `${job.emoji} ${job.name} — 승진! 그는 조용히 넥타이를 고쳐 맸다.`);
+  if (typeof checkChapter === 'function') checkChapter(true);
   toast(level === 1 ? `🎉 취업 성공! ${job.emoji} ${job.name} (시급 ${fmt(job.wage)}원)` : `🚀 승진! ${job.emoji} ${job.name} (시급 ${fmt(job.wage)}원)`, 'gold');
   afterAction();
 }
@@ -2091,8 +2424,10 @@ function actWork() {
   const err = checkAction({ hours: SHIFT_HOURS, hungerReq: 15 });
   if (err) return deny(err);
   const pay = job.wage * SHIFT_HOURS;
+  const firstDay = !state.flags.workedOnce;
   spendTime(SHIFT_HOURS);
   state.cash += pay; state.totalEarned += pay; state.workHours += SHIFT_HOURS; state.flags.workedOnce = true;
+  if (firstDay && typeof recordFilm === 'function') recordFilm('💼', '첫 근무', `${job.emoji} ${job.name} ${SHIFT_HOURS}시간 — 출근 첫날, 그는 커피 대신 긴장으로 아침을 깼다.`);
   Sfx.coin();
   if (typeof flashNpc === 'function') flashNpc('happy');
   if (typeof playCutin === 'function') playCutin('work', { amount: pay, label: `${job.name} ${SHIFT_HOURS}시간`, emoji: job.emoji });
@@ -2114,6 +2449,7 @@ function actSide(id) {
   if (typeof confettiBurst === 'function') confettiBurst(24);
   if (typeof flashNpc === 'function') flashNpc('happy');
   if (typeof playCutin === 'function') playCutin('work', { amount: p.income[lv], label: `${p.name} Lv.${lv + 1} · 매주 수익`, emoji: p.emoji });
+  if (lv === 0 && typeof recordFilm === 'function') recordFilm('⚡', `사이드프로젝트 시작 — ${p.name}`, `${p.emoji} 퇴근 후의 두 시간이 매주 ₩${fmt(p.income[0])}을 벌어다 주기 시작했다.`);
   toast(`⚡ ${p.emoji} ${p.name} Lv.${lv + 1}! 매주 +${won(p.income[lv])} 수익 시작`, 'gold');
   afterAction();
 }
@@ -2138,6 +2474,9 @@ function actClass() {
     if (typeof confettiBurst === 'function') confettiBurst(30);
     if (typeof flashNpc === 'function') flashNpc('happy');
     if (typeof playCutin === 'function') playCutin('study', { done: true, name: deg.name, emoji: '🎓' });
+    if (typeof recordFilm === 'function') recordFilm('🎓', `학위 취득 — ${deg.name}`, `${deg.school} ${deg.hours}시간의 밤을 견디고 마침내 '${EDU_LEVELS[state.edu].name}'을 손에 넣었다.`);
+    if (typeof showCineCaption === 'function') showCineCaption(`${deg.emoji} ${deg.name} 수료! 캠퍼스를 나서는 그의 발걸음이 한 뼘 가벼웠다.`);
+    if (typeof checkChapter === 'function') checkChapter(true);
     toast(`🎓 ${deg.name} 취득 완료! (${EDU_LEVELS[state.edu].name}) 휴식 +5`, 'gold');
   } else {
     Sfx.study();
@@ -2153,13 +2492,17 @@ function actBuyClothing(level) {
   if (level <= state.clothing) return deny('이미 보유 중이에요');
   const err = checkAction({ hours: 1, cash: c.cost });
   if (err) return deny(err);
+  const oldLevel = state.clothing;
   spendTime(1);
   state.cash -= c.cost; state.totalSpent += c.cost; state.clothing = level;
   Sfx.levelUp();
   if (typeof confettiBurst === 'function') confettiBurst(18);
   if (typeof onClothingChange === 'function') onClothingChange();
-  if (typeof flashNpc === 'function') flashNpc('happy');
-  if (typeof playCutin === 'function') playCutin('shop', { emoji: c.emoji, name: c.name, sub: `행복 +${c.happy} · ${won(c.cost)}` });
+  if (typeof playFittingCutin === 'function') playFittingCutin(c, oldLevel);
+  if (typeof showCineCaption === 'function') showCineCaption(`그날, 그는 ${CLOTHING[oldLevel].emoji} ${CLOTHING[oldLevel].name} 대신 ${c.emoji} ${c.name}${josaEul(c.name)} 꺼내 입었다.`);
+  if (typeof flashNpc === 'function') flashNpc('happy', null, `어머, ${c.name} 완벽한 핏! 거울 좀 더 봐도 될까요? ✨`);
+  if (typeof recordFilm === 'function') recordFilm('👔', `의상 체인지 — ${c.name}`, `거울 앞에서 한참 서성이다 ${CLOTHING[oldLevel].name} 대신 ${c.name}${josaRo(c.name)} 갈아입었다. 행복 +${c.happy}`);
+  if (typeof checkChapter === 'function') checkChapter(true);
   toast(`${c.emoji} ${c.name} 구매! 행복 +${c.happy}`, 'gold');
   afterAction();
 }
@@ -2207,6 +2550,9 @@ function actMove(level) {
   if (diff > 0 && typeof confettiBurst === 'function') confettiBurst(30);
   if (typeof flashNpc === 'function') flashNpc('happy');
   if (typeof playCutin === 'function') playCutin('contract', { sub: `${nxt.emoji} ${nxt.name}` });
+  if (typeof recordFilm === 'function') recordFilm('🏠', `새 집 — ${nxt.name}`, `${HOUSING[cur.level >= 0 ? level - 1 : 0].name}${josaEul(HOUSING[cur.level >= 0 ? level - 1 : 0].name)} 떠나 ${nxt.emoji} ${nxt.name}${josaRo(nxt.name)}. 이삿짐 상자 위에 새 삶이 얹혔다.`);
+  if (typeof showCineCaption === 'function') showCineCaption(`이삿짐을 풀던 밤, ${nxt.emoji} ${nxt.name}의 창문 너머로 새로운 풍경이 보였다.`);
+  if (typeof checkChapter === 'function') checkChapter(true);
   toast(`🏠 이사 완료! ${nxt.emoji} ${nxt.name} · 행복 ${nxt.happy > cur.happy ? '+' + (nxt.happy - cur.happy) : nxt.happy - cur.happy}${diff < 0 ? ' · 보증금 +' + won(-diff) : ''}`, 'gold');
   afterAction();
 }
@@ -2333,7 +2679,7 @@ function jonesTurn() {
     const needC = JOBS[J.career + 1].reqCloth;
     if (J.clothing < needC) {
       const c = CLOTHING[needC];
-      if (J.cash >= c.cost + 80000) { J.cash -= c.cost; J.clothing = needC; push(`👔 ${c.name} 구매 (−${won(c.cost)})`); }
+      if (J.cash >= c.cost + 30000) { const oldCN = J.clothing; J.cash -= c.cost; J.clothing = needC; push(`👔 ${CLOTHING[oldCN].name} → ${c.name}(으)로 갈아입음! (−${won(c.cost)})`); }
     }
   }
   /* B. 학업 */
@@ -2413,7 +2759,12 @@ function settleWeek() {
   if (goalProgressOf(state).allDone) { finish('win'); return; }
 
   const s = state;
+  if (typeof ensureDynState === 'function') ensureDynState();
+  const wkSnap0 = s.wkSnap || weekSnap(s);
+  const wl0 = s.wkLog || newWkLog(s);
   const r = { week: s.week, lines: {}, event: null };
+  r.cause = { action: wl0.lastAction || '주간 정산', hours: WEEKS_HOURS };
+  r.fin = { interest: 0, divTotal: 0, sideTotal: 0, rent: 0, rentPaid: false };
 
   /* 0. 휴식 게이지 반감 (주간 피로) */
   s.relax = Math.floor(s.relax * 0.5);
@@ -2458,10 +2809,13 @@ function settleWeek() {
     homeLines.push({ t: '🆘 긴급 생계지원금 +150,000원이 입금됐어요 (게임당 1회) — 다시 일어서요!', tone: 'good' });
   }
   r.lines.home = homeLines;
+  r.fin.rent = rent; r.fin.rentPaid = rentPaid;
 
   /* 3. 금융: 예적금 이자 · 대출 이자 · 주가 변동 · 배당 */
   const fin = [];
+  let divTotal = 0;
   const interest = Math.round(s.savings * SAVINGS_RATE);
+  r.fin.interest = interest;
   if (interest > 0) { s.savings += interest; fin.push({ t: `🏦 예적금 이자 +${won(interest)} (주 2.5%)`, tone: 'good' }); }
   if (s.loan > 0) {
     const li = Math.round(s.loan * LOAN_RATE);
@@ -2482,10 +2836,11 @@ function settleWeek() {
     fin.push({ t: `${a.emoji} ${a.name} ${pct >= 0 ? '▲ +' : '▼ '}${pct.toFixed(1)}% → ${won(s.price[a.id])}${extra}`, tone: pct >= 0 ? 'good' : 'bad' });
     if (a.dividend && units > 0) {
       const div = Math.round(units * s.price[a.id] * a.dividend);
-      s.cash += div;
+      s.cash += div; divTotal += div;
       fin.push({ t: `💵 ${a.name} 배당금 +${won(div)}`, tone: 'good' });
     }
   }
+  r.fin.divTotal = divTotal;
   if (!fin.length) fin.push({ t: '이번 주 금융 변동 없음', tone: 'normal' });
   r.lines.fin = fin;
 
@@ -2499,13 +2854,21 @@ function settleWeek() {
   if (sideTotal > 0) { s.cash += sideTotal; sideLines.push({ t: `합계 +${won(sideTotal)} 입금!`, tone: 'good' }); }
   else sideLines.push({ t: '아직 사이드프로젝트가 없어요 — 회사·취업센터에서 시작해 보세요!', tone: 'normal' });
   r.lines.side = sideLines;
+  r.fin.sideTotal = sideTotal;
 
   /* 5. 라이벌 존의 한 주 (참가 OFF면 스킵) */
   if (s.rival !== false) {
+    const jB = snapJones(s.jones);
     const jLog = jonesTurn();
+    const jA = snapJones(s.jones);
     r.lines.jones = jLog.map((t) => ({ t, tone: 'normal' }));
+    r.jonesDelta = { clothBefore: jB.cloth, clothAfter: jA.cloth, careerBefore: jB.career, careerAfter: jA.career, eduBefore: jB.edu, eduAfter: jA.edu, housingBefore: jB.housing, housingAfter: jA.housing, stageBefore: jB.stage, stageAfter: jA.stage, netBefore: jB.net, netAfter: jA.net };
+    r.jonesStory = jonesStoryOf(jB, jA, jLog);
+    s.lastJones = Object.assign({ week: s.week }, r.jonesDelta);
+    if (typeof syncJonesAvatar === 'function') syncJonesAvatar();
   } else {
     r.lines.jones = [{ t: '🙅 라이벌 존은 이번 게임에 참가하지 않았어요 (솔로 레이스)', tone: 'normal' }];
+    r.jonesDelta = null; r.jonesStory = [];
   }
   r.jonesProg = goalProgressOf(s.jones);
   r.meProg = goalProgressOf(s);
@@ -2519,8 +2882,14 @@ function settleWeek() {
   r.meProg = goalProgressOf(s);
 
   checkMissions();
+  r.snap = wkSnap0;
+  if (typeof buildWeekSummary === 'function') r.summary = buildWeekSummary(s, wkSnap0, wl0, r, sideTotal, interest, divTotal, rent, rentPaid);
+  if (r.jonesDelta && wkSnap0.net <= r.jonesDelta.netBefore && netWorthOf(s) > netWorthOf(s.jones)) {
+    if (typeof recordFilm === 'function') recordFilm('🏆', '존을 앞지른 주', `${s.week}주차, 마침내 라이벌 존의 순자산을 넘어섰다! (₩${fmt(netWorthOf(s))})`);
+  }
   s.report = r;
   save();
+  if (typeof updateIntHud === 'function') updateIntHud();
   if (typeof showSettleModal === 'function') showSettleModal(r);
   if (rentPaid && typeof playCutin === 'function') playCutin('pay', { stamp: '납부 완료!', sub: `🏠 ${home.name} 월세 ${won(rent)}` });
 }
@@ -2531,6 +2900,7 @@ function beginNextWeek() {
   if (state.rival !== false && goalProgressOf(state.jones).allDone) { finish('lose'); return; }
   if (hotseatMulti(state)) {
     hotseatAdvance();
+    if (typeof ensureDynState === 'function') { ensureDynState(); state.wkSnap = weekSnap(state); state.wkLog = newWkLog(state); }
     save();
     if (typeof syncPlayerAvatar === 'function') syncPlayerAvatar();
     if (typeof teleport === 'function') { const p = state.pos || { x: 0, z: 5.4 }; teleport(clamp(p.x, -27, 27), clamp(p.z, -27, 27)); }
@@ -2544,6 +2914,7 @@ function beginNextWeek() {
   state.week++;
   state.hours = WEEKS_HOURS;
   state.report = null;
+  if (typeof ensureDynState === 'function') { ensureDynState(); state.wkSnap = weekSnap(state); state.wkLog = newWkLog(state); }
   save();
   if (typeof updateHUD === 'function') updateHUD();
   if (typeof updateGuide === 'function') updateGuide();
@@ -3325,6 +3696,7 @@ function syncPlayerAvatar() {
   player.group.position.copy(player.pos);
   player.group.rotation.y = player.yaw;
   if (jones.group && townGroup) jones.group.visible = state.rival !== false;
+  if (typeof syncJonesAvatar === 'function') syncJonesAvatar();
 }
 
 /* 타이틀/오프닝 미리보기용 — 선택한 캐릭터를 마을 광장에 세우고 외형 미리보기 */
@@ -4260,6 +4632,9 @@ function showOpening(step = 'menu') {
   $('guideChip').classList.add('hidden');
   $('prompt').classList.add('hidden');
   $('demoBar').classList.add('hidden');
+  if (typeof hideChapterCutin === 'function') hideChapterCutin();
+  if (typeof hideCine === 'function') hideCine();
+  if (typeof closeSidePop === 'function') closeSidePop();
   if (typeof closeInteriorDom === 'function') closeInteriorDom();
   $('modal').classList.add('hidden');
   $('ending').classList.add('hidden');
@@ -4313,9 +4688,11 @@ function startGame(gs, preset, opts = null) {
   clearSave();
   state = newState(gs, preset, o);
   state.hotseat.slots = [];
+  if (typeof initDynamicRun === 'function') initDynamicRun();
   jones.pos.set(-3.4, 0, 7.4); jones.route = []; jones.wait = 2.5; jones.yaw = 0.6; jones.targetYaw = 0.6;
   enterPlayMode();
   updateHUD(); updateGuide(); save();
+  if (typeof showChapterCutin === 'function') setTimeout(() => showChapterCutin(1), 460);
   const C = activeCharOf(state);
   const extra = hotseatMulti(state) ? ` · ${state.hotseat.count}인 핫시트` : '';
   const riv = state.rival === false ? ' · 솔로 레이스' : ' · 존 레이스';
@@ -4325,7 +4702,9 @@ function continueGame() {
   const sv = loadSave();
   if (!sv) return;
   state = sv;
+  if (typeof ensureDynState === 'function') ensureDynState();
   enterPlayMode();
+  if (typeof syncJonesAvatar === 'function') syncJonesAvatar();
   updateHUD(); updateGuide();
   if (state.hours <= 0) {
     if (state.report) showSettleModal(state.report); else settleWeek();
@@ -4372,6 +4751,7 @@ function exitDemo() {
 /* ---------------- HUD ---------------- */
 function updateHUD() {
   if (!state) return;
+  if (typeof ensureDynState === 'function') ensureDynState();
   const s = state;
   $('weekChip').textContent = s.week + '주차';
   $('hoursText').textContent = `⏳ ${s.hours} / ${WEEKS_HOURS}시간`;
@@ -4407,6 +4787,9 @@ function updateHUD() {
   updateTrackUI();
   refreshGuidance();
   updatePromptUI();
+  if (typeof checkChapter === 'function') checkChapter(true);
+  if (typeof updateIntHud === 'function') updateIntHud();
+  if (typeof updateTopHudDyn === 'function') updateTopHudDyn();
 }
 function refreshGuidance() {
   if (!state) return;
@@ -4902,6 +5285,7 @@ function renderEnding(rep) {
     <div class="end-vs">나 종합 ${Math.round(rep.me.overall)}% · 존 종합 ${Math.round(rep.jo.overall)}% · ${rep.week}주 만의 인생 레이스</div>
     <div class="end-btns"><button class="btn primary big" data-act="retry">🔄 다시 도전</button><button class="btn ghost" data-act="toTitle">🏠 타이틀로</button></div>
   </div>`;
+  if (typeof injectEndingFilm === 'function') injectEndingFilm(el);
   el.classList.remove('hidden');
   confettiBurst(win ? 70 : 20);
   updatePromptUI();
@@ -5362,11 +5746,12 @@ const MOOD_POSE = { neutral: '💬', happy: '👍', strict: '🚫', worried: '�
 function npcLineOf(id, s) {
   const n = NPC_INFO[id];
   if (!n) return '';
+  if (typeof npcDynamicLine === 'function') { try { const dl = npcDynamicLine(id, s); if (dl) return dl; } catch (e) {} }
   try { return n.line(s); } catch (e) { return '어서 오세요!'; }
 }
 function npcMoodOf(id, s) {
   const line = npcLineOf(id, s);
-  if (interiorFlash.mood && interiorFlash.bid === id && performance.now() < interiorFlash.until) return { mood: interiorFlash.mood, line };
+  if (interiorFlash.mood && interiorFlash.bid === id && performance.now() < interiorFlash.until) return { mood: interiorFlash.mood, line: interiorFlash.line || line };
   let mood = 'neutral';
   if (s) {
     switch (id) {
@@ -5397,8 +5782,8 @@ function npcMoodOf(id, s) {
   }
   return { mood, line };
 }
-function flashNpc(mood = 'happy', bid = null) {
-  interiorFlash = { mood, bid: bid || openBuildingId, until: performance.now() + 2400 };
+function flashNpc(mood = 'happy', bid = null, line = null) {
+  interiorFlash = { mood, bid: bid || openBuildingId, until: performance.now() + 2400, line: line || null };
   if (interiorOpen && openBuildingId && typeof document !== 'undefined' && document.getElementById('interior') && !document.getElementById('interior').classList.contains('hidden')) {
     renderInteriorContent(openBuildingId);
   }
@@ -5768,16 +6153,20 @@ function renderInteriorContent(id) {
   $('ibName').textContent = n.name;
   $('ibTitle').textContent = '· ' + n.title;
   const chip = $('ibMood'); chip.className = 'mood-chip ' + mood; chip.textContent = MOOD_LABEL[mood] || '응대 중';
-  $('ibSay').textContent = '“' + moodInfo.line + '”';
+  if (typeof sayDialogue === 'function') sayDialogue('“' + moodInfo.line + '”'); else $('ibSay').textContent = '“' + moodInfo.line + '”';
   const body = $('intPanelBody');
   const keep = body ? body.scrollTop : 0;
   if (body) { body.innerHTML = BUILDERS[id] ? BUILDERS[id]() : ''; body.scrollTop = keep; }
+  if (typeof decorateActionButtons === 'function') decorateActionButtons(body);
   const tr = $('intTrack'); if (tr) tr.textContent = `♪ ${Sfx.currentTrackLabel()}`;
+  if (typeof applyInteriorScene === 'function') applyInteriorScene(id);
+  if (typeof updateIntHud === 'function') updateIntHud(id);
 }
 function showInterior(id) {
   const cfg = BUILDING_BY_ID[id]; const I = INTERIORS[id];
   if (!cfg || !I) return;
   const el = $('interior');
+  const wasOpen = interiorOpen;
   const changed = interiorBuiltFor !== id;
   if (changed) {
     $('intBg').innerHTML = I.back;
@@ -5787,6 +6176,7 @@ function showInterior(id) {
   el.classList.remove('hidden');
   interiorOpen = true; modalOpen = true; openBuildingId = id; modalClosable = true;
   Sfx.setTrack(id);
+  if (typeof onInteriorEnter === 'function') onInteriorEnter(id, !wasOpen || changed);
   renderInteriorContent(id);
   if (changed) { const b = $('intPanelBody'); if (b) b.scrollTop = 0; }
   updatePromptUI();
@@ -5940,6 +6330,1005 @@ function charPortraitSvg(id) {
     <circle cx="150" cy="64" r="10" fill="#ffd166" stroke="#1f2a44" stroke-width="3"/><circle cx="150" cy="64" r="4" fill="#ff8fb0"/>
   </svg>`;
 }
+
+
+/* ============================================================
+   2027-01-01 — 동적 실내 HUD · 아날로그 시계 · 주간 정산 리포트 ·
+   의상/직업/라이벌 시각화 · 성장 아바타 · 시네마틱 챕터 & 인생 필름
+   ============================================================ */
+const ACT_TITLES = ['', '원룸 청춘', '첫 도약', '프로의 시간', '나만의 전성기'];
+const ACT_SUBS = ['', '낡은 트레이닝복, 그리고 첫 알바 — 이야기는 이렇게 시작된다', '부트캠프와 첫 OOTD, 세상에 이름을 알리기 시작했다', '정장 한 벌, 그리고 팀을 이끄는 자리 — 프로의 시간', '임원·CEO, 혹은 4대 목표 75% — 이제 이야기의 주인공은 나다'];
+const OUTFIT_SHORT = ['기본 티', '데일리룩', '캐주얼', '정장', '임원룩'];
+const JOB_CHIP = ['무직', '카페 알바', '배달·인턴', '주니어 개발자', '프로덕트 리드', 'AI 아키텍트', '대표이사'];
+const JOB_CHIP_SHORT = ['무직', '알바', '인턴', '주니어', '리드', '아키텍트', 'CEO'];
+const PHASE_LABEL = { day: '☀️ 낮', sunset: '🌇 노을', night: '🌙 밤' };
+function josaRo(word) {
+  const w = String(word || '').trim(); if (!w) return '로';
+  const c = w.charCodeAt(w.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return '로';
+  const jong = (c - 0xAC00) % 28;
+  return (jong === 0 || jong === 8) ? '로' : '으로';
+}
+function josaEul(word) {
+  const w = String(word || '').trim(); if (!w) return '를';
+  const c = w.charCodeAt(w.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return '를';
+  return ((c - 0xAC00) % 28 === 0) ? '를' : '을';
+}
+function josaIra(word) {
+  const w = String(word || '').trim(); if (!w) return '라는';
+  const c = w.charCodeAt(w.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return '라는';
+  return ((c - 0xAC00) % 28 === 0) ? '라는' : '이라는';
+}
+
+/* ---------- 상태 보조 ---------- */
+function ensureDynState() {
+  const s = state;
+  if (!s) return;
+  if (!s.visitCount || typeof s.visitCount !== 'object') s.visitCount = {};
+  if (!s.chapter) s.chapter = 1;
+  if (!Array.isArray(s.film)) s.film = [];
+  if (!s.wkSnap) s.wkSnap = weekSnap(s);
+  if (!s.wkLog) s.wkLog = newWkLog(s);
+  if (!('lastJones' in s)) s.lastJones = null;
+}
+function newWkLog(s) { return { earned: 0, spent: 0, lastAction: '', actions: 0, refCash: s ? s.cash : 0 }; }
+function weekSnap(s) {
+  return {
+    cash: s.cash, net: netWorthOf(s), happy: lifeHappiness(s), edu: s.edu, career: s.career,
+    clothing: s.clothing, housing: s.housing, workHours: s.workHours || 0,
+    appl: Object.keys(s.appliances || {}).filter((k) => s.appliances[k]), side: sideIncomeOf(s),
+  };
+}
+function snapJones(J) {
+  return {
+    cloth: J.clothing, career: J.career, edu: J.edu, housing: J.housing,
+    net: netWorthOf(J), happy: lifeHappiness(J),
+    appl: Object.keys(J.appliances || {}).filter((k) => J.appliances[k]).length,
+    stage: chapterOf(J),
+  };
+}
+function jonesStoryOf(jB, jA, log) {
+  const out = [];
+  if (!jB || !jA) return ['🙅 라이벌 존은 이번 게임에 참가하지 않았어요'];
+  if (jA.cloth > jB.cloth) { const cn = CLOTHING[jA.cloth].name; out.push(`존이 쇼핑몰에서 <b>${cn}</b>${josaRo(cn)} 갈아입었어요!`); }
+  if (jA.career > jB.career) {
+    const job = JOBS[jA.career];
+    out.push(jA.career === 1 ? `존이 회사·취업센터에서 <b>${job.name}</b>${josaRo(job.name)} 취업했어요!` : `존이 회사에서 <b>${job.name}</b>${josaRo(job.name)} 승진했어요!`);
+  }
+  if (jA.edu > jB.edu) { const dn = (DEGREES[jA.edu - 1] && DEGREES[jA.edu - 1].name) || EDU_LEVELS[jA.edu].name; out.push(`존이 대학교에서 <b>${dn}</b>${josaEul(dn)} 마쳤어요!`); }
+  if (jA.housing > jB.housing) { const hn = HOUSING[jA.housing].name; out.push(`존이 <b>${hn}</b>${josaRo(hn)} 이사했어요!`); }
+  if (jA.appl > jB.appl) out.push('존이 쇼핑몰에서 가전·라이프스타일 아이템을 질렀어요!');
+  if (!out.length) {
+    out.push('존은 이번 주도 버거집에서 든든히 먹고 알바하며, 조용히 실력을 쌓았어요.');
+  }
+  const dn = jA.net - jB.net;
+  if (dn > 0) out.push(`존의 순자산 <b>+₩${fmt(dn)}</b> — 라이벌은 멈추지 않아요.`);
+  else if (dn < 0) out.push(`존의 순자산 <b>−₩${fmt(-dn)}</b> — 이번 주는 조금 흔들렸네요. 기회입니다!`);
+  return out;
+}
+function buildWeekSummary(s, snap, wl, r, sideTotal, interest, divTotal, rent, rentPaid) {
+  const incomeWork = wl.earned || 0;
+  const incomeSide = sideTotal || 0;
+  const incomeFin = (interest || 0) + (divTotal || 0);
+  const spendAction = wl.spent || 0;
+  const rentOut = rentPaid ? (rent || 0) : 0;
+  const netNow = netWorthOf(s);
+  const newApp = APPLIANCES.filter((a) => s.appliances && s.appliances[a.id] && !(snap.appl || []).includes(a.id)).map((a) => a.name);
+  return {
+    incomeWork, incomeSide, incomeFin, incomeTotal: incomeWork + incomeSide + incomeFin,
+    spendAction, rent: rentOut, spendTotal: spendAction + rentOut,
+    cashDelta: s.cash - snap.cash, netDelta: netNow - snap.net,
+    happyDelta: lifeHappiness(s) - snap.happy, eduDelta: s.edu - snap.edu, careerDelta: s.career - snap.career,
+    clothBefore: snap.clothing, clothAfter: s.clothing, newAppliances: newApp,
+    newEduName: s.edu > snap.edu ? EDU_LEVELS[s.edu].name : null,
+    newCareerName: s.career > snap.career ? JOBS[s.career].name : null,
+  };
+}
+function dynAfterActionPreSettle() {
+  if (!state) return;
+  ensureDynState();
+  const wl = state.wkLog;
+  const d = state.cash - wl.refCash;
+  if (d > 0) wl.earned += d; else if (d < 0) wl.spent += -d;
+  wl.refCash = state.cash;
+  wl.actions = (wl.actions || 0) + 1;
+}
+
+/* ---------- 챕터(막) · 인생 필름 ---------- */
+function chapterOf(s) {
+  if (!s) return 1;
+  let ch = 1;
+  if (s.edu >= 1 || s.career >= 2 || s.clothing >= 2) ch = 2;
+  if (s.career >= 4 || (s.clothing >= 3 && s.housing >= 2)) ch = 3;
+  let overall = 0;
+  try { overall = goalProgressOf(s).overall; } catch (e) {}
+  if (s.career >= 5 || overall >= 75) ch = 4;
+  return ch;
+}
+let _chTimer = null;
+function checkChapter(showCutin = true) {
+  if (!state || state.demo || state.over) return;
+  ensureDynState();
+  const ch = chapterOf(state);
+  if (ch > state.chapter) {
+    state.chapter = ch;
+    recordFilm('🎬', `제${ch}막 · ${ACT_TITLES[ch]}`, ACT_SUBS[ch], 'chapter');
+    if (showCutin && cam.mode === 'play') {
+      if (interiorOpen) setTimeout(() => { if (state && state.chapter === ch && cam.mode === 'play' && !state.demo) showChapterCutin(ch); }, 2100);
+      else showChapterCutin(ch);
+    }
+    save();
+  }
+}
+function recordFilm(icon, title, text, tone = '') {
+  if (!state) return;
+  ensureDynState();
+  const t = text || '';
+  if (state.film.some((f) => f.title === title && f.text === t)) return;
+  state.film.push({ week: state.week, icon, title, text: t, tone });
+  if (state.film.length > 80) state.film.shift();
+  save();
+}
+function initDynamicRun() {
+  if (!state) return;
+  ensureDynState();
+  state.visitCount = {}; state.chapter = 1; state.film = []; state.lastJones = null;
+  state.wkSnap = weekSnap(state);
+  state.wkLog = newWkLog(state);
+  recordFilm('🎬', '제1막 · 원룸 청춘', '낡은 트레이닝복 차림의 그가 마을 광장에 첫발을 내디뎠다. 이제 이야기가 시작된다.', 'chapter');
+}
+function showChapterCutin(ch) {
+  const el = $('chapterCutin'); if (!el) return;
+  ch = clamp(ch | 0, 1, 4);
+  el.innerHTML = `<div class="ch-cut-card"><div class="ch-act">제${ch}막</div><div class="ch-line"></div><div class="ch-title">${ACT_TITLES[ch]}</div><div class="ch-sub">${ACT_SUBS[ch]}</div><div class="ch-skip">탭하면 건너뛰기 ▸</div></div>`;
+  el.dataset.ch = String(ch);
+  el.classList.remove('hidden');
+  requestAnimationFrame(() => el.classList.add('on'));
+  clearTimeout(_chTimer);
+  _chTimer = setTimeout(hideChapterCutin, 2600);
+}
+function hideChapterCutin() {
+  const el = $('chapterCutin'); if (!el) return;
+  clearTimeout(_chTimer);
+  el.classList.remove('on');
+  setTimeout(() => { if (el && !el.classList.contains('on')) el.classList.add('hidden'); }, 420);
+}
+
+/* ---------- 사이드 팝업 (인생 필름 · VS 존) ---------- */
+function openSidePop(title, html, opts = {}) {
+  const el = $('sidePop'); if (!el) return;
+  $('spTitle').textContent = title;
+  $('spBody').innerHTML = html;
+  el.classList.remove('hidden');
+  if (opts.scrollBottom) { const b = $('spBody'); if (b) setTimeout(() => { b.scrollTop = b.scrollHeight; }, 30); }
+  else { const b = $('spBody'); if (b) b.scrollTop = 0; }
+}
+function closeSidePop() { const el = $('sidePop'); if (el) el.classList.add('hidden'); }
+function openFilmModal() {
+  if (!state) return;
+  ensureDynState();
+  const s = state;
+  const items = s.film.length
+    ? s.film.map((f) => `<div class="film-frame tone-${f.tone || 'normal'}"><span class="ff-week">W${f.week}</span><span class="ff-ico">${f.icon}</span><div class="ff-txt"><b>${f.title}</b><small>${f.text || ''}</small></div></div>`).join('')
+    : `<div class="film-empty">아직 첫 장면뿐이에요.<br>건물을 돌며 일하고, 옷을 갈아입고, 성장하면 이야기가 한 컷씩 쌓입니다.</div>`;
+  const ch = chapterOf(s);
+  const html = `<div class="film-meta">🎞 총 ${s.film.length}컷 · 제${ch}막 ${ACT_TITLES[ch]} — ${activeCharOf(s).name}의 인생 영화</div>
+    <div class="film-strip">${items}</div>
+    <div class="film-foot"></div>`;
+  openSidePop('🎞 내 인생 필름 — Life Film', html, { scrollBottom: true });
+}
+function openVsModal() {
+  if (!state) return;
+  ensureDynState();
+  const s = state, J = s.jones, g = s.goals;
+  const meP = goalProgressOf(s), joP = goalProgressOf(s.jones);
+  const C = activeCharOf(s);
+  const meCh = chapterOf(s), joCh = chapterOf(J);
+  const fmtS = (n) => '₩' + fmt(n);
+  const row = (k, a, b, cmp = 'high') => {
+    const win = cmp === 'high' ? (a > b ? 'win' : a < b ? 'lose' : '') : (a < b ? 'win' : a > b ? 'lose' : '');
+    return `<div class="vs-tr"><span class="vs-l ${win === 'win' ? 'win' : ''}">${a}</span><span class="vs-k">${k}</span><span class="vs-r ${win === 'lose' ? 'win' : ''}">${b}</span></div>`;
+  };
+  const goal = (label, a, b) => `<div class="vs-goal"><div class="vsg-top"><span>${label}</span><span>나 ${Math.round(a)}% · 존 ${Math.round(b)}%</span></div>
+    <div class="vsg-bars"><div class="vsg-bar me"><i style="width:${clamp(a, 0, 100)}%"></i></div><div class="vsg-bar jo"><i style="width:${clamp(b, 0, 100)}%"></i></div></div></div>`;
+  const html = `
+    <div class="vs-grid">
+      <div class="vs-side me"><div class="vs-av">${avatarSvg(s.charId, s.clothing, meCh)}</div><b>나 · ${C.name}</b><small>${JOB_CHIP[s.career]} · ${CLOTHING[s.clothing].name}<br>제${meCh}막 · ${ACT_TITLES[meCh]}</small></div>
+      <div class="vs-side jo"><div class="vs-av">${avatarSvg('jones', J.clothing, joCh)}</div><b>존 (John)</b><small>${JOB_CHIP[J.career]} · ${CLOTHING[J.clothing].name}<br>제${joCh}막 · ${ACT_TITLES[joCh]}</small></div>
+    </div>
+    <div class="vs-table">
+      ${row('종합', Math.round(meP.overall) + '%', Math.round(joP.overall) + '%')}
+      ${row('현금', fmtS(s.cash), fmtS(J.cash))}
+      ${row('순자산', fmtS(netWorthOf(s)), fmtS(netWorthOf(J)))}
+      ${row('직업', JOB_CHIP[s.career], JOB_CHIP[J.career])}
+      ${row('의상', OUTFIT_SHORT[s.clothing], OUTFIT_SHORT[J.clothing])}
+      ${row('학력', EDU_LEVELS[s.edu].short, EDU_LEVELS[J.edu].short)}
+      ${row('집', HOUSING[s.housing].name, HOUSING[J.housing].name)}
+    </div>
+    <div class="vs-goals">
+      ${goal('💰 부', meP.wealth, joP.wealth)}
+      ${goal('😊 행복', meP.happiness, joP.happiness)}
+      ${goal('🎓 학력', meP.education, joP.education)}
+      ${goal('🚀 커리어', meP.career, joP.career)}
+    </div>
+    <div class="film-meta" style="margin-top:8px;color:#cfd6ea">목표: 부 ${fmtShort(g.wealth)}원 · 행복 ${g.happiness} · 학력 ${EDU_LEVELS[g.edu].short} · 커리어 ${CAREER_SHORT[g.career]}</div>`;
+  openSidePop('⚔ 나 vs 존 — 라이벌 현황', html);
+}
+
+/* ---------- 시네마 자막(레터박스) ---------- */
+let _cineTimer = null;
+function showCineCaption(text, dur = 3200) {
+  const layer = $('cineLayer'); if (!layer) return;
+  $('cineCap').textContent = text;
+  layer.classList.add('on');
+  document.body.classList.add('cine-on');
+  clearTimeout(_cineTimer);
+  _cineTimer = setTimeout(hideCine, dur);
+}
+function hideCine() {
+  clearTimeout(_cineTimer);
+  const layer = $('cineLayer'); if (!layer) return;
+  layer.classList.remove('on');
+  document.body.classList.remove('cine-on');
+}
+
+/* ---------- 성장 아바타 SVG (의상 5단계 × 성장 4단계) ---------- */
+const AVATAR_CHARS = Object.assign({
+  jones: { id: 'jones', name: '존', skin: 0xf0c49e, hair: 0x6b4226, hairStyle: 'side', eyewear: 'glasses', top: 0x6d5bd0, pants: 0x59637a, shoe: 0x8a8f99, iris: 0x2e2418, shorts: false, pattern: null },
+}, CHARACTERS);
+function avShade(hex, amt) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  const r = clamp(((n >> 16) & 255) + amt, 0, 255), g = clamp(((n >> 8) & 255) + amt, 0, 255), b = clamp((n & 255) + amt, 0, 255);
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+function avatarSvg(charId, clothing, stage, opts = {}) {
+  const C = AVATAR_CHARS[charId] || CHARACTERS.miki;
+  const hex = (v) => (typeof v === 'number') ? '#' + v.toString(16).padStart(6, '0') : (v || '#888888');
+  const lvl = clamp(clothing | 0, 0, 4), st = clamp(stage | 0, 1, 4);
+  const O = lvl === 0 ? { top: C.top, pants: C.pants, shoe: C.shoe } : OUTFITS[lvl];
+  const top = hex(O.top), pants = hex(O.pants), skin = hex(C.skin), hair = hex(C.hair), shoe = hex(C.shoe != null ? C.shoe : 0x333333), iris = hex(C.iris || 0x3b2a20);
+  const uid = 'av' + (avatarSvg._n = (avatarSvg._n || 0) + 1);
+  const bgs = [['#dfe6f0', '#b6c3d6'], ['#d6efff', '#9ccfff'], ['#ffeac2', '#ffc978'], ['#243055', '#0d1430']][st - 1];
+  let out = '';
+  if (!opts.transparent) {
+    out += `<defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bgs[0]}"/><stop offset="1" stop-color="${bgs[1]}"/></linearGradient></defs><rect width="120" height="170" rx="12" fill="url(#${uid}g)"/>`;
+    if (st === 4) out += `<circle cx="60" cy="58" r="52" fill="rgba(255,215,110,.26)"/><circle cx="60" cy="58" r="38" fill="rgba(255,215,110,.16)"/>`;
+    if (st === 1) out += `<circle cx="60" cy="58" r="44" fill="rgba(120,135,160,.18)"/>`;
+  }
+  /* 다리 · 신발 */
+  out += `<rect x="45" y="116" width="13" height="38" rx="5" fill="${pants}" stroke="#1f2a44" stroke-width="2.5"/><rect x="62" y="116" width="13" height="38" rx="5" fill="${pants}" stroke="#1f2a44" stroke-width="2.5"/>`;
+  if (lvl === 0 && C.shorts) out += `<rect x="47" y="132" width="9" height="20" fill="${skin}" stroke="#1f2a44" stroke-width="1.5"/><rect x="64" y="132" width="9" height="20" fill="${skin}" stroke="#1f2a44" stroke-width="1.5"/>`;
+  out += `<rect x="41" y="150" width="21" height="10" rx="4.5" fill="${shoe}" stroke="#1f2a44" stroke-width="2.5"/><rect x="58" y="150" width="21" height="10" rx="4.5" fill="${shoe}" stroke="#1f2a44" stroke-width="2.5"/>`;
+  /* 양팔 (뒤) */
+  out += `<rect x="27" y="84" width="12" height="40" rx="6" fill="${top}" stroke="#1f2a44" stroke-width="2.5"/><rect x="81" y="84" width="12" height="40" rx="6" fill="${top}" stroke="#1f2a44" stroke-width="2.5"/><circle cx="33" cy="125" r="5.5" fill="${skin}" stroke="#1f2a44" stroke-width="2"/><circle cx="87" cy="125" r="5.5" fill="${skin}" stroke="#1f2a44" stroke-width="2"/>`;
+  /* 몸통 */
+  out += `<path d="M36 88 Q36 78 47 76 L73 76 Q84 78 84 88 L82 121 Q60 127 38 121 Z" fill="${top}" stroke="#1f2a44" stroke-width="2.5"/>`;
+  if (lvl === 0) {
+    if (C.pattern === 'floral') out += `<g fill="#ff8fb0"><circle cx="46" cy="98" r="3"/><circle cx="74" cy="92" r="3"/><circle cx="56" cy="114" r="2.6"/><circle cx="72" cy="112" r="2.6"/></g><g fill="#5fd6b4"><circle cx="64" cy="90" r="2.4"/><circle cx="44" cy="110" r="2.4"/></g>`;
+    out += `<path d="M50 76 Q60 86 70 76" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><path d="M42 112 h14" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>`;
+  } else if (lvl === 1) {
+    out += `<path d="M50 76 Q60 86 70 76" fill="none" stroke="#ffffff" stroke-width="2.6"/><rect x="66" y="98" width="9" height="9" rx="2" fill="rgba(255,255,255,.4)" stroke="#1f2a44" stroke-width="1.2"/>`;
+  } else if (lvl === 2) {
+    out += `<line x1="60" y1="79" x2="60" y2="123" stroke="#ffffff" stroke-width="2.6"/><rect x="44" y="74" width="32" height="7" rx="3.5" fill="${avShade(top, -24)}" stroke="#1f2a44" stroke-width="2"/><rect x="40" y="114" width="40" height="6" rx="3" fill="${avShade(top, -24)}" stroke="#1f2a44" stroke-width="1.6"/>`;
+  } else if (lvl === 3) {
+    out += `<path d="M50 76 L60 102 L70 76 Z" fill="#ffffff" stroke="#1f2a44" stroke-width="1.6"/><path d="M41 78 L52 76 L60 98 L45 99 Z" fill="${avShade(top, -20)}" stroke="#1f2a44" stroke-width="1.6"/><path d="M79 78 L68 76 L60 98 L75 99 Z" fill="${avShade(top, -20)}" stroke="#1f2a44" stroke-width="1.6"/><polygon points="60,82 64,88 62,108 60,112 58,108 56,88" fill="#c0392b" stroke="#7a1f16" stroke-width="1.2"/><circle cx="68" cy="112" r="2.2" fill="#d4a017"/><circle cx="68" cy="104" r="2.2" fill="#d4a017"/>`;
+  } else {
+    out += `<path d="M50 76 L60 102 L70 76 Z" fill="#ffffff" stroke="#1f2a44" stroke-width="1.6"/><path d="M41 78 L52 76 L60 98 L45 99 Z" fill="#2a2a36" stroke="#05060a" stroke-width="1.6"/><path d="M79 78 L68 76 L60 98 L75 99 Z" fill="#2a2a36" stroke="#05060a" stroke-width="1.6"/><polygon points="60,82 64,88 62,110 60,114 58,110 56,88" fill="#ffcf4d" stroke="#8a5a00" stroke-width="1.2"/><path d="M33 82 L44 78 L42 132 L30 130 Z" fill="#1b1b25" stroke="#05060a" stroke-width="2"/><path d="M87 82 L76 78 L78 132 L90 130 Z" fill="#1b1b25" stroke="#05060a" stroke-width="2"/><circle cx="73" cy="98" r="4.6" fill="#ffd166" stroke="#8a5a00" stroke-width="1.5"/><path d="M73 95.4 l1 2 2.2 .2 -1.6 1.5 .5 2.2 -2.1 -1.2 -2.1 1.2 .5 -2.2 -1.6 -1.5 2.2 -.2z" fill="#8a5a00"/>`;
+  }
+  /* 목 · 머리 */
+  out += `<rect x="54" y="66" width="12" height="12" rx="4" fill="${skin}" stroke="#1f2a44" stroke-width="2.2"/>`;
+  out += `<circle cx="35" cy="50" r="5" fill="${skin}" stroke="#1f2a44" stroke-width="2"/><circle cx="85" cy="50" r="5" fill="${skin}" stroke="#1f2a44" stroke-width="2"/>`;
+  out += `<ellipse cx="60" cy="47" rx="26" ry="29" fill="${skin}" stroke="#1f2a44" stroke-width="2.6"/>`;
+  /* 헤어 */
+  const HS = C.hairStyle || 'short';
+  if (HS === 'bob') {
+    out += `<path d="M30 54 Q26 14 60 13 Q94 14 90 54 Q93 72 84 76 L82 48 L82 64 Q60 76 38 64 L38 48 L36 76 Q27 72 30 54Z" fill="${hair}" stroke="#111016" stroke-width="2.4"/><path d="M40 30 Q60 20 80 30 L78 22 Q60 14 42 22Z" fill="${hair}" stroke="#111016" stroke-width="2"/>`;
+  } else if (HS === 'wavy') {
+    out += `<path d="M29 56 Q24 14 60 13 Q96 14 91 56 Q95 76 86 80 Q88 62 84 50 L84 36 L36 36 L36 50 Q32 62 34 80 Q25 76 29 56Z" fill="${hair}" stroke="#4a2610" stroke-width="2.4"/><path d="M38 30 Q60 18 82 30 Q74 20 60 18 Q46 20 38 30Z" fill="${hair}" stroke="#4a2610" stroke-width="2"/>`;
+  } else if (HS === 'side') {
+    out += `<path d="M33 48 Q30 15 60 14 Q90 15 87 48 Q86 32 74 27 Q60 20 46 28 Q35 33 33 48Z" fill="${hair}" stroke="#111016" stroke-width="2.4"/><path d="M80 28 Q88 38 86 48 Q92 40 88 28Z" fill="${hair}"/>`;
+  } else {
+    out += `<path d="M33 46 Q30 15 60 14 Q90 15 87 46 Q84 30 72 26 Q60 20 48 26 Q36 30 33 46Z" fill="${hair}" stroke="#111016" stroke-width="2.4"/>`;
+  }
+  /* 안경 · 선글라스 */
+  if (C.eyewear === 'sunglasses') {
+    out += `<rect x="37" y="41" width="19" height="12" rx="4" fill="#16161d" stroke="#1f2a44" stroke-width="2"/><rect x="64" y="41" width="19" height="12" rx="4" fill="#16161d" stroke="#1f2a44" stroke-width="2"/><line x1="56" y1="46" x2="64" y2="46" stroke="#1f2a44" stroke-width="2.4"/>`;
+  } else if (C.eyewear === 'glasses') {
+    out += `<circle cx="47.5" cy="48" r="8.5" fill="rgba(255,255,255,.32)" stroke="#24242c" stroke-width="2"/><circle cx="72.5" cy="48" r="8.5" fill="rgba(255,255,255,.32)" stroke="#24242c" stroke-width="2"/><line x1="56" y1="48" x2="64" y2="48" stroke="#24242c" stroke-width="2"/>`;
+  }
+  /* 표정 — 성장 단계별 */
+  if (st === 1) {
+    out += `<path d="M41 50 Q47 46 53 50" fill="none" stroke="#2b2b34" stroke-width="2.6" stroke-linecap="round"/><path d="M67 50 Q73 46 79 50" fill="none" stroke="#2b2b34" stroke-width="2.6" stroke-linecap="round"/><path d="M42 55 Q47 57 52 55" fill="none" stroke="#b58b7a" stroke-width="1.2"/><path d="M68 55 Q73 57 78 55" fill="none" stroke="#b58b7a" stroke-width="1.2"/><path d="M53 61 Q60 57 67 61" fill="none" stroke="#7a3b2e" stroke-width="2.4" stroke-linecap="round"/><path d="M86 36 q4 6 0 9 q-4 -3 0 -9z" fill="#5aa8ff"/>`;
+  } else if (st === 2) {
+    out += `<ellipse cx="47" cy="48" rx="4.6" ry="5.4" fill="#fff" stroke="#1f2a44" stroke-width="1.4"/><circle cx="47" cy="48.6" r="2.8" fill="${iris}"/><circle cx="46" cy="47" r="1" fill="#fff"/><ellipse cx="73" cy="48" rx="4.6" ry="5.4" fill="#fff" stroke="#1f2a44" stroke-width="1.4"/><circle cx="73" cy="48.6" r="2.8" fill="${iris}"/><circle cx="72" cy="47" r="1" fill="#fff"/><path d="M42 40 Q47 37 52 40 M68 40 Q73 37 78 40" fill="none" stroke="${avShade(hair, -30)}" stroke-width="2" stroke-linecap="round"/><path d="M53 59 Q60 66 67 59" fill="none" stroke="#7a3b2e" stroke-width="2.4" stroke-linecap="round"/>`;
+  } else if (st === 3) {
+    out += `<ellipse cx="47" cy="48" rx="4.8" ry="5.6" fill="#fff" stroke="#1f2a44" stroke-width="1.4"/><circle cx="47.6" cy="48.4" r="3" fill="${iris}"/><circle cx="46.4" cy="46.8" r="1.1" fill="#fff"/><ellipse cx="73" cy="48" rx="4.8" ry="5.6" fill="#fff" stroke="#1f2a44" stroke-width="1.4"/><circle cx="73.6" cy="48.4" r="3" fill="${iris}"/><circle cx="72.4" cy="46.8" r="1.1" fill="#fff"/><path d="M41 39 L52 41 M68 41 L79 39" fill="none" stroke="${avShade(hair, -30)}" stroke-width="2.2" stroke-linecap="round"/><path d="M51 58 Q60 68 69 58" fill="none" stroke="#7a3b2e" stroke-width="2.6" stroke-linecap="round"/>`;
+  } else {
+    out += `<path d="M40 46 Q47 44 53 47" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/><circle cx="47" cy="49.5" r="2.8" fill="${iris}"/><circle cx="46.2" cy="48.4" r="1" fill="#fff"/><path d="M67 47 Q73 44 80 46" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/><circle cx="73" cy="49.5" r="2.8" fill="${iris}"/><circle cx="72.2" cy="48.4" r="1" fill="#fff"/><path d="M41 37 L52 36 M68 36 L79 37" fill="none" stroke="${avShade(hair, -30)}" stroke-width="2.2" stroke-linecap="round"/><path d="M52 59 Q62 67 70 57" fill="none" stroke="#7a3b2e" stroke-width="2.6" stroke-linecap="round"/><text x="80" y="24" font-size="13">✨</text>`;
+  }
+  /* 소품 — 성장 단계별 */
+  if (st === 2) {
+    out += `<g transform="translate(93,100)"><rect x="0" y="0" width="14" height="18" rx="3" fill="#fffdf7" stroke="#1f2a44" stroke-width="2"/><rect x="-1.5" y="-3" width="17" height="5.5" rx="2" fill="#c98a4a" stroke="#1f2a44" stroke-width="1.6"/><path d="M4 -8 q2 -4 0 -7 M9 -8 q2 -4 0 -7" stroke="#aab6c8" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+  } else if (st === 3) {
+    out += `<g transform="translate(90,105)"><rect x="0" y="0" width="25" height="16" rx="2.5" fill="#c9d4e2" stroke="#1f2a44" stroke-width="2"/><rect x="2.5" y="2.6" width="20" height="10.8" fill="#6fa8ff"/><polyline points="5,10 9,8 12,9.5 16,6 20,7" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="-3" y="16" width="31" height="4.2" rx="2" fill="#9aa5b5" stroke="#1f2a44" stroke-width="1.5"/></g>`;
+  } else if (st === 4) {
+    out += `<g transform="translate(91,112)"><rect x="0" y="0" width="23" height="17" rx="3.5" fill="#8a5a2b" stroke="#3a2410" stroke-width="2"/><path d="M6 0 v-4.5 h11 v4.5" fill="none" stroke="#3a2410" stroke-width="2"/><rect x="9.5" y="6" width="4.5" height="4.5" rx="1" fill="#ffd166"/></g><path d="M22 24 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5 -2.5 -4.5 2.5 1 -4.9 -3.7 -3.4 5 -.6z" fill="#ffd166" opacity=".95"/>`;
+  }
+  return `<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${out}</svg>`;
+}
+
+/* ---------- 실내 상시 HUD 바 ---------- */
+let _ihLastCash = null, _ihReady = false, _ihLastPhase = null;
+function rollNumber(el, from, to, dur = 480) {
+  if (el._raf) cancelAnimationFrame(el._raf);
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = clamp((now - t0) / dur, 0, 1);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(from + (to - from) * e);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+    else { el.textContent = fmt(to); el._raf = 0; }
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function spawnCashPop(delta) {
+  const wrap = $('ihCashPops'); if (!wrap) return;
+  const sp = document.createElement('span');
+  sp.className = 'ihb-pop ' + (delta >= 0 ? 'plus' : 'minus');
+  sp.textContent = (delta >= 0 ? '+₩' : '−₩') + fmt(delta);
+  wrap.appendChild(sp);
+  setTimeout(() => { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 1200);
+}
+function updateIntHud() {
+  if (!state) return;
+  ensureDynState();
+  const s = state;
+  const bar = $('intHudBar'); if (!bar) return;
+  bar.classList.toggle('hidden', !interiorOpen);
+  bar.classList.toggle('solo', s.rival === false);
+  if (!interiorOpen) return;
+  const f = clamp(s.hours / WEEKS_HOURS, 0, 1);
+  $('ihWeek').textContent = 'W' + s.week;
+  $('ihHours').textContent = s.hours;
+  const barFill = $('ihBar'); if (barFill) barFill.style.width = (f * 100) + '%';
+  const C = 2 * Math.PI * 12.5;
+  const ring = $('ihRing');
+  if (ring) {
+    ring.style.strokeDasharray = C.toFixed(2);
+    ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
+    ring.style.stroke = s.hours <= 4 ? '#e03131' : s.hours <= 12 ? '#e0a020' : '#3f97f5';
+  }
+  const hh = $('ihClockHour'), mm = $('ihClockMin');
+  if (hh) hh.style.transform = `rotate(${(1 - f) * 360}deg)`;
+  if (mm) mm.style.transform = `rotate(${((1 - f) * 360 * 12) % 360}deg)`;
+  bar.classList.toggle('warn-12', s.hours <= 12 && s.hours > 4);
+  bar.classList.toggle('warn-4', s.hours <= 4);
+  const tag = $('ihWarnTag'); if (tag) tag.textContent = s.hours <= 4 ? '⏰ 이번 주 마지막 행동!' : '⏳ 마감 임박';
+  /* 현금 롤링 + 플로팅 팝 */
+  const cashEl = $('ihCash');
+  if (cashEl) {
+    if (!_ihReady || _ihLastCash === null) {
+      _ihLastCash = s.cash; cashEl.dataset.val = String(s.cash); cashEl.textContent = fmt(s.cash); _ihReady = true;
+    } else if (s.cash !== _ihLastCash) {
+      const from = _ihLastCash; _ihLastCash = s.cash; cashEl.dataset.val = String(s.cash);
+      rollNumber(cashEl, from, s.cash, 480);
+      spawnCashPop(s.cash - from);
+    }
+  }
+  /* 내 미니 아바타 + 직업·의상 칩 */
+  const ch = chapterOf(s);
+  const ava = $('ihAva');
+  if (ava) {
+    const key = `${s.charId}|${s.clothing}|${ch}`;
+    if (ava.dataset.key !== key) { ava.dataset.key = key; ava.innerHTML = avatarSvg(s.charId, s.clothing, ch, { transparent: true }); }
+  }
+  const chip = $('ihChip'); if (chip) { const narrow = (window.innerWidth || 1000) <= 430; chip.textContent = `${narrow ? JOB_CHIP_SHORT[s.career] : JOB_CHIP[s.career]} · ${OUTFIT_SHORT[s.clothing]}`; chip.title = `${JOB_CHIP[s.career]} · ${CLOTHING[s.clothing].name}`; }
+  const act = $('ihAct'); if (act) act.textContent = `제${ch}막`;
+  if (openBuildingId) applyInteriorScene(openBuildingId);
+}
+function updateTopHudDyn() {
+  if (!state) return;
+  const ch = chapterOf(state);
+  const a = $('actChip'); if (a) a.textContent = `제${ch}막`;
+  const bf = $('btnFilm'); if (bf) { bf.title = `🎞 인생 필름 — ${state.film ? state.film.length : 0}컷`; bf.classList.toggle('on', (state.film || []).length >= 3); }
+}
+function actionHoursOf(raw) {
+  if (!raw) return 0;
+  const [kind, a] = raw.split(':');
+  switch (kind) {
+    case 'eat': return 1;
+    case 'gig': return 4;
+    case 'work': return SHIFT_HOURS;
+    case 'apply': return 2;
+    case 'class': return CLASS_HOURS;
+    case 'buyCloth': case 'buyApp': return 1;
+    case 'travel': return TRAVEL.hours;
+    case 'move': return 4;
+    case 'side': { const p = SIDE_PROJECTS.find((x) => x.id === a); if (!p) return 0; const lv = (state && state.side && state.side[a]) || 0; return lv < 3 ? p.effort[lv] : 0; }
+    case 'park': { const p = PARK_ACTIONS.find((x) => x.id === a); return p ? p.hours : 0; }
+    default: return 0;
+  }
+}
+function actionMeta(kind, a) {
+  switch (kind) {
+    case 'eat': { const f = FOODS.find((x) => x.id === a); return f ? { label: `식사 ${f.name} ${f.hours}h`, hours: f.hours } : null; }
+    case 'gig': return { label: '단기 알바 4h', hours: 4 };
+    case 'work': return { label: `근무 ${SHIFT_HOURS}h`, hours: SHIFT_HOURS };
+    case 'apply': return { label: '지원 2h', hours: 2 };
+    case 'class': return { label: `수업 ${CLASS_HOURS}h`, hours: CLASS_HOURS };
+    case 'side': { const p = SIDE_PROJECTS.find((x) => x.id === a); const lv = (state && state.side && state.side[a]) || 0; const hh = p ? (lv < 3 ? p.effort[lv] : 0) : 0; return p ? { label: `사이드 ${p.name} ${hh}h`, hours: hh } : null; }
+    case 'buyCloth': { const c = CLOTHING[Number(a)]; return { label: `의상 피팅 ${c ? c.name : ''} 1h`, hours: 1 }; }
+    case 'buyApp': return { label: '가전 쇼핑 1h', hours: 1 };
+    case 'travel': return { label: `여행 ${TRAVEL.hours}h`, hours: TRAVEL.hours };
+    case 'move': return { label: '이사 4h', hours: 4 };
+    case 'park': { const p = PARK_ACTIONS.find((x) => x.id === a); return p ? { label: `${p.name} ${p.hours}h`, hours: p.hours } : null; }
+    default: return null;
+  }
+}
+function decorateActionButtons(root) {
+  if (!root || !state) return;
+  const rem = state.hours;
+  root.querySelectorAll('.chip.time').forEach((ch) => {
+    const m = /(\d+)\s*시간/.exec(ch.textContent);
+    if (m) { ch.textContent = '-' + m[1] + 'h'; ch.classList.add('th'); ch.dataset.h = m[1]; ch.title = `${m[1]}시간 소모`; }
+  });
+  root.querySelectorAll('[data-act]').forEach((btn) => {
+    const raw = btn.dataset.act || '';
+    const h = actionHoursOf(raw);
+    if (!h) return;
+    const actBtn = btn.closest('.act');
+    const card = btn.closest('.mini-card');
+    const host = actBtn || card || btn;
+    const side = actBtn ? actBtn.querySelector('.a-side') : (card ? card.querySelector('.mc-foot') : null);
+    const hasTh = actBtn ? !!actBtn.querySelector('.chip.th') : (side ? !!side.querySelector('.chip.th') : false);
+    if (!hasTh) {
+      const chip = document.createElement('span');
+      chip.className = 'chip time th'; chip.textContent = '-' + h + 'h'; chip.dataset.h = String(h); chip.title = `${h}시간 소모`;
+      if (actBtn && side) side.insertBefore(chip, side.firstChild);
+      else if (card && side) side.insertBefore(chip, btn);
+      else btn.appendChild(chip);
+    }
+    if (h > rem) {
+      host.classList.add('over-week');
+      if (actBtn) {
+        const title = actBtn.querySelector('.a-title');
+        if (title && !title.querySelector('.warn-week')) {
+          const w = document.createElement('span'); w.className = 'chip warn-week'; w.textContent = '이번 주 마감 → 다음 주로';
+          title.appendChild(w);
+        }
+      } else if (card) {
+        const desc = card.querySelector('.mc-desc');
+        if (desc && !desc.querySelector('.warn-week')) {
+          const w = document.createElement('span'); w.className = 'chip warn-week'; w.textContent = '이번 주 마감 → 다음 주로';
+          w.style.marginLeft = '4px'; desc.appendChild(w);
+        }
+      } else if (!btn.querySelector('.warn-week')) {
+        const w = document.createElement('span'); w.className = 'chip warn-week'; w.textContent = '이번 주 마감 → 다음 주로'; btn.appendChild(w);
+      }
+      btn.title = `${h}시간 필요 · 남은 ${rem}시간 — 이번 주 마감 후 다음 주로 넘어가요`;
+    }
+  });
+}
+
+/* ---------- 실내 동적 환경(건물별) · 시간대 낮→노을→밤 ---------- */
+const SKY_RECTS = {
+  burger: { l: 64, t: 17, w: 32, h: 43 },
+  company: { l: 56, t: 11.4, w: 41, h: 47 },
+  school: { l: 62, t: 16, w: 28, h: 44 },
+  realty: { l: 3, t: 13, w: 23, h: 38 },
+  park: { l: 0, t: 0, w: 100, h: 58 },
+};
+function skyDressing(id) {
+  const r = SKY_RECTS[id];
+  if (!r) return '';
+  let h = `<div class="fxw fx-sky" style="left:${r.l}%;top:${r.t}%;width:${r.w}%;height:${r.h}%"></div>`;
+  const sw = Math.max(8, r.w * 0.34);
+  h += `<div class="fxw fx-sun" style="left:${(r.l + r.w * 0.14).toFixed(1)}%;top:${(r.t + r.h * 0.08).toFixed(1)}%;width:${sw.toFixed(1)}%;aspect-ratio:1"></div>`;
+  const stars = [[0.3, 0.18], [0.55, 0.3], [0.74, 0.14], [0.42, 0.48], [0.82, 0.44], [0.62, 0.6]];
+  stars.forEach(([sx, sy], i) => {
+    h += `<span class="fx-star" style="left:${(r.l + r.w * sx).toFixed(1)}%;top:${(r.t + r.h * sy).toFixed(1)}%;animation-delay:${(i * 0.3).toFixed(1)}s"></span>`;
+  });
+  return h;
+}
+function buildInteriorFx(id) {
+  let h = skyDressing(id);
+  if (id === 'burger') {
+    [0, 1, 2].forEach((i) => { h += `<div class="fxw fx-steam-col" style="left:${(37 + i * 5)}%;top:46%;animation-delay:${(i * 0.55)}s"></div>`; });
+    h += `<div class="fxw fx-neon" style="left:3.4%;top:10%;width:30%;height:42%;border-radius:14px;box-shadow:inset 0 0 0 4px rgba(255,179,71,.5),0 0 22px rgba(255,179,71,.35)"></div>`;
+    h += `<div class="fxw fx-spark" style="left:70%;top:24%">🕰</div><div class="fxw fx-spark" style="left:50%;top:22%;animation-delay:.6s">✨</div>`;
+  } else if (id === 'company') {
+    h += `<div class="fxw fx-cloud" style="left:57%;top:20%;width:22%;height:6%;animation-duration:11s"></div>`;
+    h += `<div class="fxw fx-cloud" style="left:57%;top:31%;width:16%;height:4.5%;animation-duration:15s;animation-delay:-6s;opacity:.75"></div>`;
+    h += `<div class="fxw fx-monitor-line" style="left:43.5%;top:54%;width:14%;height:2.6px"></div>`;
+    h += `<div class="fxw fx-spark" style="left:39%;top:66%;animation-delay:.4s">✨</div><div class="fxw fx-spark" style="left:51%;top:46%;animation-delay:.9s">💻</div>`;
+  } else if (id === 'school') {
+    [0, 1, 2].forEach((i) => { h += `<div class="fxw fx-chalk-dot" style="left:${(14 + i * 11)}%;top:${(22 + (i % 2) * 14)}%;animation-delay:${(i * 0.7)}s"></div>`; });
+    h += `<div class="fxw fx-spark" style="left:34%;top:19%">💡</div><div class="fxw fx-spark" style="left:27%;top:23%;animation-delay:.5s">✨</div><div class="fxw fx-spark" style="left:52%;top:66%;animation-delay:.8s">📖</div>`;
+  } else if (id === 'shop') {
+    h += `<div class="fxw fx-spot" style="left:8%;top:4%;width:26%;height:74%"></div><div class="fxw fx-spot" style="left:52%;top:4%;width:26%;height:74%;animation-delay:-2s"></div>`;
+    [0, 1, 2, 3].forEach((i) => { h += `<div class="fxw fx-spark" style="left:${(14 + i * 21)}%;top:${(18 + (i % 2) * 12)}%;animation-delay:${(i * 0.4)}s">${i % 2 ? '⭐' : '✨'}</div>`; });
+    h += `<div class="fxw fx-curtain" style="left:56%;top:56%;width:8%;height:26%"></div>`;
+  } else if (id === 'realty') {
+    h += `<div class="fxw fx-key-glint" style="left:56%;top:84%">🔑</div><div class="fxw fx-spark" style="left:76%;top:14%;animation-delay:.5s">🏅</div><div class="fxw fx-spark" style="left:88%;top:15%;animation-delay:.9s">📜</div>`;
+  } else if (id === 'bank') {
+    h += `<div class="fxw" style="left:11%;top:44%;width:38%;height:14px;overflow:hidden;border-radius:4px;background:rgba(8,18,34,.72)"><div class="fx-ticker">예적금 주 2.5% ▲ · S&P500 ▲ · 배당·리츠 주 0.5% · 소액대출 주 4.0% · 환율 1,340원 · 금리 동결</div></div>`;
+    h += `<div class="fxw fx-coin-flip" style="left:53%;top:36%"></div><div class="fxw fx-coin-flip" style="left:58%;top:40%;animation-delay:-1.3s"></div><div class="fxw fx-spark" style="left:60%;top:44%;animation-delay:.4s">✨</div>`;
+  } else if (id === 'park') {
+    const cols = ['#ff9fb9', '#ffd166', '#b197fc', '#8fe08f', '#ff8f6b'];
+    for (let i = 0; i < 7; i++) {
+      h += `<div class="fxw fx-leaf" style="left:${(6 + i * 13)}%;top:${-12 + (i % 3) * 8}%;background:${cols[i % cols.length]};animation-duration:${5 + (i % 4)}s;animation-delay:${-i * 1.3}s;--lx:${((i % 2 ? 1 : -1) * (30 + i * 6))}px"></div>`;
+    }
+    h += `<div class="fxw fx-cloud" style="left:4%;top:14%;width:18%;height:5%;animation-duration:14s"></div><div class="fxw fx-cloud" style="left:60%;top:9%;width:20%;height:5.5%;animation-duration:18s;animation-delay:-8s;opacity:.85"></div>`;
+    h += `<div class="fxw fx-spark" style="left:47%;top:52%;animation-delay:.3s">💦</div><div class="fxw fx-spark" style="left:83%;top:58%;animation-delay:.7s">☕</div>`;
+  }
+  return h;
+}
+function applyInteriorScene(id) {
+  const st = $('intStage'); if (!st) return;
+  if (!id) return;
+  st.dataset.bid = id;
+  let ph = 'day';
+  if (state) { const h = state.hours; ph = h > 36 ? 'day' : h > 15 ? 'sunset' : 'night'; }
+  if (_ihLastPhase !== ph || st.dataset.phase !== ph) {
+    st.classList.remove('phase-day', 'phase-sunset', 'phase-night');
+    st.classList.add('phase-' + ph);
+    st.dataset.phase = ph;
+    _ihLastPhase = ph;
+  }
+  if (st.dataset.fxbid !== id) {
+    st.dataset.fxbid = id;
+    const fx = $('intFx'); if (fx) fx.innerHTML = buildInteriorFx(id);
+  }
+}
+
+/* ---------- NPC 타이핑 대사 · 클릭 표정 전환 ---------- */
+let _dlgTimer = null, _dlgFull = '';
+function sayDialogue(text) {
+  const el = $('ibSay'); if (!el) return;
+  const bub = $('intBubble');
+  if (_dlgFull === text) return;
+  _dlgFull = text;
+  if (_dlgTimer) { clearInterval(_dlgTimer); _dlgTimer = null; }
+  if (bub) bub.classList.add('say-typing');
+  el.classList.add('typing');
+  el.textContent = '';
+  let i = 0;
+  const step = Math.max(14, Math.min(30, Math.round(900 / Math.max(10, text.length))));
+  _dlgTimer = setInterval(() => {
+    i += 1;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(_dlgTimer); _dlgTimer = null;
+      el.classList.remove('typing');
+      if (bub) bub.classList.remove('say-typing');
+    }
+  }, step);
+}
+function finishDialogue() {
+  if (_dlgTimer) { clearInterval(_dlgTimer); _dlgTimer = null; }
+  const el = $('ibSay');
+  if (el && _dlgFull) { el.textContent = _dlgFull; el.classList.remove('typing'); }
+  const bub = $('intBubble'); if (bub) bub.classList.remove('say-typing');
+}
+const _moodCycle = ['happy', 'neutral', 'worried', 'strict'];
+function cycleNpcMood() {
+  if (!openBuildingId) return;
+  const cur = $('intPortrait') && /mood-(\w+)/.exec($('intPortrait').className);
+  const idx = cur ? _moodCycle.indexOf(cur[1]) : 0;
+  const next = _moodCycle[(idx + 1) % _moodCycle.length];
+  flashNpc(next, openBuildingId, null);
+  const f = $('intPortrait'); if (f) { f.classList.remove('mood-pop'); void f.offsetWidth; f.classList.add('mood-pop'); }
+}
+function onInteriorEnter(id, fresh = true) {
+  if (!state) return;
+  ensureDynState();
+  if (fresh !== false) {
+    state.visitCount[id] = (state.visitCount[id] || 0) + 1;
+    _dlgFull = ''; _ihReady = false; _ihLastCash = state.cash;
+    const ce = $('ihCash'); if (ce) { ce.dataset.val = String(state.cash); ce.textContent = fmt(state.cash); }
+    const ava = $('ihAva'); if (ava) ava.dataset.key = '';
+    save();
+  }
+  applyInteriorScene(id);
+}
+
+/* ============================================================
+   재방문 · 직업 · 복장 · 주차별 동적 대사 (건물별 12종+)
+   ============================================================ */
+function _pickL(arr, i) { return arr[((i % arr.length) + arr.length) % arr.length]; }
+const DYN_LINES = {
+  burger: {
+    first: [
+      '어서 오세요~ 알바 매니저 김햇살이에요! 첫 방문이라니 반갑네요. 오늘 김밥·버거 재고 넉넉해요!',
+      '어머, 새 얼굴이네요! 배고플 땐 역시 여기죠 — 삼각김밥 하나면 기운이 쑥쑥!',
+    ],
+    revisit: [
+      '또 오셨네요! 24시간 불이 안 꺼지는 가게라 손님 얼굴이 다 익어요 ㅎㅎ',
+      '어? 아까 그 손님 아니에요? 오늘은 어떤 메뉴로 드셔 보실래요?',
+      '두 번, 세 번 오시면 여기 알바생보다 더 단골이세요~',
+      '그릴에서 고기 굽는 냄새 때문에 또 오셨죠? ㅋㅋ',
+    ],
+    rules: [
+      (s) => s.hunger < 25 ? '어머, 얼굴이 핼쓸해 보여요! 삼각김밥부터 드시고 가요~' : null,
+      (s) => s.hunger >= 85 ? '배부르신가요? 여기 단기 알바도 구해요 — 하루 4시간, 4만 원 보장!' : null,
+      (s) => (s.lastJones && s.lastJones.clothAfter > s.lastJones.clothBefore) ? `방금 존이 다녀갔어요! ${CLOTHING[s.lastJones.clothAfter].name}${josaRo(CLOTHING[s.lastJones.clothAfter].name)} 갈아입고 나가던데요?` : null,
+      (s) => s.clothing >= 3 ? '오, 정장 입고 버거 드시는 분이라니! 프로의 향기가 나네요.' : null,
+      (s) => s.career >= 3 ? `${JOBS[s.career].name}님이 버거 한 입? 오늘도 성실함이 보이네요!` : null,
+      (s) => s.cash < 10000 ? '혹시 잔고가… 마음 편히 드세요. 삼각김밥 하나면 충분하니까요!' : null,
+    ],
+    urgent12: ['많이 바쁘신가 봐요! 이번 주 마감 얼마 안 남았어요!', '서두르세요! 이번 주 시간이 슬슬 저물고 있어요.'],
+    urgent4: ['이번 주 마지막 행동이 될 수도 있어요! 든든히 드시고 마무리하세요!', '마감 직전이에요! 곧 주간 정산이 찾아온답니다!'],
+  },
+  company: {
+    first: [
+      '어서 오세요! HR 팀장 박까칠입니다. 첫 방문이시네요 — 이력서부터 차근차근 봅시다.',
+      '처음 오셨죠? 여긴 회사·취업센터, 인생 레이스의 출발선이랍니다.',
+    ],
+    revisit: [
+      '또 오셨네요? 오늘은 어떤 자리로 모시죠?',
+      '어머, 또 회사에 발길이 닿다니 — 열정이 대단하시네요!',
+      '두 번째 출근길이군요. 커피 한 잔 마실 여유는 있으신가요? ㅎㅎ',
+      'HR 팀장의 눈에 벌써 익으셨어요. 이제 면접관이 낯설지 않으시죠?',
+    ],
+    rules: [
+      (s) => (s.clothing >= 3 && s.career < 4) ? '오, 정장 맞춰 입으셨네요! 이제 프로덕트 리드 면접 보셔도 되겠는데요?' : null,
+      (s) => s.clothing === 0 ? '복장 불량! 그 트레이닝복으로는 면접은커녕 로비도 못 들어옵니다~ 쇼핑몰부터 다녀오세요!' : null,
+      (s) => s.career >= 6 ? '대표이사님, 오늘도 사옥 뷰가 멋지시네요. …회의실 비품 좀 아껴 쓰세요 ㅎㅎ' : null,
+      (s) => (s.lastJones && s.lastJones.clothAfter > s.lastJones.clothBefore) ? `방금 존이 다녀갔어요! ${CLOTHING[s.lastJones.clothAfter].name} 사 가던데요? 경쟁 심해집니다~` : null,
+      (s) => (s.lastJones && s.lastJones.careerAfter > s.lastJones.careerBefore) ? `존이 지난주에 ${JOBS[s.lastJones.careerAfter].name}${josaRo(JOBS[s.lastJones.careerAfter].name)} 올라갔어요. 서두르셔야죠!` : null,
+      (s) => s.rentMissed > 0 ? '월세 연체 소문이 돌던데… 회사 사람들은 소문에 민감하죠. 빨리 해결하세요!' : null,
+      (s) => (s.week >= 3 && s.career === 0) ? `벌써 ${s.week}주차인데 아직 무직이시네요? 첫 알바라도 빨리 시작하세요!` : null,
+      (s) => s.edu >= 4 ? '석사라니, 지원서가 반짝이네요!' : null,
+    ],
+    urgent12: ['이번 주 마감이 얼마 안 남았어요! 서류는 다 준비되셨나요?', '남은 시간이 한 자루쯤이네요. 승진 지원은 서두르세요!'],
+    urgent4: ['이번 주 마지막 행동이에요! 면접은 다음 주로 미룰까요?', '마감 직전입니다! 지금 누르는 버튼이 이번 주 마지막이 될 수도 있어요!'],
+  },
+  school: {
+    first: [
+      '어서 오세요! 열정 교수님 정연구입니다. 2027년엔 배움도 온라인, 첫 수업 들을 준비되셨나요?',
+      '첫 방문이군요! 여기 대학교에서 부트캠프부터 박사까지 다 열려 있답니다.',
+    ],
+    revisit: [
+      '또 오셨네요? 강의실이 그리운 걸 보니 공부 체질이시네요 ㅎㅎ',
+      '두 번째 수강이군요. 지난 시간에 배운 건 다 기억하시나요?',
+      '커피 대신 전공책을 들고 오시다니, 이 학생 참 열정적이네요!',
+      '학사모가 점점 가까워지고 있군요. 오늘도 차근차근!',
+    ],
+    rules: [
+      (s) => s.edu >= 5 ? '박사님이시군요! 이제 제가 가르칠 게 없습니다. 후배들 좀 도와주세요 ㅎㅎ' : null,
+      (s) => (s.edu < 5 && s.eduEnrolled !== s.edu && s.cash < DEGREES[s.edu].cost) ? `등록금이 먼저랍니다~ ${fmt(DEGREES[s.edu].cost)}원! 카드 결제는 안 된답니다.` : null,
+      (s) => (s.eduEnrolled === s.edu) ? `${DEGREES[s.edu].name} ${s.eduProg}/${DEGREES[s.edu].hours}시간 들으셨네요. 3시간씩 차근차근 들으면 금방이에요!` : null,
+      (s) => s.clothing >= 3 ? '오, 정장 차림으로 강의를 듣다니! 사회인 야간학생의 모범이십니다.' : null,
+      (s) => (s.lastJones && s.lastJones.eduAfter > s.lastJones.eduBefore) ? `방금 존이 다녀갔어요! 드디어 ${EDU_LEVELS[s.lastJones.eduAfter].name} 단계에 올랐다더군요. 자극 받으셔야죠?` : null,
+      (s) => s.hunger < 20 ? '배가 고프면 뇌도 멈춘답니다. 버거집에서 뭐라도 드시고 오세요.' : null,
+    ],
+    urgent12: ['이번 주 마감이 가까워요! 수업은 한 번에 3시간, 서두르세요.', '등록금과 시간표를 다시 한번 확인해 보세요 — 마감이 눈앞입니다!'],
+    urgent4: ['이번 주 마지막 행동! 이 수업 하나로 주간 정산이 시작될 거예요.', '캠퍼스의 불이 꺼지기 직전이에요! 마지막 수업 준비되셨나요?'],
+  },
+  shop: {
+    first: [
+      '어서 오세요~ 아이돌 스타일리스트 윤센스입니다! 첫 방문이면 오늘 완전 꾸며 드릴게요.',
+      '어머, 첫 손님! 신상이 한가득이에요 — 면접 복장부터 가전까지 다 있답니다.',
+    ],
+    revisit: [
+      '또 오셨네요! 신상이 또 입고됐어요~',
+      '어머, 두 번째 방문. 이제 쇼핑몰 VIP 각이에요!',
+      '지난번에 산 옷은 잘 맞으시던가요? 거울 앞에 서 본 시간이 보이네요 ㅎㅎ',
+      '또 옷 구경 오셨네요. 오늘은 어떤 무드로?',
+    ],
+    rules: [
+      (s) => s.clothing >= 4 ? '임원룩 완벽한 핏! 대표님 냄새가 솔솔~ ✨' : null,
+      (s) => s.clothing === 3 ? '정장 핏이 좋으시네요! 다음은 임원룩… 또는 올레드 TV로 집을 영화관으로!' : null,
+      (s) => (s.lastJones && s.lastJones.clothAfter > s.lastJones.clothBefore) ? `방금 존이 다녀갔어요! ${CLOTHING[s.lastJones.clothAfter].name} 사 가던데요? 우리 매장에서 제일 화려한 걸로요 ㅋㅋ` : null,
+      (s) => APPLIANCES.every((a) => s.appliances[a.id]) ? '가전도 다 사셨네요. 이제 한강뷰 펜트하우스 가실 때 됐어요~' : null,
+      (s) => s.cash < 60000 ? '어머, 지갑이 얇으시네요… 공원에서 러닝 한 바퀴로 마음을 달래는 건 어때요?' : null,
+      (s) => s.clothing === 0 ? '그 낡은 트레이닝복은 이제 안녕! 편한복(60,000원) 하나면 면접 통과 보장이에요.' : null,
+    ],
+    urgent12: ['이번 주 마감이 얼마 안 남았어요! 옷 피팅은 1시간이면 충분하죠.', '세일 카트가 닫히기 전에 서두르세요! 시간이 슬슬 저물어요.'],
+    urgent4: ['이번 주 마지막 행동이 될지도! 이 옷 하나가 다음 주 면접을 바꿉니다.', '마감 직전! 피팅룸 커튼이 곧 닫힙니다~'],
+  },
+  realty: {
+    first: [
+      '어서 오세요, 공인중개사 오능글입니다. 첫 방문이군요! 반지하에서 한강뷰까지 다 준비돼 있죠.',
+      '처음 오셨네요? 보증금은 순자산에 그대로 남는 저축이랍니다 — 천천히 둘러보세요.',
+    ],
+    revisit: [
+      '또 오셨네요? 집은 언제나 로망이죠~',
+      '두 번째 방문이시면 진지하게 이사를 고민 중이시군요!',
+      '지난번에 보신 매물 기억하시나요? 그 사이 시세가 살짝 움직였어요.',
+      '또 오셨네요! 발품 파실수록 좋은 집이 보인답니다.',
+    ],
+    rules: [
+      (s) => s.housing >= 3 ? '한강뷰 펜트하우스! 여기 사시는 분들은 다들 성공하시더라고요~' : null,
+      (s) => s.rentMissed > 0 ? '어이쿠, 월세가 연체됐네요… 3주 연체하면 반지하로 쫓겨납니다! 꼭 내세요!' : null,
+      (s) => (s.lastJones && s.lastJones.housingAfter > s.lastJones.housingBefore) ? `방금 존이 다녀갔어요! ${HOUSING[s.lastJones.housingAfter].name}${josaRo(HOUSING[s.lastJones.housingAfter].name)} 이사 가던데요?` : null,
+      (s) => (s.housing < 3 && s.cash + s.savings >= HOUSING[s.housing + 1].deposit - HOUSING[s.housing].deposit) ? `${HOUSING[s.housing + 1].name}! 보증금 준비되셨네요. 지금 이사 가시죠~` : null,
+      (s) => s.clothing >= 3 ? '정장 입고 오시니 집 보러 오신 건지 투자 상담인지 모르겠네요 ㅎㅎ' : null,
+    ],
+    urgent12: ['이번 주 마감이 가까워요! 이사는 4시간, 서두르셔야 해요.', '계약서 쓰기 전에 시간 확인하세요 — 주간 정산이 다가옵니다.'],
+    urgent4: ['이번 주 마지막 행동! 계약 도장 찍으면 주간 정산이 기다려요.', '열쇠를 받기 직전이에요! 정말 지금 이사하실 건가요?'],
+  },
+  bank: {
+    first: [
+      '어서 오십시오, 지점장 최냉철입니다. 첫 방문이시군요 — 예적금 주 2.5%, ETF 시세는 매주 움직입니다.',
+      '처음 오셨네요? 잔고가… 아직 넉넉하시면 좋겠네요. 상담 시작하시죠.',
+    ],
+    revisit: [
+      '또 오셨습니까? 성실한 고객은 환영입니다 — 잔고가 우선이지만요.',
+      '두 번째 방문이군요. 복리라는 건 참 무섭고도 고맙지요.',
+      '또 오셨네요. ETF 차트는 오늘도 출렁입니다.',
+      '지점장의 기억에 남는 고객이시군요. 예금이라도 한 번 더 넣어 보실까요?',
+    ],
+    rules: [
+      (s) => s.loan > 0 ? `대출 잔액 ${fmt(s.loan)}원에 주 4% 이자가 붙고 있습니다. 상환하실 의향 있으신가요?` : null,
+      (s) => (s.cash < 50000 && (s.savings || 0) < 50000) ? '정말 죄송합니다만~ 잔고가 부족하셔서 출금은 어렵겠네요. (원작의 그 대사)' : null,
+      (s) => holdingsValueOf(s) > 0 ? 'ETF 잘 운용하고 계시군요. 배당주는 매주 0.5% 현금이 들어옵니다. 드립니다.' : null,
+      (s) => (s.lastJones && s.lastJones.netAfter > s.lastJones.netBefore) ? `방금 존이 다녀갔어요! 순자산이 불었다고 하더군요. 경쟁심이 솟으시죠?` : null,
+      (s) => s.clothing >= 3 ? '정장 차림이시면 VIP 라운지로 안내해 드리죠.' : null,
+    ],
+    urgent12: ['이번 주 마감이 가까워요! 투자는 다음 주에 하시겠습니까?', '금리 전광판이 닫히기 전에 결정하세요!'],
+    urgent4: ['이번 주 마지막 행동! 지금 입금하시면 이번 주는 거기까지입니다.', '마감 직전입니다. 정말 죄송합니다만~ 다음 주로 넘어갑니다!'],
+  },
+  park: {
+    first: [
+      '안녕하세요! 바리스타 겸 러닝 크루 코치 한활력입니다. 첫 방문이면 공원 산책 한 바퀴부터 어때요?',
+      '어서 오세요! 여긴 중앙 공원 — 마음이 가벼워지는 곳이랍니다.',
+    ],
+    revisit: [
+      '또 오셨네요! 바람이 오늘도 좋아요~ 같이 한 바퀴 돌까요?',
+      '두 번째 산책이시군요. 공원은 올수록 달라 보이죠.',
+      '또 와 주셨네요! 커피 향이 사람을 부르는 모양이에요.',
+      '공원이 그리우셨나요? 잠깐 앉아 쉬다 가세요.',
+    ],
+    rules: [
+      (s) => (s.relax || 0) >= 30 ? '마음이 이미 충분히 충만하시네요! 오늘 바람이 참 좋아요~ 🌤️' : null,
+      (s) => s.appliances.gym ? '러닝 크루 오늘 한 바퀴 어때요? 제가 페이스메이커 해드릴게요! 🏃' : null,
+      (s) => (s.lastJones && s.lastJones.careerAfter > s.lastJones.careerBefore) ? `방금 존이 산책하러 왔었어요! ${JOBS[s.lastJones.careerAfter].name} 승진 기념이랍니다. 부럽죠?` : null,
+      (s) => s.hunger < 30 ? '배고파 보여요! 공원 산책은 밥을 먹고 하셔야 효과가 좋아요.' : null,
+      (s) => s.clothing >= 3 ? '정장 입고 공원이라니, 여유가 느껴지네요. 휴식 게이지도 올려 보세요!' : null,
+    ],
+    urgent12: ['이번 주 마감이 얼마 안 남았어요! 잠깐 숨 한 번 고르고 가세요.', '시간이 저물고 있어요 — 여운을 길게 남기고 싶다면 1시간 산책부터!'],
+    urgent4: ['이번 주 마지막 행동! 해 질 녘 산책 한 바퀴로 한 주를 마무리해요.', '마감 직전이에요! 마음의 여유를 챙기고 다음 주로 가시죠.'],
+  },
+};
+function npcDynamicLine(id, s) {
+  if (!s) return '';
+  const L = DYN_LINES[id];
+  if (!L) return '';
+  ensureDynState();
+  const vc = s.visitCount[id] || 0;
+  const h = s.hours;
+  if (h <= 4) return _pickL(L.urgent4, vc);
+  if (h <= 12) return _pickL(L.urgent12, vc);
+  for (const rule of L.rules) {
+    try {
+      const out = rule(s, vc);
+      if (out) {
+        if (vc >= 2) {
+          const reopen = ['또 오셨네요! ', '어머, 다시 오셨네요~ ', '또 보네요! '];
+          return _pickL(reopen, vc - 2) + out.charAt(0).toLowerCase() + out.slice(1);
+        }
+        return out;
+      }
+    } catch (e) {}
+  }
+  if (vc <= 1) return _pickL(L.first, 0);
+  return _pickL(L.revisit, vc - 2);
+}
+
+/* ---------- 피팅 체인지 컷인 ---------- */
+function playFittingCutin(c, oldLevel) {
+  const layer = $('fxLayer'); if (!layer) return;
+  const inInt = interiorOpen && $('interior') && !$('interior').classList.contains('hidden');
+  layer.classList.toggle('over-interior', inInt);
+  const el = document.createElement('div');
+  el.className = 'fx-item fx-fitting';
+  const ch = state ? chapterOf(state) : 1;
+  el.innerHTML = `<div class="fit-card">
+      <div class="fit-spin">
+        <div class="fit-av before">${avatarSvg(state.charId, oldLevel, ch)}</div>
+        <div class="fit-av after">${avatarSvg(state.charId, c.level, ch)}</div>
+        <span class="fit-spark f1">✨</span><span class="fit-spark f2">⭐</span><span class="fit-spark f3">✨</span>
+      </div>
+      <div class="fit-title">피팅 체인지!</div>
+      <div class="fit-name">${c.emoji} ${c.name}</div>
+      <div class="fit-sub">행복 +${c.happy} · ${won(c.cost)}</div>
+    </div>`;
+  layer.appendChild(el);
+  if (cutinHold) el.dataset.hold = '1'; else setTimeout(() => el.remove(), 1950);
+  const v = document.createElement('div'); v.className = 'fx-vig gold'; layer.appendChild(v);
+  if (cutinHold) v.dataset.hold = '1'; else setTimeout(() => v.remove(), 1250);
+  if (typeof confettiBurst === 'function') confettiBurst(24);
+}
+
+/* ---------- 주간 정산 리포트 (시네마틱) ---------- */
+const _origSettleWeekRef = null;
+function _deltaTxt(v, ico) {
+  if (!v) return `${ico} ±0`;
+  return `${ico} ${v > 0 ? '+' : '−'}${Math.abs(v)}`;
+}
+function weekNarration(r) {
+  const sm = r && r.summary || {};
+  const jd = r && r.jonesDelta;
+  const bits = [];
+  if (sm.newCareerName) bits.push(`그는 ${sm.newCareerName}${josaIra(sm.newCareerName)} 새 명함을 손에 넣었다`);
+  else if (sm.clothAfter > sm.clothBefore) bits.push(`그는 ${CLOTHING[sm.clothAfter].name} 차림으로 거리를 걸었다`);
+  else if (sm.newEduName) bits.push(`그는 ${sm.newEduName} 학위를 품에 안았다`);
+  else if ((sm.incomeTotal || 0) > 0) bits.push(`그는 이번 주 ${fmt(sm.incomeTotal)}원을 벌었다`);
+  else bits.push('그는 이번 주도 조용히 다음 장면을 준비했다');
+  if (jd && jd.clothAfter > jd.clothBefore) bits.push(`라이벌 존은 ${CLOTHING[jd.clothAfter].name}으로 갈아입었다`);
+  else if (jd && jd.careerAfter > jd.careerBefore) bits.push(`라이벌 존은 ${JOBS[jd.careerAfter].name}${josaRo(JOBS[jd.careerAfter].name)} 한 걸음 앞서 갔다`);
+  return `제${r.week}주 — ${bits.join('. ')}.`;
+}
+showSettleModal = function (r) {
+  const s = state;
+  if (typeof ensureDynState === 'function') ensureDynState();
+  const me = r.meProg || goalProgressOf(s), jo = r.jonesProg || goalProgressOf(s.jones);
+  const sm = r.summary || {};
+  const ul = (arr) => `<ul>${arr.map((x) => `<li class="${x.tone || ''}">${x.t}</li>`).join('')}</ul>`;
+  const curC = activeCharOf(s);
+  let nextLabel = `☀️ ${r.week + 1}주차 시작하기`, nextFoot = `${r.week + 1}주차에도 60시간이 기다려요!`;
+  if (hotseatMulti(s)) {
+    if (s.hotseat.active + 1 < s.hotseat.count) {
+      const nx = CHARACTERS[s.hotseat.chars[s.hotseat.active + 1]] || CHARACTERS.miki;
+      nextLabel = `🎮 PLAYER ${s.hotseat.active + 2} · ${nx.name} 차례 →`;
+      nextFoot = `다음 차례: PLAYER ${s.hotseat.active + 2} · ${nx.name} (${r.week}주차 · 60시간)`;
+    } else {
+      nextLabel = `☀️ ${r.week + 1}주차 시작 → P1`;
+      nextFoot = '라운드 종료! 다음 주는 PLAYER 1부터 시작합니다';
+    }
+  }
+  const vsHtml = s.rival === false
+    ? `나 종합 <b>${Math.round(me.overall)}%</b> · <b>솔로 레이스</b>`
+    : `나 종합 <b>${Math.round(me.overall)}%</b> · 존 종합 <b>${Math.round(jo.overall)}%</b>`;
+  const jd = r.jonesDelta;
+  let jonesHtml = '';
+  if (s.rival === false || !jd) {
+    jonesHtml = `<div class="settle-jones"><div class="sj-title">🏃 라이벌 존</div><ul class="sj-story"><li>🙅 라이벌 존은 이번 게임에 참가하지 않았어요 (솔로 레이스)</li></ul></div>`;
+  } else {
+    const beforeAv = avatarSvg('jones', jd.clothBefore, jd.stageBefore || 1);
+    const afterAv = avatarSvg('jones', jd.clothAfter, jd.stageAfter || 1);
+    const story = (r.jonesStory && r.jonesStory.length ? r.jonesStory : (r.lines.jones || []).map((x) => x.t));
+    jonesHtml = `<div class="settle-jones">
+      <div class="sj-title">🏃 라이벌 존의 이번 주 <small>· 종합 ${Math.round(jo.overall)}%</small></div>
+      <div class="sj-show">
+        <div class="sj-av before"><span class="sj-tag">전</span>${beforeAv}</div>
+        <div class="sj-arrow">➜</div>
+        <div class="sj-av after"><span class="sj-tag">후</span>${afterAv}</div>
+        <div class="sj-badges">
+          <span class="chip ${jd.clothAfter > jd.clothBefore ? 'gold' : ''}">👔 ${CLOTHING[jd.clothBefore].name} → ${CLOTHING[jd.clothAfter].name}</span>
+          <span class="chip ${jd.careerAfter > jd.careerBefore ? 'good' : ''}">💼 ${CAREER_SHORT[jd.careerBefore]} → ${CAREER_SHORT[jd.careerAfter]}</span>
+          <span class="chip ${jd.eduAfter > jd.eduBefore ? 'good' : ''}">🎓 ${EDU_LEVELS[jd.eduBefore].short} → ${EDU_LEVELS[jd.eduAfter].short}</span>
+        </div>
+      </div>
+      <ul class="sj-story">${story.map((t) => `<li>${t}</li>`).join('')}</ul>
+    </div>`;
+  }
+  const fitRow = `${sm.clothAfter > sm.clothBefore ? `👔 새로 입은 옷: <b>${CLOTHING[sm.clothAfter].name}</b>` : '👔 의상 변화 없음'}${sm.newAppliances && sm.newAppliances.length ? ` <span>·</span> 🛍️ ${sm.newAppliances.join(', ')}` : ''}`;
+  const body = `
+    <div class="settle-cause">🎬 <span>이번 주 60시간을 모두 사용했어요!</span> <b>(마지막 행동: ${r.cause ? r.cause.action : '주간 정산'})</b></div>
+    <div class="settle-head"><div class="settle-title">📊 ${r.week}주차 주간 정산 · ${curC.name}${hotseatMulti(s) ? ' (P' + (s.hotseat.active + 1) + ')' : ''}</div><div class="settle-sub">한 주의 막이 내렸다 — 월세·이자·존의 행동과 인생 이벤트가 도착했습니다.</div></div>
+    <div class="settle-me-grid">
+      <div class="sm-card"><small>이번 주 수입</small><b class="up">+₩${fmt(sm.incomeTotal || 0)}</b><span>근무·알바 ${fmt(sm.incomeWork || 0)} · 사이드 ${fmt(sm.incomeSide || 0)} · 이자·배당 ${fmt(sm.incomeFin || 0)}</span></div>
+      <div class="sm-card"><small>월세 · 지출</small><b class="down">−₩${fmt(sm.spendTotal || 0)}</b><span>월세 ${fmt(sm.rent || 0)} · 생활·쇼핑 ${fmt(sm.spendAction || 0)}</span></div>
+      <div class="sm-card"><small>주간 순변화</small><b class="${(sm.netDelta || 0) >= 0 ? 'up' : 'down'}">${(sm.netDelta || 0) >= 0 ? '+' : '−'}₩${fmt(sm.netDelta || 0)}</b><span>현금 ${(sm.cashDelta || 0) >= 0 ? '+' : '−'}₩${fmt(sm.cashDelta || 0)} · 순자산 기준</span></div>
+      <div class="sm-card"><small>행복 · 학력 · 커리어</small><b style="font-size:12.5px">${_deltaTxt(sm.happyDelta, '😊')} ${_deltaTxt(sm.eduDelta, '🎓')} ${_deltaTxt(sm.careerDelta, '🚀')}</b><span>${sm.newEduName ? '학위 ' + sm.newEduName : ''}${sm.newCareerName ? (sm.newEduName ? ' · ' : '') + '직업 ' + sm.newCareerName : ''}</span></div>
+    </div>
+    <div class="settle-fit-row">${fitRow}</div>
+    ${jonesHtml}
+    <div class="settle-grid">
+      <section class="s-card"><h4>🏠 월세 &amp; 🍚 배고픔</h4>${ul(r.lines.home)}</section>
+      <section class="s-card"><h4>🏦 금융 &amp; 투자</h4>${ul(r.lines.fin)}</section>
+      <section class="s-card"><h4>⚡ 사이드프로젝트 수익</h4>${ul(r.lines.side)}</section>
+      <section class="s-card"><h4>🏃 존의 행동 로그</h4>${ul(r.lines.jones)}</section>
+    </div>
+    <div class="ev-card"><div class="ev-emoji">${r.event.emoji}</div><div><div class="ev-kicker">🎴 인생 이벤트 카드</div><div class="ev-title">${r.event.title}</div><div class="ev-text">${r.event.text}</div><div class="ev-result">→ ${r.event.result}</div></div></div>
+    <div class="settle-foot">
+      <div class="settle-vs">${vsHtml}<br>${nextFoot}</div>
+      <button class="btn ghost" data-film="1" type="button" style="flex:0 0 auto;min-width:0;font-size:12px;padding:8px 12px">🎞 인생 필름</button>
+      <button class="btn primary big" data-act="nextWeek">${nextLabel}</button>
+    </div>`;
+  showModal({ emoji: '📊', title: `${r.week}주차 주간 정산`, sub: '주간 정산 — 월세 · 이자 · 존의 행동 · 이벤트 카드', color: '#2f5b8f', body, closable: false });
+  showCineCaption(weekNarration(r), 4200);
+  try {
+    const log = (r.lines.jones || []).map((x) => x.t).join(' ');
+    let dest = 'park';
+    if (/승진|취업/.test(log)) dest = 'company';
+    else if (/취득|수강/.test(log)) dest = 'school';
+    else if (/이사/.test(log)) dest = 'realty';
+    else if (/구매|갈아입/.test(log)) dest = 'shop';
+    else if (/근무/.test(log)) dest = 'company';
+    sendJonesTo(dest);
+  } catch (e) {}
+};
+if (window.__ML) window.__ML.showSettleModal = showSettleModal;
+
+/* ---------- 엔딩: 인생 필름 하이라이트 ---------- */
+function injectEndingFilm(el) {
+  if (!state || !el) return;
+  ensureDynState();
+  const card = el.querySelector('.ending-card'); if (!card) return;
+  const film = state.film || [];
+  if (!film.length) return;
+  const pick = [];
+  const chapters = film.filter((f) => f.tone === 'chapter');
+  const others = film.filter((f) => f.tone !== 'chapter');
+  pick.push(film[0]);
+  others.slice(-3).forEach((f) => { if (!pick.includes(f)) pick.push(f); });
+  chapters.slice(-2).forEach((f) => { if (!pick.includes(f)) pick.push(f); });
+  const list = pick.slice(0, 6);
+  const wrap = document.createElement('div');
+  wrap.className = 'end-film';
+  wrap.innerHTML = `<h4>🎞 내 인생 필름 — 하이라이트 <button type="button" data-film="1">전체 보기 ▸</button></h4>
+    <div class="end-film-strip">${list.map((f) => `<div class="end-film-frame"><span class="eff-w">W${f.week}</span><span class="eff-i">${f.icon}</span><b>${f.title}</b><small>${f.text || ''}</small></div>`).join('')}</div>`;
+  const btns = card.querySelector('.end-btns');
+  if (btns) card.insertBefore(wrap, btns); else card.appendChild(wrap);
+}
+
+/* ---------- 라이벌 존 3D 메쉬 의상 동기화 ---------- */
+function syncJonesAvatar() {
+  if (!state || !jones || !jones.parts) return;
+  applyCharClothing(jones, (state.jones && state.jones.clothing) | 0);
+  if (jones.group) jones.group.visible = state.rival !== false;
+}
+
+/* ---------- 이벤트 바인딩 & 디버그 API ---------- */
+function initDynamicUI() {
+  if (typeof dispatch === 'function') {
+    const _orig = dispatch;
+    dispatch = function (kind, a, b) {
+      let prevAct = '', prevHours = 0;
+      if (state) {
+        ensureDynState();
+        const meta = actionMeta(kind, a);
+        prevAct = state.wkLog.lastAction; prevHours = state.hours;
+        if (kind === 'rest') state.wkLog.lastAction = '쉬기 (남은 시간 정리)';
+        else if (meta && meta.hours > 0) state.wkLog.lastAction = meta.label;
+      }
+      const res = _orig(kind, a, b);
+      if (state) {
+        if (kind !== 'rest' && state.hours === prevHours && !state.report) state.wkLog.lastAction = prevAct;
+        if (typeof updateIntHud === 'function') updateIntHud();
+      }
+      return res;
+    };
+    if (window.__ML) window.__ML.dispatch = dispatch;
+  }
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+  on('btnFilm', 'click', () => { Sfx.unlock(); Sfx.uiClick(); openFilmModal(); });
+  on('ihMe', 'click', () => { openFilmModal(); });
+  on('ihVs', 'click', () => { openVsModal(); });
+  on('spClose', 'click', () => closeSidePop());
+  on('sidePop', 'pointerdown', (e) => { if (e.target === $('sidePop')) closeSidePop(); });
+  on('intBubble', 'click', () => finishDialogue());
+  on('intPortrait', 'click', () => cycleNpcMood());
+  on('chapterCutin', 'click', () => hideChapterCutin());
+  on('cineLayer', 'click', (e) => { if (e.target && e.target.id === 'cineCap') hideCine(); });
+  const vsr = $('vsRow'); if (vsr) { vsr.style.cursor = 'pointer'; vsr.addEventListener('click', () => { if (state) openVsModal(); }); }
+  document.addEventListener('click', (e) => {
+    const f = e.target && e.target.closest ? e.target.closest('[data-film]') : null;
+    if (f) { Sfx.unlock(); Sfx.uiClick(); openFilmModal(); }
+  });
+  /* 탭으로 시네마 자막 즉시 스킵 */
+  document.addEventListener('pointerdown', (e) => {
+    const layer = $('cineLayer');
+    if (layer && layer.classList.contains('on') && e.target && e.target.id === 'cineCap') hideCine();
+  }, true);
+  if (window.__ML) {
+    Object.assign(window.__ML, {
+      ensureDynState, chapterOf, chapter: () => (state ? state.chapter : 0),
+      film: () => (state ? state.film : null), visitCount: () => (state ? state.visitCount : null),
+      openFilmModal, openVsModal, closeSidePop, showChapterCutin, hideChapterCutin,
+      showCineCaption, hideCine, checkChapter, avatarSvg, playFittingCutin,
+      phase: () => { const st = $('intStage'); return st ? st.dataset.phase : null; },
+      weekSnap, currentLine: () => (openBuildingId && state ? npcLineOf(openBuildingId, state) : null),
+      recordFilm, initDynamicRun, weekNarration, npcDynamicLine, actionHoursOf, decorateActionButtons, syncJonesAvatar,
+    });
+  }
+}
+initDynamicUI();
 
 </script>
 </body>
