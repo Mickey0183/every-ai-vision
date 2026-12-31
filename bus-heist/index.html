@@ -306,6 +306,116 @@ body.touch #joyZone{display:block}
   .upg-buy{font-size:11px;padding:6px 8px;min-width:66px}
 }
 
+/* ===== v2: open-world HUD · speed shop · garage ===== */
+#hudTL{width:314px}
+.tl-foot{display:flex;align-items:center;gap:5px;margin-top:7px;flex-wrap:wrap}
+.speed-chip{display:inline-flex;align-items:center;gap:4px;font-family:var(--display);font-weight:700;font-size:11.5px;color:var(--navy);background:#e7f3ff;border:1.5px solid var(--navy);border-radius:99px;padding:2px 8px;cursor:pointer;box-shadow:0 1.5px 0 rgba(23,36,58,.85);white-space:nowrap}
+.speed-chip b{font-size:13px}
+.speed-chip .sc-lv{font-size:10px;font-weight:800;color:#1b5fb8;margin-left:2px}
+.speed-chip:active{transform:translateY(1px);box-shadow:none}
+.rare-strip{display:inline-flex;align-items:center;gap:3px;margin-left:auto}
+.rs-chip{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:800;padding:1.5px 6px;border-radius:99px;border:1.5px solid rgba(23,36,58,.55);white-space:nowrap}
+.rs-chip b{font-family:var(--display);font-size:11px}
+.rs-chip.eternal{background:linear-gradient(90deg,#d6fbff,#a9f1ff);color:#064b5c;border-color:#19a9c4}
+.rs-chip.cosmic{background:linear-gradient(90deg,#3a1d6e,#7b3fd1);color:#fff;border-color:#b44cff}
+.rs-chip.divine{background:linear-gradient(90deg,#fff3b0,#ffd23a);color:#4a3400;border-color:#b8860b}
+.ibtn{position:relative}
+.ib-badge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ff4b3e;color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid var(--navy);font-family:var(--display);line-height:1}
+.ib-badge.hidden{display:none !important}
+.ib-badge.full{background:#ff8a1a}
+.radar-wrap{width:188px;background:rgba(255,253,245,.94)}
+#guideBar{display:flex;flex-direction:column;gap:2px;margin-top:5px}
+.guide-row{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#17243a;padding:2px 5px;border-radius:6px;background:rgba(23,36,58,.07);white-space:nowrap;overflow:hidden}
+.guide-row .gr-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.guide-row .gr-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.guide-row .gr-dist{font-family:var(--display);color:#17243a;background:#fffdf5;border-radius:5px;padding:0 4px;font-size:9.5px;min-width:36px;text-align:center;border:1px solid rgba(23,36,58,.25)}
+.guide-row .gr-arrow{display:inline-block;width:12px;text-align:center;color:#c77a00;font-size:11px;font-weight:900;transition:transform .1s linear}
+#rareBanner{position:absolute;left:50%;top:100px;transform:translateX(-50%) translateY(-8px) scale(.9);z-index:24;display:flex;align-items:center;gap:10px;padding:8px 20px;border-radius:99px;border:3px solid var(--rc,#ffd23a);background:rgba(12,20,34,.93);color:#fff;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;box-shadow:0 0 0 2px rgba(255,255,255,.15),0 0 26px var(--rc,#ffd23a);white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden}
+#rareBanner.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+#rareBanner .rb-stars{color:var(--rc);font-size:13px;letter-spacing:2px}
+#rareBanner .rb-rar{font-family:var(--display);font-weight:700;font-size:18px;color:var(--rc);letter-spacing:.04em}
+#rareBanner .rb-name{font-weight:900;font-size:14px}
+#rareBanner .rb-sub{font-size:11px;font-weight:800;color:#c8d6ea}
+/* speed hero */
+.speed-hero{border:2.5px solid var(--line);border-radius:15px;background:linear-gradient(135deg,#e9f6ff 0%,#fff8dc 60%,#ffe5b4 100%);padding:10px 12px 11px;margin-bottom:9px;box-shadow:0 3px 0 rgba(23,36,58,.85)}
+.sh-top{display:flex;align-items:center;gap:8px}
+.sh-ico{font-size:24px;width:40px;height:40px;display:grid;place-items:center;background:#fff;border:2px solid var(--line);border-radius:11px;flex:none}
+.sh-title{flex:1;min-width:0;line-height:1.15}
+.sh-title b{font-family:var(--display);font-size:15px}
+.sh-title small{display:block;font-size:11px;font-weight:800;color:#1b5fb8}
+.sh-cur{font-family:var(--display);font-size:13px;font-weight:700;white-space:nowrap}
+.sh-cur b{font-size:25px;line-height:1;color:#0b4ea2}
+.sh-pips{display:flex;gap:3px;margin:8px 0 7px}
+.sh-pip{flex:1;height:8px;border-radius:4px;background:#d9d4c2;border:1px solid rgba(23,36,58,.3)}
+.sh-pip.on{background:linear-gradient(90deg,#2f8cff,#25d6ff);border-color:var(--navy)}
+.sh-pip.next{background:#b8dcff;border-color:var(--navy);animation:nextPip .7s ease-in-out infinite alternate}
+@keyframes nextPip{from{opacity:.55}to{opacity:1}}
+.sh-row{display:flex;align-items:center;gap:8px}
+.sh-row #shNext{flex:1;min-width:0;font-size:11px;font-weight:800;color:var(--ink-soft);line-height:1.28}
+.sh-buy{min-width:96px;font-size:13px;padding:9px 10px}
+/* garage modal */
+.gmodal-card{width:min(980px,100%);max-height:min(90vh,760px)}
+.garage-body{padding:12px 16px 16px;overflow:auto;min-height:0;background:#fbf7ec}
+.garage-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--ink-soft);margin-bottom:9px}
+.garage-meta b{color:var(--navy);font-family:var(--display);font-size:13px}
+.garage-pending{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2.5px dashed #b0730a;background:#fff4d6;border-radius:13px;padding:9px 12px;margin-bottom:10px;font-size:12px;font-weight:800}
+.garage-pending.hidden{display:none}
+.garage-pending .gbtn{margin-left:auto}
+.garage-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gcard{display:flex;gap:9px;align-items:center;padding:8px 9px;border:2px solid rgba(23,36,58,.2);border-radius:13px;background:#fff;min-width:0}
+.gcard.empty{border-style:dashed;background:rgba(255,255,255,.5);opacity:.72}
+.gcard.pending-target{border-color:#b0730a;background:#fff8e2}
+.gc-num{width:42px;height:42px;flex:none;border-radius:11px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px;border:2px solid var(--line)}
+.gcard.empty .gc-num{background:#d9d5c8;color:#8a93a3;border-color:#b9bfc9}
+.gc-main{flex:1;min-width:0}
+.gc-tier{font-weight:900;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-rar{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.rchip{display:inline-block;font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px;line-height:1.35}
+.gc-meta{font-size:10px;font-weight:700;color:var(--ink-soft);margin-top:3px}
+.gc-actions{display:flex;flex-direction:column;gap:4px;flex:none}
+.gbtn{font-family:inherit;font-weight:800;font-size:11px;padding:6px 9px;border-radius:10px;border:2px solid var(--line);background:var(--paper);box-shadow:0 2.5px 0 var(--line);cursor:pointer;white-space:nowrap}
+.gbtn:active{transform:translateY(2px);box-shadow:0.5px 0 var(--line)}
+.gbtn.primary{background:var(--yellow)}
+/* rarity tally in codex */
+.rarity-tally{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
+.rt-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;padding:1.5px 6px;border-radius:99px;border:1.5px solid rgba(23,36,58,.35)}
+.rt-chip b{font-family:var(--display);font-size:10.5px}
+@media (max-width:760px),(pointer:coarse){
+  #hudTL{width:210px}
+  .tl-foot{margin-top:5px;gap:3px}
+  .speed-chip{font-size:9px;padding:1.5px 5px;gap:2px}
+  .speed-chip b{font-size:11px}
+  .speed-chip .sc-lv{font-size:8px}
+  .rare-strip{flex-basis:100%;margin-left:0;gap:2px}
+  .rs-chip{font-size:8px;padding:1px 4px;gap:2px}
+  .rs-chip b{font-size:9px}
+  .ibtn{width:30px;height:30px;border-radius:9px}
+  .ib-badge{min-width:14px;height:14px;font-size:8px;top:-5px;right:-5px;border-width:1.5px}
+  .radar-wrap{width:108px}
+  #guideBar{margin-top:3px;gap:1px}
+  .guide-row{font-size:7.5px;padding:1px 3px;gap:2px}
+  .guide-row .gr-dist{font-size:7.5px;min-width:27px;padding:0 2px}
+  .guide-row .gr-arrow{font-size:9px;width:10px}
+  #rareBanner{top:152px;padding:6px 12px;gap:6px}
+  #rareBanner .rb-rar{font-size:14px}
+  #rareBanner .rb-name{font-size:11.5px}
+  #rareBanner .rb-sub{display:none}
+  .garage-body{padding:9px 9px 11px}
+  .garage-grid{grid-template-columns:1fr;gap:6px}
+  .gcard{padding:6px 7px;gap:7px}
+  .gc-num{width:34px;height:34px;font-size:14px;border-radius:9px}
+  .gc-tier{font-size:11px}
+  .gc-meta{font-size:9px}
+  .gbtn{font-size:10px;padding:5px 7px}
+  .speed-hero{padding:8px 9px 9px}
+  .sh-ico{width:34px;height:34px;font-size:20px}
+  .sh-cur b{font-size:21px}
+  .sh-pip{height:6px}
+  .sh-buy{min-width:78px;font-size:11.5px;padding:7px 8px}
+  #toast{top:244px}
+  #alert{top:284px}
+}
+
 /* ===== Small height tweaks ===== */
 @media (max-height:560px){
   .title-card{padding:14px 18px}
@@ -334,23 +444,36 @@ body.touch #joyZone{display:block}
         <span id="progVal" class="prog-val">0/8</span>
       </div>
       <div id="progBar" class="prog-bar" aria-label="버스 조립 진행률"></div>
+      <div class="tl-foot">
+        <button id="speedChip" class="speed-chip" title="속도 상점 · 업그레이드 (V)" aria-label="속도 상점 열기">🏃 <b id="speedValHud">10.0</b> m/s <span class="sc-lv" id="speedLvHud">Lv.1 작업화</span></button>
+        <div id="rareStrip" class="rare-strip" aria-label="희귀 부품 보유">
+          <span class="rs-chip eternal">영원 <b id="rareEternal">0</b></span>
+          <span class="rs-chip cosmic">코스믹 <b id="rareCosmic">0</b></span>
+          <span class="rs-chip divine">디바인 <b id="rareDivine">0</b></span>
+        </div>
+      </div>
     </div>
 
     <div id="hudTR">
       <div class="tr-row">
         <button id="soundBtn" class="ibtn" title="소리 (M)" aria-label="소리 켜기/끄기"></button>
-        <button id="shopBtn" class="ibtn" title="부품 도감 · 업그레이드 (Tab)" aria-label="부품 도감 및 업그레이드 열기"></button>
+        <button id="shopBtn" class="ibtn" title="부품 도감 · 상점 (Tab)" aria-label="부품 도감 및 상점 열기"></button>
+        <button id="garageBtn" class="ibtn" title="내 버스 차고지 (G)" aria-label="버스 차고지 열기"></button>
         <button id="resetBtn" class="ibtn" title="새로 시작 (초기화)" aria-label="새로 시작"></button>
       </div>
       <button id="shieldPill" class="shield-pill ready" title="방어막 (F)">
         <span class="sp-ico">🛡</span>
         <span class="sp-txt"><b id="shieldLabel">방어막 준비</b><small id="shieldSub">F · 누르면 가동</small></span>
       </button>
-      <div class="radar-wrap panel"><canvas id="radar" width="240" height="240" aria-label="미니 레이더"></canvas></div>
+      <div class="radar-wrap panel">
+        <canvas id="radar" width="240" height="240" aria-label="미니 레이더 · 오픈월드 미니맵"></canvas>
+        <div id="guideBar" aria-label="희귀 구역 방향 안내"></div>
+      </div>
     </div>
 
     <div id="toast"></div>
     <div id="alert" class="hidden"></div>
+    <div id="rareBanner" aria-live="polite"></div>
 
     <div id="bottomCenter">
       <div id="prompt" class="prompt hidden"><kbd id="promptKey">E</kbd><span id="promptText"></span><span id="promptRarity" class="pt-rarity hidden"></span></div>
@@ -379,12 +502,12 @@ body.touch #joyZone{display:block}
       <div class="t-sub"><span class="haz"></span>버스 조립 공장</div>
       <p class="t-lead">공장복 정비사가 되어 부품을 훔쳐 버스를 조립하세요!</p>
       <ul class="t-steps">
-        <li><span class="st-n">1</span><div><b>훔치기</b>컨베이어와 경쟁 팀 버스에서 8가지 부품을 챙겨요</div></li>
-        <li><span class="st-n">2</span><div><b>조립하기</b>내 베이스 출고 패드에 하나씩 장착!</div></li>
-        <li><span class="st-n">3</span><div><b>지키기 &amp; 시승</b>방어막·스패너로 지키고, 완성하면 버스를 시승해요</div></li>
+        <li><span class="st-n">1</span><div><b>마음껏 훔치기</b>220m 오픈월드의 컨베이어와 디바인 아레나·코스믹 창고·영원 금고, 라이벌 기지에서 영원·코스믹·디바인 부품을 챙겨요</div></li>
+        <li><span class="st-n">2</span><div><b>조립 &amp; 차고지 보관</b>내 베이스 출고 패드에 장착 → 완성하면 12칸 3D 차고지에 자동 보관!</div></li>
+        <li><span class="st-n">3</span><div><b>속도 강화 &amp; 시승</b>10단계 이동속도 업그레이드로 빨라지고, 차고지 버스를 꺼내 시승해요</div></li>
       </ul>
       <div class="t-keys">
-        <span><kbd>WASD</kbd> 이동</span><span><kbd>E</kbd> 줍기·설치</span><span><kbd>Space</kbd> 스패너</span><span><kbd>F</kbd> 방어막</span><span><kbd>T</kbd> 시승</span><span class="desk-only"><kbd>R</kbd> 카메라 리셋</span><span class="desk-only"><kbd>드래그</kbd> 카메라 회전</span>
+        <span><kbd>WASD</kbd> 이동</span><span><kbd>Shift</kbd> 질주</span><span><kbd>E</kbd> 줍기·설치</span><span><kbd>Space</kbd> 스패너</span><span><kbd>F</kbd> 방어막</span><span><kbd>T</kbd> 시승</span><span><kbd>G</kbd> 차고지</span><span><kbd>V</kbd> 속도 상점</span><span class="desk-only"><kbd>R</kbd> 카메라 리셋</span><span class="desk-only"><kbd>드래그</kbd> 카메라 회전</span>
       </div>
       <div class="t-tip">📱 왼쪽 조이스틱으로 이동 · 오른쪽 버튼으로 줍기·휘두르기·방어막</div>
       <div class="t-actions">
@@ -402,20 +525,49 @@ body.touch #joyZone{display:block}
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h2 id="modalTitle">부품 도감 · 업그레이드</h2>
-          <p class="modal-sub" id="modalSub">코인으로 정비사를 성장시키세요 · 창을 열면 조립이 잠시 멈춥니다</p>
+          <h2 id="modalTitle">부품 도감 · 정비사 상점</h2>
+          <p class="modal-sub" id="modalSub">코인으로 속도·운반·방어막을 강화하세요 · 창을 열면 조립이 잠시 멈춥니다</p>
         </div>
         <button id="modalClose" class="ibtn" aria-label="닫기">✕</button>
       </div>
       <div class="modal-body">
         <section class="codex-pane">
           <h3 class="pane-h">부품 도감 <span id="codexCount" class="pill">0/8 설치</span></h3>
+          <div id="rarityTally" class="rarity-tally" aria-label="등급별 획득 현황"></div>
           <div id="codexGrid" class="codex-grid"></div>
         </section>
         <section class="upg-pane">
-          <h3 class="pane-h">정비사 업그레이드 <span class="coin-mini"><i>₩</i><b id="modalCoins">0</b></span></h3>
+          <h3 class="pane-h">정비사 상점 · 속도 강화 <span class="coin-mini"><i>₩</i><b id="modalCoins">0</b></span></h3>
+          <div id="speedHero" class="speed-hero">
+            <div class="sh-top">
+              <span class="sh-ico">🏃</span>
+              <div class="sh-title"><b>이동 속도</b><small id="shLvl">Lv.1 작업화</small></div>
+              <span class="sh-cur"><b id="shCur">10.0</b> m/s</span>
+            </div>
+            <div class="sh-pips" id="shPips"></div>
+            <div class="sh-row"><span id="shNext"></span><button id="shBuy" class="upg-buy sh-buy">₩180</button></div>
+          </div>
           <div id="upgList" class="upg-list"></div>
         </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Bus garage modal ===== -->
+  <div id="garageModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+    <div class="modal-backdrop" id="garageBackdrop"></div>
+    <div class="modal-card gmodal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="garageTitle">🚌 내 버스 차고지 · BUS GARAGE</h2>
+          <p class="modal-sub" id="garageSub">완성한 버스는 자동으로 차고지 베이에 보관됩니다 · 원하는 버스를 선택해 언제든 다시 시승!</p>
+        </div>
+        <button id="garageClose" class="ibtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="garage-body">
+        <div id="garagePending" class="garage-pending hidden"></div>
+        <div id="garageMeta" class="garage-meta"></div>
+        <div id="garageGrid" class="garage-grid"></div>
       </div>
     </div>
   </div>
@@ -458,12 +610,19 @@ function mulberry32(a) {
    1. Game data
    --------------------------------------------------------------- */
 const RARITY = {
-  common:    { name: '일반', css: '#8fa6bb', hex: 0x8fa6bb },
-  rare:      { name: '희귀', css: '#12c27a', hex: 0x12c27a },
-  epic:      { name: '에픽', css: '#9b5cff', hex: 0x9b5cff },
-  legendary: { name: '전설', css: '#ffab14', hex: 0xffab14 },
-  mythic:    { name: '신화', css: '#ff4fa3', hex: 0xff4fa3 },
+  common:    { name: '일반',   css: '#8fa6bb', hex: 0x8fa6bb, rank: 0, mult: 1,  light: true,  top: false },
+  rare:      { name: '희귀',   css: '#12c27a', hex: 0x12c27a, rank: 1, mult: 1,  light: false, top: false },
+  epic:      { name: '에픽',   css: '#9b5cff', hex: 0x9b5cff, rank: 2, mult: 1,  light: false, top: false },
+  legendary: { name: '전설',   css: '#ffab14', hex: 0xffab14, rank: 3, mult: 1,  light: true,  top: false },
+  mythic:    { name: '신화',   css: '#ff4fa3', hex: 0xff4fa3, rank: 4, mult: 1,  light: false, top: false },
+  eternal:   { name: '영원',   css: '#2ee6ff', hex: 0x2ee6ff, rank: 5, mult: 4,  light: true,  top: true },
+  cosmic:    { name: '코스믹', css: '#b44cff', hex: 0xb44cff, rank: 6, mult: 7,  light: false, top: true },
+  divine:    { name: '디바인', css: '#ffd23a', hex: 0xffd23a, rank: 7, mult: 12, light: true,  top: true },
 };
+const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic', 'eternal', 'cosmic', 'divine'];
+const TOP_RARITIES = ['eternal', 'cosmic', 'divine'];
+const rTxt = (r) => (RARITY[r] && RARITY[r].light ? '#17243a' : '#ffffff');
+const partValue = (part, rarity) => Math.round(part.value * RARITY[rarity].mult);
 const PARTS = [
   { key: 'tire',    name: '타이어 4개',        rarity: 'common',    value: 60,  spawnW: 15, desc: '단단한 4짝 휠 세트. 버스가 굴러가려면 필수!' },
   { key: 'front',   name: '헤드라이트 & 범퍼', rarity: 'common',    value: 70,  spawnW: 15, desc: '앞범퍼와 반짝이는 헤드라이트 한 쌍' },
@@ -483,8 +642,11 @@ const TIERS = [
   { name: '4호차 골든 투어버스', short: '골든 투어', colorName: '황금', accent: 0xe9a91a, css: '#e9a91a', body: 0xf9edc9, led: '1004 GOLD TOUR', plate: '1004 GOLD', gold: true },
 ];
 
+/* speed: Lv.1(작업화) ~ Lv.10(디바인 질주) — 10 levels total (9 purchases) */
+const SPEED_LEVELS = ['작업화', '러닝 부츠', '터보 롤러', '부스터 팩', '하이퍼 대시', '스톰 러너', '라이트닝 휠', '코스믹 대시', '워프 스프린트', '디바인 질주'];
 const UPGRADES = [
-  { id: 'speed',  ico: '🏃', name: '이동속도',      max: 5, costs: [150, 260, 420, 650, 950], base: 7.0, step: 0.8, fmt: (v) => `${v.toFixed(1)} m/s`,  desc: '빠르게 달려 부품을 먼저 차지!' },
+  { id: 'speed',  ico: '🏃', name: '이동속도',      max: 9, costs: [180, 300, 480, 720, 1050, 1500, 2100, 2900, 4000], base: 10.0, step: 1.0, fmt: (v) => `${v.toFixed(1)} m/s`,  desc: '기본 속도 상향 · 10단계까지 강화!' },
+  { id: 'carry',  ico: '📦', name: '운반 속도',      max: 5, costs: [150, 260, 400, 600, 850], base: 0.9, step: 0.02, fmt: (v) => `×${v.toFixed(2)}`, desc: '무거운 부품을 들어도 느려지지 않아요' },
   { id: 'shield', ico: '🛡', name: '방어막 시간',    max: 5, costs: [120, 220, 360, 560, 800], base: 60,  step: 15,  fmt: (v) => `${v}초`,             desc: '방어막이 버티는 시간이 늘어나요' },
   { id: 'wrench', ico: '🔧', name: '스패너 넉백',    max: 5, costs: [100, 180, 300, 470, 700], base: 4.2, step: 0.9, fmt: (v) => `${v.toFixed(1)} m`,   desc: '스패너 한 방에 경쟁 팀을 더 멀리!' },
   { id: 'income', ico: '💰', name: '운행 수익 배수', max: 5, costs: [140, 240, 380, 600, 880], base: 1.0, step: 0.35, fmt: (v) => `×${v.toFixed(2)}`,     desc: '자동 수익·시승 수익이 함께 증가' },
@@ -493,27 +655,97 @@ const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 
 /* 4 assembly bays: 0 = player, 1..3 = rival crews. rot: local +z → world (sin rot, cos rot) */
 const BAYS_DEF = [
-  { idx: 0, team: '나', name: '내 베이스', short: '내 베이스', css: '#2f8cff', hex: 0x2f8cff, x: 0,     z: 17.5,  rot: Math.PI,      shieldHex: 0x36b6ff, tier: 0 },
-  { idx: 1, team: '레드팀', name: '레드팀 베이스', short: '레드팀', css: '#e8453c', hex: 0xe8453c, x: -21.5, z: 0,     rot: Math.PI / 2,  shieldHex: 0xffa726, tier: 2 },
-  { idx: 2, team: '오렌지팀', name: '오렌지팀 베이스', short: '오렌지팀', css: '#f08a1c', hex: 0xf08a1c, x: 21.5,  z: 0,     rot: -Math.PI / 2, shieldHex: 0xffa726, tier: 3 },
-  { idx: 3, team: '그린팀', name: '그린팀 베이스', short: '그린팀', css: '#25a55f', hex: 0x25a55f, x: 0,     z: -17.5, rot: 0,            shieldHex: 0xffa726, tier: 0 },
+  { idx: 0, team: '나', name: '내 베이스', short: '내 베이스', css: '#2f8cff', hex: 0x2f8cff, x: 0,     z: 40,  rot: Math.PI,      shieldHex: 0x36b6ff, tier: 0 },
+  { idx: 1, team: '레드팀', name: '레드팀 베이스', short: '레드팀', css: '#e8453c', hex: 0xe8453c, x: -40, z: 0, rot: Math.PI / 2,  shieldHex: 0xffa726, tier: 2 },
+  { idx: 2, team: '오렌지팀', name: '오렌지팀 베이스', short: '오렌지팀', css: '#f08a1c', hex: 0xf08a1c, x: 40,  z: 0, rot: -Math.PI / 2, shieldHex: 0xffa726, tier: 3 },
+  { idx: 3, team: '그린팀', name: '그린팀 베이스', short: '그린팀', css: '#25a55f', hex: 0x25a55f, x: 0,     z: -40, rot: 0,            shieldHex: 0xffa726, tier: 0 },
 ];
 const START_PROGRESS = [0, 2, 1, 3]; // rivals start with a few parts already bolted on
-const YARD = 42;          // concrete yard half-size
-const PLAY_BOUND = 41.4;  // walkable bound
-const SHIELD_CD = 24;     // player shield cooldown after expiry (s)
+const START_RARITIES = [null, ['cosmic', 'divine'], ['eternal'], ['eternal', 'cosmic', 'divine']];
+const WORLD = 110;              // open-world half size → 220 × 220 m (기존 90m 대비 2.44배)
+const YARD = 102;               // concrete district half-size
+const PLAY_BOUND = 107.2;       // walkable bound
+const DRIVE_BOUND = 106;        // drivable bound
+const SHIELD_CD = 24;           // player shield cooldown after expiry (s)
 const RIVAL_SHIELD_T = 10, RIVAL_SHIELD_CD = 16;
 const BELT_SLOTS = [-5.6, -2.8, 0, 2.8, 5.6];
 const BELT_Z = 0, BELT_TOP = 0.93;
 const CONVEYOR_BOX = { minX: -8.75, maxX: 8.75, minZ: -1.7, maxZ: 1.7 };
 const CRUISE_INCOME = 24; // coins/sec while driving (before multiplier)
 
+/* ---- Bus garage (12 bays, 2 rows × 6) ---- */
+const GARAGE = { x: -42, z: 72, w: 27, d: 26, h: 8.4 };
+const GARAGE_SLOTS = [];
+{
+  const zs = [-10, -6, -2, 2, 6, 10];
+  for (let i = 0; i < 6; i++) GARAGE_SLOTS.push({ idx: i, lx: -8.2, lz: zs[i], rot: Math.PI / 2 });       // 왼쪽 줄 01~06 (앞범퍼 → 중앙 통로 +x)
+  for (let i = 0; i < 6; i++) GARAGE_SLOTS.push({ idx: i + 6, lx: 8.2, lz: zs[i], rot: -Math.PI / 2 });    // 오른쪽 줄 07~12 (앞범퍼 → 중앙 통로 -x)
+}
+const GARAGE_MAX = GARAGE_SLOTS.length; // 12 bays
+const GARAGE_GATE = { x: GARAGE.x, z: GARAGE.z - 19 };
+const garageSlotPos = (slot) => ({ x: GARAGE.x + slot.lx, z: GARAGE.z + slot.lz, rot: slot.rot });
+
+/* ---- Rare supply zones (eternal / cosmic / divine) ---- */
+const ZONES = [
+  { id: 'divine',  rarity: 'divine',  name: '디바인 아레나', en: 'DIVINE ARENA',     css: '#ffd23a', hex: 0xffd23a, x: 0,   z: -70, r: 12.5, shape: 'circle', nodes: 6 },
+  { id: 'cosmic',  rarity: 'cosmic',  name: '코스믹 창고',   en: 'COSMIC WAREHOUSE', css: '#b44cff', hex: 0xb44cff, x: -70, z: 0,   r: 11,   shape: 'rect',   nodes: 6 },
+  { id: 'eternal', rarity: 'eternal', name: '영원 금고',     en: 'ETERNAL VAULT',    css: '#2ee6ff', hex: 0x2ee6ff, x: 70,  z: 0,   r: 11,   shape: 'rect',   nodes: 6 },
+];
+const ZONE_BY_ID = Object.fromEntries(ZONES.map((z) => [z.id, z]));
+const NODE_RARITY_POOL = {
+  divine:  [['divine', 0.70], ['cosmic', 0.92], ['eternal', 1]],
+  cosmic:  [['cosmic', 0.66], ['eternal', 0.90], ['divine', 1]],
+  eternal: [['eternal', 0.66], ['cosmic', 0.90], ['divine', 1]],
+  rival:   [['eternal', 0.40], ['cosmic', 0.75], ['divine', 1]],
+};
+/* central high-speed conveyor rarity weights — top 3 rarities ≈ 33% of every spawn */
+const CONVEYOR_RARITY_W = [['common', 8], ['rare', 10], ['epic', 14], ['legendary', 18], ['mythic', 14], ['eternal', 14], ['cosmic', 10], ['divine', 8]];
+const CONVEYOR_RARITY_TOTAL = CONVEYOR_RARITY_W.reduce((a, b) => a + b[1], 0);
+
+/* ---- Buildings (axis-aligned · colliders) ---- */
+const HANGARS = [
+  { x: -18, z: -13, rot: 0,       w: 14, d: 10, h: 7.2, wall: 0, door: 0, accentHex: 0x2f7ee6, accentCss: '#2f7ee6', sign: '부품 창고 A' },
+  { x: 18,  z: -13, rot: 0,       w: 14, d: 10, h: 7.2, wall: 1, door: 1, accentHex: 0xe2702a, accentCss: '#e2702a', sign: '도색·판금 공장' },
+  { x: -18, z: 13,  rot: 0,       w: 14, d: 10, h: 7.2, wall: 2, door: 2, accentHex: 0x2cae62, accentCss: '#2cae62', sign: '정비고 C' },
+  { x: 18,  z: 13,  rot: 0,       w: 14, d: 10, h: 7.2, wall: 0, door: 3, accentHex: 0xe9a91a, accentCss: '#e9a91a', sign: '부품 조립동 D' },
+  { x: -66, z: -66, rot: 0,       w: 22, d: 12, h: 9.0, wall: 1, door: 0, accentHex: 0x2f7ee6, accentCss: '#2f7ee6', sign: '타이어·부품 창고' },
+  { x: 66,  z: -66, rot: 0,       w: 22, d: 12, h: 9.0, wall: 2, door: 2, accentHex: 0xe0452f, accentCss: '#e0452f', sign: '엔진 공장' },
+  { x: 62,  z: 64,  rot: Math.PI, w: 22, d: 12, h: 8.6, wall: 0, door: 1, accentHex: 0xffc81e, accentCss: '#ffc81e', sign: '완성차 출고장' },
+];
+const CONTAINERS = [
+  { x: -30, z: -54, w: 6.2, d: 2.6, h: 2.7, color: 0x2f6fc9, rot: 0 },
+  { x: 30,  z: -54, w: 6.2, d: 2.6, h: 2.7, color: 0xd2452f, rot: 0 },
+  { x: -76, z: 32,  w: 6.2, d: 2.6, h: 2.7, color: 0x2c9a62, rot: 1 },
+  { x: 76,  z: -32, w: 6.2, d: 2.6, h: 2.7, color: 0xe2a12a, rot: 0 },
+  { x: -27, z: 30,  w: 6.2, d: 2.6, h: 2.7, color: 0x8a5a3c, rot: 1 },
+  { x: 33,  z: 30,  w: 6.2, d: 2.6, h: 2.7, color: 0x2f6fc9, rot: 0 },
+];
+
 /* ---------------------------------------------------------------
    2. Save data (localStorage)
    --------------------------------------------------------------- */
 const SAVE_KEY = 'busHeist.save.v1';
+function validRarity(r) { return typeof r === 'string' && !!RARITY[r]; }
 function defaultSave() {
-  return { coins: 0, best: 0, completed: 0, upgrades: { speed: 0, shield: 0, wrench: 0, income: 0 }, installed: [false, false, false, false, false, false, false, false], muted: false, stolen: 0, plays: 0 };
+  return {
+    coins: 0, best: 0, completed: 0,
+    upgrades: { speed: 0, carry: 0, shield: 0, wrench: 0, income: 0 },
+    installed: [false, false, false, false, false, false, false, false],
+    installedRarity: [null, null, null, null, null, null, null, null],
+    collected: { common: 0, rare: 0, epic: 0, legendary: 0, mythic: 0, eternal: 0, cosmic: 0, divine: 0 },
+    garage: [], garagePending: null,
+    muted: false, stolen: 0, plays: 0,
+  };
+}
+function sanitizeBusRecord(r) {
+  if (!r || typeof r !== 'object') return null;
+  const tier = clamp(Math.floor(+r.tier || 0), 0, TIERS.length - 1);
+  const rarities = Array.isArray(r.rarities) ? r.rarities.slice(0, 8).map((x) => (validRarity(x) ? x : PARTS[0].rarity)) : new Array(8).fill(null);
+  while (rarities.length < 8) rarities.push(PARTS[rarities.length].rarity);
+  return {
+    tier, rarities, builtAt: Number.isFinite(+r.builtAt) ? +r.builtAt : Date.now(),
+    topSpeed: Math.round(+r.topSpeed || 0) || null,
+  };
 }
 function loadSave() {
   try {
@@ -523,10 +755,17 @@ function loadSave() {
     const s = { ...base, ...d, upgrades: { ...base.upgrades, ...(d.upgrades || {}) } };
     if (!Array.isArray(s.installed) || s.installed.length !== 8) s.installed = base.installed.slice();
     else s.installed = s.installed.map(Boolean);
+    s.installedRarity = (Array.isArray(d.installedRarity) && d.installedRarity.length === 8) ? d.installedRarity.map((x, i) => (s.installed[i] ? (validRarity(x) ? x : PARTS[i].rarity) : null)) : base.installedRarity.slice();
     s.coins = Number.isFinite(+s.coins) ? Math.max(0, +s.coins) : 0;
     s.best = Number.isFinite(+s.best) ? Math.max(0, +s.best) : 0;
     s.completed = Number.isFinite(+s.completed) ? Math.max(0, Math.floor(+s.completed)) : 0;
-    for (const id of Object.keys(base.upgrades)) s.upgrades[id] = clamp(Math.floor(+s.upgrades[id] || 0), 0, 5);
+    for (const u of UPGRADES) s.upgrades[u.id] = clamp(Math.floor(+s.upgrades[u.id] || 0), 0, u.max);
+    s.collected = { ...base.collected, ...(d.collected || {}) };
+    for (const r of RARITY_ORDER) s.collected[r] = Math.max(0, Math.floor(+s.collected[r] || 0));
+    s.garage = Array.isArray(d.garage) ? d.garage.map(sanitizeBusRecord).filter(Boolean).slice(0, GARAGE_MAX) : [];
+    for (const rec of s.garage) if (!rec.topSpeed) rec.topSpeed = calcTopSpeedKmh(rec.tier, rec.rarities);
+    s.garagePending = sanitizeBusRecord(d.garagePending);
+    if (s.garagePending && !s.garagePending.topSpeed) s.garagePending.topSpeed = calcTopSpeedKmh(s.garagePending.tier, s.garagePending.rarities);
     s.muted = !!s.muted; s.stolen = Math.floor(+s.stolen || 0); s.plays = Math.floor(+s.plays || 0);
     return s;
   } catch (e) { return defaultSave(); }
@@ -542,11 +781,26 @@ function markSave() { saveDirty = true; }
 
 const upgLvl = (id) => save.upgrades[id] || 0;
 const statSpeed = () => UPGRADE_BY_ID.speed.base + UPGRADE_BY_ID.speed.step * upgLvl('speed');
+const statCarrySlow = () => Math.min(1, UPGRADE_BY_ID.carry.base + UPGRADE_BY_ID.carry.step * upgLvl('carry'));
+const speedLevelName = () => SPEED_LEVELS[Math.min(SPEED_LEVELS.length - 1, upgLvl('speed'))];
 const statShieldDur = () => UPGRADE_BY_ID.shield.base + UPGRADE_BY_ID.shield.step * upgLvl('shield');
 const statKnock = () => UPGRADE_BY_ID.wrench.base + UPGRADE_BY_ID.wrench.step * upgLvl('wrench');
 const statWrenchRadius = () => 2.5 + 0.16 * upgLvl('wrench');
 const statIncomeMult = () => UPGRADE_BY_ID.income.base + UPGRADE_BY_ID.income.step * upgLvl('income');
 const currentTier = () => save.completed % TIERS.length;
+function busTopSpeedMs(tier, rarities) {
+  let v = [12.5, 14.0, 15.5, 17.5][tier] || 12.5;
+  const bonus = { legendary: 0.15, mythic: 0.25, eternal: 0.5, cosmic: 0.9, divine: 1.4 };
+  for (const r of (rarities || [])) v += bonus[r] || 0;
+  return v;
+}
+function calcTopSpeedKmh(tier, rarities) { return Math.round(busTopSpeedMs(tier, rarities) * 3.6); }
+function busTopSpeedKmh(tier, rarities) { return calcTopSpeedKmh(tier, rarities); }
+const topRarityOf = (rarities) => {
+  let best = 'common';
+  for (const r of (rarities || [])) if (validRarity(r) && RARITY[r].rank > RARITY[best].rank) best = r;
+  return best;
+};
 
 /* ---------------------------------------------------------------
    3. Audio — Web Audio API synth (no external files)
@@ -639,6 +893,27 @@ const Sfx = {
     });
   },
   engine() { this.tone(70, 0.4, { type: 'sawtooth', vol: 0.1, to: 140 }); },
+  rare(rarity) {
+    const rank = (RARITY[rarity] && RARITY[rarity].rank) || 0;
+    const seq = rank >= 7 ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093]
+      : rank >= 6 ? [440, 554.37, 659.25, 880, 1108.73, 1318.5]
+      : [493.88, 622.25, 739.99, 987.77, 1244.5];
+    seq.forEach((f, i) => {
+      this.tone(f, 0.2, { type: 'triangle', vol: 0.17, delay: i * 0.055 });
+      this.tone(f * 2, 0.24, { type: 'sine', vol: 0.07, delay: i * 0.055 + 0.02 });
+    });
+    if (rank >= 6) this.noise(0.45, { freq: 5200, q: 1.1, vol: 0.07, delay: 0.05 });
+  },
+  speedUp() {
+    this.tone(420, 0.16, { type: 'sawtooth', vol: 0.14, to: 1200 });
+    this.tone(880, 0.18, { type: 'triangle', vol: 0.14, delay: 0.12 });
+    this.tone(1320, 0.24, { type: 'triangle', vol: 0.14, delay: 0.2 });
+  },
+  garage() {
+    this.tone(523.25, 0.14, { type: 'triangle', vol: 0.14 });
+    this.tone(659.25, 0.14, { type: 'triangle', vol: 0.14, delay: 0.1 });
+    this.tone(1046.5, 0.34, { type: 'sine', vol: 0.14, delay: 0.2 });
+  },
 };
 
 /* ---------------------------------------------------------------
@@ -649,6 +924,8 @@ const ICONS = {
   soundOff: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L12.5 18V6L7.6 9.5H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
   book: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.6c3-1.1 6-1 9 1 3-2 6-2.1 9-1v12.8c-3-1-6-1-9 1-3-2-6-2-9-1V5.6z"/><path d="M12 6.6v12.8"/><path d="M6 9.4c1.3-.3 2.4-.2 3.4.2M6 12.2c1.3-.3 2.4-.2 3.4.2M14.6 9.6c1-.4 2.1-.5 3.4-.2M14.6 12.4c1-.4 2.1-.5 3.4-.2"/></svg>',
   reset: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.2 4.6v4.2h4.2"/></svg>',
+  garage: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9.2L12 4l9 5.2V20"/><path d="M6.4 20v-7.2h11.2V20"/><rect x="8.6" y="10.5" width="6.8" height="3.4" rx="1" fill="currentColor" stroke="none"/><circle cx="9.3" cy="16.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="16.8" r="1" fill="currentColor" stroke="none"/></svg>',
+  speed: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.2-4.2"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/><path d="M3 19h18"/></svg>',
 };
 const PART_ICONS = {
   tire: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#2a303a"/><circle cx="16" cy="16" r="7.5" fill="#c9d2dd"/><circle cx="16" cy="16" r="3" fill="#5b6676"/><g fill="#2a303a"><rect x="15" y="4.5" width="2" height="3"/><rect x="15" y="24.5" width="2" height="3"/><rect x="4.5" y="15" width="3" height="2"/><rect x="24.5" y="15" width="3" height="2"/></g></svg>',
@@ -701,84 +978,108 @@ function makeHazardPattern(g, cell = 44, c1 = '#ffc81e', c2 = '#1b2230') {
   return g.createPattern(pc, 'repeat');
 }
 
-/* ---- Ground: 90×90 world drawn into 2048px ---- */
+/* ---- Ground: 220×220 open-world district drawn into 2048px ---- */
 function makeGroundTexture() {
-  const S = 2048, HALF = 45, W = 90;
+  const S = 2048, HALF = WORLD, W = WORLD * 2;
   const c = mkCanvas(S, S), g = c.getContext('2d');
   const X = (x) => (x + HALF) / W * S, Z = (z) => (z + HALF) / W * S, L = (len) => len / W * S;
   const rng = mulberry32(20261231);
 
   /* outer grass / dirt */
   g.fillStyle = '#8ea576'; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < 420; i++) {
     g.fillStyle = `rgba(${rng() < 0.5 ? '60,84,48' : '186,204,150'},${0.03 + rng() * 0.06})`;
-    const w = 30 + rng() * 140; g.beginPath(); g.ellipse(rng() * S, rng() * S, w, w * (0.4 + rng() * 0.5), rng() * 3, 0, TAU); g.fill();
+    const w = 14 + rng() * 70; g.beginPath(); g.ellipse(rng() * S, rng() * S, w, w * (0.4 + rng() * 0.5), rng() * 3, 0, TAU); g.fill();
   }
 
-  /* yard concrete slab [-42,42] */
-  g.fillStyle = '#cfcabe'; g.fillRect(X(-42), Z(-42), L(84), L(84));
-  for (let i = 0; i < 320; i++) {
+  /* district concrete slab [-102,102] */
+  g.fillStyle = '#cfcabe'; g.fillRect(X(-YARD), Z(-YARD), L(YARD * 2), L(YARD * 2));
+  for (let i = 0; i < 700; i++) {
     const dark = rng() < 0.55;
-    g.fillStyle = `rgba(${dark ? '40,44,52' : '255,255,255'},${0.015 + rng() * 0.045})`;
-    const w = 30 + rng() * 190, h = 24 + rng() * 140;
-    g.beginPath(); g.ellipse(rng() * S * 0.9 + S * 0.05, rng() * S * 0.9 + S * 0.05, w, h, rng() * 3, 0, TAU); g.fill();
+    g.fillStyle = `rgba(${dark ? '40,44,52' : '255,255,255'},${0.012 + rng() * 0.04})`;
+    const w = 10 + rng() * 80, h = 8 + rng() * 60;
+    g.beginPath(); g.ellipse(rng() * S, rng() * S, w, h, rng() * 3, 0, TAU); g.fill();
   }
-  /* slab seams every 6 m */
-  g.strokeStyle = 'rgba(52,56,64,0.20)'; g.lineWidth = 2.4;
-  for (let i = -42; i <= 42; i += 6) {
-    g.beginPath(); g.moveTo(X(i), Z(-42)); g.lineTo(X(i), Z(42)); g.stroke();
-    g.beginPath(); g.moveTo(X(-42), Z(i)); g.lineTo(X(42), Z(i)); g.stroke();
+  /* slab seams every 12 m */
+  g.strokeStyle = 'rgba(52,56,64,0.18)'; g.lineWidth = 2;
+  for (let i = -96; i <= 96; i += 12) {
+    g.beginPath(); g.moveTo(X(i), Z(-YARD)); g.lineTo(X(i), Z(YARD)); g.stroke();
+    g.beginPath(); g.moveTo(X(-YARD), Z(i)); g.lineTo(X(YARD), Z(i)); g.stroke();
   }
-  /* centre slab lighter */
-  g.fillStyle = 'rgba(255,255,255,0.17)'; g.fillRect(X(-13.5), Z(-13.5), L(27), L(27));
-  g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = L(0.14); g.strokeRect(X(-13.5), Z(-13.5), L(27), L(27));
 
-  /* ring road (rounded rect band) */
-  const roadPath = (off, rad) => {
-    rr(g, X(-39.0 + off), Z(-39.0 + off), L(78 - off * 2), L(78 - off * 2), L(rad));
-  };
+  /* ---- ring test-track road: outer ±100 → inner ±92 (8m wide) ---- */
+  const R_OUT = 100, R_IN = 92, RAD = 16;
   g.save();
   g.beginPath();
-  rr(g, X(-39.0), Z(-39.0), L(78), L(78), L(9.5));
-  // inner hole (counter-clockwise for evenodd)
-  g.moveTo(X(-31.8) + L(5.5), Z(-31.8));
-  g.arcTo(X(-31.8), Z(-31.8), X(-31.8), Z(31.8), L(5.5));
-  g.arcTo(X(-31.8), Z(31.8), X(31.8), Z(31.8), L(5.5));
-  g.arcTo(X(31.8), Z(31.8), X(31.8), Z(-31.8), L(5.5));
-  g.arcTo(X(31.8), Z(-31.8), X(-31.8), Z(-31.8), L(5.5));
+  rr(g, X(-R_OUT), Z(-R_OUT), L(R_OUT * 2), L(R_OUT * 2), L(RAD));
+  g.moveTo(X(-R_IN) + L(RAD * 0.55), Z(-R_IN));
+  g.arcTo(X(-R_IN), Z(-R_IN), X(-R_IN), Z(R_IN), L(RAD * 0.55));
+  g.arcTo(X(-R_IN), Z(R_IN), X(R_IN), Z(R_IN), L(RAD * 0.55));
+  g.arcTo(X(R_IN), Z(R_IN), X(R_IN), Z(-R_IN), L(RAD * 0.55));
+  g.arcTo(X(R_IN), Z(-R_IN), X(-R_IN), Z(-R_IN), L(RAD * 0.55));
   g.closePath();
   g.fillStyle = '#4d525b'; g.fill('evenodd');
   g.restore();
-  /* asphalt speckle on the road */
-  for (let i = 0; i < 240; i++) {
+  /* asphalt speckle along the ring */
+  for (let i = 0; i < 700; i++) {
     const t = rng() * 4, u = (rng() - 0.5) * 2;
     let x, z;
-    if (t < 1) { x = u * 31; z = -35.4 + (rng() - 0.5) * 5.5; }
-    else if (t < 2) { x = u * 31; z = 35.4 + (rng() - 0.5) * 5.5; }
-    else if (t < 3) { x = -35.4 + (rng() - 0.5) * 5.5; z = u * 31; }
-    else { x = 35.4 + (rng() - 0.5) * 5.5; z = u * 31; }
+    if (t < 1) { x = u * 84; z = -96 + (rng() - 0.5) * 7.2; }
+    else if (t < 2) { x = u * 84; z = 96 + (rng() - 0.5) * 7.2; }
+    else if (t < 3) { x = -96 + (rng() - 0.5) * 7.2; z = u * 84; }
+    else { x = 96 + (rng() - 0.5) * 7.2; z = u * 84; }
     g.fillStyle = `rgba(${rng() < 0.5 ? '255,255,255' : '0,0,0'},${0.03 + rng() * 0.04})`;
-    g.beginPath(); g.arc(X(x), Z(z), 2 + rng() * 7, 0, TAU); g.fill();
+    g.beginPath(); g.arc(X(x), Z(z), 1.5 + rng() * 4.5, 0, TAU); g.fill();
   }
   /* lane edge lines */
-  g.strokeStyle = 'rgba(255,255,255,0.62)'; g.lineWidth = L(0.16);
-  g.save(); g.beginPath(); rr(g, X(-38.55), Z(-38.55), L(77.1), L(77.1), L(9.1)); g.stroke();
-  g.beginPath(); rr(g, X(-32.25), Z(-32.25), L(64.5), L(64.5), L(6.0)); g.stroke(); g.restore();
-  /* lane centre dashed */
-  g.strokeStyle = 'rgba(255,214,64,0.9)'; g.lineWidth = L(0.2); g.setLineDash([L(2.2), L(2.4)]);
-  g.beginPath(); rr(g, X(-35.4), Z(-35.4), L(70.8), L(70.8), L(7.55)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = 'rgba(255,255,255,0.62)'; g.lineWidth = L(0.22);
+  g.save();
+  g.beginPath(); rr(g, X(-99.35), Z(-99.35), L(198.7), L(198.7), L(RAD - 0.4)); g.stroke();
+  g.beginPath(); rr(g, X(-92.65), Z(-92.65), L(185.3), L(185.3), L(RAD * 0.55 + 0.5)); g.stroke();
+  g.restore();
+  /* centre dashed yellow */
+  g.strokeStyle = 'rgba(255,214,64,0.9)'; g.lineWidth = L(0.3); g.setLineDash([L(4.2), L(4.2)]);
+  g.beginPath(); rr(g, X(-96), Z(-96), L(192), L(192), L(RAD * 0.78)); g.stroke(); g.setLineDash([]);
 
-  /* road corner chevrons */
-  g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = L(0.2);
-  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
-    g.beginPath();
-    g.arc(X(sx * 35.4), Z(sz * 35.4), L(4.0), Math.atan2(0, 0), 0);
-    g.stroke();
-  });
+  /* start / finish checker line on the south straight */
+  for (let i = 0; i < 12; i++) {
+    g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.9)' : 'rgba(20,24,32,0.9)';
+    g.fillRect(X(14 + i * 0.7), Z(93.2), L(0.7), L(2.6));
+    g.fillRect(X(14 + i * 0.7), Z(96.2), L(0.7), L(2.6));
+  }
 
-  /* yard boundary line */
-  g.strokeStyle = 'rgba(255,200,30,0.9)'; g.lineWidth = L(0.34);
-  g.strokeRect(X(-41.9), Z(-41.9), L(83.8), L(83.8));
+  /* central hub lighter slab */
+  g.fillStyle = 'rgba(255,255,255,0.17)'; g.fillRect(X(-29), Z(-24), L(58), L(48));
+  g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = L(0.25); g.strokeRect(X(-29), Z(-24), L(58), L(48));
+
+  /* player workshop apron + rival aprons */
+  const apron = (cx, cz, hw, hd, css, line) => {
+    g.fillStyle = css; g.fillRect(X(cx - hw), Z(cz - hd), L(hw * 2), L(hd * 2));
+    g.strokeStyle = line; g.lineWidth = L(0.35); g.strokeRect(X(cx - hw), Z(cz - hd), L(hw * 2), L(hd * 2));
+  };
+  apron(0, 40, 18, 15, 'rgba(47,140,255,0.10)', 'rgba(47,140,255,0.75)');
+  apron(-40, 0, 15, 14, 'rgba(232,69,60,0.10)', 'rgba(232,69,60,0.75)');
+  apron(40, 0, 15, 14, 'rgba(240,138,28,0.10)', 'rgba(240,138,28,0.75)');
+  apron(0, -40, 18, 15, 'rgba(37,165,95,0.10)', 'rgba(37,165,95,0.75)');
+
+  /* bus garage apron */
+  g.fillStyle = 'rgba(47,140,255,0.12)'; g.fillRect(X(-61), Z(52), L(38), L(38));
+  g.strokeStyle = 'rgba(47,140,255,0.8)'; g.lineWidth = L(0.4); g.strokeRect(X(-61), Z(52), L(38), L(38));
+
+  /* rare zone plazas */
+  const dz = ZONE_BY_ID.divine;
+  g.beginPath(); g.arc(X(dz.x), Z(dz.z), L(dz.r), 0, TAU); g.fillStyle = 'rgba(64,48,10,0.55)'; g.fill();
+  g.lineWidth = L(0.6); g.strokeStyle = 'rgba(255,210,58,0.9)'; g.stroke();
+  g.lineWidth = L(0.25); g.setLineDash([L(1.6), L(1.4)]); g.strokeStyle = 'rgba(255,232,150,0.8)';
+  g.beginPath(); g.arc(X(dz.x), Z(dz.z), L(dz.r * 0.78), 0, TAU); g.stroke(); g.setLineDash([]);
+  for (const zid of ['cosmic', 'eternal']) {
+    const zz = ZONE_BY_ID[zid];
+    g.fillStyle = zid === 'cosmic' ? 'rgba(40,18,72,0.62)' : 'rgba(6,52,66,0.62)';
+    g.fillRect(X(zz.x - 11.5), Z(zz.z - 9), L(23), L(18));
+    g.strokeStyle = zz.css; g.lineWidth = L(0.6); g.strokeRect(X(zz.x - 11.5), Z(zz.z - 9), L(23), L(18));
+    g.lineWidth = L(0.22); g.setLineDash([L(1.4), L(1.2)]); g.strokeStyle = zz.css;
+    g.strokeRect(X(zz.x - 9.6), Z(zz.z - 7.2), L(19.2), L(14.4)); g.setLineDash([]);
+  }
 
   /* hazard band around conveyor zone */
   const hp = makeHazardPattern(g, 40);
@@ -791,7 +1092,7 @@ function makeGroundTexture() {
   g.strokeStyle = 'rgba(23,30,42,0.55)'; g.lineWidth = 3;
   g.strokeRect(X(hx1), Z(hz1), L(hx2 - hx1), L(hz2 - hz1));
 
-  /* crosswalks */
+  /* crosswalks around the central hub */
   function crosswalk(cx, cz, alongZ) {
     g.fillStyle = 'rgba(255,255,255,0.86)';
     for (let i = -3; i <= 3; i++) {
@@ -800,29 +1101,133 @@ function makeGroundTexture() {
       else g.fillRect(X(cx - 2.2), Z(cz + o - 0.17), L(4.4), L(0.34));
     }
   }
-  crosswalk(0, 8.0, true); crosswalk(0, -8.0, true);
-  crosswalk(12.9, 0, false); crosswalk(-12.9, 0, false);
+  crosswalk(0, 6.5, true); crosswalk(0, -6.5, true);
+  crosswalk(-10.8, 0, false); crosswalk(10.8, 0, false);
+  /* crosswalks across the ring road at the four axes */
+  const ringCross = (cx, cz, acrossZ) => {
+    g.fillStyle = 'rgba(255,255,255,0.8)';
+    for (let i = -4; i <= 4; i++) {
+      if (acrossZ) g.fillRect(X(cx + i * 0.8 - 0.2), Z(cz - 3.6), L(0.4), L(7.2));
+      else g.fillRect(X(cx - 3.6), Z(cz + i * 0.8 - 0.2), L(7.2), L(0.4));
+    }
+  };
+  ringCross(0, -96, true); ringCross(0, 96, true); ringCross(-96, 0, false); ringCross(96, 0, false);
 
   /* yellow guide arrows pointing at the conveyor */
   function arrow(cx, cz, ang) {
     g.save(); g.translate(X(cx), Z(cz)); g.rotate(ang);
     g.fillStyle = 'rgba(255,200,30,0.95)';
     g.beginPath();
-    g.moveTo(L(0.95), 0); g.lineTo(L(0.1), L(-0.6)); g.lineTo(L(0.1), L(-0.22));
-    g.lineTo(L(-0.95), L(-0.22)); g.lineTo(L(-0.95), L(0.22)); g.lineTo(L(0.1), L(0.22)); g.lineTo(L(0.1), L(0.6));
+    g.moveTo(L(1.3), 0); g.lineTo(L(0.14), L(-0.8)); g.lineTo(L(0.14), L(-0.3));
+    g.lineTo(L(-1.3), L(-0.3)); g.lineTo(L(-1.3), L(0.3)); g.lineTo(L(0.14), L(0.3)); g.lineTo(L(0.14), L(0.8));
     g.closePath(); g.fill(); g.restore();
   }
-  arrow(0, 10.35, -Math.PI / 2); arrow(0, -10.35, Math.PI / 2);
+  arrow(0, 9.7, -Math.PI / 2); arrow(0, -9.7, Math.PI / 2); arrow(9.7, 0, Math.PI); arrow(-9.7, 0, 0);
+  /* lane arrows on the ring road */
+  arrow(58, 96, -Math.PI / 2); arrow(-58, -96, Math.PI / 2); arrow(96, -58, Math.PI); arrow(-96, 58, 0);
 
   /* oil stains / tyre scuffs */
-  for (let i = 0; i < 22; i++) {
-    const x = (rng() - 0.5) * 76, z = (rng() - 0.5) * 76;
+  for (let i = 0; i < 110; i++) {
+    const x = (rng() - 0.5) * 190, z = (rng() - 0.5) * 190;
     if (Math.abs(x) < 12 && Math.abs(z) < 5) continue;
-    g.fillStyle = `rgba(30,34,42,${0.05 + rng() * 0.07})`;
+    g.fillStyle = `rgba(30,34,42,${0.04 + rng() * 0.06})`;
     g.beginPath(); g.ellipse(X(x), Z(z), L(0.6 + rng() * 1.8), L(0.4 + rng() * 1.1), rng() * 3, 0, TAU); g.fill();
   }
 
   const t = canvasTex(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+
+/* ---- Rare zone signboard ---- */
+function makeZoneSignTexture(zone) {
+  const c = mkCanvas(1024, 180), g = c.getContext('2d');
+  g.fillStyle = '#0c1424'; g.fillRect(0, 0, 1024, 180);
+  const grd = g.createLinearGradient(0, 0, 1024, 0);
+  grd.addColorStop(0, zone.css); grd.addColorStop(0.5, '#ffffff'); grd.addColorStop(1, zone.css);
+  g.fillStyle = grd; g.fillRect(0, 0, 1024, 12); g.fillRect(0, 168, 1024, 12);
+  g.strokeStyle = zone.css; g.lineWidth = 6; g.strokeRect(8, 18, 1008, 144);
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.shadowColor = zone.css; g.shadowBlur = 18;
+  g.font = `700 68px ${F_DISPLAY}`; g.fillStyle = '#ffffff'; g.fillText('✦ ' + zone.name, 36, 78);
+  g.shadowBlur = 0;
+  g.font = `500 26px ${F_BODY}`; g.fillStyle = zone.css; g.fillText(zone.en + ' · RARE PARTS SUPPLY', 40, 138);
+  g.textAlign = 'right'; g.font = `700 46px ${F_DISPLAY}`; g.fillStyle = zone.css;
+  g.fillText(zone.rarity === 'divine' ? 'DIVINE' : zone.rarity === 'cosmic' ? 'COSMIC' : 'ETERNAL', 992, 86);
+  return canvasTex(c);
+}
+
+/* ---- Bus garage sign ---- */
+function makeGarageSignTexture() {
+  const c = mkCanvas(1024, 160), g = c.getContext('2d');
+  g.fillStyle = '#10203a'; g.fillRect(0, 0, 1024, 160);
+  const hp = makeHazardPattern(g, 28);
+  g.fillStyle = hp; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 146, 1024, 14);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = '#2f8cff'; g.shadowBlur = 20;
+  g.font = `700 70px ${F_DISPLAY}`; g.fillStyle = '#ffc81e'; g.fillText('🚌 BUS GARAGE', 512, 74);
+  g.shadowBlur = 0;
+  g.font = `700 30px ${F_BODY}`; g.fillStyle = '#e8f1ff'; g.fillText('내 버스 차고지 · 12 BAYS · 완성 버스 영구 보관', 512, 126);
+  return canvasTex(c);
+}
+
+/* ---- Garage floor decal: 12 numbered bays ---- */
+function makeGarageFloorTexture() {
+  const W = 1024, H = 1024, c = mkCanvas(W, H), g = c.getContext('2d');
+  const X = (x) => (x + GARAGE.w / 2) / GARAGE.w * W, Z = (z) => (z + GARAGE.d / 2) / GARAGE.d * H, L = (v) => v / GARAGE.w * W;
+  g.fillStyle = '#3a4250'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${0.01 + Math.random() * 0.03})`; g.fillRect(Math.random() * W, Math.random() * H, 20 + Math.random() * 120, 8 + Math.random() * 40); }
+  /* central N-S drive aisle (open at north & south) */
+  g.fillStyle = '#2e3542'; g.fillRect(X(-4.35), Z(-GARAGE.d / 2), L(8.7), L(GARAGE.d));
+  g.strokeStyle = 'rgba(255,200,30,0.85)'; g.lineWidth = 4; g.setLineDash([18, 14]);
+  g.beginPath(); g.moveTo(X(0), Z(-12)); g.lineTo(X(0), Z(12)); g.stroke(); g.setLineDash([]);
+  /* arrows in aisle pointing north (exit) */
+  g.fillStyle = 'rgba(255,200,30,0.9)';
+  for (const az of [-8, 0, 8]) { g.beginPath(); g.moveTo(X(0), Z(az - 1.8)); g.lineTo(X(-0.8), Z(az - 0.5)); g.lineTo(X(0.8), Z(az - 0.5)); g.closePath(); g.fill(); }
+  /* bays: left column x∈[-13,-4.4], right column x∈[4.4,13], 6 rows along z */
+  GARAGE_SLOTS.forEach((s, i) => {
+    const x0 = s.lx < 0 ? -13.0 : 4.4, bw = 8.6, bz0 = s.lz - 1.85, bh = 3.7;
+    g.fillStyle = 'rgba(15,22,34,0.55)'; g.fillRect(X(x0), Z(bz0), L(bw), L(bh));
+    g.strokeStyle = '#ffc81e'; g.lineWidth = 5; g.strokeRect(X(x0), Z(bz0), L(bw), L(bh));
+    g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(X(x0 + 0.4), Z(s.lz)); g.lineTo(X(x0 + bw - 0.4), Z(s.lz)); g.stroke();
+    /* number painted on floor near the aisle edge */
+    const nx = s.lx < 0 ? -5.2 : 5.2;
+    g.fillStyle = 'rgba(255,255,255,0.92)'; g.font = `700 ${L(1.15)}px ${F_DISPLAY}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(i + 1).padStart(2, '0'), X(nx), Z(s.lz));
+  });
+  /* bay-side arrows painted on the aisle */
+  g.fillStyle = 'rgba(160,220,255,0.55)';
+  for (const sz of [-1, 1]) { g.beginPath(); g.moveTo(X(0), Z(sz * 12.3)); g.lineTo(X(-1.6), Z(sz * 10.6)); g.lineTo(X(1.6), Z(sz * 10.6)); g.closePath(); g.fill(); }
+  const t = canvasTex(c); return t;
+}
+
+/* ---- Garage bay number plate ---- */
+function makeSlotPlateTexture(n) {
+  const c = mkCanvas(256, 256), g = c.getContext('2d');
+  g.fillStyle = '#0d1728'; rr(g, 6, 6, 244, 244, 28); g.fill();
+  g.strokeStyle = '#2f8cff'; g.lineWidth = 10; rr(g, 12, 12, 232, 232, 22); g.stroke();
+  g.fillStyle = '#ffc81e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `700 26px ${F_DISPLAY}`; g.fillText('BAY', 128, 56);
+  g.font = `700 118px ${F_DISPLAY}`; g.fillStyle = '#ffffff'; g.fillText(String(n).padStart(2, '0'), 128, 142);
+  g.font = `500 20px ${F_BODY}`; g.fillStyle = '#9fd4ff'; g.fillText('BUS HEIST', 128, 222);
+  return canvasTex(c, { aniso: false });
+}
+
+/* ---- Garage hologram info sign (per parked bus) ---- */
+function makeHoloSignTexture(rec, num) {
+  const T = TIERS[rec.tier], c = mkCanvas(512, 232), g = c.getContext('2d');
+  c.width = 512; c.height = 232;
+  const top = topRarityOf(rec.rarities), tr = RARITY[top];
+  g.clearRect(0, 0, 512, 232);
+  rr(g, 6, 6, 500, 220, 26); g.fillStyle = 'rgba(8,16,30,0.86)'; g.fill();
+  g.lineWidth = 8; g.strokeStyle = tr.css; rr(g, 6, 6, 500, 220, 26); g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffc81e'; g.font = `700 26px ${F_DISPLAY}`; g.fillText('BAY ' + String(num).padStart(2, '0'), 30, 46);
+  g.fillStyle = '#ffffff'; fitText(g, T.name, 440, 40, 700, F_DISPLAY); g.fillText(T.name, 30, 96);
+  g.fillStyle = tr.css; g.font = `700 30px ${F_DISPLAY}`; g.fillText('TOP ' + tr.name, 30, 150);
+  g.fillStyle = '#bfe4ff'; g.font = `700 28px ${F_BODY}`; g.fillText(`${rec.topSpeed} km/h`, 330, 150);
+  /* tiny rarity pips */
+  for (let i = 0; i < 8; i++) { g.fillStyle = RARITY[rec.rarities[i]].css; rr(g, 30 + i * 26, 184, 20, 14, 4); g.fill(); }
+  return canvasTex(c, { aniso: false });
 }
 
 /* ---- Conveyor belt ---- */
@@ -963,27 +1368,36 @@ function drawBaySign(canvas, bay) {
   for (let i = 0; i < 8; i++) {
     const bx = W - 28 - (8 - i) * 32 + 4, by = 106;
     const on = bay.installed[i];
-    g.fillStyle = on ? RARITY[PARTS[i].rarity].css : '#22314a';
+    const rrKey = (bay.rarities && bay.rarities[i]) || PARTS[i].rarity;
+    g.fillStyle = on ? RARITY[rrKey].css : '#22314a';
     rr(g, bx, by, 24, 24, 6); g.fill();
     if (!on) { g.strokeStyle = '#3a4d6c'; g.lineWidth = 2; rr(g, bx, by, 24, 24, 6); g.stroke(); }
     else { g.strokeStyle = '#0e1828'; g.lineWidth = 2.5; rr(g, bx, by, 24, 24, 6); g.stroke(); }
   }
 }
 
-/* ---- Part floating label sprite ---- */
-function makePartLabelTexture(part) {
-  const r = RARITY[part.rarity];
+/* ---- Part floating label sprite (rarity-aware) ---- */
+function makePartLabelTexture(part, rarity) {
+  const r = RARITY[rarity];
   const c = mkCanvas(512, 128), g = c.getContext('2d');
   g.clearRect(0, 0, 512, 128);
-  rr(g, 8, 12, 496, 104, 30); g.fillStyle = 'rgba(12,21,36,0.93)'; g.fill();
-  g.lineWidth = 7; g.strokeStyle = r.css; rr(g, 8, 12, 496, 104, 30); g.stroke();
+  if (r.top) {
+    const grd = g.createLinearGradient(8, 0, 504, 0);
+    grd.addColorStop(0, 'rgba(12,21,36,0.95)'); grd.addColorStop(0.5, 'rgba(38,44,66,0.95)'); grd.addColorStop(1, 'rgba(12,21,36,0.95)');
+    rr(g, 8, 12, 496, 104, 30); g.fillStyle = grd; g.fill();
+    g.shadowColor = r.css; g.shadowBlur = 16;
+  } else { rr(g, 8, 12, 496, 104, 30); g.fillStyle = 'rgba(12,21,36,0.93)'; g.fill(); }
+  g.lineWidth = r.top ? 8 : 7; g.strokeStyle = r.css; rr(g, 8, 12, 496, 104, 30); g.stroke();
+  g.shadowBlur = 0;
   /* rarity badge */
-  g.fillStyle = r.css; rr(g, 396, 34, 88, 60, 18); g.fill();
-  g.fillStyle = part.rarity === 'common' || part.rarity === 'legendary' ? '#17243a' : '#ffffff';
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 34px ${F_DISPLAY}`; g.fillText(r.name, 440, 66);
-  /* name */
+  g.fillStyle = r.css; rr(g, 386, 28, 102, 72, 18); g.fill();
+  g.fillStyle = rTxt(rarity);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${r.top ? 32 : 30}px ${F_DISPLAY}`; g.fillText(r.name, 437, 65);
+  /* name + value */
   g.textAlign = 'left'; g.fillStyle = '#ffffff';
-  fitText(g, part.name, 356, 44, 700, F_BODY); g.fillText(part.name, 30, 66);
+  const nameSize = fitText(g, part.name, 334, 42, 700, F_BODY); g.fillText(part.name, 28, 56);
+  g.font = `500 22px ${F_BODY}`; g.fillStyle = r.top ? r.css : '#ffd97a';
+  g.fillText(`+₩${partValue(part, rarity).toLocaleString('en-US')}`, 30, 94);
   return canvasTex(c, { aniso: false });
 }
 
@@ -1051,6 +1465,9 @@ function makeShutterTexture(color = '#2f6fd6') {
    --------------------------------------------------------------- */
 const stageEl = $('#stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+let glLost = false;
+renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glLost = true; });
+renderer.domElement.addEventListener('webglcontextrestored', () => { glLost = false; });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
@@ -1063,18 +1480,18 @@ stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
 MAX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xffe4be, 80, 195);
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 420);
+scene.fog = new THREE.Fog(0xffe4be, 110, 330);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 640);
 
 const hemi = new THREE.HemisphereLight(0xcfe8ff, 0xcbb893, 1.0);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0cf, 2.45);
 sun.position.set(36, 54, 26);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.near = 8; sun.shadow.camera.far = 160;
-sun.shadow.camera.left = -54; sun.shadow.camera.right = 54;
-sun.shadow.camera.top = 54; sun.shadow.camera.bottom = -54;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.near = 8; sun.shadow.camera.far = 200;
+sun.shadow.camera.left = -66; sun.shadow.camera.right = 66;
+sun.shadow.camera.top = 66; sun.shadow.camera.bottom = -66;
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.035;
 scene.add(sun); scene.add(sun.target);
 const fillLight = new THREE.DirectionalLight(0xbfd8ff, 0.42);
@@ -1103,9 +1520,17 @@ const TEX = {
   shutter: [],
   partLabels: {},
   nameSprites: {},
+  zoneSigns: {},
+  garageSign: null,
+  garageFloor: null,
+  slotPlates: [],
 };
 TEX.wall = [makeWallTexture('#ddd7c7', 'rgba(60,66,78,0.13)'), makeWallTexture('#cfd9df', 'rgba(50,60,74,0.14)'), makeWallTexture('#e4d4c0', 'rgba(70,60,48,0.12)')];
 TEX.shutter = [makeShutterTexture('#2f6fd6'), makeShutterTexture('#e2702a'), makeShutterTexture('#2cae62'), makeShutterTexture('#8a5a3c')];
+TEX.zoneSigns = Object.fromEntries(ZONES.map((z) => [z.id, makeZoneSignTexture(z)]));
+TEX.garageSign = makeGarageSignTexture();
+TEX.garageFloor = makeGarageFloorTexture();
+TEX.slotPlates = GARAGE_SLOTS.map((s, i) => makeSlotPlateTexture(i + 1));
 
 /* shared world materials */
 const M = {
@@ -1155,24 +1580,15 @@ function spriteOf(tex, colorHex, scaleX, scaleY, opacity = 1, additive = false) 
    7. Static world builders
    --------------------------------------------------------------- */
 function buildSkyAndGround() {
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(195, 32, 16), new THREE.MeshBasicMaterial({ map: TEX.sky, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(330, 32, 16), new THREE.MeshBasicMaterial({ map: TEX.sky, side: THREE.BackSide, fog: false, depthWrite: false }));
   sky.renderOrder = -10; scene.add(sky);
 
-  const outer = meshOf(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ color: 0x8ea576, roughness: 1 }), false, true);
+  const outer = meshOf(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshStandardMaterial({ color: 0x8ea576, roughness: 1 }), false, true);
   outer.rotation.x = -Math.PI / 2; outer.position.y = -0.05; world.add(outer);
 
-  const ground = meshOf(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: TEX.ground, roughness: 0.95 }), false, true);
+  const ground = meshOf(new THREE.PlaneGeometry(WORLD * 2, WORLD * 2), new THREE.MeshStandardMaterial({ map: TEX.ground, roughness: 0.95 }), false, true);
   ground.rotation.x = -Math.PI / 2; world.add(ground);
 }
-
-const HANGARS = [
-  { x: -50, z: -30, rot: Math.PI / 2,  w: 22, d: 14, h: 8.6, wall: 0, door: 0, accentHex: 0x2f7ee6, accentCss: '#2f7ee6', sign: '부품 창고 A' },
-  { x: 50,  z: -30, rot: -Math.PI / 2, w: 22, d: 14, h: 8.6, wall: 1, door: 1, accentHex: 0xe2702a, accentCss: '#e2702a', sign: '도색·판금 공장' },
-  { x: -50, z: 30,  rot: Math.PI / 2,  w: 22, d: 14, h: 8.2, wall: 2, door: 2, accentHex: 0x2cae62, accentCss: '#2cae62', sign: '정비고 C' },
-  { x: 50,  z: 30,  rot: -Math.PI / 2, w: 22, d: 14, h: 8.2, wall: 0, door: 3, accentHex: 0xe9a91a, accentCss: '#e9a91a', sign: '부품 조립동 D' },
-  { x: 0,   z: -56, rot: 0,            w: 38, d: 14, h: 11.5, wall: 1, door: 0, accentHex: 0xffc81e, accentCss: '#ffc81e', sign: 'BUS HEIST 조립 공장' },
-  { x: 0,   z: 57,  rot: Math.PI,      w: 32, d: 12, h: 9.4, wall: 2, door: 1, accentHex: 0xffc81e, accentCss: '#ffc81e', sign: '완성차 출고장' },
-];
 
 function buildHangar(o) {
   const g = new THREE.Group(); g.position.set(o.x, 0, o.z); g.rotation.y = o.rot;
@@ -1209,21 +1625,26 @@ function buildHangar(o) {
 
 function buildTreesAndLamps() {
   const rng = mulberry32(777);
-  const blocks = HANGARS.map((h) => {
-    const hw = (Math.abs(Math.sin(h.rot)) > 0.5 ? h.d : h.w) / 2 + 4;
-    const hd = (Math.abs(Math.sin(h.rot)) > 0.5 ? h.w : h.d) / 2 + 4;
-    return { minX: h.x - hw, maxX: h.x + hw, minZ: h.z - hd, maxZ: h.z + hd };
-  });
-  blocks.push({ minX: -46, maxX: 46, minZ: -46, maxZ: 46 });
   const pts = [];
   let guard = 0;
-  while (pts.length < 58 && guard++ < 900) {
-    const a = rng() * TAU, r = 47 + rng() * 34;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (blocks.some((b) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ)) continue;
-    if (pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4.2)) continue;
-    pts.push({ x, z, s: 0.8 + rng() * 0.75, c: rng() });
+  /* green belt around the outside of the 220m ring road */
+  while (pts.length < 170 && guard++ < 6000) {
+    const side = Math.floor(rng() * 4), t = (rng() - 0.5) * 2, depth = 104 + rng() * 22;
+    let x, z;
+    if (side === 0) { x = t * 128; z = -depth; }
+    else if (side === 1) { x = t * 128; z = depth; }
+    else if (side === 2) { x = -depth; z = t * 128; }
+    else { x = depth; z = t * 128; }
+    if (Math.abs(x) < 9 && Math.abs(z) > 98) continue;
+    if (Math.abs(z) < 9 && Math.abs(x) > 98) continue;
+    if (Math.hypot(x, z) > 136) continue;
+    if (pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4.6)) continue;
+    pts.push({ x, z, s: 0.8 + rng() * 0.8, c: rng() });
   }
+  /* small tree pockets inside the district (corners) */
+  [[-90, 44], [-90, 56], [90, -44], [90, -56], [44, 88], [56, 88], [-88, 88], [-90, 28], [90, 28]].forEach(([x, z], i) => {
+    pts.push({ x, z, s: 0.9 + (i % 3) * 0.12, c: (i * 0.37) % 1 });
+  });
   const trunkG = new THREE.CylinderGeometry(0.2, 0.34, 2.4, 6);
   const leafG = new THREE.IcosahedronGeometry(1.55, 0);
   const trunks = new THREE.InstancedMesh(trunkG, M.trunk, pts.length);
@@ -1248,32 +1669,43 @@ function buildTreesAndLamps() {
   if (leavesB.instanceColor) leavesB.instanceColor.needsUpdate = true;
   world.add(trunks, leavesA, leavesB);
 
-  /* street lamps (8) */
-  const lampPos = [[-40.2, -18], [-40.2, 18], [40.2, -18], [40.2, 18], [-18, -40.2], [18, -40.2], [-18, 40.2], [18, 40.2]];
-  const poleG = new THREE.CylinderGeometry(0.1, 0.17, 5.4, 8);
-  const lampGlowMat = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffe9a8, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  lampPos.forEach(([x, z]) => {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const pole = meshOf(poleG, M.iron); pole.position.y = 2.7; g.add(pole);
-    const base = meshOf(new THREE.CylinderGeometry(0.32, 0.4, 0.5, 8), M.steelDark); base.position.y = 0.25; g.add(base);
-    const dirX = Math.sign(-x) || 0, dirZ = Math.sign(-z) || 0;
-    const arm = boxAt(Math.abs(dirX) > 0 ? 1.4 : 0.14, 0.14, Math.abs(dirX) > 0 ? 0.14 : 1.4, M.iron, dirX * 0.7, 5.36, dirZ * 0.7, true, false); g.add(arm);
-    const head = boxAt(0.62, 0.16, 0.4, M.lampGlow, dirX * 1.3, 5.24, dirZ * 1.3, false, false); g.add(head);
-    if (Math.abs(dirX) === 0) head.rotation.y = Math.PI / 2;
-    const sp = new THREE.Sprite(lampGlowMat.clone()); sp.scale.set(2.4, 2.4, 1); sp.position.set(dirX * 1.3, 5.1, dirZ * 1.3); g.add(sp);
-    world.add(g);
-  });
+  /* street lamps along the inner sidewalk of the ring road (24, instanced for performance) */
+  const lampPos = [];
+  for (const x of [-84, -56, -28, 0, 28, 56, 84]) { lampPos.push([x, -90.6, 0, 1]); lampPos.push([x, 90.6, 0, -1]); }
+  for (const z of [-56, -28, 0, 28, 56]) { lampPos.push([-90.6, z, 1, 0]); lampPos.push([90.6, z, -1, 0]); }
+  {
+    const N = lampPos.length;
+    const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.17, 5.4, 8), M.iron, N);
+    const bases = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.32, 0.4, 0.5, 8), M.steelDark, N);
+    const arms = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M.iron, N);
+    const heads = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M.lampGlow, N);
+    poles.castShadow = true;
+    const lampGlowMat = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffe9a8, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const dm = new THREE.Object3D();
+    lampPos.forEach(([x, z, dirX, dirZ], i) => {
+      dm.position.set(x, 2.7, z); dm.rotation.set(0, 0, 0); dm.scale.set(1, 1, 1); dm.updateMatrix(); poles.setMatrixAt(i, dm.matrix);
+      dm.position.set(x, 0.25, z); dm.updateMatrix(); bases.setMatrixAt(i, dm.matrix);
+      const ax = Math.abs(dirX) > 0 ? 1.4 : 0.14, az = Math.abs(dirX) > 0 ? 0.14 : 1.4;
+      dm.position.set(x + dirX * 0.7, 5.36, z + dirZ * 0.7); dm.scale.set(ax, 0.14, az); dm.updateMatrix(); arms.setMatrixAt(i, dm.matrix);
+      dm.position.set(x + dirX * 1.3, 5.24, z + dirZ * 1.3); dm.scale.set(Math.abs(dirX) > 0 ? 0.62 : 0.4, 0.16, Math.abs(dirX) > 0 ? 0.4 : 0.62); dm.updateMatrix(); heads.setMatrixAt(i, dm.matrix);
+      const sp = new THREE.Sprite(lampGlowMat); sp.scale.set(2.4, 2.4, 1); sp.position.set(x + dirX * 1.3, 5.1, z + dirZ * 1.3); world.add(sp);
+    });
+    poles.instanceMatrix.needsUpdate = true; bases.instanceMatrix.needsUpdate = true; arms.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
+    world.add(poles, bases, arms, heads);
+  }
 }
 
+const SMOKE_POS = { x: -80, z: -80 };
 function buildProps() {
   /* traffic cones (instanced) */
   const conePos = [];
-  const addConeRect = (cx, cz, hx, hz, n) => { for (let i = 0; i < n; i++) conePos.push({ x: cx + (i % 2 === 0 ? -hx : hx), z: cz + (Math.floor(i / 2) % 2 === 0 ? -hz : hz) }); };
   conePos.push({ x: -11.9, z: -4.8 }, { x: 11.9, z: -4.8 }, { x: -11.9, z: 4.8 }, { x: 11.9, z: 4.8 });
   BAYS_DEF.forEach((d) => {
-    const c1 = bayLocalToWorld(d, -6.9, -7.2), c2 = bayLocalToWorld(d, 6.9, -7.2), c3 = bayLocalToWorld(d, -6.9, 7.2), c4 = bayLocalToWorld(d, 6.9, 7.2);
+    const c1 = bayLocalToWorld(d, -6.9, -6.2), c2 = bayLocalToWorld(d, 6.9, -6.2), c3 = bayLocalToWorld(d, -6.9, 7.2), c4 = bayLocalToWorld(d, 6.9, 7.2);
     conePos.push(c1, c2, c3, c4);
   });
+  conePos.push({ x: -4.5, z: -55.6 }, { x: 4.5, z: -55.6 }, { x: -57.5, z: -8.2 }, { x: -57.5, z: 8.2 }, { x: 57.5, z: -8.2 }, { x: 57.5, z: 8.2 });
+  conePos.push({ x: GARAGE.x - 12, z: GARAGE.z - 15.5 }, { x: GARAGE.x + 12, z: GARAGE.z - 15.5 });
   const coneG = new THREE.ConeGeometry(0.26, 0.7, 12);
   const bandG = new THREE.CylinderGeometry(0.155, 0.2, 0.14, 12);
   const baseG = new THREE.BoxGeometry(0.5, 0.06, 0.5);
@@ -1290,7 +1722,7 @@ function buildProps() {
   world.add(cones, bands, bases);
 
   /* tire stacks (instanced torus) */
-  const stackPos = [[-40.6, -12], [-40.6, 12], [40.6, -12], [40.6, 12], [-12, -40.6], [12, -40.6], [-12, 40.6], [12, 40.6]];
+  const stackPos = [[-88, -20], [-88, 20], [88, -20], [88, 20], [-20, -88], [20, -88], [-20, 88], [20, 88]];
   const torusG = new THREE.TorusGeometry(0.46, 0.21, 8, 16);
   const tires = new THREE.InstancedMesh(torusG, M.tire, stackPos.length * 4);
   tires.castShadow = true; tires.receiveShadow = true;
@@ -1298,8 +1730,8 @@ function buildProps() {
   stackPos.forEach(([x, z]) => { for (let k = 0; k < 4; k++) { d.position.set(x + (k === 3 ? 0.08 : 0), 0.2 + k * 0.36, z + (k === 3 ? -0.06 : 0)); d.rotation.set(Math.PI / 2, 0, k * 0.4); d.updateMatrix(); tires.setMatrixAt(ti++, d.matrix); } });
   world.add(tires);
 
-  /* crates in the four corners */
-  [[-40.3, -40.3], [40.3, -40.3], [-40.3, 40.3], [40.3, 40.3]].forEach(([x, z], i) => {
+  /* crates near the four outer corners */
+  [[-86, -86], [86, -86], [-86, 86], [86, 86]].forEach(([x, z], i) => {
     const g = new THREE.Group(); g.position.set(x, 0, z);
     g.add(boxAt(1.7, 1.2, 1.5, M.wood, 0, 0.6, 0, true, true));
     g.add(boxAt(1.5, 0.06, 1.3, M.woodDark, 0, 1.21, 0, false, false));
@@ -1307,15 +1739,30 @@ function buildProps() {
     g.rotation.y = i * 0.5;
     world.add(g);
   });
-  /* barrels near hangar doors */
-  [[-41, -42.5], [41, -42.5], [-41, 42.5], [41, 42.5], [-43.2, 0], [43.2, 0]].forEach(([x, z], i) => {
-    const b = meshOf(new THREE.CylinderGeometry(0.42, 0.42, 1.05, 12), i % 2 ? M.barrelBlue : M.barrelRed);
-    b.position.set(x, 0.52, z); b.castShadow = true; b.receiveShadow = true; world.add(b);
-    const lid = meshOf(new THREE.CylinderGeometry(0.44, 0.44, 0.07, 12), M.steelDark); lid.position.set(x, 1.07, z); world.add(lid);
+  /* barrels beside hangar doors */
+  let bi = 0;
+  HANGARS.forEach((h) => {
+    const dz = h.rot === 0 ? 1 : -1, bz = h.z + dz * (h.d / 2 + 1.3);
+    for (const sx of [-1, 1]) {
+      const x = h.x + sx * (h.w / 2 - 1.5);
+      const b = meshOf(new THREE.CylinderGeometry(0.42, 0.42, 1.05, 12), bi % 2 ? M.barrelBlue : M.barrelRed);
+      b.position.set(x, 0.52, bz); b.castShadow = true; b.receiveShadow = true; world.add(b);
+      const lid = meshOf(new THREE.CylinderGeometry(0.44, 0.44, 0.07, 12), M.steelDark); lid.position.set(x, 1.07, bz); world.add(lid);
+      bi++;
+    }
   });
 
-  /* smokestack + puffs behind NW hangar */
-  const stack = new THREE.Group(); stack.position.set(-59, 0, -22);
+  /* shipping containers */
+  CONTAINERS.forEach((c) => {
+    const g = new THREE.Group(); g.position.set(c.x, 0, c.z); g.rotation.y = c.rot ? Math.PI / 2 : 0;
+    const mat = new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.62, metalness: 0.28 });
+    g.add(boxAt(c.w, c.h, c.d, mat, 0, c.h / 2 + 0.02, 0, true, true));
+    g.add(boxAt(c.w + 0.06, 0.16, c.d + 0.06, M.yellow, 0, c.h + 0.02, 0, false, false));
+    world.add(g);
+  });
+
+  /* smokestack + puffs behind the NW hangar */
+  const stack = new THREE.Group(); stack.position.set(SMOKE_POS.x, 0, SMOKE_POS.z);
   stack.add(cylAt(1.2, 1.5, 19, 14, M.white, 0, 9.5, 0));
   stack.add(cylAt(1.3, 1.35, 1.6, 14, M.barrelRed, 0, 16.2, 0, false, false));
   stack.add(cylAt(1.3, 1.35, 1.6, 14, M.barrelRed, 0, 11.2, 0, false, false));
@@ -1323,7 +1770,7 @@ function buildProps() {
   smokePuffs = [];
   for (let i = 0; i < 5; i++) {
     const sp = spriteOf(TEX.glow, 0xf4f2ec, 4, 4, 0.55);
-    sp.position.set(-59, 19.5, -22); world.add(sp); smokePuffs.push({ sp, t: i / 5 });
+    sp.position.set(SMOKE_POS.x, 19.5, SMOKE_POS.z); world.add(sp); smokePuffs.push({ sp, t: i / 5 });
   }
 }
 
@@ -1378,6 +1825,277 @@ function buildConveyor() {
 let smokePuffs = [];
 
 /* ---------------------------------------------------------------
+   8b. Bus garage (12-bay 3D showroom) · rare supply zones · nodes
+   --------------------------------------------------------------- */
+let garageDisplay = null;
+const garageFx = { rings: [], holos: [] };
+let garageBusBoxes = [];
+let garageGroup = null;
+function buildGarage() {
+  const g = new THREE.Group(); g.position.set(GARAGE.x, 0, GARAGE.z);
+  const W = GARAGE.w, D = GARAGE.d, H = GARAGE.h;
+  /* base slab + floor decal (parking bay lines & numbers) */
+  g.add(boxAt(W + 4.4, 0.14, D + 4.4, M.concrete, 0, 0.02, 0, false, true));
+  const floorMat = new THREE.MeshStandardMaterial({ map: TEX.garageFloor, roughness: 0.4, metalness: 0.35, emissive: 0x0b1420, emissiveIntensity: 0.55 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.1; floor.receiveShadow = true; g.add(floor);
+  /* side walls */
+  const wallMat = new THREE.MeshStandardMaterial({ map: TEX.wall[0], roughness: 0.82 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0x2f8cff, roughness: 0.45, metalness: 0.25 });
+  for (const sx of [-1, 1]) {
+    g.add(boxAt(0.55, 5.8, D - 2.2, wallMat, sx * (W / 2 + 0.15), 2.95, 0));
+    g.add(boxAt(0.62, 0.55, D - 2.2, accentMat, sx * (W / 2 + 0.15), 1.55, 0, false, false));
+    g.add(boxAt(0.62, 0.4, D - 2.2, M.yellow, sx * (W / 2 + 0.15), 5.35, 0, false, false));
+    for (const z of [-D / 2 + 0.5, -6.2, 0, 6.2, D / 2 - 0.5]) g.add(boxAt(0.75, H, 0.75, M.steel, sx * (W / 2), H / 2, z));
+  }
+  /* roof slab + skylights + steel trusses */
+  g.add(boxAt(W + 2.4, 0.42, D + 2.4, M.roof, 0, H, 0));
+  for (let i = 0; i < 6; i++) g.add(boxAt(1.7, 0.1, D - 3.5, M.skylight, -10.5 + i * 4.2, H - 0.28, 0, false, false));
+  for (const z of [-D / 2 + 1.0, -6.2, 0, 6.2, D / 2 - 1.0]) {
+    g.add(boxAt(W + 1.6, 0.34, 0.34, M.steelDark, 0, H - 0.55, z));
+    for (const x of [-8, -2.6, 2.6, 8]) g.add(boxAt(0.2, 0.9, 0.2, M.steel, x, H - 0.95, z, false, false));
+  }
+  for (const x of [-W / 2 + 1.2, -4.5, 4.5, W / 2 - 1.2]) g.add(boxAt(0.3, 0.36, D + 0.6, M.steelDark, x, H - 0.6, 0));
+  /* north/south opening headers with hazard stripes */
+  for (const sz of [-1, 1]) {
+    g.add(boxAt(W + 1.6, 1.3, 0.5, M.steelDark, 0, H - 0.85, sz * (D / 2 + 0.2)));
+    g.add(boxAt(W + 1.6, 0.34, 0.54, M.hazard, 0, H - 1.35, sz * (D / 2 + 0.2), false, false));
+  }
+  /* big BUS GARAGE signboards (north + south) */
+  const signMat = new THREE.MeshBasicMaterial({ map: TEX.garageSign, toneMapped: false });
+  const sN = new THREE.Mesh(new THREE.PlaneGeometry(16.5, 2.58), signMat); sN.position.set(0, H + 1.95, -D / 2 - 0.55); sN.rotation.y = Math.PI; g.add(sN);
+  const sS = new THREE.Mesh(new THREE.PlaneGeometry(16.5, 2.58), signMat); sS.position.set(0, H + 1.95, D / 2 + 0.55); g.add(sS);
+  g.add(boxAt(17.0, 2.9, 0.28, M.steelDark, 0, H + 1.95, -D / 2 - 0.38, false, false));
+  g.add(boxAt(17.0, 2.9, 0.28, M.steelDark, 0, H + 1.95, D / 2 + 0.38, false, false));
+  /* hanging lamps (3 × 3 grid) */
+  const lampBox = new THREE.BoxGeometry(1.3, 0.12, 0.42);
+  const lampSpMat = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xfff1c4, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  for (const x of [-9, 0, 9]) for (const z of [-8, 0, 8]) {
+    const l = new THREE.Mesh(lampBox, M.lampGlow); l.position.set(x, H - 1.15, z); g.add(l);
+    const sp = new THREE.Sprite(lampSpMat); sp.scale.set(4.2, 4.2, 1); sp.position.set(x, H - 1.4, z); g.add(sp);
+  }
+  /* aisle guide lights along the central passage (instanced) */
+  {
+    const dots = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.04, 0.26), new THREE.MeshBasicMaterial({ color: 0x59d4ff, toneMapped: false }), 22);
+    const dm = new THREE.Object3D(); let di = 0;
+    for (let i = -5; i <= 5; i++) for (const x of [-4.05, 4.05]) { dm.position.set(x, 0.13, i * 2.2); dm.updateMatrix(); dots.setMatrixAt(di++, dm.matrix); }
+    dots.instanceMatrix.needsUpdate = true; g.add(dots);
+  }
+  /* bay number plates at the aisle edge, facing the aisle */
+  GARAGE_SLOTS.forEach((s, i) => {
+    const left = s.lx < 0;
+    const px = left ? -4.6 : 4.6;
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), new THREE.MeshBasicMaterial({ map: TEX.slotPlates[i], toneMapped: false }));
+    plate.position.set(px + (left ? 0.04 : -0.04), 1.42, s.lz);
+    plate.rotation.y = left ? Math.PI / 2 : -Math.PI / 2;
+    g.add(plate);
+  });
+  world.add(g);
+  garageGroup = g;
+  garageDisplay = new THREE.Group(); garageDisplay.name = 'garageDisplay'; world.add(garageDisplay);
+}
+
+function disposeOwnObject(obj) {
+  if (!obj || glLost) return;
+  obj.traverse((o) => {
+    if (o.isMesh && o.geometry) o.geometry.dispose();
+    const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) {
+      if (!m) continue;
+      if (m.userData && m.userData.ownMap && m.map) m.map.dispose();
+      if ((m.userData && m.userData.own) || o.isSprite) m.dispose();
+    }
+  });
+}
+/* Static showroom LOD: merge a finished bus into ~20 draw calls (one mesh per material) */
+function makeDisplayBus(tier) {
+  const full = buildBus(tier);
+  applyBusInstalled(full, new Array(8).fill(true));
+  full.updateMatrixWorld(true);
+  const out = new THREE.Group();
+  const inv = new THREE.Matrix4().copy(full.matrixWorld).invert();
+  const rel = new THREE.Matrix4(), tv = new THREE.Vector3(), tq = new THREE.Quaternion(), ts = new THREE.Vector3();
+  const buckets = new Map();
+  const extras = [];
+  full.traverse((o) => {
+    if (o.isSprite) {
+      rel.multiplyMatrices(inv, o.matrixWorld).decompose(tv, tq, ts);
+      const sp = new THREE.Sprite(o.material); sp.position.copy(tv); sp.quaternion.copy(tq); sp.scale.copy(ts); out.add(sp);
+      return;
+    }
+    if (!o.isMesh) return;
+    rel.multiplyMatrices(inv, o.matrixWorld);
+    let src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+    const g = src.clone(); if (src !== o.geometry) src.dispose();
+    g.applyMatrix4(rel);
+    if (Array.isArray(o.material)) { const m = new THREE.Mesh(g, o.material); m.castShadow = false; m.receiveShadow = false; extras.push(m); return; }
+    const mat = o.material;
+    if (!buckets.has(mat)) buckets.set(mat, { pos: [], norm: [], uv: [], hasUv: !!g.attributes.uv });
+    const b = buckets.get(mat);
+    const p = g.attributes.position.array; for (let i = 0; i < p.length; i++) b.pos.push(p[i]);
+    if (g.attributes.normal) { const n = g.attributes.normal.array; for (let i = 0; i < n.length; i++) b.norm.push(n[i]); }
+    if (g.attributes.uv) { const u = g.attributes.uv.array; for (let i = 0; i < u.length; i++) b.uv.push(u[i]); }
+    g.dispose();
+  });
+  /* dispose the original per-mesh geometries (materials are reused) */
+  full.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+  for (const [mat, b] of buckets) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.pos), 3));
+    if (b.norm.length) geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.norm), 3));
+    if (b.hasUv && b.uv.length) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b.uv), 2));
+    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = false; mesh.receiveShadow = false; out.add(mesh);
+  }
+  for (const m of extras) out.add(m);
+  return out;
+}
+function rebuildGarageDisplay() {
+  if (!garageDisplay) return;
+  while (garageDisplay.children.length) {
+    const ch = garageDisplay.children[0];
+    garageDisplay.remove(ch);
+    disposeOwnObject(ch);
+  }
+  garageFx.rings.length = 0; garageFx.holos.length = 0;
+  garageBusBoxes.length = 0;
+  save.garage.forEach((rec, i) => {
+    const slot = GARAGE_SLOTS[i]; if (!slot) return;
+    const pos = garageSlotPos(slot);
+    const bus = makeDisplayBus(rec.tier);
+    bus.position.set(pos.x, 0.12, pos.z); bus.rotation.y = pos.rot; bus.scale.setScalar(1);
+    garageDisplay.add(bus);
+    /* invisible bounds helper not needed — merged meshes have own bounding boxes */
+    const top = topRarityOf(rec.rarities), col = RARITY[top].hex;
+    const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false });
+    ringMat.userData.own = true;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(4.7, 0.085, 8, 48), ringMat);
+    ring.rotation.x = Math.PI / 2; ring.position.set(pos.x, 0.17, pos.z); garageDisplay.add(ring);
+    garageFx.rings.push({ mesh: ring, mat: ringMat, phase: i * 1.7 });
+    for (const [ox, oz] of [[-3.9, -1.55], [3.9, -1.55], [-3.9, 1.55], [3.9, 1.55]]) {
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.28), ringMat);
+      mark.position.set(pos.x + ox, 0.15, pos.z + oz); garageDisplay.add(mark);
+    }
+    const holoTex = makeHoloSignTexture(rec, i + 1);
+    const holoMat = new THREE.SpriteMaterial({ map: holoTex, transparent: true, depthWrite: false, fog: false });
+    holoMat.userData.own = true; holoMat.userData.ownMap = true;
+    const holo = new THREE.Sprite(holoMat); holo.scale.set(4.6, 2.08, 1); holo.position.set(pos.x, 6.15, pos.z); holo.renderOrder = 18;
+    garageDisplay.add(holo);
+    garageFx.holos.push({ sp: holo, phase: i * 0.9 });
+    garageBusBoxes.push({ minX: pos.x - 4.05, maxX: pos.x + 4.05, minZ: pos.z - 1.65, maxZ: pos.z + 1.65 });
+  });
+  buildColliders();
+}
+
+const zoneFx = [];
+function buildRareZones() {
+  ZONES.forEach((z) => {
+    const g = new THREE.Group(); g.position.set(z.x, 0, z.z);
+    const glowMat = (color, emissive, ei = 1.4) => new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: ei, roughness: 0.35, metalness: 0.35 });
+    const rimMat = new THREE.MeshBasicMaterial({ color: z.hex, transparent: true, opacity: 0.85, toneMapped: false, side: THREE.DoubleSide });
+    let core = null, spinA = null, spinB = null;
+    if (z.shape === 'circle') {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(z.r - 0.6, z.r, 64), rimMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.13; g.add(ring);
+      const inner = new THREE.Mesh(new THREE.RingGeometry(z.r * 0.76 - 0.22, z.r * 0.76, 64), rimMat.clone()); inner.rotation.x = -Math.PI / 2; inner.position.y = 0.13; inner.material.opacity = 0.5; g.add(inner);
+    } else {
+      for (const sz of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(23, 0.06, 0.36), rimMat); b.position.set(0, 0.13, sz * 9); g.add(b); }
+      for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 18), rimMat); b.position.set(sx * 11.5, 0.13, 0); g.add(b); }
+      /* corner columns + back wall for warehouse / vault feel */
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        g.add(boxAt(0.7, 5.4, 0.7, M.steel, sx * 11.3, 2.7, sz * 8.8));
+        g.add(boxAt(0.85, 1.1, 0.85, M.hazardFine, sx * 11.3, 0.62, sz * 8.8));
+      }
+      g.add(boxAt(23.4, 0.36, 1.0, M.steelDark, 0, 5.5, -8.8));
+      g.add(boxAt(0.5, 0.36, 18, M.steelDark, -11.3, 5.5, 0));
+      g.add(boxAt(0.5, 0.36, 18, M.steelDark, 11.3, 5.5, 0));
+    }
+    if (z.id === 'divine') {
+      g.add(cylAt(2.4, 3.1, 0.55, 8, M.steelDark, 0, 0.28, 0));
+      g.add(cylAt(1.5, 2.0, 0.95, 8, glowMat(0xffd23a, 0xaa7a00, 0.85), 0, 1.0, 0));
+      core = meshOf(new THREE.OctahedronGeometry(1.15, 0), glowMat(0xffe680, 0xffb300, 1.9)); core.position.y = 3.25; g.add(core);
+      spinA = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.12, 10, 48), glowMat(0xffd23a, 0xffb300, 1.6)); spinA.position.y = 3.25; spinA.rotation.x = Math.PI / 2; g.add(spinA);
+      spinB = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.07, 8, 48), glowMat(0xffe680, 0xffb300, 1.5)); spinB.position.y = 3.25; g.add(spinB);
+    } else if (z.id === 'cosmic') {
+      g.add(cylAt(2.6, 3.1, 0.55, 10, M.steelDark, 0, 0.28, 0));
+      core = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.28, 12, 40), glowMat(0x7b3fd1, 0x8a2be2, 1.7)); core.position.y = 3.5; g.add(core);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2, 32), new THREE.MeshBasicMaterial({ color: 0x2a0f55, transparent: true, opacity: 0.78, side: THREE.DoubleSide, toneMapped: false })); disc.position.y = 3.5; g.add(disc);
+      spinA = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.06, 8, 48), glowMat(0xb44cff, 0x8a2be2, 1.5)); spinA.position.y = 3.5; spinA.rotation.x = Math.PI / 2; g.add(spinA);
+    } else {
+      g.add(cylAt(2.4, 3.1, 0.55, 8, M.steelDark, 0, 0.28, 0));
+      core = meshOf(new THREE.OctahedronGeometry(1.5, 0), glowMat(0x9ff6ff, 0x1fd8f5, 1.8)); core.position.y = 3.1; core.scale.set(1, 1.5, 1); g.add(core);
+      spinA = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.09, 8, 40), glowMat(0x2ee6ff, 0x1fd8f5, 1.6)); spinA.position.y = 3.1; spinA.rotation.x = Math.PI / 2; g.add(spinA);
+    }
+    /* vertical beacon beam — visible from afar */
+    const beamMat = new THREE.MeshBasicMaterial({ color: z.hex, transparent: true, opacity: 0.15, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.2, 95, 14, 1, true), beamMat); beam.position.y = 47.5; g.add(beam);
+    /* zone signboard above the centerpiece (both sides) */
+    const signMat = new THREE.MeshBasicMaterial({ map: TEX.zoneSigns[z.id], toneMapped: false });
+    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.1), signMat); s1.position.set(0, 8.4, 0.16); g.add(s1);
+    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.1), signMat); s2.position.set(0, 8.4, -0.16); s2.rotation.y = Math.PI; g.add(s2);
+    g.add(boxAt(12.4, 2.4, 0.22, M.steelDark, 0, 8.4, 0, false, false));
+    for (const sx of [-5.4, 5.4]) g.add(boxAt(0.16, 8.4, 0.16, M.steel, sx, 4.2, 0));
+    world.add(g);
+    zoneFx.push({ zone: z, core, spinA, spinB, beam, beamMat, rimMat });
+    staticCircles.push({ x: z.x, z: z.z, r: z.shape === 'circle' ? 3.15 : 2.7 });
+    for (const sx of [-5.4, 5.4]) staticCircles.push({ x: z.x + sx, z: z.z, r: 0.3 });
+    if (z.shape === 'rect') for (const sx of [-1, 1]) for (const sz of [-1, 1]) staticCircles.push({ x: z.x + sx * 11.3, z: z.z + sz * 8.8, r: 0.5 });
+  });
+}
+
+const nodes = [];
+const nodeRng = mulberry32(424242);
+const PEDESTAL_CAP_MAT = {};
+function makeNodePedestal(x, z, hex) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  g.add(cylAt(0.85, 1.0, 0.5, 12, M.steelDark, 0, 0.25, 0));
+  if (!PEDESTAL_CAP_MAT[hex]) PEDESTAL_CAP_MAT[hex] = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 1.2, roughness: 0.3 });
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.08, 16), PEDESTAL_CAP_MAT[hex]);
+  cap.position.y = 0.53; g.add(cap);
+  world.add(g);
+  staticCircles.push({ x, z, r: 0.72 });
+}
+function buildSupplyNodes() {
+  nodes.length = 0;
+  ZONES.forEach((z) => {
+    const pts = [];
+    if (z.shape === 'circle') { for (let i = 0; i < z.nodes; i++) { const a = i / z.nodes * TAU + 0.35; pts.push({ x: z.x + Math.cos(a) * z.r * 0.64, z: z.z + Math.sin(a) * z.r * 0.64 }); } }
+    else { const xs = [-6.8, 0, 6.8], zs = [-3.9, 3.9]; for (let i = 0; i < 6; i++) pts.push({ x: z.x + xs[i % 3], z: z.z + zs[Math.floor(i / 3)] }); }
+    pts.forEach((p, i) => {
+      makeNodePedestal(p.x, p.z, z.hex);
+      nodes.push({ id: nodes.length, group: z.id, label: z.name, x: p.x, z: p.z, y: 0.62, keyIdx: (i * 3) % 8, cycle: 0, rarityPool: NODE_RARITY_POOL[z.id], respawn: 2.2, timer: 0, ent: null });
+    });
+  });
+  for (let i = 1; i < 4; i++) {
+    const def = BAYS_DEF[i], hex = def.hex;
+    [[-7.8, 4.2], [7.8, 4.2], [0, 8.4]].forEach(([lx, lz], k) => {
+      const p = bayLocalToWorld(def, lx, lz);
+      makeNodePedestal(p.x, p.z, hex);
+      nodes.push({ id: nodes.length, group: 'rival', label: def.short + ' 보급함', x: p.x, z: p.z, y: 0.62, keyIdx: (i * 2 + k * 3) % 8, cycle: 0, rarityPool: NODE_RARITY_POOL.rival, respawn: 3.2, timer: 0, ent: null });
+    });
+  }
+}
+function pickNodeRarity(pool) {
+  const r = Math.random();
+  for (const [k, p] of pool) if (r <= p) return k;
+  return pool[pool.length - 1][0];
+}
+function spawnNodeEnt(nd) {
+  if (nd.ent) return;
+  const key = PARTS[nd.keyIdx].key;
+  const rarity = pickNodeRarity(nd.rarityPool);
+  const ent = makeEntity(key, rarity);
+  ent.state = 'node'; ent.node = nd; ent.pos.x = nd.x; ent.pos.z = nd.z; ent.baseY = nd.y;
+  ent.root.position.set(nd.x, nd.y, nd.z); world.add(ent.root);
+  nd.ent = ent; nd.keyIdx = (nd.keyIdx + 1) % 8; nd.cycle++;
+}
+function nodeTick(dt) {
+  for (const nd of nodes) {
+    if (nd.ent) continue;
+    nd.timer -= dt;
+    if (nd.timer <= 0) spawnNodeEnt(nd);
+  }
+}
+
+/* ---------------------------------------------------------------
    9. Bay transform helpers (used by bay builder & AI)
    --------------------------------------------------------------- */
 function bayLocalToWorld(def, lx, lz) {
@@ -1412,6 +2130,8 @@ function buildBus(tierIdx) {
     led:    new THREE.MeshBasicMaterial({ map: ledTexFor(T.led), toneMapped: false }),
     plate:  new THREE.MeshBasicMaterial({ map: makePlateTexture(T.plate), toneMapped: false }),
   };
+  for (const k in mats) mats[k].userData.own = true;
+  mats.plate.userData.ownMap = true;
   const parts = {}, wheels = [], steerFront = [], flames = [];
   const P = (key) => { const gp = new THREE.Group(); gp.name = 'part_' + key; gp.visible = false; gp.userData.bounce = 0; parts[key] = gp; g.add(gp); return gp; };
 
@@ -1839,7 +2559,7 @@ function buildBay(def) {
   const c = bayLocalToWorld(def, 0, -1.3);
   const horiz = Math.abs(Math.sin(def.rot)) > 0.5;
   const bay = {
-    idx: def.idx, def, group: g, bus, installed: new Array(8).fill(false), tier: def.tier,
+    idx: def.idx, def, group: g, bus, installed: new Array(8).fill(false), rarities: new Array(8).fill(null), tier: def.tier,
     signCanvas, signTex, padRing, padDisc, dome, domeMat, lockSpr, shell, shellEdge, shellTex: shTex, shellWallMat, shellTopMat, accentMat,
     shield: { active: false, t: 0, cd: 0 },
     pad: bayLocalToWorld(def, 0, 4.9),
@@ -1859,15 +2579,15 @@ function syncBaySign(bay) { drawBaySign(bay.signCanvas, bay); bay.signTex.needsU
    --------------------------------------------------------------- */
 const state = {
   mode: 'boot', started: false, time: 0, coins: save.coins || 0,
-  modalOpen: false, resetArmUntil: 0, incomeAcc: 0, cruiseAcc: 0, fps: 0,
+  modalOpen: false, modalKind: null, resetArmUntil: 0, incomeAcc: 0, cruiseAcc: 0, fps: 0,
 };
 const bays = [];
 const player = {
-  pos: { x: 0, z: 11.6 }, heading: Math.PI, speedCur: 0, ch: null, carrying: null,
-  stunT: 0, swingT: 0, swingCd: 0, lockPadLatch: false, lockPadCd: 0, hidden: false,
+  pos: { x: 0, z: 33.8 }, heading: Math.PI, speedCur: 0, ch: null, carrying: null,
+  stunT: 0, swingT: 0, swingCd: 0, lockPadLatch: false, lockPadCd: 0, hidden: false, footT: 0, sprinting: false,
 };
 const rivals = [];
-const drive = { on: false, speed: 0, steer: 0, yaw: Math.PI, pos: { x: 0, z: 18.8 }, hornT: 0 };
+const drive = { on: false, speed: 0, steer: 0, yaw: Math.PI, pos: { x: 0, z: 38 }, hornT: 0, bus: null, fromGarage: false, topSpeedMs: 14, rec: null }; 
 const cam = { yaw: 0, targetYaw: 0, pitch: 0.95, dist: 18.5, manualT: 0, pos: new THREE.Vector3(0, 14, 26), look: new THREE.Vector3(0, 1.6, 12) };
 const camShake = { t: 0, mag: 0 };
 const keys = new Set();
@@ -1896,21 +2616,41 @@ function groundYAt(x, z) {
   return 0;
 }
 
-/* ---- walking colliders ---- */
+/* ---- walking / driving colliders ---- */
+const staticBoxes = [];   // hangars, containers, garage walls
+const staticCircles = []; // garage columns, monuments, pedestals
 const walkBoxes = [];
 const walkCircles = [];
 let driveBoxes = [];
+function buildStaticColliders() {
+  staticBoxes.length = 0; staticCircles.length = 0;
+  HANGARS.forEach((h) => {
+    const hw = (Math.abs(Math.sin(h.rot)) > 0.5 ? h.d : h.w) / 2 + 0.2;
+    const hd = (Math.abs(Math.sin(h.rot)) > 0.5 ? h.w : h.d) / 2 + 0.2;
+    staticBoxes.push({ minX: h.x - hw, maxX: h.x + hw, minZ: h.z - hd, maxZ: h.z + hd });
+  });
+  CONTAINERS.forEach((c) => {
+    const hw = (c.rot ? c.d : c.w) / 2 + 0.1, hd = (c.rot ? c.w : c.d) / 2 + 0.1;
+    staticBoxes.push({ minX: c.x - hw, maxX: c.x + hw, minZ: c.z - hd, maxZ: c.z + hd });
+  });
+  /* garage side walls */
+  for (const sx of [-1, 1]) staticBoxes.push({ minX: GARAGE.x + sx * (GARAGE.w / 2) - 0.45, maxX: GARAGE.x + sx * (GARAGE.w / 2) + 0.45, minZ: GARAGE.z - GARAGE.d / 2 + 0.8, maxZ: GARAGE.z + GARAGE.d / 2 - 0.8 });
+  /* garage columns */
+  for (const sx of [-1, 1]) for (const z of [-GARAGE.d / 2 + 0.5, -6.2, 0, 6.2, GARAGE.d / 2 - 0.5]) staticCircles.push({ x: GARAGE.x + sx * (GARAGE.w / 2), z: GARAGE.z + z, r: 0.5 });
+}
 function buildColliders() {
   walkBoxes.length = 0; walkCircles.length = 0;
-  walkBoxes.push({ ...CONVEYOR_BOX });
+  walkBoxes.push({ ...CONVEYOR_BOX }, ...staticBoxes, ...garageBusBoxes);
+  walkCircles.push(...staticCircles);
   bays.forEach((bay) => {
+    if (!bay) return;
     walkBoxes.push(bay.busBox);
     for (const sx of [-5.8, 5.8]) { const p = bayLocalToWorld(bay.def, sx, -1.3); walkCircles.push({ x: p.x, z: p.z, r: 0.42 }); }
     walkCircles.push({ x: bay.lockPos.x, z: bay.lockPos.z, r: 0.56 });
     const tc = bayLocalToWorld(bay.def, -4.6, 5.5); walkCircles.push({ x: tc.x, z: tc.z, r: 0.78 });
   });
-  driveBoxes = [{ ...CONVEYOR_BOX }];
-  for (let i = 1; i < bays.length; i++) driveBoxes.push(bays[i].busBox);
+  driveBoxes = [{ ...CONVEYOR_BOX }, ...staticBoxes, ...garageBusBoxes];
+  for (let i = 1; i < bays.length; i++) if (bays[i]) driveBoxes.push(bays[i].busBox);
 }
 
 function resolveWith(pos, r, boxes, circles, bound) {
@@ -1936,7 +2676,7 @@ function resolveWith(pos, r, boxes, circles, bound) {
   }
 }
 const resolveWalk = (pos, r) => resolveWith(pos, r, walkBoxes, walkCircles, PLAY_BOUND);
-const resolveDrive = (pos, r) => resolveWith(pos, r, driveBoxes, [], 41.2);
+const resolveDrive = (pos, r) => resolveWith(pos, r, driveBoxes, [], DRIVE_BOUND);
 
 /* ---- path planner around the central conveyor ---- */
 function segHitsBox(x1, z1, x2, z2, b, pad) {
@@ -1953,7 +2693,7 @@ function segHitsBox(x1, z1, x2, z2, b, pad) {
   return true;
 }
 function planPath(from, to) {
-  const obs = [CONVEYOR_BOX], pad = 0.5;
+  const obs = [CONVEYOR_BOX, ...staticBoxes], pad = 0.5;
   const hits = (a, c) => obs.some((b) => segHitsBox(a.x, a.z, c.x, c.z, b, pad));
   if (!hits(from, to)) return [{ x: to.x, z: to.z }];
   const corners = [];
@@ -1979,20 +2719,60 @@ function planPath(from, to) {
 /* ---------------------------------------------------------------
    15. Part entities (belt / loose / carried)
    --------------------------------------------------------------- */
-function makeEntity(key) {
-  const part = PART_BY_KEY[key], r = RARITY[part.rarity];
+const AURA_GEO = {};
+function buildRareAura(root, rarity) {
+  if (!RARITY[rarity].top) return null;
+  if (!AURA_GEO.ring) AURA_GEO.ring = new THREE.TorusGeometry(1.12, 0.05, 8, 40);
+  if (!AURA_GEO.ringBig) AURA_GEO.ringBig = new THREE.TorusGeometry(1.38, 0.045, 8, 44);
+  if (!AURA_GEO.spin) AURA_GEO.spin = new THREE.TorusGeometry(0.98, 0.035, 6, 6);
+  if (!AURA_GEO.beam) AURA_GEO.beam = new THREE.CylinderGeometry(0.5, 0.95, 8.5, 16, 1, true);
+  if (!AURA_GEO.spark) AURA_GEO.spark = new THREE.SphereGeometry(0.075, 8, 6);
+  const hex = RARITY[rarity].hex;
+  const mkMat = (op = 0.85) => new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: op, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const aura = { rarity, rings: [], sprites: [], beam: null, beamMat: null, spin: null, meshes: [] };
+  const reg = (m) => { aura.meshes.push(m); return m; };
+  const ring = reg(new THREE.Mesh(AURA_GEO.ring, mkMat(0.85))); ring.rotation.x = Math.PI / 2; ring.position.y = 0.14; root.add(ring); aura.rings.push(ring);
+  if (rarity === 'eternal') {
+    const r2 = new THREE.Mesh(AURA_GEO.ringBig, mkMat(0.7)); r2.rotation.x = Math.PI / 2; r2.position.y = 0.55; root.add(r2); aura.rings.push(r2);
+    const prism = new THREE.Mesh(AURA_GEO.spin, mkMat(0.9)); prism.position.y = 0.82; root.add(prism); aura.spin = prism;
+  } else if (rarity === 'cosmic') {
+    const r2 = reg(new THREE.Mesh(AURA_GEO.ringBig, mkMat(0.65))); r2.rotation.x = Math.PI / 2; r2.position.y = 0.75; root.add(r2); aura.rings.push(r2);
+    for (let i = 0; i < 3; i++) {
+      const sp = reg(new THREE.Mesh(AURA_GEO.spark, mkMat(0.95))); sp.position.set(Math.cos(i * TAU / 3) * 1.05, 0.6 + i * 0.22, Math.sin(i * TAU / 3) * 1.05); root.add(sp); aura.sprites.push(sp);
+    }
+  } else {
+    const r2 = reg(new THREE.Mesh(AURA_GEO.ringBig, mkMat(0.85))); r2.rotation.x = Math.PI / 2; r2.position.y = 0.95; root.add(r2); aura.rings.push(r2);
+    const crown = reg(new THREE.Mesh(AURA_GEO.spin, mkMat(1))); crown.position.y = 1.3; crown.scale.setScalar(1.06); root.add(crown); aura.spin = crown;
+    for (let i = 0; i < 3; i++) {
+      const ray = reg(new THREE.Mesh(AURA_GEO.spark, mkMat(0.9))); const a = i * TAU / 3; ray.position.set(Math.cos(a) * 0.95, 1.55, Math.sin(a) * 0.95); ray.scale.set(1, 2.6, 1); root.add(ray); aura.sprites.push(ray);
+    }
+  }
+  const beamMat = new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: rarity === 'divine' ? 0.3 : 0.22, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false });
+  const beam = reg(new THREE.Mesh(AURA_GEO.beam, beamMat)); beam.position.y = 4.2; root.add(beam); aura.beam = beam; aura.beamMat = beamMat;
+  return aura;
+}
+function setAuraVisible(ent, v) {
+  if (!ent.aura) return;
+  for (const m of ent.aura.meshes) m.visible = v;
+}
+function makeEntity(key, rarity) {
+  const part = PART_BY_KEY[key];
+  if (!validRarity(rarity)) rarity = part.rarity;
+  const r = RARITY[rarity], value = partValue(part, rarity);
   const root = new THREE.Group();
   const mesh = makePickupMesh(key);
   root.add(mesh);
   const haloMat = new THREE.MeshBasicMaterial({ color: r.hex, transparent: true, opacity: 0.9, toneMapped: false });
   const halo = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.06, 8, 32), haloMat); halo.rotation.x = Math.PI / 2; halo.position.y = 0.05; root.add(halo);
   const glowMat = new THREE.SpriteMaterial({ map: TEX.glow, color: r.hex, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  const glow = new THREE.Sprite(glowMat); glow.scale.set(2.5, 2.5, 1); glow.position.y = 0.5; root.add(glow);
-  if (!TEX.partLabels[key]) TEX.partLabels[key] = makePartLabelTexture(part);
-  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.partLabels[key], transparent: true, depthWrite: false, fog: false }));
-  label.scale.set(2.62, 0.655, 1); label.position.y = 1.7; label.renderOrder = 12; root.add(label);
+  const glow = new THREE.Sprite(glowMat); glow.scale.set(r.top ? 3.4 : 2.5, r.top ? 3.4 : 2.5, 1); glow.position.y = 0.5; root.add(glow);
+  const lk = key + '|' + rarity;
+  if (!TEX.partLabels[lk]) TEX.partLabels[lk] = makePartLabelTexture(part, rarity);
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.partLabels[lk], transparent: true, depthWrite: false, fog: false }));
+  label.scale.set(2.62, 0.655, 1); label.position.y = 1.72; label.renderOrder = 12; root.add(label);
+  const aura = buildRareAura(root, rarity);
   root.scale.setScalar(0.95);
-  const ent = { id: ++partSeq, key, part, rarity: part.rarity, root, mesh, halo, haloMat, glow, glowMat, label, state: 'idle', pos: { x: 0, z: 0 }, slot: null, looseT: 0, dropT: 0, bob: Math.random() * 6, owner: null };
+  const ent = { id: ++partSeq, key, part, rarity, value, root, mesh, halo, haloMat, glow, glowMat, label, aura, state: 'idle', pos: { x: 0, z: 0 }, slot: null, looseT: 0, dropT: 0, bob: Math.random() * 6, owner: null, node: null, baseY: 0 };
   partEntities.add(ent);
   return ent;
 }
@@ -2002,7 +2782,13 @@ function destroyEntity(ent) {
   if (ent.slot != null) { if (beltParts[ent.slot] === ent) beltParts[ent.slot] = null; ent.slot = null; }
   if (ent.root.parent) ent.root.parent.remove(ent.root);
   if (ent.mesh.parent) ent.mesh.parent.remove(ent.mesh);
-  ent.haloMat.dispose(); ent.glowMat.dispose(); ent.label.material.dispose();
+  /* free per-entity GPU resources (shared PM.* materials and AURA_GEO geometries are kept) */
+  if (!glLost) {
+    ent.mesh.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+    if (ent.halo && ent.halo.geometry) ent.halo.geometry.dispose();
+    if (ent.aura) for (const m of ent.aura.meshes) if (m.material) m.material.dispose();
+    ent.haloMat.dispose(); ent.glowMat.dispose(); ent.label.material.dispose();
+  }
   partEntities.delete(ent);
   ent.state = 'dead';
 }
@@ -2034,12 +2820,32 @@ function blinkSiren(ch, t) {
   ch.siren.rotation.y += 0.09;
 }
 function pulseHalo(ent) {
-  const s = 1 + Math.sin(state.time * 4 + ent.bob) * 0.1;
+  const t = state.time + ent.bob;
+  const s = 1 + Math.sin(t * 4) * 0.1;
   ent.halo.scale.set(s, s, 1);
-  ent.glowMat.opacity = 0.4 + Math.sin(state.time * 4 + ent.bob) * 0.14;
+  ent.glowMat.opacity = 0.4 + Math.sin(t * 4) * 0.14;
   if (ent.rarity === 'mythic') {
-    const h = (state.time * 0.25 + ent.bob * 0.1) % 1;
+    const h = (t * 0.25) % 1;
     ent.haloMat.color.setHSL(h, 1, 0.6); ent.glowMat.color.setHSL(h, 1, 0.6);
+  } else if (ent.rarity === 'eternal') {
+    const h = 0.5 + Math.sin(t * 1.8) * 0.085;
+    ent.haloMat.color.setHSL(h + 0.1, 1, 0.64); ent.glowMat.color.setHSL(h, 1, 0.62);
+  } else if (ent.rarity === 'cosmic') {
+    ent.haloMat.color.setHSL(0.76 + Math.sin(t * 2.4) * 0.05, 1, 0.64);
+    ent.glowMat.color.setHSL(0.78, 1, 0.58);
+  } else if (ent.rarity === 'divine') {
+    const p = 0.8 + Math.sin(t * 5) * 0.12;
+    ent.haloMat.color.setRGB(1, 0.84 * p, 0.26 * p);
+    ent.glowMat.color.setRGB(1, 0.82, 0.28);
+    ent.glowMat.opacity = 0.55 + Math.sin(t * 5) * 0.16;
+  }
+  const a = ent.aura;
+  if (a) {
+    if (a.rings[0]) a.rings[0].rotation.z += 0.02;
+    if (a.rings[1]) a.rings[1].rotation.z -= 0.03;
+    if (a.spin) { a.spin.rotation.y += 0.05; a.spin.rotation.x += 0.018; }
+    if (a.sprites.length) a.sprites.forEach((sp, i) => { sp.rotation.y += 0.04; });
+    if (a.beamMat) a.beamMat.opacity = (ent.rarity === 'divine' ? 0.3 : 0.22) + Math.sin(t * 3.5) * 0.08;
   }
 }
 const SPAWN_WEIGHTS = PARTS.map((p) => p.spawnW);
@@ -2048,15 +2854,20 @@ function weightedKey() {
   for (let i = 0; i < PARTS.length; i++) { r -= SPAWN_WEIGHTS[i]; if (r <= 0) return PARTS[i].key; }
   return PARTS[0].key;
 }
+function pickRarity(w = CONVEYOR_RARITY_W) {
+  let r = Math.random() * w.reduce((a, b) => a + b[1], 0);
+  for (let i = 0; i < w.length; i++) { r -= w[i][1]; if (r <= 0) return w[i][0]; }
+  return w[w.length - 1][0];
+}
 function pickServerKey() {
   const missing = [];
   for (let i = 0; i < 8; i++) if (!bays[0].installed[i]) missing.push(i);
   if (missing.length && Math.random() < 0.66) return PARTS[missing[rndInt(missing.length)]].key;
   return weightedKey();
 }
-function spawnBeltPartAt(slot, key, instant = false) {
+function spawnBeltPartAt(slot, key, instant = false, rarity) {
   if (beltParts[slot]) return null;
-  const ent = makeEntity(key);
+  const ent = makeEntity(key, rarity || pickRarity());
   beltParts[slot] = ent; ent.slot = slot;
   ent.state = 'belt'; ent.pos.x = BELT_SLOTS[slot]; ent.pos.z = BELT_Z;
   ent.dropT = instant ? 0 : 1;
@@ -2093,6 +2904,20 @@ function animateBeltAndLoose(dt) {
       ent.root.visible = ent.looseT < 38 || Math.floor(state.time * 6) % 2 === 0;
       pulseHalo(ent);
       if (ent.looseT > 44) destroyEntity(ent);
+    } else if (ent.state === 'node') {
+      const focus = state.mode === 'drive' ? drive.pos : player.pos;
+      const d = dist2(ent.pos.x, ent.pos.z, focus.x, focus.z);
+      const near = d < 66, mid = d < 34;
+      if (ent.root.visible !== near) ent.root.visible = near;
+      if (near) {
+        const bob = Math.sin(state.time * 2.2 + ent.bob) * 0.09;
+        ent.root.position.set(ent.pos.x, ent.baseY + bob, ent.pos.z);
+        ent.mesh.rotation.y += dt * 0.9;
+        ent.halo.rotation.z += dt * 0.8;
+        ent.label.visible = mid;
+        setAuraVisible(ent, mid);
+        pulseHalo(ent);
+      }
     }
   }
 }
@@ -2146,20 +2971,20 @@ function computeContext() {
   if (player.carrying) {
     const ent = player.carrying, p = ent.part;
     if (dist2(px, pz, bays[0].pad.x, bays[0].pad.z) < 2.15) {
-      if (!bays[0].installed[p.idx]) return { type: 'install', name: p.name, rarity: p.rarity, ring: bays[0].pad, ringScale: 1.75, ringColor: 0x3bd98a, text: `설치: ${p.name}`, key: 'E' };
-      return { type: 'sell', name: p.name, rarity: p.rarity, ring: bays[0].pad, ringScale: 1.75, ringColor: 0xffc81e, text: `중복 부품 판매 +${fmtWon(Math.round(p.value * 0.6))}`, key: 'E' };
+      if (!bays[0].installed[p.idx]) return { type: 'install', name: p.name, rarity: ent.rarity, ring: bays[0].pad, ringScale: 1.75, ringColor: 0x3bd98a, text: `설치: ${p.name} +${fmtWon(ent.value)}`, key: 'E' };
+      return { type: 'sell', name: p.name, rarity: ent.rarity, ring: bays[0].pad, ringScale: 1.75, ringColor: 0xffc81e, text: `중복 부품 판매 +${fmtWon(Math.round(ent.value * 0.6))}`, key: 'E' };
     }
     return { type: 'carry', ring: bays[0].pad, ringScale: 1.75, ringColor: 0x59c8ff, text: '내 베이스 출고 패드로 가져가세요', key: null };
   }
   let best = null, bestD = 99;
   for (const ent of partEntities) {
-    if (ent.state !== 'belt' && ent.state !== 'loose') continue;
+    if (ent.state !== 'belt' && ent.state !== 'loose' && ent.state !== 'node') continue;
     if (ent.dropT > 0.3) continue;
     const d = dist2(px, pz, ent.pos.x, ent.pos.z);
-    const lim = ent.state === 'belt' ? 2.8 : 2.4;
+    const lim = ent.state === 'belt' ? 2.8 : 2.6;
     if (d < lim && d < bestD) { bestD = d; best = ent; }
   }
-  if (best) return { type: 'pickup', ent: best, name: best.part.name, rarity: best.rarity, ring: best.pos, ringScale: 1, text: `줍기: ${best.part.name}`, key: 'E' };
+  if (best) return { type: 'pickup', ent: best, name: best.part.name, rarity: best.rarity, ring: best.pos, ringScale: 1, text: `줍기: ${best.part.name} +${fmtWon(best.value)}`, key: 'E' };
   for (let i = 1; i < 4; i++) {
     const bay = bays[i];
     const L = bayWorldToLocal(bay.def, px, pz);
@@ -2168,8 +2993,8 @@ function computeContext() {
       if (cnt > 0) {
         if (bay.shield.active) return { type: 'blocked', bay, ring: bay.home, ringScale: 1.2, ringColor: 0xff6a4d, text: `${bay.def.team} 방어막 작동 중 (${Math.ceil(bay.shield.t)}초)`, key: '' };
         let idx = -1; for (let k = 7; k >= 0; k--) if (bay.installed[k]) { idx = k; break; }
-        const p = PARTS[idx];
-        return { type: 'steal', bay, idx, name: p.name, rarity: p.rarity, ring: bay.home, ringScale: 1.15, ringColor: 0xff6a4d, text: `훔치기: ${p.name}`, key: 'E' };
+        const p = PARTS[idx], rar = (bay.rarities && bay.rarities[idx]) || p.rarity;
+        return { type: 'steal', bay, idx, name: p.name, rarity: rar, ring: bay.home, ringScale: 1.15, ringColor: 0xff6a4d, text: `훔치기: ${p.name}`, key: 'E' };
       }
     }
   }
@@ -2177,6 +3002,7 @@ function computeContext() {
     const bp = busWorldPos();
     if (dist2(px, pz, bp.x, bp.z) < 5.8) return { type: 'drive', ring: bp, ringScale: 2.5, ringColor: 0x5cd0ff, text: '완성된 버스에 시승하기', key: 'E' };
   }
+  if (dist2(px, pz, GARAGE_GATE.x, GARAGE_GATE.z) < 7.5) return { type: 'garage', ring: GARAGE_GATE, ringScale: 2.4, ringColor: 0x2f8cff, text: `버스 차고지 열기 (보관 ${save.garage.length}/${GARAGE_MAX})`, key: 'E' };
   return null;
 }
 
@@ -2190,33 +3016,44 @@ function doAction() {
   else if (c.type === 'sell') deliverCarried();
   else if (c.type === 'steal') stealFromBay(c.bay, c.idx);
   else if (c.type === 'drive') startDriving();
+  else if (c.type === 'garage') openGarage();
   else if (c.type === 'blocked') { Sfx.deny(); toast(`${c.bay.def.team}의 방어막이 풀릴 때까지 기다리세요!`); }
 }
 
 function pickupEntity(ent) {
-  if (ent.state !== 'belt' && ent.state !== 'loose') return;
+  if (ent.state !== 'belt' && ent.state !== 'loose' && ent.state !== 'node') return;
+  if (ent.node) { const nd = ent.node; nd.ent = null; nd.timer = nd.respawn; ent.node = null; }
   attachToChar(ent, player.ch);
   player.carrying = ent; ent.owner = 'player';
+  save.collected[ent.rarity] = (save.collected[ent.rarity] || 0) + 1; markSave();
   Sfx.pick();
+  if (RARITY[ent.rarity].top) {
+    Sfx.rare(ent.rarity);
+    showRareBanner(ent.rarity, ent.part.name, `+${fmtWon(ent.value)} · ${RARITY[ent.rarity].name} 등급 획득!`);
+    sparkBurst({ x: ent.pos.x, y: 1.4, z: ent.pos.z }, RARITY[ent.rarity].hex, 28, 6.5, 0.8);
+  }
   if (bays[0].installed[ent.part.idx]) toast(`${ent.part.name} — 이미 가진 부품이에요. 출고 패드에서 팔 수 있어요`);
+  else if (RARITY[ent.rarity].top) toast(`[${RARITY[ent.rarity].name}] ${ent.part.name} 획득! +${fmtWon(ent.value)} · 출고 패드로!`, 'ok');
 }
 
 function deliverCarried() {
   const ent = player.carrying; if (!ent) return;
-  const idx = ent.part.idx, key = ent.key, part = ent.part, rarity = ent.rarity;
+  const idx = ent.part.idx, key = ent.key, part = ent.part, rarity = ent.rarity, value = ent.value;
   player.carrying = null; ent.owner = null; player.ch.siren.visible = false;
   destroyEntity(ent);
   if (!bays[0].installed[idx]) {
     bays[0].installed[idx] = true;
+    bays[0].rarities[idx] = rarity; save.installedRarity = bays[0].rarities;
     bouncePart(bays[0].bus, key);
-    sparkBurst(partWorldPos(bays[0].bus, key), RARITY[rarity].hex, 30, 5.5);
-    Sfx.install();
-    addCoins(part.value, '설치');
+    sparkBurst(partWorldPos(bays[0].bus, key), RARITY[rarity].hex, RARITY[rarity].top ? 46 : 30, RARITY[rarity].top ? 7 : 5.5);
+    if (RARITY[rarity].top) { Sfx.rare(rarity); Sfx.install(); showRareBanner(rarity, part.name + ' 장착!', `+${fmtWon(value)} · ${installedCount(bays[0]) + 1}/8`); }
+    else Sfx.install();
+    addCoins(value, '설치');
     refreshProgress(idx); markSave();
-    toast(`${part.name} 설치 완료! +${fmtWon(part.value)} (${installedCount(bays[0])}/8)`, 'ok');
+    toast(`[${RARITY[rarity].name}] ${part.name} 설치 완료! +${fmtWon(value)} (${installedCount(bays[0])}/8)`, 'ok');
     if (isComplete()) onBusComplete();
   } else {
-    const c = Math.round(part.value * 0.6);
+    const c = Math.round(value * 0.6);
     addCoins(c, '판매'); Sfx.coin();
     toast(`중복 부품 판매 +${fmtWon(c)}`);
   }
@@ -2224,16 +3061,24 @@ function deliverCarried() {
 }
 
 function stealFromBay(bay, idx) {
+  const rar = (bay.rarities && bay.rarities[idx]) || PARTS[idx].rarity;
   bay.installed[idx] = false;
+  if (bay.rarities) bay.rarities[idx] = null;
   applyBusInstalled(bay.bus, bay.installed);
   syncBaySign(bay);
   bay.shield.active = true; bay.shield.t = RIVAL_SHIELD_T; bay.shield.cd = 0;
   bay.shell.visible = true; bay.shellEdge.visible = true;
-  const ent = makeEntity(PARTS[idx].key);
+  const ent = makeEntity(PARTS[idx].key, rar);
   attachToChar(ent, player.ch); player.carrying = ent; ent.owner = 'player';
   Sfx.siren(); Sfx.pick();
-  save.stolen = (save.stolen || 0) + 1; markSave();
-  toast(`${bay.def.team} 버스에서 [${PARTS[idx].name}]을(를) 훔쳤어요! 얼른 내 베이스로!`, 'ok');
+  save.stolen = (save.stolen || 0) + 1;
+  save.collected[rar] = (save.collected[rar] || 0) + 1; markSave();
+  if (RARITY[rar].top) {
+    Sfx.rare(rar);
+    showRareBanner(rar, PARTS[idx].name, `${bay.def.team}에서 훔침! +${fmtWon(ent.value)}`);
+    sparkBurst({ x: bay.home.x, y: 2.0, z: bay.home.z }, RARITY[rar].hex, 40, 7, 0.9);
+  }
+  toast(`${bay.def.team} 버스에서 [${RARITY[rar].name}] ${PARTS[idx].name}을(를) 훔쳤어요! 얼른 내 베이스로!`, 'ok');
   const rv = rivals.find((r) => r.bay === bay);
   if (rv && rv.stunT <= 0) { rv.state = 'chase'; rv.giveUpT = 0; rv.lastAlertT = state.time; }
   updateHUD();
@@ -2335,20 +3180,30 @@ function updatePlayer(dt) {
   let mag = Math.hypot(ix, iz);
   if (mag > 1) { ix /= mag; iz /= mag; mag = 1; }
   const moving = mag > 0.08;
-  const carrySlow = player.carrying ? 0.82 : 1;
+  const carrySlow = player.carrying ? statCarrySlow() : 1;
+  const sprintKey = keys.has('ShiftLeft') || keys.has('ShiftRight');
+  const sprintMul = sprintKey ? 1.32 : (!player.carrying && mag > 0.94 ? 1.12 : 1);
+  player.sprinting = moving && sprintMul > 1.05;
   if (moving) {
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
     const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     let mx = fx * iz + rx * ix, mz = fz * iz + rz * ix;
     const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
-    const step = statSpeed() * carrySlow * mag * dt;
+    const step = statSpeed() * carrySlow * sprintMul * mag * dt;
     player.pos.x += mx * step; player.pos.z += mz * step;
     resolveWalk(player.pos, 0.52);
     player.heading = angDamp(player.heading, Math.atan2(mx, mz), 14, dt);
-    player.speedCur = damp(player.speedCur, mag * carrySlow, 12, dt);
+    player.speedCur = damp(player.speedCur, mag * carrySlow * sprintMul, 12, dt);
     if (cam.manualT <= 0 && iz > 0.35) cam.targetYaw = player.heading + Math.PI;
+    /* footstep dust · speed streaks when sprinting */
+    player.footT -= dt * (0.8 + statSpeed() * 0.09) * (player.sprinting ? 1.7 : 1);
+    if (player.footT <= 0) {
+      player.footT = 0.5;
+      sparkBurst({ x: player.pos.x, y: 0.1, z: player.pos.z }, player.sprinting ? 0xbfe9ff : 0xe8e2d0, player.sprinting ? 5 : 3, player.sprinting ? 1.4 : 0.8, 0.16);
+    }
   } else {
     player.speedCur = damp(player.speedCur, 0, 14, dt);
+    player.footT = 0;
   }
   const gy = groundYAt(player.pos.x, player.pos.z);
   player.ch.root.position.set(player.pos.x, gy, player.pos.z);
@@ -2453,6 +3308,7 @@ function rivalComplete(rv) {
   rv.bay.tier = (rv.bay.tier + 1) % TIERS.length;
   setBusTier(rv.bay.bus, rv.bay.tier);
   rv.bay.installed = new Array(8).fill(false);
+  rv.bay.rarities = new Array(8).fill(null);
   applyBusInstalled(rv.bay.bus, rv.bay.installed);
   syncBaySign(rv.bay);
   rv.state = 'patrol';
@@ -2553,9 +3409,11 @@ function updateRival(rv, dt) {
         const pb = bays[0], cnt = installedCount(pb);
         if (cnt > 0 && !pb.shield.active && !isComplete() && state.mode !== 'drive') {
           let idx = -1; for (let k = 7; k >= 0; k--) if (pb.installed[k]) { idx = k; break; }
+          const stolenRar = (pb.rarities && pb.rarities[idx]) || PARTS[idx].rarity;
           pb.installed[idx] = false;
+          if (pb.rarities) pb.rarities[idx] = null;
           applyBusInstalled(pb.bus, pb.installed); syncBaySign(pb);
-          const ent = makeEntity(PARTS[idx].key);
+          const ent = makeEntity(PARTS[idx].key, stolenRar);
           attachToChar(ent, ch); rv.carrying = ent; ent.owner = rv;
           Sfx.siren(); shakeCam(0.6);
           bigAlert(`${rv.team}가 내 [${PARTS[idx].name}]을(를) 훔쳐 갑니다! 쫓아가서 Space로 되찾으세요!`);
@@ -2588,6 +3446,8 @@ function updateRival(rv, dt) {
           destroyEntity(ent);
           if (!rv.bay.installed[idx]) {
             rv.bay.installed[idx] = true;
+            if (!rv.bay.rarities) rv.bay.rarities = new Array(8).fill(null);
+            rv.bay.rarities[idx] = rarity;
             applyBusInstalled(rv.bay.bus, rv.bay.installed); bouncePart(rv.bay.bus, key); syncBaySign(rv.bay);
             sparkBurst(partWorldPos(rv.bay.bus, key), RARITY[rarity].hex, 16, 4.5);
             if (installedCount(rv.bay) >= 8) rivalComplete(rv);
@@ -2631,33 +3491,66 @@ function startDriving() {
   bus.rotation.set(0, yaw, 0);
   bus.scale.setScalar(1);
   drive.on = true; drive.speed = 0; drive.steer = 0; drive.yaw = yaw; drive.pos.x = wp.x; drive.pos.z = wp.z; drive.hornT = 0;
+  drive.bus = bus; drive.fromGarage = false; drive.rec = null;
+  drive.topSpeedMs = busTopSpeedMs(currentTier(), bays[0].rarities);
   state.mode = 'drive';
   player.hidden = true; player.ch.root.visible = false; player.ch.siren.visible = false; promptRing.visible = false;
   player.pos.x = wp.x; player.pos.z = wp.z;
   cam.manualT = 0; cam.targetYaw = yaw + Math.PI;
   snapCam();
   Sfx.engine(); Sfx.uiClick();
-  toast('🚌 시승 시작! W/S 가속·후진, A/D 조향, Space 경적 — 운행 수익이 쌓입니다', 'ok');
+  toast(`🚌 시승 시작! 최고 시속 ${busTopSpeedKmh(currentTier(), bays[0].rarities)} km/h — W/S 가속·A/D 조향, Space 경적`, 'ok');
+}
+function startDrivingFromGarage(rec) {
+  if (!state.started || !rec) return;
+  if (state.mode === 'drive') stopDriving(true);
+  if (player.carrying) { Sfx.deny(); toast('들고 있는 부품을 먼저 출고 패드에 정리하세요!'); return; }
+  const bus = buildBus(rec.tier);
+  applyBusInstalled(bus, new Array(8).fill(true));
+  bus.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+  scene.add(bus);
+  const x = GARAGE.x, z = GARAGE.z, yaw = Math.PI;
+  bus.position.set(x, 0, z); bus.rotation.set(0, yaw, 0); bus.scale.setScalar(1);
+  drive.on = true; drive.speed = 0; drive.steer = 0; drive.yaw = yaw; drive.pos.x = x; drive.pos.z = z; drive.hornT = 0;
+  drive.bus = bus; drive.fromGarage = true; drive.rec = rec; drive.topSpeedMs = busTopSpeedMs(rec.tier, rec.rarities);
+  state.mode = 'drive';
+  player.hidden = true; player.ch.root.visible = false; player.ch.siren.visible = false; promptRing.visible = false;
+  player.pos.x = x; player.pos.z = z;
+  cam.manualT = 0; cam.targetYaw = yaw + Math.PI; snapCam();
+  Sfx.engine(); Sfx.garage();
+  toast(`🚌 차고지에서 ${TIERS[rec.tier].name} 출고! 최고 시속 ${rec.topSpeed} km/h — W/S 가속 · A/D 조향 · T 내리기`, 'ok');
+  updateHUD();
 }
 function stopDriving(silent = false) {
   if (!drive.on) return;
+  const wasGarage = drive.fromGarage, bus = drive.bus;
+  const wasYaw = drive.yaw, wasPos = { x: drive.pos.x, z: drive.pos.z };
   drive.on = false; state.mode = 'play';
-  const left = { x: Math.cos(drive.yaw), z: -Math.sin(drive.yaw) };
-  const p = { x: drive.pos.x + left.x * 3.0, z: drive.pos.z + left.z * 3.0 };
-  resolveWalk(p, 0.52);
-  player.pos.x = p.x; player.pos.z = p.z;
-  player.heading = Math.atan2(-left.x, -left.z);
+  if (wasGarage && bus) { scene.remove(bus); disposeOwnObject(bus); }
+  drive.bus = null; drive.fromGarage = false; drive.rec = null; drive.topSpeedMs = 14;
+  if (wasGarage) {
+    /* get out at the garage entrance (north gate) so the roof never blocks the camera */
+    player.pos.x = GARAGE_GATE.x; player.pos.z = GARAGE_GATE.z; player.heading = 0;
+    cam.manualT = 0; cam.targetYaw = Math.PI;
+  } else {
+    const left = { x: Math.cos(wasYaw), z: -Math.sin(wasYaw) };
+    const p = { x: wasPos.x + left.x * 3.0, z: wasPos.z + left.z * 3.0 };
+    resolveWalk(p, 0.52);
+    player.pos.x = p.x; player.pos.z = p.z;
+    player.heading = Math.atan2(-left.x, -left.z);
+    cam.manualT = 0; cam.targetYaw = player.heading + Math.PI;
+  }
   player.hidden = false; player.ch.root.visible = true; player.stunT = 0;
-  cam.manualT = 0; cam.targetYaw = player.heading + Math.PI;
   snapCam();
-  if (!silent) toast('내렸어요! 버스에 다가가 [E] 또는 [시승] 버튼으로 다시 탈 수 있어요');
+  if (!silent) toast(wasGarage ? '내렸어요! 차고지 입구로 나왔어요 — [G]로 다른 버스를 꺼내거나 [E]로 차고지를 열 수 있어요' : '내렸어요! 버스에 다가가 [E] 또는 [시승] 버튼으로 다시 탈 수 있어요');
   updateHUD();
 }
 function toggleDrive() {
   if (state.mode === 'drive') { stopDriving(); return; }
-  if (state.mode !== 'play' || !isComplete()) return;
+  if (state.mode !== 'play') return;
+  if (!isComplete()) { toast('버스를 8/8로 완성하면 시승할 수 있어요 · 차고지는 [G] 버튼으로!'); return; }
   const bp = busWorldPos();
-  if (dist2(player.pos.x, player.pos.z, bp.x, bp.z) > 6.8) { toast('버스 가까이에서 [T] 시승할 수 있어요!'); return; }
+  if (dist2(player.pos.x, player.pos.z, bp.x, bp.z) > 6.8) { toast('버스 가까이에서 [T] 시승할 수 있어요! 차고지 버스는 [G]에서 꺼내요'); return; }
   startDriving();
 }
 function honkHorn() {
@@ -2666,7 +3559,7 @@ function honkHorn() {
   sparkBurst({ x: drive.pos.x + Math.sin(drive.yaw) * 4.2, y: 1.4, z: drive.pos.z + Math.cos(drive.yaw) * 4.2 }, 0xffc81e, 10, 4);
 }
 function updateDriving(dt) {
-  const bus = bays[0].bus;
+  const bus = drive.bus || bays[0].bus;
   let thr = 0, st = 0;
   if (keys.has('KeyW') || keys.has('ArrowUp')) thr += 1;
   if (keys.has('KeyS') || keys.has('ArrowDown')) thr -= 1;
@@ -2675,7 +3568,7 @@ function updateDriving(dt) {
   thr += joy.y; st -= joy.x;
   thr = clamp(thr, -1, 1); st = clamp(st, -1, 1);
 
-  const MAXF = 14, MAXR = -5;
+  const MAXF = drive.topSpeedMs || 14, MAXR = -Math.max(5, MAXF * 0.38);
   if (thr > 0.05) drive.speed += (drive.speed < 0 ? 22 : 8.5) * thr * dt;
   else if (thr < -0.05) drive.speed += (drive.speed > 0.2 ? 22 : 7) * thr * dt;
   else drive.speed *= Math.exp(-dt * 1.5);
@@ -2711,6 +3604,30 @@ function updateDriving(dt) {
 /* ---------------------------------------------------------------
    21. Complete / next bus
    --------------------------------------------------------------- */
+function parkBus(rec) {
+  if (save.garage.length < GARAGE_MAX) {
+    save.garage.push(rec);
+    markSave(); persistNow();
+    rebuildGarageDisplay();
+    Sfx.garage();
+    return { placed: true, slot: save.garage.length };
+  }
+  save.garagePending = rec;
+  markSave(); persistNow();
+  /* garage contents unchanged (new bus waits for a slot choice) — no 3D rebuild needed */
+  return { placed: false, slot: -1 };
+}
+function placePending(slotIdx) {
+  if (!save.garagePending || slotIdx < 0 || slotIdx >= GARAGE_MAX) return false;
+  save.garage[slotIdx] = save.garagePending;
+  save.garagePending = null;
+  markSave(); persistNow();
+  rebuildGarageDisplay();
+  refreshGarageModal();
+  Sfx.garage();
+  toast(`새 버스를 ${String(slotIdx + 1).padStart(2, '0')}번 베이에 교체 전시했어요!`, 'ok');
+  return true;
+}
 function onBusComplete() {
   const T = TIERS[currentTier()];
   const bonus = 300 + currentTier() * 150;
@@ -2718,7 +3635,12 @@ function onBusComplete() {
   Sfx.fanfare();
   const bp = busWorldPos();
   for (let i = 0; i < 4; i++) sparkBurst({ x: bp.x + rnd(-3, 3), y: 2 + rnd(2.5), z: bp.z + rnd(-2, 2) }, pick([0xffc81e, 0x2f8cff, 0xff4fa3, 0x12c27a, 0xff8a1a]), 34, 7, 1.3);
-  toast(`🎉 ${T.name} 완성! 보너스 +${fmtWon(bonus)} · [시승] 버튼(T)이나 버스 앞에서 E!`, 'ok');
+  /* auto-park the finished bus in the 3D garage (localStorage) */
+  const rarities = bays[0].rarities.map((r, i) => (validRarity(r) ? r : PARTS[i].rarity));
+  const rec = { tier: currentTier(), rarities, builtAt: Date.now(), topSpeed: busTopSpeedKmh(currentTier(), rarities) };
+  const parkRes = parkBus(rec);
+  if (parkRes.placed) toast(`🎉 ${T.name} 완성! 보너스 +${fmtWon(bonus)} · 차고지 ${String(parkRes.slot).padStart(2, '0')}번 베이에 자동 보관!`, 'ok');
+  else toast(`🎉 ${T.name} 완성! 보너스 +${fmtWon(bonus)} · 차고지 12칸이 가득! [G] 차고지에서 교체할 버스를 선택하세요`, 'warn');
   markSave(); persistNow();
   hudState.complete = null; updateHUD();
 }
@@ -2735,7 +3657,9 @@ function nextBus() {
   attachBusToBay();
   save.completed = (save.completed || 0) + 1;
   save.installed = [false, false, false, false, false, false, false, false];
+  save.installedRarity = [null, null, null, null, null, null, null, null];
   bays[0].installed = save.installed;
+  bays[0].rarities = save.installedRarity;
   const tier = currentTier();
   bays[0].tier = tier;
   setBusTier(bays[0].bus, tier);
@@ -2809,10 +3733,15 @@ const UI = {
   soundBtn: $('#soundBtn'), shopBtn: $('#shopBtn'), titleSoundBtn: $('#titleSoundBtn'), titleOverlay: $('#titleOverlay'), titleRecord: $('#titleRecord'),
   resetBtn: $('#resetBtn'), loader: $('#loader'), loaderText: $('#loaderText'), startBtn: $('#startBtn'),
   joyBase: $('#joyBase'), joyKnob: $('#joyKnob'),
+  garageBtn: $('#garageBtn'), garageBadge: null, garageModal: $('#garageModal'), garageClose: $('#garageClose'), garageBackdrop: $('#garageBackdrop'), garageGrid: $('#garageGrid'), garagePending: $('#garagePending'), garageMeta: $('#garageMeta'), garageSub: $('#garageSub'),
+  speedChip: $('#speedChip'), speedValHud: $('#speedValHud'), speedLvHud: $('#speedLvHud'),
+  rareEternal: $('#rareEternal'), rareCosmic: $('#rareCosmic'), rareDivine: $('#rareDivine'),
+  rareBanner: $('#rareBanner'), guideBar: $('#guideBar'),
+  shLvl: $('#shLvl'), shCur: $('#shCur'), shPips: $('#shPips'), shNext: $('#shNext'), shBuy: $('#shBuy'), rarityTally: $('#rarityTally'),
 };
 function setText(el, t) { if (el && el.textContent !== t) el.textContent = t; }
 
-let toastTimer = null, alertTimer = null;
+let toastTimer = null, alertTimer = null, bannerTimer = null;
 function toast(msg, kind = '') {
   UI.toast.textContent = msg;
   UI.toast.className = 'show ' + kind;
@@ -2826,6 +3755,14 @@ function bigAlert(msg) {
   UI.alert.style.animation = 'none'; void UI.alert.offsetWidth; UI.alert.style.animation = '';
   clearTimeout(alertTimer);
   alertTimer = setTimeout(() => UI.alert.classList.add('hidden'), 3400);
+}
+function showRareBanner(rarity, title, sub) {
+  const r = RARITY[rarity]; if (!r || !UI.rareBanner) return;
+  UI.rareBanner.style.setProperty('--rc', r.css);
+  UI.rareBanner.innerHTML = `<span class="rb-stars">✦ ✦ ✦</span><span class="rb-rar">${r.name}</span><span class="rb-name">${title}</span><span class="rb-sub">${sub || ''}</span>`;
+  UI.rareBanner.className = 'show ' + rarity;
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => UI.rareBanner.classList.remove('show'), 2300);
 }
 function popGain(n) {
   if (!UI.coinPops || !n) return;
@@ -2857,17 +3794,22 @@ function initUI() {
     const s = document.createElement('span'); s.className = 'prog-seg'; s.dataset.i = i; s.title = `${p.name} (${RARITY[p.rarity].name})`;
     UI.progBar.appendChild(s);
   });
-  buildCodex(); buildUpgrades();
+  buildCodex(); buildUpgrades(); buildTally(); buildGuideBar();
   UI.soundBtn.innerHTML = ICONS.soundOn;
   UI.resetBtn.innerHTML = ICONS.reset;
   UI.shopBtn.innerHTML = ICONS.book;
+  UI.garageBtn.innerHTML = ICONS.garage + '<span id="garageBadge" class="ib-badge hidden">0</span>';
+  UI.garageBadge = $('#garageBadge');
+  UI.rareBanner.className = '';
 }
 function refreshProgress(popIdx = -1) {
   const inst = bays[0].installed;
   [...UI.progBar.children].forEach((seg, i) => {
     const on = !!inst[i];
+    const rar = (bays[0].rarities && bays[0].rarities[i]) || PARTS[i].rarity;
     seg.classList.toggle('on', on);
-    seg.style.background = on ? RARITY[PARTS[i].rarity].css : '';
+    seg.style.background = on ? RARITY[rar].css : '';
+    seg.title = `${PARTS[i].name} (${on ? RARITY[rar].name : RARITY[PARTS[i].rarity].name + ' 기본'})`;
     if (i === popIdx) { seg.classList.remove('pop'); void seg.offsetWidth; seg.classList.add('pop'); }
   });
 }
@@ -2892,6 +3834,18 @@ function updateHUD() {
   else { cls = 'ready'; label = '방어막 준비'; sub = 'F · 누르면 가동'; }
   if (hudState.shCls !== cls) { hudState.shCls = cls; UI.shieldPill.className = 'shield-pill ' + cls; }
   setText(UI.shieldLabel, label); setText(UI.shieldSub, sub);
+  /* v2: speed chip · rare strip · garage badge */
+  setText(UI.speedValHud, statSpeed().toFixed(1));
+  setText(UI.speedLvHud, `Lv.${upgLvl('speed') + 1} ${speedLevelName()}`);
+  setText(UI.rareEternal, String(save.collected.eternal || 0));
+  setText(UI.rareCosmic, String(save.collected.cosmic || 0));
+  setText(UI.rareDivine, String(save.collected.divine || 0));
+  if (UI.garageBadge) {
+    const gc = save.garage.length, gTxt = save.garagePending ? '!' : String(gc);
+    if (UI.garageBadge.textContent !== gTxt) UI.garageBadge.textContent = gTxt;
+    UI.garageBadge.classList.toggle('hidden', gc === 0 && !save.garagePending);
+    UI.garageBadge.classList.toggle('full', gc >= GARAGE_MAX);
+  }
 
   const complete = isComplete();
   if (hudState.complete !== complete || hudState.mode !== state.mode) {
@@ -2910,7 +3864,7 @@ function updateHUD() {
       UI.btnAction.classList.remove('dim'); UI.btnAction.classList.remove('hot');
     }
   }
-  if (state.modalOpen) { setText(UI.modalCoins, C.toLocaleString('en-US')); refreshUpgradeButtons(); }
+  if (state.modalOpen && state.modalKind === 'shop') { setText(UI.modalCoins, C.toLocaleString('en-US')); refreshUpgradeButtons(); }
 }
 let hudTick = 0;
 function updatePrompt(c) {
@@ -2928,10 +3882,10 @@ function updatePrompt(c) {
   if (c.rarity) {
     const r = RARITY[c.rarity];
     UI.promptRarity.classList.remove('hidden'); setText(UI.promptRarity, r.name); UI.promptRarity.style.background = r.css;
-    UI.promptRarity.style.color = (c.rarity === 'common' || c.rarity === 'legendary') ? '#17243a' : '#fff';
+    UI.promptRarity.style.color = rTxt(c.rarity);
   } else UI.promptRarity.classList.add('hidden');
 
-  const map = { pickup: ['✋', '줍기', true], install: ['🔧', '설치', true], sell: ['💰', '판매', true], steal: ['🥷', '훔치기', true], drive: ['🚌', '시승', true], carry: ['🏠', '출고', false], blocked: ['🛡', '대기', false] };
+  const map = { pickup: ['✋', '줍기', true], install: ['🔧', '설치', true], sell: ['💰', '판매', true], steal: ['🥷', '훔치기', true], drive: ['🚌', '시승', true], carry: ['🏠', '출고', false], blocked: ['🛡', '대기', false], garage: ['🚌', '차고지', true] };
   const m = map[c.type] || ['✋', '줍기', false];
   setText(UI.btnActionIco, m[0]); setText(UI.btnActionLbl, m[1]);
   UI.btnAction.classList.toggle('dim', !m[2]);
@@ -2947,40 +3901,75 @@ function updatePrompt(c) {
   } else if (promptRing) promptRing.visible = false;
 }
 
-/* ---- Codex & upgrades ---- */
+/* ---- Codex · rarity tally · speed shop · garage modal ---- */
+function rarityChipHtml(rarity, extra = '') {
+  const r = RARITY[rarity];
+  return `<span class="rchip" style="background:${r.css};color:${rTxt(rarity)}">${r.name}${extra}</span>`;
+}
 function buildCodex() {
   UI.codexGrid.innerHTML = '';
   PARTS.forEach((p, i) => {
-    const r = RARITY[p.rarity];
     const card = document.createElement('div');
     card.className = 'cx-card'; card.dataset.idx = i; card.title = p.desc;
-    card.innerHTML = `<div class="cx-ico">${PART_ICONS[p.key]}</div><div class="cx-txt"><div class="cx-name">${p.name}</div><div class="cx-meta"><span class="rarity" style="background:${r.css};color:${(p.rarity === 'common' || p.rarity === 'legendary') ? '#17243a' : '#fff'}">${r.name}</span><span>+${fmtWon(p.value)}</span></div></div><span class="cx-state"></span>`;
+    card.innerHTML = `<div class="cx-ico">${PART_ICONS[p.key]}</div><div class="cx-txt"><div class="cx-name">${p.name}</div><div class="cx-meta"><span class="rarity"></span><span class="cx-val"></span></div></div><span class="cx-state"></span>`;
     UI.codexGrid.appendChild(card);
   });
+}
+function buildTally() {
+  UI.rarityTally.innerHTML = RARITY_ORDER.map((rk) => {
+    const r = RARITY[rk];
+    return `<span class="rt-chip" style="background:${r.css};color:${rTxt(rk)}">${r.name} <b data-r="${rk}">0</b></span>`;
+  }).join('');
 }
 function refreshCodex() {
   const inst = bays[0].installed; let cnt = 0;
   [...UI.codexGrid.children].forEach((card, i) => {
+    const p = PARTS[i];
     const on = !!inst[i]; if (on) cnt++;
+    const rar = on ? ((bays[0].rarities && bays[0].rarities[i]) || p.rarity) : p.rarity;
+    const r = RARITY[rar];
     card.classList.toggle('installed', on);
+    const badge = card.querySelector('.rarity');
+    badge.textContent = r.name; badge.style.background = r.css; badge.style.color = rTxt(rar);
+    card.querySelector('.cx-val').textContent = `+${fmtWon(partValue(p, rar))}`;
     const st = card.querySelector('.cx-state'); st.textContent = on ? '설치됨' : '미보유'; st.className = 'cx-state ' + (on ? 'on' : 'off');
   });
   UI.codexCount.textContent = `${cnt}/8 설치`;
+  [...UI.rarityTally.querySelectorAll('b')].forEach((b) => { b.textContent = String(save.collected[b.dataset.r] || 0); });
   setText(UI.modalCoins, Math.floor(state.coins).toLocaleString('en-US'));
 }
 function buildUpgrades() {
   UI.upgList.innerHTML = '';
-  UPGRADES.forEach((u) => {
+  UPGRADES.filter((u) => u.id !== 'speed').forEach((u) => {
     const row = document.createElement('div'); row.className = 'upg-row'; row.dataset.id = u.id;
     row.innerHTML = `<div class="upg-ico">${u.ico}</div><div class="upg-info"><div class="upg-name">${u.name} <small class="uv"></small></div><div class="upg-desc">${u.desc}</div><div class="pips"></div></div><button class="upg-buy" data-id="${u.id}"></button>`;
     const pips = row.querySelector('.pips');
     for (let i = 0; i < u.max; i++) { const p = document.createElement('span'); p.className = 'pip'; pips.appendChild(p); }
     UI.upgList.appendChild(row);
   });
+  UI.shPips.innerHTML = '';
+  for (let i = 0; i < SPEED_LEVELS.length; i++) { const s = document.createElement('span'); s.className = 'sh-pip'; UI.shPips.appendChild(s); }
+}
+function refreshSpeedHero() {
+  const u = UPGRADE_BY_ID.speed, lvl = upgLvl('speed'), cur = statSpeed();
+  const max = lvl >= u.max;
+  setText(UI.shLvl, `Lv.${lvl + 1} ${speedLevelName()}${max ? ' · MAX' : ''}`);
+  setText(UI.shCur, cur.toFixed(1));
+  [...UI.shPips.children].forEach((p, i) => { p.classList.toggle('on', i <= lvl); p.classList.toggle('next', i === lvl + 1); });
+  if (max) {
+    setText(UI.shNext, `최대 강화 달성! ${cur.toFixed(1)} m/s (${Math.round(cur * 3.6)} km/h)`);
+    UI.shBuy.textContent = '최대 Lv.10'; UI.shBuy.disabled = true; UI.shBuy.classList.add('max');
+  } else {
+    const next = cur + u.step, cost = u.costs[lvl];
+    setText(UI.shNext, `다음 Lv.${lvl + 2} ${SPEED_LEVELS[lvl + 1]} · ${next.toFixed(1)} m/s (+${u.step.toFixed(1)} m/s · +${Math.round(u.step * 3.6)} km/h)`);
+    UI.shBuy.textContent = `${fmtWon(cost)} 강화`; UI.shBuy.disabled = Math.floor(state.coins) < cost; UI.shBuy.classList.remove('max');
+  }
 }
 function refreshUpgrades() {
   UPGRADES.forEach((u) => {
+    if (u.id === 'speed') return;
     const row = UI.upgList.querySelector(`.upg-row[data-id="${u.id}"]`);
+    if (!row) return;
     const lvl = upgLvl(u.id);
     const val = u.base + u.step * lvl, next = u.base + u.step * Math.min(u.max, lvl + 1);
     row.querySelector('.uv').textContent = lvl >= u.max ? `${u.fmt(val)} · 최대` : `${u.fmt(val)} → ${u.fmt(next)}`;
@@ -2989,82 +3978,189 @@ function refreshUpgrades() {
     if (lvl >= u.max) { btn.textContent = '최대'; btn.disabled = true; btn.classList.add('max'); }
     else { const cost = u.costs[lvl]; btn.textContent = `${fmtWon(cost)} 강화`; btn.disabled = Math.floor(state.coins) < cost; btn.classList.remove('max'); }
   });
+  refreshSpeedHero();
   setText(UI.modalCoins, Math.floor(state.coins).toLocaleString('en-US'));
 }
 function refreshUpgradeButtons() {
   UPGRADES.forEach((u) => {
+    if (u.id === 'speed') { const lvl = upgLvl('speed'); if (lvl < u.max) UI.shBuy.disabled = Math.floor(state.coins) < u.costs[lvl]; return; }
     const row = UI.upgList.querySelector(`.upg-row[data-id="${u.id}"]`); if (!row) return;
     const lvl = upgLvl(u.id), btn = row.querySelector('.upg-buy');
     if (lvl < u.max) btn.disabled = Math.floor(state.coins) < u.costs[lvl];
   });
 }
 function buyUpgrade(id) {
-  const u = UPGRADE_BY_ID[id]; if (!u) return;
-  const lvl = upgLvl(id); if (lvl >= u.max) return;
+  const u = UPGRADE_BY_ID[id]; if (!u) return false;
+  const lvl = upgLvl(id); if (lvl >= u.max) return false;
   const cost = u.costs[lvl];
-  if (Math.floor(state.coins) < cost) { Sfx.deny(); toast('코인이 부족해요! 부품을 더 설치·판매하세요'); return; }
+  if (Math.floor(state.coins) < cost) { Sfx.deny(); toast('코인이 부족해요! 부품을 더 훔치거나 판매하세요'); return false; }
   state.coins -= cost; save.upgrades[id] = lvl + 1;
-  Sfx.install(); Sfx.coin(); markSave(); persistNow();
+  markSave(); persistNow();
   popGain(-cost);
+  if (id === 'speed') {
+    Sfx.speedUp(); Sfx.coin();
+    sparkBurst({ x: player.pos.x, y: 0.6, z: player.pos.z }, 0x59d4ff, 30, 6, 0.7);
+    toast(`🏃 이동속도 Lv.${lvl + 2} ${SPEED_LEVELS[lvl + 1]}! ${statSpeed().toFixed(1)} m/s (+${u.step.toFixed(1)}) — ${Math.round(statSpeed() * 3.6)} km/h`, 'ok');
+  } else {
+    Sfx.install(); Sfx.coin();
+    toast(`${u.name} Lv.${lvl + 1} 강화 완료!`, 'ok');
+  }
   refreshUpgrades(); refreshCodex(); hudState.prog = -1; updateHUD(); updateTitleRecord();
-  toast(`${u.name} Lv.${lvl + 1} 강화 완료!`, 'ok');
+  return true;
 }
-function openModal() {
+function openModal(kind = 'shop') {
   if (!state.started || state.modalOpen) return;
-  state.modalOpen = true;
-  UI.modal.classList.remove('hidden');
-  refreshCodex(); refreshUpgrades();
+  state.modalOpen = true; state.modalKind = kind;
+  if (kind === 'garage') { UI.garageModal.classList.remove('hidden'); refreshGarageModal(); }
+  else { UI.modal.classList.remove('hidden'); refreshCodex(); refreshUpgrades(); }
   Sfx.uiClick();
   keys.clear(); joy.x = 0; joy.y = 0;
 }
+function openGarage() { openModal('garage'); }
 function closeModal() {
   if (!state.modalOpen) return;
-  state.modalOpen = false;
-  UI.modal.classList.add('hidden');
+  state.modalOpen = false; state.modalKind = null;
+  UI.modal.classList.add('hidden'); UI.garageModal.classList.add('hidden');
   Sfx.uiClick(); updateHUD(); markSave();
 }
+function fmtBuiltAt(ts) {
+  const d = new Date(ts); const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function raritySummaryHtml(rarities) {
+  const cnt = {};
+  for (const r of rarities) cnt[r] = (cnt[r] || 0) + 1;
+  return RARITY_ORDER.slice().reverse().filter((r) => cnt[r]).map((r) => rarityChipHtml(r, ` ×${cnt[r]}`)).join('');
+}
+function refreshGarageModal() {
+  if (!UI.garageGrid) return;
+  const pending = save.garagePending;
+  UI.garageSub.textContent = `완성한 버스는 자동으로 차고지 베이에 보관됩니다 · 보관 ${save.garage.length}/${GARAGE_MAX}대 · 원하는 버스를 선택해 언제든 다시 시승!`;
+  if (pending) {
+    const PT = TIERS[pending.tier];
+    UI.garagePending.classList.remove('hidden');
+    UI.garagePending.innerHTML = `<span>🆕 새 버스 완성: <b style="color:${PT.css}">${PT.name}</b> (${pending.topSpeed} km/h) · 차고지가 가득 찼어요. 교체할 베이를 선택하세요!</span><button class="gbtn" data-act="discardPending">대기 취소</button>`;
+  } else { UI.garagePending.classList.add('hidden'); UI.garagePending.innerHTML = ''; }
+  UI.garageMeta.innerHTML = `<span>보관 <b>${save.garage.length}/${GARAGE_MAX}</b>대</span><span>·</span><span>가득 차면 새 버스가 대기 → 교체할 베이 선택</span><span>·</span><span>3D 차고지: 남서쪽 (-42, 72)</span>`;
+  let html = '';
+  for (let i = 0; i < GARAGE_MAX; i++) {
+    const rec = save.garage[i];
+    if (rec) {
+      const T = TIERS[rec.tier], top = topRarityOf(rec.rarities);
+      html += `<div class="gcard ${pending ? 'pending-target' : ''}" data-slot="${i}">
+        <div class="gc-num">${String(i + 1).padStart(2, '0')}</div>
+        <div class="gc-main">
+          <div class="gc-tier" style="color:${T.css}">${T.name} · ${T.colorName}</div>
+          <div class="gc-rar">${raritySummaryHtml(rec.rarities)}</div>
+          <div class="gc-meta">제작 ${fmtBuiltAt(rec.builtAt)} · 최고 시속 ${rec.topSpeed} km/h · TOP ${RARITY[top].name}</div>
+        </div>
+        <div class="gc-actions">
+          <button class="gbtn primary" data-act="drive" data-slot="${i}">🚌 시승</button>
+          ${pending ? `<button class="gbtn" data-act="replace" data-slot="${i}">교체 전시</button>` : ''}
+        </div>
+      </div>`;
+    } else {
+      html += `<div class="gcard empty" data-slot="${i}">
+        <div class="gc-num">${String(i + 1).padStart(2, '0')}</div>
+        <div class="gc-main"><div class="gc-tier">빈 베이</div><div class="gc-meta">버스를 8/8로 완성하면 이 자리에 자동 보관됩니다</div></div>
+        ${pending ? `<div class="gc-actions"><button class="gbtn" data-act="replace" data-slot="${i}">여기에 전시</button></div>` : ''}
+      </div>`;
+    }
+  }
+  UI.garageGrid.innerHTML = html;
+}
+function takeOutBus(slot) {
+  const rec = save.garage[slot]; if (!rec) return false;
+  state.modalOpen = false; state.modalKind = null;
+  UI.modal.classList.add('hidden'); UI.garageModal.classList.add('hidden');
+  startDrivingFromGarage(rec);
+  return true;
+}
 
-/* ---- Radar ---- */
+/* ---- Mini-map radar (220m open world) + direction guide bar ---- */
 const radarCtx = UI.radar.getContext('2d');
 function hexA(hex, a) { const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255; return `rgba(${r},${g},${b},${a})`; }
+function buildGuideBar() {
+  UI.guideBar.innerHTML = ZONES.map((z) => `<div class="guide-row" data-zone="${z.id}"><span class="gr-dot" style="background:${z.css}"></span><span class="gr-name">${z.name}</span><span class="gr-dist">0m</span><span class="gr-arrow">▲</span></div>`).join('');
+}
+function updateGuideBar() {
+  if (!UI.guideBar || !UI.guideBar.children.length) return;
+  const px = state.mode === 'drive' ? drive.pos.x : player.pos.x, pz = state.mode === 'drive' ? drive.pos.z : player.pos.z;
+  const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+  ZONES.forEach((z, i) => {
+    const row = UI.guideBar.children[i]; if (!row) return;
+    const dx = z.x - px, dz = z.z - pz, d = Math.hypot(dx, dz);
+    const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz) * 180 / Math.PI;
+    const dEl = row.querySelector('.gr-dist');
+    if (dEl) dEl.textContent = `${Math.round(d)}m`;
+    const aEl = row.querySelector('.gr-arrow');
+    if (aEl) aEl.style.transform = `rotate(${ang.toFixed(0)}deg)`;
+  });
+}
 function drawRadar() {
-  const g = radarCtx, W = 240, H = 240, S = 226 / 84, cx = 120, cy = 120;
+  const g = radarCtx, W = 240, H = 240, cx = 120, cy = 120, S = 228 / (WORLD * 2);
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#0f1b2e'; rr(g, 0, 0, W, H, 18); g.fill();
-  /* ring road */
-  g.strokeStyle = '#2f3f58'; g.lineWidth = 6.5 * S; rr(g, cx - 35.4 * S, cy - 35.4 * S, 70.8 * S, 70.8 * S, 7.5 * S); g.stroke();
-  g.strokeStyle = 'rgba(255,214,64,.35)'; g.lineWidth = 1; g.setLineDash([4, 5]); rr(g, cx - 35.4 * S, cy - 35.4 * S, 70.8 * S, 70.8 * S, 7.5 * S); g.stroke(); g.setLineDash([]);
+  /* concrete district */
+  g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(cx - YARD * S, cy - YARD * S, YARD * 2 * S, YARD * 2 * S);
+  /* ring test-track road */
+  g.strokeStyle = '#33445f'; g.lineWidth = 8 * S; rr(g, cx - 96 * S, cy - 96 * S, 192 * S, 192 * S, 14 * S); g.stroke();
+  g.strokeStyle = 'rgba(255,214,64,.32)'; g.lineWidth = 1; g.setLineDash([3, 4]); rr(g, cx - 96 * S, cy - 96 * S, 192 * S, 192 * S, 14 * S); g.stroke(); g.setLineDash([]);
+  /* buildings */
+  g.fillStyle = 'rgba(160,180,210,0.3)';
+  for (const h of HANGARS) { const hw = h.w / 2 * S, hd = h.d / 2 * S; g.fillRect(cx + h.x * S - hw, cy + h.z * S - hd, hw * 2, hd * 2); }
+  /* bus garage */
+  const gx = cx + GARAGE.x * S, gy = cy + GARAGE.z * S;
+  g.fillStyle = 'rgba(47,140,255,0.35)'; g.fillRect(gx - GARAGE.w / 2 * S, gy - GARAGE.d / 2 * S, GARAGE.w * S, GARAGE.d * S);
+  g.strokeStyle = '#5db4ff'; g.lineWidth = 2; g.strokeRect(gx - GARAGE.w / 2 * S, gy - GARAGE.d / 2 * S, GARAGE.w * S, GARAGE.d * S);
+  g.fillStyle = '#ffffff'; g.font = `700 9px ${F_BODY}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('차고지', gx, gy);
+  /* rare zones */
+  for (const z of ZONES) {
+    const zx = cx + z.x * S, zy = cy + z.z * S;
+    g.fillStyle = hexA(z.hex, 0.22); g.strokeStyle = z.css; g.lineWidth = 2;
+    if (z.shape === 'circle') { g.beginPath(); g.arc(zx, zy, z.r * S, 0, TAU); g.fill(); g.stroke(); }
+    else { g.fillRect(zx - 11.5 * S, zy - 9 * S, 23 * S, 18 * S); g.strokeRect(zx - 11.5 * S, zy - 9 * S, 23 * S, 18 * S); }
+    g.fillStyle = z.css; g.font = `700 9px ${F_BODY}`;
+    g.fillText(z.name, zx, zy + (z.id === 'divine' ? -z.r * S - 8 : 9 * S + 8));
+  }
   /* conveyor */
-  g.fillStyle = '#ffc81e'; rr(g, cx - 8.9 * S, cy - 1.9 * S, 17.8 * S, 3.8 * S, 4); g.fill();
-  g.fillStyle = '#17243a'; g.font = `700 11px ${F_BODY}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('컨베이어', cx, cy + 0.5);
+  g.fillStyle = '#ffc81e'; rr(g, cx - 8.9 * S, cy - 1.9 * S, 17.8 * S, 3.8 * S, 3); g.fill();
   /* bays */
   for (const bay of bays) {
     const d = bay.def, horiz = Math.abs(Math.sin(d.rot)) > 0.5;
     const w = (horiz ? 13.6 : 12.6) * S, h = (horiz ? 12.6 : 13.6) * S;
     const x = cx + d.x * S - w / 2, y = cy + d.z * S - h / 2;
-    g.fillStyle = hexA(d.hex, 0.34); rr(g, x, y, w, h, 8); g.fill();
-    g.strokeStyle = d.css; g.lineWidth = 2.2; rr(g, x, y, w, h, 8); g.stroke();
-    if (bay.shield.active) { g.strokeStyle = '#6fdcff'; g.lineWidth = 3; rr(g, x - 3, y - 3, w + 6, h + 6, 10); g.stroke(); }
+    g.fillStyle = hexA(d.hex, 0.34); rr(g, x, y, w, h, 6); g.fill();
+    g.strokeStyle = d.css; g.lineWidth = 2; rr(g, x, y, w, h, 6); g.stroke();
+    if (bay.shield.active) { g.strokeStyle = '#6fdcff'; g.lineWidth = 2.5; rr(g, x - 2.5, y - 2.5, w + 5, h + 5, 8); g.stroke(); }
     const ty = cy + d.z * S;
-    g.fillStyle = '#ffffff'; g.font = `700 10.5px ${F_BODY}`;
-    g.fillText(d.idx === 0 ? '내 베이스' : d.short, cx + d.x * S, ty + (d.z > 0 ? 12 : -12));
-    g.fillStyle = '#ffe28a'; g.font = `700 10px ${F_BODY}`;
-    g.fillText(`${installedCount(bay)}/8`, cx + d.x * S, ty + (d.z > 0 ? 24 : -24));
+    g.fillStyle = '#ffffff'; g.font = `700 9px ${F_BODY}`;
+    g.fillText(d.idx === 0 ? '내 베이스' : d.short, cx + d.x * S, ty + (d.z > 0 ? 10 : -10));
+    g.fillStyle = '#ffe28a'; g.font = `700 8.5px ${F_BODY}`;
+    g.fillText(`${installedCount(bay)}/8`, cx + d.x * S, ty + (d.z > 0 ? 20 : -20));
   }
-  /* loose & belt parts */
+  /* parts: belt · loose · rare supply nodes */
   for (const ent of partEntities) {
-    if (ent.state !== 'belt' && ent.state !== 'loose') continue;
-    g.fillStyle = RARITY[ent.rarity].css;
-    g.beginPath(); g.arc(cx + ent.pos.x * S, cy + ent.pos.z * S, ent.state === 'loose' ? 4.2 : 3.3, 0, TAU); g.fill();
-    g.strokeStyle = '#0f1b2e'; g.lineWidth = 1.4; g.stroke();
+    if (ent.state !== 'belt' && ent.state !== 'loose' && ent.state !== 'node') continue;
+    const r = RARITY[ent.rarity];
+    const x = cx + ent.pos.x * S, y = cy + ent.pos.z * S;
+    if (r.top) {
+      g.fillStyle = hexA(r.hex, 0.22); g.beginPath(); g.arc(x, y, 7.5, 0, TAU); g.fill();
+      g.fillStyle = r.css; g.beginPath(); g.arc(x, y, ent.state === 'node' ? 3.9 : 3.4, 0, TAU); g.fill();
+      g.strokeStyle = '#0f1b2e'; g.lineWidth = 1.2; g.stroke();
+    } else {
+      g.fillStyle = r.css; g.beginPath(); g.arc(x, y, ent.state === 'loose' ? 3.6 : 2.8, 0, TAU); g.fill();
+      g.strokeStyle = '#0f1b2e'; g.lineWidth = 1.2; g.stroke();
+    }
   }
   /* rivals */
   for (const rv of rivals) {
     const x = cx + rv.pos.x * S, y = cy + rv.pos.z * S;
-    g.fillStyle = rv.css; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 1.8; g.stroke();
-    if (rv.carrying) { g.strokeStyle = '#ff5a4a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 9.5, 0, TAU); g.stroke(); }
-    if (rv.stunT > 0) { g.strokeStyle = '#ffe066'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 9.5, 0, TAU); g.stroke(); }
+    g.fillStyle = rv.css; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.stroke();
+    if (rv.carrying) { g.strokeStyle = '#ff5a4a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke(); }
+    if (rv.stunT > 0) { g.strokeStyle = '#ffe066'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke(); }
   }
   /* player arrow */
   const px = cx + player.pos.x * S, py = cy + player.pos.z * S;
@@ -3072,13 +4168,14 @@ function drawRadar() {
   const dx = Math.sin(ph), dz = Math.cos(ph);
   g.fillStyle = '#ffd23a'; g.strokeStyle = '#17243a'; g.lineWidth = 2;
   g.beginPath();
-  g.moveTo(px + dx * 10.5, py + dz * 10.5);
-  g.lineTo(px - dx * 6 + dz * 6, py - dz * 6 - dx * 6);
-  g.lineTo(px - dx * 2.2, py - dz * 2.2);
-  g.lineTo(px - dx * 6 - dz * 6, py - dz * 6 + dx * 6);
+  g.moveTo(px + dx * 9.5, py + dz * 9.5);
+  g.lineTo(px - dx * 5.5 + dz * 5.5, py - dz * 5.5 - dx * 5.5);
+  g.lineTo(px - dx * 2, py - dz * 2);
+  g.lineTo(px - dx * 5.5 - dz * 5.5, py - dz * 5.5 + dx * 5.5);
   g.closePath(); g.fill(); g.stroke();
   /* compass */
-  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `700 11px ${F_BODY}`; g.textAlign = 'left'; g.fillText('N▲', 10, 16);
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `700 10px ${F_BODY}`; g.textAlign = 'left'; g.fillText('N▲', 8, 14);
+  updateGuideBar();
 }
 
 /* ---------------------------------------------------------------
@@ -3131,10 +4228,25 @@ function snapCam() {
   const hd = state.mode === 'drive' ? drive.yaw : player.heading;
   cam.look.set(f.x + Math.sin(hd) * la, state.mode === 'drive' ? 2.2 : 1.5, f.z + Math.cos(hd) * la);
 }
+function animateWorldItems(dt) {
+  const t = state.time;
+  for (const zf of zoneFx) {
+    if (zf.core) zf.core.rotation.y += dt * 0.7;
+    if (zf.spinA) zf.spinA.rotation.z += dt * 0.6;
+    if (zf.spinB) { zf.spinB.rotation.z -= dt * 0.45; zf.spinB.rotation.x = 0.9 + Math.sin(t * 0.8) * 0.3; }
+    zf.beamMat.opacity = 0.13 + Math.sin(t * 2.2 + zf.zone.x) * 0.05;
+  }
+  for (const r of garageFx.rings) r.mat.opacity = 0.55 + Math.sin(t * 2.4 + r.phase) * 0.2;
+  for (const h of garageFx.holos) h.sp.position.y = 6.15 + Math.sin(t * 1.8 + h.phase) * 0.12;
+  if (garageDisplay) {
+    const f = state.mode === 'drive' ? drive.pos : player.pos;
+    garageDisplay.visible = dist2(f.x, f.z, GARAGE.x, GARAGE.z) < 76;
+  }
+}
 function updateTitleCamera() {
-  const a = state.time * 0.085 + 0.62, r = 35.5, h = 17.5;
+  const a = state.time * 0.07 + 0.62, r = 64, h = 31;
   camera.position.set(Math.sin(a) * r, h, Math.cos(a) * r);
-  camera.lookAt(0, 2.0, 2.0);
+  camera.lookAt(0, 2.0, 8.0);
 }
 function updateCamera(dt) {
   if (state.mode === 'title') { updateTitleCamera(); return; }
@@ -3172,11 +4284,13 @@ function update(dt) {
   for (const b of conveyorBeacons) b.material.emissiveIntensity = 1.1 + Math.sin(state.time * 5) * 0.6;
   for (const s of smokePuffs) {
     s.t += dt * 0.1; if (s.t > 1) s.t -= 1;
-    s.sp.position.set(-59 + Math.sin(s.t * 7) * 1.6, 19.6 + s.t * 10, -22 + s.t * 2.4);
+    s.sp.position.set(SMOKE_POS.x + Math.sin(s.t * 7) * 1.6, 19.6 + s.t * 10, SMOKE_POS.z + s.t * 2.4);
     s.sp.material.opacity = 0.5 * (1 - s.t * 0.9);
     const sc = 3 + s.t * 5.5; s.sp.scale.set(sc, sc, 1);
   }
   animateBeltAndLoose(dt);
+  nodeTick(dt);
+  animateWorldItems(dt);
 
   if (state.mode === 'title') {
     spawnT -= dt; if (spawnT <= 0) { spawnT = 1.3; spawnBeltPart(); }
@@ -3207,7 +4321,12 @@ function update(dt) {
   }
 
   /* bus fx */
-  updateBusFx(bays[0].bus, dt, state.time, state.mode === 'drive', drive.speed);
+  if (state.mode === 'drive' && drive.fromGarage && drive.bus) {
+    updateBusFx(bays[0].bus, dt, state.time, false, 0);
+    updateBusFx(drive.bus, dt, state.time, true, drive.speed);
+  } else {
+    updateBusFx(bays[0].bus, dt, state.time, state.mode === 'drive', drive.speed);
+  }
   for (let i = 1; i < bays.length; i++) updateBusFx(bays[i].bus, dt, state.time, false, 0);
   updateFx(dt);
 
@@ -3225,9 +4344,11 @@ function frame(now) {
   let dt = (now - lastFrame) / 1000; lastFrame = now;
   if (!(dt > 0)) dt = 0.016;
   if (dt > 0.08) dt = 0.08;
+  state.frames = (state.frames || 0) + 1;
   if (dt > 0) state.fps = lerp(state.fps || 0, 1 / dt, 0.08);
   update(dt);
-  renderer.render(scene, camera);
+  /* modal open = paused & static 3D → skip re-render to save GPU (canvas keeps last frame) */
+  if (!state.modalOpen) renderer.render(scene, camera);
   if (state.started) {
     radarAcc += dt;
     if (radarAcc >= 0.066) { radarAcc = 0; drawRadar(); }
@@ -3249,17 +4370,19 @@ function bindEvents() {
       return;
     }
     if (!state.started) return;
-    if (state.modalOpen) { if (code === 'Escape' || code === 'Tab' || code === 'KeyB') closeModal(); return; }
+    if (state.modalOpen) { if (code === 'Escape' || code === 'Tab' || code === 'KeyB' || code === 'KeyG' || code === 'KeyV') closeModal(); return; }
     if (code === 'KeyE') doAction();
     else if (code === 'Space') { if (state.mode === 'drive') honkHorn(); else swingWrench(); }
     else if (code === 'KeyF' || code === 'KeyQ') tryShield();
     else if (code === 'KeyT') toggleDrive();
     else if (code === 'KeyN') { if (isComplete()) nextBus(); }
+    else if (code === 'KeyG') openGarage();
+    else if (code === 'KeyV') openModal('shop');
     else if (code === 'KeyR') {
       cam.manualT = 0; cam.pitch = 0.95; cam.dist = 18.5;
       cam.targetYaw = (state.mode === 'drive' ? drive.yaw : player.heading) + Math.PI;
     }
-    else if (code === 'KeyB' || code === 'Tab') openModal();
+    else if (code === 'KeyB' || code === 'Tab') openModal('shop');
     else if (code === 'Escape') { if (state.mode === 'drive') stopDriving(); }
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -3268,9 +4391,25 @@ function bindEvents() {
   UI.startBtn.addEventListener('click', () => { Sfx.init(); startGame(); });
   UI.titleSoundBtn.addEventListener('click', () => { toggleSound(); });
   UI.soundBtn.addEventListener('click', () => { toggleSound(); });
-  UI.shopBtn.addEventListener('click', () => { openModal(); });
+  UI.shopBtn.addEventListener('click', () => { openModal('shop'); });
   UI.modalClose.addEventListener('click', () => closeModal());
   $('#modalBackdrop').addEventListener('click', () => closeModal());
+  UI.speedChip.addEventListener('click', () => openModal('shop'));
+  UI.garageBtn.addEventListener('click', () => openGarage());
+  UI.garageClose.addEventListener('click', () => closeModal());
+  UI.garageBackdrop.addEventListener('click', () => closeModal());
+  UI.shBuy.addEventListener('click', () => { if (!UI.shBuy.disabled) buyUpgrade('speed'); });
+  UI.garageGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const act = btn.dataset.act, slot = +btn.dataset.slot;
+    Sfx.uiClick();
+    if (act === 'drive') takeOutBus(slot);
+    else if (act === 'replace') placePending(slot);
+  });
+  UI.garagePending.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act="discardPending"]'); if (!btn) return;
+    save.garagePending = null; markSave(); persistNow(); refreshGarageModal(); Sfx.uiClick();
+  });
   UI.resetBtn.addEventListener('click', () => onResetClick());
   UI.shieldPill.addEventListener('click', () => tryShield());
   UI.btnShield.addEventListener('click', () => tryShield());
@@ -3358,24 +4497,35 @@ async function boot() {
   } catch (e) {}
   document.body.classList.toggle('touch', window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760);
 
+  buildStaticColliders();
   buildSkyAndGround();
   HANGARS.forEach(buildHangar);
   buildTreesAndLamps();
   buildProps();
   buildConveyor();
+  buildGarage();
+  buildRareZones();
 
   bays.length = 0;
   BAYS_DEF.forEach((def) => bays.push(buildBay(def)));
   bays[0].installed = save.installed;
+  bays[0].rarities = save.installedRarity;
   bays[0].tier = currentTier();
   setBusTier(bays[0].bus, bays[0].tier);
   for (let i = 1; i < 4; i++) {
     bays[i].installed = new Array(8).fill(false);
-    for (let k = 0; k < START_PROGRESS[i]; k++) bays[i].installed[k] = true;
+    bays[i].rarities = new Array(8).fill(null);
+    for (let k = 0; k < START_PROGRESS[i]; k++) {
+      bays[i].installed[k] = true;
+      bays[i].rarities[k] = (START_RARITIES[i] && START_RARITIES[i][k]) || PARTS[k].rarity;
+    }
   }
   bays.forEach((bay) => { applyBusInstalled(bay.bus, bay.installed); syncBaySign(bay); });
 
+  buildSupplyNodes();
   buildColliders();
+  rebuildGarageDisplay();
+  for (const nd of nodes) spawnNodeEnt(nd);
 
   player.ch = makeCharacter({ body: 0x2f86d8, hat: 0xffd21f, stripe: 0x2f86d8, glove: 0xf2c14e, isPlayer: true, nameText: '나 (정비사)', nameBg: '#2f7ee6', ringColor: 0x35d2ff });
   world.add(player.ch.root);
@@ -3383,7 +4533,8 @@ async function boot() {
   initFx(); initPromptRing();
 
   const firstKeys = ['tire', 'front', 'engine', 'body'];
-  for (let i = 0; i < 4; i++) spawnBeltPartAt(i, firstKeys[i], true);
+  const firstRar = ['common', 'rare', 'eternal', 'cosmic'];
+  for (let i = 0; i < 4; i++) spawnBeltPartAt(i, firstKeys[i], true, firstRar[i]);
   spawnT = 1.4;
 
   initUI();
@@ -3409,42 +4560,67 @@ async function boot() {
 window.__busHeist = {
   state() {
     return {
-      mode: state.mode, started: state.started, modalOpen: state.modalOpen, coins: Math.floor(state.coins), tier: currentTier(), completed: save.completed,
-      ctx: ctx ? { type: ctx.type, text: ctx.text || '', key: ctx.key || '' } : null,
-      cam: { yaw: +cam.yaw.toFixed(3), targetYaw: +cam.targetYaw.toFixed(3), pitch: cam.pitch, dist: cam.dist, x: +cam.pos.x.toFixed(1), y: +cam.pos.y.toFixed(1), z: +cam.pos.z.toFixed(1), manualT: cam.manualT },
-      installed: bays[0].installed.map(Boolean), carrying: player.carrying ? player.carrying.key : null,
-      player: { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2), heading: +player.heading.toFixed(3), stunT: player.stunT },
+      mode: state.mode, started: state.started, modalOpen: state.modalOpen, modalKind: state.modalKind, coins: Math.floor(state.coins), tier: currentTier(), completed: save.completed,
+      ctx: ctx ? { type: ctx.type, text: ctx.text || '', key: ctx.key || '', rarity: ctx.rarity || null } : null,
+      cam: { yaw: +cam.yaw.toFixed(3), targetYaw: +cam.targetYaw.toFixed(3), pitch: +cam.pitch.toFixed(2), dist: +cam.dist.toFixed(1), x: +cam.pos.x.toFixed(1), y: +cam.pos.y.toFixed(1), z: +cam.pos.z.toFixed(1), manualT: cam.manualT },
+      installed: bays[0].installed.map(Boolean),
+      installedRarity: bays[0].rarities ? bays[0].rarities.slice() : [],
+      carrying: player.carrying ? player.carrying.key : null,
+      carryingRarity: player.carrying ? player.carrying.rarity : null,
+      carryingValue: player.carrying ? player.carrying.value : 0,
+      player: { x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2), heading: +player.heading.toFixed(3), stunT: player.stunT, sprinting: !!player.sprinting },
+      speed: { mps: +statSpeed().toFixed(2), kmh: Math.round(statSpeed() * 3.6), level: upgLvl('speed') + 1, max: SPEED_LEVELS.length, name: speedLevelName(), carrySlow: +statCarrySlow().toFixed(2), step: UPGRADE_BY_ID.speed.step },
+      world: { half: WORLD, size: WORLD * 2, prevSize: 90, scale: +(WORLD * 2 / 90).toFixed(2), playBound: PLAY_BOUND },
+      zones: ZONES.map((z) => ({ id: z.id, name: z.name, rarity: z.rarity, x: z.x, z: z.z, nodes: nodes.filter((n) => n.group === z.id).length })),
+      nodes: nodes.map((n) => ({ id: n.id, group: n.group, key: n.ent ? n.ent.key : null, rarity: n.ent ? n.ent.rarity : null, x: +n.x.toFixed(1), z: +n.z.toFixed(1), waiting: !n.ent })),
+      collected: { ...save.collected },
+      garage: {
+        count: save.garage.length, max: GARAGE_MAX,
+        pending: save.garagePending ? { tier: save.garagePending.tier, topSpeed: save.garagePending.topSpeed } : null,
+        records: save.garage.map((r) => ({ tier: r.tier, tierName: TIERS[r.tier].name, rarities: r.rarities.slice(), builtAt: r.builtAt, topSpeed: r.topSpeed })),
+        displayCount: garageDisplay ? garageDisplay.children.length : 0,
+      },
       shield: { active: bays[0].shield.active, t: +bays[0].shield.t.toFixed(1), cd: +bays[0].shield.cd.toFixed(1) },
-      rivals: rivals.map((r) => ({ team: r.team, state: r.state, x: +r.pos.x.toFixed(2), z: +r.pos.z.toFixed(2), carrying: r.carrying ? r.carrying.key : null, stunT: +r.stunT.toFixed(2), installed: r.bay.installed.map(Boolean), shield: r.bay.shield.active })),
-      belt: beltParts.map((e) => (e ? e.key : null)),
-      loose: looseParts.map((e) => e.key),
-      loosePos: looseParts.map((e) => ({ key: e.key, x: +e.pos.x.toFixed(2), z: +e.pos.z.toFixed(2) })),
-      drive: { on: drive.on, speed: +drive.speed.toFixed(2), x: +drive.pos.x.toFixed(2), z: +drive.pos.z.toFixed(2), yaw: +drive.yaw.toFixed(3) },
+      rivals: rivals.map((r) => ({ team: r.team, state: r.state, x: +r.pos.x.toFixed(2), z: +r.pos.z.toFixed(2), carrying: r.carrying ? r.carrying.key : null, stunT: +r.stunT.toFixed(2), installed: r.bay.installed.map(Boolean), rarities: r.bay.rarities ? r.bay.rarities.slice() : [], shield: r.bay.shield.active })),
+      belt: beltParts.map((e) => (e ? { key: e.key, rarity: e.rarity, value: e.value } : null)),
+      loose: looseParts.map((e) => ({ key: e.key, rarity: e.rarity })),
+      drive: { on: drive.on, speed: +drive.speed.toFixed(2), x: +drive.pos.x.toFixed(2), z: +drive.pos.z.toFixed(2), yaw: +drive.yaw.toFixed(3), fromGarage: !!drive.fromGarage, topSpeedMs: +drive.topSpeedMs.toFixed(2), recTier: drive.rec ? drive.rec.tier : null },
       upgrades: { ...save.upgrades },
-      fx: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, fps: Math.round(state.fps || 0),
+      fx: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, fps: Math.round(state.fps || 0), frames: state.frames || 0, time: +state.time.toFixed(1),
       save: { best: save.best, completed: save.completed, muted: save.muted, stolen: save.stolen },
+      conveyor: { rarityWeights: Object.fromEntries(CONVEYOR_RARITY_W), topChance: +((14 + 10 + 8) / CONVEYOR_RARITY_TOTAL).toFixed(3) },
     };
   },
   teleport(x, z, heading) { player.pos.x = x; player.pos.z = z; if (heading !== undefined) player.heading = heading; },
+  teleportToNode(i, off = 1.7) { const nd = nodes[i]; if (!nd) return null; player.pos.x = nd.x + off; player.pos.z = nd.z; return { x: nd.x, z: nd.z, key: nd.ent ? nd.ent.key : null, rarity: nd.ent ? nd.ent.rarity : null }; },
   setCamera(yaw, pitch, dist) {
     if (yaw !== undefined) { cam.targetYaw = yaw; cam.yaw = yaw; }
     if (pitch !== undefined) cam.pitch = pitch;
     if (dist !== undefined) cam.dist = dist;
     cam.manualT = 999; snapCam();
   },
-  setCoins(n) { state.coins = n; },
+  setCoins(n) { state.coins = n; updateHUD(); },
   grant(n) { addCoins(n, 'test'); updateHUD(); },
-  setInstalled(arr) {
+  setInstalled(arr, rarities) {
     save.installed = arr.map(Boolean); bays[0].installed = save.installed;
+    if (rarities) { bays[0].rarities = rarities.map((r, i) => (save.installed[i] && validRarity(r) ? r : (save.installed[i] ? PARTS[i].rarity : null))); save.installedRarity = bays[0].rarities; }
     applyBusInstalled(bays[0].bus, save.installed); syncBaySign(bays[0]); refreshProgress(); hudState.prog = -1; updateHUD(); markSave();
+  },
+  setRarities(arr) {
+    bays[0].rarities = arr.map((r, i) => (validRarity(r) ? r : PARTS[i].rarity)); save.installedRarity = bays[0].rarities;
+    syncBaySign(bays[0]); refreshProgress(); hudState.prog = -1; updateHUD(); markSave();
   },
   setBelt(keys) {
     for (let i = 0; i < beltParts.length; i++) if (beltParts[i]) destroyEntity(beltParts[i]);
     beltParts = [null, null, null, null, null];
-    keys.forEach((k, i) => { if (k && i < beltParts.length) spawnBeltPartAt(i, k, true); });
+    keys.forEach((k, i) => {
+      if (!k || i >= beltParts.length) return;
+      if (typeof k === 'string') spawnBeltPartAt(i, k, true);
+      else spawnBeltPartAt(i, k.key, true, k.rarity);
+    });
   },
   clearLoose() { [...looseParts].forEach((e) => destroyEntity(e)); },
-  addLoose(key, x, z) { const e = makeEntity(key); e.root.scale.setScalar(0.95); detachToLoose(e, x, z); return e.key; },
+  addLoose(key, x, z, rarity) { const e = makeEntity(key, rarity); e.root.scale.setScalar(0.95); detachToLoose(e, x, z); return { key: e.key, rarity: e.rarity }; },
   forceRivalState(idx, st) {
     const rv = rivals.find((r) => r.idx === idx); if (!rv) return;
     if (st === 'go_player_bay') { rv.state = 'go_player_bay'; rv.path = planPath(rv.pos, bays[0].home); rv.pathIdx = 0; }
@@ -3452,6 +4628,50 @@ window.__busHeist = {
   },
   fastForward(sec) { let t = 0; while (t < sec) { update(0.04); t += 0.04; } },
   refreshUI() { refreshProgress(); updateHUD(); drawRadar(); },
+  /* v2 test helpers */
+  openShop() { openModal('shop'); },
+  openGarage() { openGarage(); },
+  closeModal() { closeModal(); },
+  buy(id) { return buyUpgrade(id); },
+  takeOut(slot) { return takeOutBus(slot); },
+  placePending(slot) { return placePending(slot); },
+  setSpeedLevel(n) { save.upgrades.speed = clamp(Math.floor(n), 0, UPGRADE_BY_ID.speed.max); markSave(); persistNow(); refreshUpgrades(); hudState.prog = -1; updateHUD(); },
+  sampleRarity(n = 4000) { const c = {}; for (let i = 0; i < n; i++) { const r = pickRarity(); c[r] = (c[r] || 0) + 1; } return c; },
+  nodeInfo(i) { const nd = nodes[i]; if (!nd) return null; return { id: nd.id, group: nd.group, x: nd.x, z: nd.z, y: nd.y, key: nd.ent ? nd.ent.key : null, rarity: nd.ent ? nd.ent.rarity : null, waiting: !nd.ent }; },
+  forceNodeRespawn() { for (const nd of nodes) { if (!nd.ent) spawnNodeEnt(nd); } },
+  resetRivals() {
+    for (const rv of rivals) {
+      if (rv.carrying) { destroyEntity(rv.carrying); rv.carrying = null; rv.ch.siren.visible = false; }
+      const post = bayLocalToWorld(rv.bay.def, 0, 2.4);
+      rv.pos.x = post.x; rv.pos.z = post.z; rv.state = 'patrol'; rv.raidTimer = 55; rv.stunT = 0; rv.vel.x = 0; rv.vel.z = 0; rv.path = null; rv.target = null;
+    }
+  },
+  fillGarage(n, tier = 0) {
+    const RA = ['eternal', 'cosmic', 'divine', 'mythic', 'legendary', 'eternal', 'cosmic', 'divine'];
+    const start = save.garage.length;
+    for (let i = start; i < Math.min(n, GARAGE_MAX); i++) {
+      const t = (tier + (i - start)) % TIERS.length, rr2 = RA.slice();
+      save.garage.push({ tier: t, rarities: rr2, builtAt: Date.now() - (i + 1) * 1800000, topSpeed: busTopSpeedKmh(t, rr2) });
+    }
+    markSave(); persistNow(); rebuildGarageDisplay(); updateHUD();
+  },
+  garageDebug() { return { slots: GARAGE_SLOTS.length, garage: { x: GARAGE.x, z: GARAGE.z, w: GARAGE.w, d: GARAGE.d }, gate: GARAGE_GATE, displayChildren: garageDisplay ? garageDisplay.children.length : 0, rings: garageFx.rings.length, holos: garageFx.holos.length }; },
+  zoneDebug() { return { zones: ZONES.map((z) => ({ id: z.id, x: z.x, z: z.z, r: z.r, css: z.css })), nodes: nodes.length, nodeRarities: nodes.reduce((a, n) => { const r = n.ent ? n.ent.rarity : 'none'; a[r] = (a[r] || 0) + 1; return a; }, {}) }; },
+  fxDebug() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
+  simWalk(sec = 1, sprint = false) {
+    keys.add('KeyW'); if (sprint) keys.add('ShiftLeft');
+    const p0 = { x: player.pos.x, z: player.pos.z };
+    let t = 0; while (t < sec) { update(0.04); t += 0.04; }
+    keys.delete('KeyW'); keys.delete('ShiftLeft');
+    return { dist: +Math.hypot(player.pos.x - p0.x, player.pos.z - p0.z).toFixed(2), speed: +statSpeed().toFixed(2), sprinting: !!player.sprinting, carrySlow: +statCarrySlow().toFixed(2) };
+  },
+  simDrive(sec = 1.0) {
+    if (state.mode !== 'drive') return null;
+    keys.add('KeyW');
+    let t = 0; while (t < sec) { update(0.04); t += 0.04; }
+    keys.delete('KeyW');
+    return { speed: +drive.speed.toFixed(2), x: +drive.pos.x.toFixed(2), z: +drive.pos.z.toFixed(2), topSpeedMs: +drive.topSpeedMs.toFixed(2), fromGarage: !!drive.fromGarage };
+  },
 };
 
 boot().catch((err) => {
