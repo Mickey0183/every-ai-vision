@@ -1577,3 +1577,13 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 :root[data-theme="dark"] .ec-stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
 :root[data-theme="dark"] .ec-stat small{color:var(--ink-mute)}
 :root[data-theme="dark"] .poster-kicker{display:block;align-self:auto;padding:0;border-radius:0;background:none}
+
+/* ============ 🌆 3D 서울 (seoul-3d.html) 진입 링크 — PR #24 ============ */
+.hud-3d{display:none;text-decoration:none;border-color:rgba(var(--gold-rgb),.68);color:var(--gold-3);
+  background:linear-gradient(180deg,rgba(var(--gold-rgb),.3),rgba(var(--gold-rgb),.1))}
+.hud-3d:hover{border-color:var(--gold);color:var(--gold-3);background:rgba(var(--gold-rgb),.32)}
+@media (min-width:701px){ .hud-3d{display:inline-flex} }
+.hub-3d-chip{text-decoration:none;font-weight:800;border-color:rgba(var(--gold-rgb),.7);color:var(--gold-3);
+  background:linear-gradient(180deg,rgba(var(--gold-rgb),.32),rgba(var(--gold-rgb),.12));box-shadow:0 4px 14px rgba(var(--gold-rgb),.22)}
+.hub-3d-chip:hover{border-color:var(--gold);background:rgba(var(--gold-rgb),.3)}
+.hub-3d-chip span:first-child{font-family:var(--emoji)}
