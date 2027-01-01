@@ -43,6 +43,7 @@
       <span class="hud-savings" id="hudSavings" title="예금 잔액 (매주 이자)">예금 0</span>
     </div>
     <div class="hud-r">
+      <a class="hud-ico hud-3d" id="btnSeoul3D" href="seoul-3d.html" title="🌆 3D 서울 오픈월드 — 강남·한강·남산을 걷는 3D 스택 5종" aria-label="3D 서울 오픈월드 열기"><span class="hi-ico">🌆</span><span class="hi-lb">3D</span></a>
       <button class="hud-chip hud-house" id="hudHouse" type="button" title="🏠 내 집 보기 — 집 구조와 구매 아이템 진열" aria-label="내 집 보기"><span id="hudHouseIco">🏚️</span><span id="hudHouseName">반지하 원룸</span></button>
       <div class="hud-chip hud-chapter" id="hudChapter" title="현재 인생 챕터">제1막</div>
       <button class="hud-chip hud-vs" id="hudVs" type="button" title="나 vs 라이벌 존 — 눌러서 항목별 비교" aria-label="나 대 라이벌 존 비교">
@@ -64,6 +65,7 @@
         <div><b>서울 라이프 보드판</b><small id="hubSub">건물 타일을 누르면 입장! · 오늘은 어디부터 가볼까?</small></div>
       </div>
       <div class="hub-meta-wrap">
+        <a class="hub-chip hub-3d-chip" id="btnHubSeoul3D" href="seoul-3d.html" title="🌆 3D 서울 오픈월드 — 강남·한강·남산을 걷는 3D 스택 5종"><span>🌆</span><span>3D 서울</span></a>
         <button class="hub-chip hub-myhome" id="btnHubMyHome" type="button" title="내 집 구조와 구매 아이템 보기"><span>🏠</span><span>내 집 보기</span></button>
         <div class="hub-meta" id="hubMeta"></div>
       </div>
@@ -192,5 +194,28 @@
 <div id="confetti" aria-hidden="true"></div>
 
 <script src="game.js"></script>
+<script>
+/* 3D 서울(seoul-3d.html)에서 "2D 보드판에서 입장하기"로 넘어올 때 — 저장된 게임을 이어 해당 건물로 바로 입장 */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var enter = q.get('enter');
+    if (!enter) { try { enter = sessionStorage.getItem('mickey-life-enter'); if (enter) sessionStorage.removeItem('mickey-life-enter'); } catch (e) {} }
+    if (!enter) return;
+    if (!/^(burger|company|school|shop|realty|bank|park)$/.test(enter)) return;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (!window.__ml) { if (tries > 80) clearInterval(timer); return; }
+      clearInterval(timer);
+      var saved = null; try { saved = window.__ml.loadSave(); } catch (e) {}
+      if (!saved) return;
+      window.__ml.continueGame();
+      setTimeout(function () { try { window.__ml.enterBuilding(enter); } catch (e) {} }, 620);
+    }, 50);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
