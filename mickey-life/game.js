@@ -49,16 +49,16 @@ const BUILDING_ORDER = ['burger', 'company', 'school', 'shop', 'realty', 'bank',
 
 /* 4인 플레이어블 캐릭터 — 각자 전용 실사 세트(5벌: worn / casual / street / suit / ceo) */
 const CHAR_OUTFITS = {
-  miki:   { worn: 'assets/hero-worn.jpg',        casual: 'assets/hero-casual.jpg',        street: 'assets/hero-street.jpg',        suit: 'assets/hero-suit.jpg',        ceo: 'assets/hero-ceo.jpg' },
-  sujin:  { worn: 'assets/char-sujin-worn.jpg',  casual: 'assets/char-sujin-casual.jpg',  street: 'assets/char-sujin-street.jpg',  suit: 'assets/char-sujin-suit.jpg',  ceo: 'assets/char-sujin-ceo.jpg' },
-  gihong: { worn: 'assets/char-gihong-worn.jpg', casual: 'assets/char-gihong-casual.jpg', street: 'assets/char-gihong-street.jpg', suit: 'assets/char-gihong-suit.jpg', ceo: 'assets/char-gihong-ceo.jpg' },
-  jimin:  { worn: 'assets/char-jimin-worn.jpg',  casual: 'assets/char-jimin-casual.jpg',  street: 'assets/char-jimin-street.jpg',  suit: 'assets/char-jimin-suit.jpg',  ceo: 'assets/char-jimin-ceo.jpg' },
+  miki:   { worn: 'assets/hero-worn.webp',        casual: 'assets/hero-casual.webp',        street: 'assets/hero-street.webp',        suit: 'assets/hero-suit.webp',        ceo: 'assets/hero-ceo.webp' },
+  sujin:  { worn: 'assets/char-sujin-worn.webp',  casual: 'assets/char-sujin-casual.webp',  street: 'assets/char-sujin-street.webp',  suit: 'assets/char-sujin-suit.webp',  ceo: 'assets/char-sujin-ceo.webp' },
+  gihong: { worn: 'assets/char-gihong-worn.webp', casual: 'assets/char-gihong-casual.webp', street: 'assets/char-gihong-street.webp', suit: 'assets/char-gihong-suit.webp', ceo: 'assets/char-gihong-ceo.webp' },
+  jimin:  { worn: 'assets/char-jimin-worn.webp',  casual: 'assets/char-jimin-casual.webp',  street: 'assets/char-jimin-street.webp',  suit: 'assets/char-jimin-suit.webp',  ceo: 'assets/char-jimin-ceo.webp' },
 };
 const OUTFIT_KEYS = ['worn', 'casual', 'street', 'suit', 'ceo'];
 
 /* 실사 에셋 목록 (검증용 — 캐릭터 4인×5벌 + 존 5종 + 배경·집·NPC) */
 const HERO_IMGS = Object.keys(CHAR_OUTFITS).flatMap((c) => OUTFIT_KEYS.map((o) => CHAR_OUTFITS[c][o]));
-const JOHN_IMGS = ['assets/john-worn.jpg', 'assets/john-casual.jpg', 'assets/john-street.jpg', 'assets/john-suit.jpg', 'assets/john-ceo.jpg'];
+const JOHN_IMGS = ['assets/john-worn.webp', 'assets/john-casual.webp', 'assets/john-street.webp', 'assets/john-suit.webp', 'assets/john-ceo.webp'];
 const BG_IMGS = ['assets/bg-burger.jpg', 'assets/bg-company.jpg', 'assets/bg-school.jpg', 'assets/bg-shop.jpg', 'assets/bg-realty.jpg', 'assets/bg-bank.jpg', 'assets/bg-park.jpg'];
 const HOUSE_IMGS = ['assets/house-1.jpg', 'assets/house-2.jpg', 'assets/house-3.jpg', 'assets/house-4.jpg'];
 const ASSET_LIST = [...HERO_IMGS, ...JOHN_IMGS, ...BG_IMGS, ...HOUSE_IMGS, ...BUILDING_ORDER.map((b) => BUILDINGS[b].npc)];
@@ -115,11 +115,11 @@ const JOBS = [
 const PROMOTE_HOURS = [0, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 14, 14, 16, 16, 18, 0];
 
 const CLOTHING = [
-  { level: 0, name: '낡은 트레이닝복', emoji: '🧦', happy: 0, cost: 0, img: 'assets/hero-worn.jpg', desc: '집에서 입던 낡은 트레이닝복. 면접에 가면… 아찔.' },
-  { level: 1, name: '편한복 데일리룩', emoji: '👕', happy: 6, cost: 60000, img: 'assets/hero-casual.jpg', desc: '어디에나 어울리는 편한 데일리룩. 알바 첫 출근룩!' },
-  { level: 2, name: '캐주얼 OOTD', emoji: '🧥', happy: 10, cost: 150000, img: 'assets/hero-street.jpg', desc: '2027 서울 스트릿 무드. IT 회사 입구 통과!' },
-  { level: 3, name: '비즈니스 정장', emoji: '👔', happy: 16, cost: 450000, img: 'assets/hero-suit.jpg', desc: '프로덕트 리드의 품격, 네이비 수트.' },
-  { level: 4, name: '임원룩 테일러드 수트', emoji: '🕴️', happy: 28, cost: 1500000, img: 'assets/hero-ceo.jpg', desc: '회의실 문을 열면 모두가 일어난다.' },
+  { level: 0, name: '낡은 트레이닝복', emoji: '🧦', happy: 0, cost: 0, img: 'assets/hero-worn.webp', desc: '집에서 입던 낡은 트레이닝복. 면접에 가면… 아찔.' },
+  { level: 1, name: '편한복 데일리룩', emoji: '👕', happy: 6, cost: 60000, img: 'assets/hero-casual.webp', desc: '어디에나 어울리는 편한 데일리룩. 알바 첫 출근룩!' },
+  { level: 2, name: '캐주얼 OOTD', emoji: '🧥', happy: 10, cost: 150000, img: 'assets/hero-street.webp', desc: '2027 서울 스트릿 무드. IT 회사 입구 통과!' },
+  { level: 3, name: '비즈니스 정장', emoji: '👔', happy: 16, cost: 450000, img: 'assets/hero-suit.webp', desc: '프로덕트 리드의 품격, 네이비 수트.' },
+  { level: 4, name: '임원룩 테일러드 수트', emoji: '🕴️', happy: 28, cost: 1500000, img: 'assets/hero-ceo.webp', desc: '회의실 문을 열면 모두가 일어난다.' },
 ];
 
 const FASHION = [
@@ -323,31 +323,31 @@ const CHAPTERS = [
 
 /* ---------- 6개 코스 엔딩 ---------- */
 const COURSES = {
-  ai:      { id: 'ai',      emoji: '🧠', tag: 'AI 아키텍트 · 테크 리더 코스', title: 'AI 아키텍트 · 테크 리더', bg: 'assets/bg-company.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-suit.jpg',
+  ai:      { id: 'ai',      emoji: '🧠', tag: 'AI 아키텍트 · 테크 리더 코스', title: 'AI 아키텍트 · 테크 리더', bg: 'assets/bg-company.jpg', hero: 'assets/hero-ceo.webp', john: 'assets/john-suit.webp',
              story: '데이터와 모델, 그리고 사람을 이해하는 기술 리더. 당신이 설계한 AI가 회사의 다음 10년을 바꿨다.',
              cardTitle: '🏆 AI 아키텍트 대상', cardText: '초거대 AI 플랫폼 설계 · 글로벌 컨퍼런스 기조연설 · AI 특허 12건' },
-  ceo:     { id: 'ceo',     emoji: '👑', tag: '창업가 · 대표이사 코스', title: '스타트업 창업가 · 대표이사', bg: 'assets/bg-bank.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-ceo.jpg',
+  ceo:     { id: 'ceo',     emoji: '👑', tag: '창업가 · 대표이사 코스', title: '스타트업 창업가 · 대표이사', bg: 'assets/bg-bank.jpg', hero: 'assets/hero-ceo.webp', john: 'assets/john-ceo.webp',
              story: '아이디어 하나로 회사를 세우고, 사람을 모으고, 시장을 만들었다. 이제 모두가 당신의 이야기를 한다.',
              cardTitle: '🦄 유니콘 창업가 상', cardText: '기업가치 1조 돌파 · 직원 320명 · 해외 5개 법인 설립' },
-  wealth:  { id: 'wealth',  emoji: '💎', tag: '자산가 · 투자 달인 코스', title: '자산가 · 투자 달인', bg: 'assets/house-4.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-ceo.jpg',
+  wealth:  { id: 'wealth',  emoji: '💎', tag: '자산가 · 투자 달인 코스', title: '자산가 · 투자 달인', bg: 'assets/house-4.jpg', hero: 'assets/hero-ceo.webp', john: 'assets/john-ceo.webp',
              story: '복리의 마법을 누구보다 일찍 이해했다. 한강뷰 창가에서 오늘의 포트폴리오를 바라본다.',
              cardTitle: '💎 한강뷰 자산가 상', cardText: '복리 수익률 연 34% · 한강뷰 펜트하우스 · 배당금으로 은퇴 준비 완료' },
-  creator: { id: 'creator', emoji: '🎬', tag: '크리에이터 코스', title: '크리에이터 · 인플루언서', bg: 'assets/bg-park.jpg', hero: 'assets/hero-street.jpg', john: 'assets/john-street.jpg',
+  creator: { id: 'creator', emoji: '🎬', tag: '크리에이터 코스', title: '크리에이터 · 인플루언서', bg: 'assets/bg-park.jpg', hero: 'assets/hero-street.webp', john: 'assets/john-street.webp',
              story: '일상의 순간을 콘텐츠로 만들었다. 구독자 100만이 당신의 다음 여행을 기다린다.',
              cardTitle: '🎥 밀리언 크리에이터 상', cardText: '구독자 128만 · 브랜드 콜라보 40건 · 자체 굿즈 완판' },
-  scholar: { id: 'scholar', emoji: '🎓', tag: '학자 · 박사 코스', title: '학자 · AI 박사', bg: 'assets/bg-school.jpg', hero: 'assets/hero-suit.jpg', john: 'assets/john-suit.jpg',
+  scholar: { id: 'scholar', emoji: '🎓', tag: '학자 · 박사 코스', title: '학자 · AI 박사', bg: 'assets/bg-school.jpg', hero: 'assets/hero-suit.webp', john: 'assets/john-suit.webp',
              story: '끝없는 질문과 연구. 당신의 논문은 다음 세대가 AI를 이해하는 언어가 됐다.',
              cardTitle: '🎓 우수 AI 박사 학위', cardText: 'SCI 논문 18편 · 국제학회 최우수논문상 · 대학원 특임교수' },
-  happy:   { id: 'happy',   emoji: '🌿', tag: '행복한 라이프 디자이너 코스', title: '행복한 라이프 디자이너', bg: 'assets/house-3.jpg', hero: 'assets/hero-casual.jpg', john: 'assets/john-casual.jpg',
+  happy:   { id: 'happy',   emoji: '🌿', tag: '행복한 라이프 디자이너 코스', title: '행복한 라이프 디자이너', bg: 'assets/house-3.jpg', hero: 'assets/hero-casual.webp', john: 'assets/john-casual.webp',
              story: '돈과 성공 너머, 매일 아침이 기다려지는 삶을 설계했다. 이게 진짜 승리다.',
              cardTitle: '🌿 행복 지수 만렙 상', cardText: '행복도 100 · 가족과 6개국 여행 · 취미 6개 · 워라밸 밸런스 마스터' },
 };
 
 const CHARACTERS = {
-  miki:   { id: 'miki',   name: '미키', en: 'MIKI',   role: '쿨한 올라운더',        theme: 'tone-sky',    img: 'assets/hero-casual.jpg',        tag: '스카이블루 · 올라운더', desc: '어디서든 통하는 쿨한 기본기 — 부·행복·학력·커리어 밸런스의 정석' },
-  sujin:  { id: 'sujin',  name: '수진', en: 'SUJIN',  role: '시크 글램 커리어 러너', theme: 'tone-gold',   img: 'assets/char-sujin-casual.jpg',  tag: '블랙 · 시크 글램', desc: '블랙 수트 한 벌로 판을 뒤집는다 — 시크한 카리스마로 커리어를 치고 나가는 승부사' },
-  gihong: { id: 'gihong', name: '기홍', en: 'GIHONG', role: '든든한 전략가',        theme: 'tone-lav',    img: 'assets/char-gihong-casual.jpg', tag: '라벤더 · 전략가', desc: '계획대로 이룬다 — 학력·투자·ETF를 탄탄하게 쌓는 전략가' },
-  jimin:  { id: 'jimin',  name: '지민', en: 'JIMIN',  role: '우아한 프로페셔널 크리에이터', theme: 'tone-mint',   img: 'assets/char-jimin-casual.jpg',  tag: '아이보리 · 우아한 정중', desc: '단정한 트위드 한 벌, 말투는 정중하게 실력은 확실하게 — 감각과 품격의 크리에이터' },
+  miki:   { id: 'miki',   name: '미키', en: 'MIKI',   role: '쿨한 올라운더',        theme: 'tone-sky',    img: 'assets/hero-casual.webp',        tag: '스카이블루 · 올라운더', desc: '어디서든 통하는 쿨한 기본기 — 부·행복·학력·커리어 밸런스의 정석' },
+  sujin:  { id: 'sujin',  name: '수진', en: 'SUJIN',  role: '시크 글램 커리어 러너', theme: 'tone-gold',   img: 'assets/char-sujin-casual.webp',  tag: '블랙 · 시크 글램', desc: '블랙 수트 한 벌로 판을 뒤집는다 — 시크한 카리스마로 커리어를 치고 나가는 승부사' },
+  gihong: { id: 'gihong', name: '기홍', en: 'GIHONG', role: '든든한 전략가',        theme: 'tone-lav',    img: 'assets/char-gihong-casual.webp', tag: '라벤더 · 전략가', desc: '계획대로 이룬다 — 학력·투자·ETF를 탄탄하게 쌓는 전략가' },
+  jimin:  { id: 'jimin',  name: '지민', en: 'JIMIN',  role: '우아한 프로페셔널 크리에이터', theme: 'tone-mint',   img: 'assets/char-jimin-casual.webp',  tag: '아이보리 · 우아한 정중', desc: '단정한 트위드 한 벌, 말투는 정중하게 실력은 확실하게 — 감각과 품격의 크리에이터' },
 };
 const CHAR_IDS = ['miki', 'sujin', 'gihong', 'jimin'];
 
@@ -444,7 +444,7 @@ function outfitImg(s) { return charOutfitImg(s.charId || 'miki', s.clothing); }
 function johnOutfitImg(s) {
   const c = s.jones ? s.jones.clothing : 1;
   const key = outfitKeyOf(clamp(c, 0, 4));
-  return 'assets/john-' + key + '.jpg';
+  return 'assets/john-' + key + '.webp';
 }
 function gradeOf(s) {
   const p = overallPct(s);
@@ -551,6 +551,24 @@ const POSE_PARTICLES = {
   up: ['🪙', '📈', '💵', '✨', '💰'], down: ['💧', '📉', '💦', '😱'], celebrate: ['🎉', '🎊', '✨', '🏆', '💛'],
   rest: ['🍃', '☕', '🌿', '✨'], walk: ['💨', '✨'], move: ['🏠', '✨', '💛', '🔑'], shop: ['🛍️', '✨', '💳', '💛'],
 };
+const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+let _npcReactTimer = null;
+function reactNpc(n = 3) {
+  const frame = $('npcFrame'), zone = $('npcZone');
+  if (frame) { frame.classList.remove('react'); void frame.offsetWidth; frame.classList.add('react'); clearTimeout(_npcReactTimer); _npcReactTimer = setTimeout(() => frame.classList.remove('react'), 640); }
+  if (!zone || reducedMotion()) return;
+  const sparks = ['✨', '💫', '⭐', '💛', '🌟'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span'); s.className = 'npc-spark'; s.textContent = sparks[Math.floor(Math.random() * sparks.length)];
+    s.style.left = (18 + Math.random() * 56) + '%'; s.style.setProperty('--sx', (Math.random() * 44 - 22).toFixed(0) + 'px'); s.style.setProperty('--sr', (Math.random() * 44 - 22).toFixed(0) + 'deg');
+    s.style.animationDelay = (i * 0.06) + 's'; zone.appendChild(s); setTimeout(() => s.remove(), 980);
+  }
+}
+function cameraPulse() {
+  const st = $('stage'); if (!st || reducedMotion()) return;
+  st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse');
+  clearTimeout(cameraPulse._t); cameraPulse._t = setTimeout(() => st.classList.remove('pulse'), 600);
+}
 function playPose(pose, badge, opts = {}) {
   const zone = $('heroZone'); if (!zone) return;
   zone.dataset.pose = 'idle'; void zone.offsetWidth; zone.dataset.pose = pose; _lastPose = pose;
@@ -559,6 +577,7 @@ function playPose(pose, badge, opts = {}) {
   if (opts.beam) beam(opts.beam);
   if (opts.confetti) confettiBurst(opts.confetti === true ? 28 : opts.confetti);
   if (opts.trail !== false) mbTrail();
+  cameraPulse(); reactNpc(pose === 'work' || pose === 'celebrate' || pose === 'shop' ? 4 : 2);
   clearTimeout(_poseTimer);
   _poseTimer = setTimeout(() => { if (zone.dataset.pose === pose) zone.dataset.pose = 'idle'; }, opts.dur || 1900);
 }
@@ -752,27 +771,40 @@ function setNpcMood(mood, flash = true) {
 }
 
 /* ---------- 중앙 비주얼노벨 대사창 타자기(typewriter) — **골드 강조** 마크업 지원 ---------- */
+/* 이모지·ZWJ·결합 문자를 한 글자로 세는 그래핌 분리 (서로게이트 깨짐 방지) */
+const _GRAPHEME_SEG = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('ko', { granularity: 'grapheme' }) : null;
+function graphemesOf(str) {
+  const s = String(str == null ? '' : str);
+  if (_GRAPHEME_SEG) { const out = []; for (const part of _GRAPHEME_SEG.segment(s)) out.push(part.segment); return out; }
+  return Array.from(s);
+}
 function parseDlgSegs(text) {
   const src = String(text == null ? '' : text), segs = []; let gold = false, buf = '';
-  for (let i = 0; i < src.length; i++) {
-    if (src[i] === '*' && src[i + 1] === '*') { if (buf) { segs.push({ t: buf, g: gold }); buf = ''; } gold = !gold; i++; continue; }
-    buf += src[i];
+  const cps = Array.from(src);
+  for (let i = 0; i < cps.length; i++) {
+    if (cps[i] === '*' && cps[i + 1] === '*') { if (buf) { segs.push({ t: buf, g: gold, chars: graphemesOf(buf) }); buf = ''; } gold = !gold; i++; continue; }
+    buf += cps[i];
   }
-  if (buf) segs.push({ t: buf, g: gold });
+  if (buf) segs.push({ t: buf, g: gold, chars: graphemesOf(buf) });
   return segs;
 }
 function renderDlg(el, segs, count) {
   let out = '', left = count;
   for (const sg of segs) {
     if (left <= 0) break;
-    const part = sg.t.slice(0, left); left -= part.length;
+    const chars = sg.chars || graphemesOf(sg.t);
+    const part = chars.slice(0, left).join(''); left -= Math.min(left, chars.length);
     out += sg.g ? `<span class="dlg-hl">${esc(part)}</span>` : esc(part);
   }
   el.innerHTML = out;
 }
 function finishTypewriter() {
   if (_tw.timer) { clearInterval(_tw.timer); _tw.timer = null; }
-  const el = $('dlgText'); if (el) renderDlg(el, _tw.segs && _tw.segs.length ? _tw.segs : parseDlgSegs(_tw.full), (_tw.full || '').length);
+  const el = $('dlgText'); if (el) {
+    const segs = (_tw.segs && _tw.segs.length) ? _tw.segs : parseDlgSegs(_tw.full);
+    const total = segs.reduce((n, sg) => n + (sg.chars ? sg.chars.length : graphemesOf(sg.t).length), 0);
+    renderDlg(el, segs, total);
+  }
   _tw.done = true;
   const cd = $('centerDialogue'); if (cd) { cd.classList.remove('typing'); cd.classList.add('done'); }
   const f = $('npcFrame'); if (f) f.classList.remove('speaking');
@@ -782,18 +814,19 @@ function typeDialogue(text, opts = {}) {
   if (_tw.timer) { clearInterval(_tw.timer); _tw.timer = null; }
   _tw.segs = parseDlgSegs(text);
   _tw.full = _tw.segs.map((sg) => sg.t).join('');
+  _tw.total = _tw.segs.reduce((n, sg) => n + sg.chars.length, 0);
   _tw.done = false;
   el.innerHTML = '';
   const cd = $('centerDialogue');
   if (cd) { cd.classList.remove('done'); cd.classList.add('typing'); }
   const f = $('npcFrame'); if (f) f.classList.add('speaking');
-  if (!_tw.full.length) { finishTypewriter(); return; }
+  if (!_tw.total) { finishTypewriter(); return; }
   const speed = opts.speed || _tw.speed;
   let i = 0;
   _tw.timer = setInterval(() => {
-    i = Math.min(_tw.full.length, i + 1);
+    i = Math.min(_tw.total, i + 1);
     renderDlg(el, _tw.segs, i);
-    if (i >= _tw.full.length) finishTypewriter();
+    if (i >= _tw.total) finishTypewriter();
   }, speed);
 }
 function clearDialogueHold() { clearTimeout(_dlgHoldTimer); _dlgHold = false; }
@@ -865,9 +898,27 @@ function buildBoard() {
       <span class="tile-john" data-john hidden>🏃 존</span>
       <span class="tile-txt"><b>${b.name}</b><small>${b.blurb}</small></span>`;
     el.addEventListener('click', () => pickBuilding(id));
+    /* 호버·포커스 시 주인공이 그 건물 방향을 바라보며 기울는 반응 */
+    el.addEventListener('pointerenter', () => peekTile(id));
+    el.addEventListener('pointerleave', () => clearPeek());
+    el.addEventListener('focus', () => peekTile(id));
+    el.addEventListener('blur', () => clearPeek());
     board.insertBefore(el, center);
   });
   board.dataset.built = '1';
+}
+function peekTile(id) {
+  if (!boardOpen || _hubBusy) return;
+  const board = $('board'), img = $('hubHeroImg'); if (!board || !img) return;
+  const tile = board.querySelector(`.tile[data-b="${id}"]`); if (!tile) return;
+  const br = board.getBoundingClientRect(), tr = tile.getBoundingClientRect(), hr = img.getBoundingClientRect();
+  const rel = clamp(((tr.left + tr.width / 2) - (hr.left + hr.width / 2)) / (br.width * 0.42), -1, 1);
+  board.style.setProperty('--peek-x', rel.toFixed(2));
+  board.classList.add('peeking');
+}
+function clearPeek() {
+  const board = $('board'); if (!board) return;
+  board.classList.remove('peeking'); board.style.removeProperty('--peek-x');
 }
 function recommendedTiles(s) {
   const out = [];
@@ -961,31 +1012,107 @@ function hideBoard() {
   boardOpen = false;
   $('game').classList.remove('board-mode');
   stopHubThoughts();
+  const board = $('board'); if (board) { board.classList.remove('peeking'); board.style.removeProperty('--peek-x'); }
+}
+let _hubMoveCleanup = null;
+function cleanupBoardMove() {
+  if (_hubMoveCleanup) { try { _hubMoveCleanup(); } catch (e) {} _hubMoveCleanup = null; }
+  const board = $('board'), img = $('hubHeroImg');
+  if (board) {
+    board.classList.remove('moving', 'zooming', 'peeking'); board.style.removeProperty('--peek-x');
+    board.querySelectorAll('.hub-ghost,.hub-dust,.board-route').forEach((n) => n.remove());
+    board.querySelectorAll('.tile.picked').forEach((t) => t.classList.remove('picked'));
+  }
+  if (img && img.getAnimations) img.getAnimations().forEach((a) => { if (!a.animationName) { try { a.cancel(); } catch (e) {} } });
 }
 function pickBuilding(id) {
   if (!state || _hubBusy || !BUILDINGS[id]) return;
   sfx('click');
   const tile = document.querySelector(`#board .tile[data-b="${id}"]`);
-  const hero = $('hubHero'), board = $('board');
-  if (tile && hero && board) {
-    const tr = tile.getBoundingClientRect(), hr = hero.getBoundingClientRect();
-    const dx = (tr.left + tr.width / 2) - (hr.left + hr.width / 2);
-    const dy = (tr.top + tr.height * 0.6) - (hr.bottom - Math.min(70, hr.height * 0.28));
-    hero.style.setProperty('--dx', Math.round(dx) + 'px');
-    hero.style.setProperty('--dy', Math.round(dy) + 'px');
-    hero.classList.add('dash');
-    tile.classList.add('picked');
-    board.classList.add('zooming');
-  }
+  const board = $('board'), img = $('hubHeroImg');
   _hubBusy = true;
   clearTimeout(_hubDelay);
-  _hubDelay = setTimeout(() => {
+  const finish = () => {
     _hubBusy = false;
-    if (hero) { hero.classList.remove('dash'); hero.style.removeProperty('--dx'); hero.style.removeProperty('--dy'); }
-    if (tile) tile.classList.remove('picked');
-    if (board) board.classList.remove('zooming');
+    cleanupBoardMove();
     enterBuilding(id, { fromBoard: true });
-  }, 620);
+  };
+  /* 모션 최소화 설정 또는 기준 요소가 없으면 짧은 하이라이트 후 바로 입장 */
+  if (!tile || !board || !img || reducedMotion()) {
+    if (tile) tile.classList.add('picked');
+    if (board) board.classList.add('zooming');
+    _hubDelay = setTimeout(finish, reducedMotion() ? 140 : 60);
+    return;
+  }
+  board.classList.remove('peeking'); board.style.removeProperty('--peek-x');
+  board.classList.add('moving');
+  if (tile) tile.classList.add('picked');
+  const br = board.getBoundingClientRect(), hr = img.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+  const sx = hr.left + hr.width / 2 - br.left, sy = hr.bottom - hr.height * 0.04 - br.top;
+  const ex = tr.left + tr.width / 2 - br.left, ey = tr.top + tr.height * 0.56 - br.top;
+  const dx = ex - sx, dy = ey - sy, dist = Math.hypot(dx, dy) || 1, dir = dx >= 0 ? 1 : -1;
+  /* 위로 살짝 솟는 곡선 경로 (2차 베지어) */
+  const mx = (sx + ex) / 2, my = (sy + ey) / 2, nx = -dy / dist, ny = dx / dist;
+  let bow = Math.min(150, dist * 0.3);
+  let cx = mx + nx * bow, cy = my + ny * bow;
+  if (cy > my - dist * 0.1) { cx = mx - nx * bow; cy = my - ny * bow; }
+  cx = clamp(cx, 40, br.width - 40); cy = clamp(cy, 24, br.height - 24);
+  const qx = (t) => (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * cx + t * t * ex;
+  const qy = (t) => (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * cy + t * t * ey;
+  /* 골드 궤적 라인 (SVG) */
+  const NS = 'http://www.w3.org/2000/svg';
+  const route = document.createElementNS(NS, 'svg'); route.id = 'boardRoute'; route.setAttribute('class', 'board-route');
+  route.setAttribute('viewBox', `0 0 ${br.width} ${br.height}`); route.setAttribute('preserveAspectRatio', 'none'); route.setAttribute('aria-hidden', 'true');
+  const dPath = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+  const mkPath = (cls) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', dPath); p.setAttribute('class', cls); return p; };
+  const pathLen = (dist * 1.08 + 24).toFixed(1);
+  const lead = mkPath('rt-lead'); lead.style.setProperty('--len', pathLen); lead.setAttribute('stroke-dasharray', `${pathLen} ${pathLen}`); lead.setAttribute('stroke-dashoffset', pathLen);
+  route.append(mkPath('rt-glow'), mkPath('rt-line'), lead);
+  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', ex.toFixed(1)); dot.setAttribute('cy', ey.toFixed(1)); dot.setAttribute('r', '7'); dot.setAttribute('class', 'rt-dot'); route.appendChild(dot);
+  board.appendChild(route);
+  if (route.hasAttribute('class')) route.classList.add('fade');
+  requestAnimationFrame(() => route.classList.remove('fade'));
+  /* 발밑 먼지 */
+  for (let i = 0; i < 6; i++) {
+    const d = document.createElement('span'); d.className = 'hub-dust';
+    d.style.left = (sx + (Math.random() * 18 - 9)).toFixed(1) + 'px'; d.style.top = (sy + (Math.random() * 6 - 3)).toFixed(1) + 'px';
+    d.style.setProperty('--dx', (-dir * (18 + Math.random() * 46)).toFixed(0) + 'px'); d.style.setProperty('--dy', (-(4 + Math.random() * 16)).toFixed(0) + 'px');
+    d.style.animationDelay = (i * 34) + 'ms'; d.style.opacity = '0'; d.style.animationFillMode = 'both';
+    board.appendChild(d);
+  }
+  /* 스피드 잔상 (잔상 효과가 켜져 있을 때) */
+  if (mbOn) {
+    for (let i = 0; i < 3; i++) {
+      const g = document.createElement('img'); g.src = img.getAttribute('src'); g.alt = ''; g.draggable = false; g.className = 'hub-ghost';
+      g.style.left = (hr.left - br.left) + 'px'; g.style.top = (hr.top - br.top) + 'px'; g.style.width = hr.width + 'px'; g.style.height = hr.height + 'px';
+      g.style.setProperty('--gx', (dx * 0.26 * (i + 1)).toFixed(1) + 'px'); g.style.setProperty('--gy', (dy * 0.26 * (i + 1)).toFixed(1) + 'px');
+      g.style.animationDelay = (i * 70) + 'ms'; board.appendChild(g);
+    }
+  }
+  /* 주인공 달리기 — 경로를 따라 통통 튀며 기울어지며 이동 */
+  const frames = []; const steps = 8, samples = 16;
+  for (let k = 0; k < samples; k++) {
+    const t = k / samples, px = qx(t) - sx, py = qy(t) - sy;
+    const bob = (k === 0) ? 0 : -Math.abs(Math.sin(t * Math.PI * steps)) * 11 * (1 - 0.3 * t);
+    const tilt = dir * 6.5 * Math.sin(t * Math.PI) + dir * 2.6 * Math.sin(t * Math.PI * steps * 2) * (1 - t);
+    const sc = 1 + 0.03 * Math.sin(t * Math.PI);
+    frames.push({ transform: `translate(${px.toFixed(1)}px, ${(py + bob).toFixed(1)}px) scale(${sc.toFixed(3)}) rotate(${tilt.toFixed(1)}deg)`, offset: t });
+  }
+  frames.push({ transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.05) rotate(${(dir * 2).toFixed(1)}deg)`, offset: 1 });
+  const duration = 620;
+  const anim = img.animate(frames, { duration, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
+  _hubMoveCleanup = () => { try { anim.cancel(); } catch (e) {} };
+  clearTimeout(pickBuilding._z); pickBuilding._z = setTimeout(() => { if (_hubBusy && board) board.classList.add('zooming'); }, duration - 140);
+  anim.finished.then(() => {
+    if (!_hubBusy) return;
+    /* 도착 바운스 */
+    img.animate([
+      { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.1) rotate(${(dir * 3).toFixed(1)}deg)` },
+      { transform: `translate(${dx.toFixed(1)}px, ${(dy - 7).toFixed(1)}px) scale(.97) rotate(0deg)` },
+      { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1) rotate(0deg)` },
+    ], { duration: 150, easing: 'ease-out', fill: 'both' });
+    _hubDelay = setTimeout(finish, 105);
+  }).catch(() => {});
 }
 
 /* ==========================================================================
@@ -2048,15 +2175,24 @@ function openMyHome() {
       return `<section class="mh-cat" data-cat="${g.key}"><div class="mh-cat-head"><span class="mh-cat-ico">${g.ico}</span><b>${g.label}</b><small>${g.items.length}개</small></div><div class="mh-items">${cards}</div></section>`;
     }).join('') + owned.groups.filter((g) => !g.items.length).map((g) => `<div class="mh-cat-none">${g.ico} ${g.label} — 아직 비어 있어요</div>`).join('');
   }
+  const furnItems = owned.groups.flatMap((g) => g.items);
+  const mood = owned.count ? Math.min(0.85, 0.16 + owned.count * 0.09).toFixed(2) : '0';
+  const furnish = furnItems.length ? `<div class="mh-furnish" aria-label="방 구석에 배치된 아이템">${furnItems.slice(0, 5).map((it) => `<span class="mh-furn" title="${esc(it.name)}">${it.emoji}</span>`).join('')}${furnItems.length > 5 ? `<span class="mh-furn-more">+${furnItems.length - 5}</span>` : ''}</div>` : '';
   $('myHomeOverlay').innerHTML = `<div class="mh-wrap" role="dialog" aria-label="내 집 보기">
-    <div class="mh-stage">
-      <div class="mh-bg ${H.cls}" style="background-image:url('${H.img}')"></div>
-      <div class="mh-shade"></div>
-      <div class="mh-hero"><img src="${himg}" alt="${esc(ch.name)} 실사 전신"></div>
-      <div class="mh-info">
-        <div class="mh-kicker">내 집 · ${s.housing + 1} / ${HOUSING.length}</div>
-        <h3>${H.emoji} ${esc(H.name)}</h3>
-        <p>${esc(H.desc)}</p>
+    <div class="mh-top">
+      <div class="mh-stage" id="mhStage">
+        <div class="mh-bg ${H.cls}" id="mhBg" style="background-image:url('${H.img}')"></div>
+        <div class="mh-mood" style="--mood:${mood}"></div>
+        <div class="mh-shade"></div>
+        <div class="mh-floor"></div>
+        <div class="mh-hero"><img src="${himg}" alt="${esc(ch.name)} 실사 전신"></div>
+        ${furnish}
+      </div>
+      <div class="mh-info" id="mhInfo">
+        <div class="mh-info-main">
+          <div class="mh-info-head"><span class="mh-kicker">내 집 · ${s.housing + 1} / ${HOUSING.length}</span><h3>${H.emoji} ${esc(H.name)}</h3></div>
+          <p>${esc(H.desc)}</p>
+        </div>
         <div class="mh-chips">${chip(`보증금 ₩${fmt(H.deposit)}`, 'gold')}${chip(`월세 ₩${fmt(H.rent)}`)}${chip(`😊 행복 +${H.happy}`)}${chip(`🛋️ 보유 아이템 ${owned.count}개`, 'gold')}${chip(`💰 총 구매액 ₩${fmt(owned.total)}`)}</div>
       </div>
     </div>
@@ -2398,7 +2534,7 @@ function renderTitle() {
     <div class="poster">
       <div class="poster-bg"></div>
       <div class="poster-glow"></div>
-      <div class="poster-hero"><img src="assets/hero-ceo.jpg" alt="미키 실사 포스터"></div>
+      <div class="poster-hero"><img src="assets/hero-ceo.webp" alt="미키 실사 포스터"></div>
       <div class="poster-content">
         <div class="poster-kicker">2027 서울 라이프 레이스</div>
         <h1 class="poster-title"><span>${esc(l1)}</span>${l2 ? `<span>${esc(l2)}</span>` : ''}</h1>
@@ -2680,14 +2816,14 @@ window.__ml = {
   get lastSettle() { return _lastSettle; },
   get demo() { return demo; },
   get endingCtx() { return _endingCtx; },
-  get dialogue() { const el = $('dlgText'); return { full: _tw.full, shown: el ? el.textContent.length : 0, done: _tw.done, typing: !_tw.done }; },
+  get dialogue() { const el = $('dlgText'); const txt = el ? el.textContent : ''; return { full: _tw.full, shown: txt.length, shownGraphemes: graphemesOf(txt).length, total: _tw.total || 0, done: _tw.done, typing: !_tw.done }; },
   get hub() { return { thought: ($('hubThoughtTxt') || {}).textContent || '', heroSrc: $('hubHeroImg') ? $('hubHeroImg').getAttribute('src') : '', john: state ? johnLocation(state) : null }; },
   DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, CHAR_OUTFITS, OUTFIT_KEYS, ASSET_LIST, GAME_EN_TITLE, MAX_WEEKS, SHIFT_HOURS, WORK_HUNGER, WORK_RELAX, WORK_STRESS, BASE_LIVING, SAVINGS_RATE, LOAN_RATE },
   countShop() { return (CLOTHING.length - 1) + FASHION.length + APPLIANCES.length + CARS.length + TRAVELS.length + HOBBIES.length; },
   newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, maybeAutoEvent, hasClaimedWeeklyEvent, pickWeeklyEvent, openEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, openMyHome, openGoals, openShareCard, buildResultCard, runResultCardAction, ownedHomeItems, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
   doEat, doApply, doWork, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doWithdraw, doLoan, doRepay, doBuyAsset, doSellAsset, jobEligible,
   goalBreakdown, overallPct, pct1, gameOverReason, livingCostOf, snapshotWeek, buildDuel, buildWow, resultSummary: (ctx) => (state ? buildSummaryText(state, ctx || _endingCtx || {}) : ''), demoInfo, showDeltas, cutin, toast,
-  showBoard, hideBoard, pickBuilding, updateBoard, recommendedTiles, goalTiles, johnLocation, hubThoughtLines, charOutfitImg, outfitImg, sayDialogue, finishTypewriter,
+  showBoard, hideBoard, pickBuilding, updateBoard, recommendedTiles, goalTiles, johnLocation, hubThoughtLines, charOutfitImg, outfitImg, sayDialogue, finishTypewriter, graphemesOf, peekTile, clearPeek,
   gotoTitle() { toTitle(); },
   quickStart(preset = 'normal', charId = 'miki', rival = true, goals = null) { state = newState(preset, charId, rival, goals); state.ended = false; stopDemo(); showGame(); ui.building = 'burger'; ui.tab = 0; renderAll(); updateHUD({ instant: true }); showBoard(); },
 };
