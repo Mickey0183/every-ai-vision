@@ -1,9 +1,9 @@
-# 🌆 SEOUL RUSH — 미키의 생활 · 2027 (PHOTOREAL FINAL EDITION · PR #20)
+# 🌆 SEOUL RUSH — 미키의 생활 · 2027 (PHOTOREAL FINAL EDITION · PR #22)
 
 > 1991년 고전 명작 **《존의 사생활》(Jones in the Fast Lane)** 의 문법을 2027년 서울로 가져와,
 > **인터랙티브 서울 라이프 보드판 허브 + 4인 플레이어블 실사 캐릭터 + 비주얼노벨 중앙 타자기 대사 + 전원 실사 사진 스테이지 + 다크 딥 네이비 × 샴페인 골드 글래스 게임 UI + 돌발 양자택일 이벤트 + 6개 코스 엔딩**으로 다시 만든 인생 레이스 웹게임.
 
-- 경로: `mickey-life/` — `index.html` + `style.css` + `game.js` + `assets/*.jpg` (37장)
+- 경로: `mickey-life/` — `index.html` + `style.css` + `game.js` + `assets/*` (합계 43장: 투명 컷아웃 캐릭터 `*.webp` 25장 + 배경·집·NPC `*.jpg` 18장)
 - 라이브(머지 후): `https://mickey0183.github.io/every-ai-vision/mickey-life/`
 - 로컬 실행: 저장소 루트에서 `python3 -m http.server 8000` → `http://localhost:8000/mickey-life/`
 - 저장: `localStorage['mickey-life-save-v4']` (모션 블러 `mickey-life-mb`, 소리 `mickey-life-sound`)
@@ -190,3 +190,35 @@ mickey-life/
 | `mobile-burger-clean.png` | 390×844 — 퀵 도크가 주인공 머리를 가리지 않는 버거·카페(기홍) + 중앙 타자기 대사 |
 | `bonus-title-poster.png` · `bonus-desktop-burger.png` · `bonus-desktop-fitting-sujin.png` · `bonus-desktop-ending-sujin.png` · `bonus-tablet-board-hub.png` · `bonus-mobile-board-hub.png` · `bonus-mobile-park.png` | 참고용 |
 | `verify_results.json` · `verify_pr19.py` | 84개 체크 원본 결과·스크립트 |
+
+---
+
+## PR #22 — 🏡 내 집 전면 개편 · 캐릭터 투명 컷아웃(후광 제거) · 보드판/실내 모션 보강
+
+사용자의 실제 플레이 캡처 피드백(2027-01-01: `"움직이는 것도 보완해야하고 집도 잘안보이고"`)을 반영한 개선입니다.
+
+### 1) 🏠 내 집 보기 — 사진 전면 배치
+- 사진을 덮던 우측 65% 반투명 정보 박스(`.mh-info`)를 **사진 바로 아래 슬림 정보 바**로 이동 — 사진 영역과 겹치지 않음.
+- 사진 컨테이너를 `aspect-ratio:16/9` 반응형(높이 `48dvh` 기준 폭 자동)으로 크게 키우고, 스크림을 모서리만 남겨 최소화, 배경 밝기·대비 상향(`brightness(1.32)`~`contrast(1.06)`). 6단계 모든 집에서 방 구조·창문·가구가 한눈에 보임.
+- 구매 아이템은 사진 위를 가리지 않고 **방 구석 미니 메달리온(최대 5개 + `+N`)** + 아이템 수에 비례한 **따뜻한 방 조명 무드**(`.mh-mood`), 그리고 사진 아래 **우리 집 진열장 카드**로 정리.
+- 그래도 가려질 수 있는 배치는 `object-fit:cover; object-position:center` + 16:9 원본 비율 유지로 최소화.
+
+### 2) 캐릭터 파란 사각 후광 제거 — 실제 원인과 해결
+- **원인**: `hero-*.jpg` / `char-*.jpg` / `john-*.jpg`(25장)가 **어두운 파랑 스튜디오 배경이 합성된 불투명 JPG**였고, CSS가 이를 `radial-gradient` 마스크로 페더·잘라내며 그 배경이 파란 타원/사각 후광처럼 드러났습니다. `hero-spot`의 어두운 남색 타원과 PR #21의 `mask-composite: intersect` 마스크 보정이 이를 키웠습니다.
+- **해결**: 25장 전부를 u2net human segmentation으로 **투명 실루엣 컷아웃 WebP(512×682, RGBA)** 로 재제작(`*.jpg` → `*.webp`, 파일 크기 15~28KB). 가장자리 색 오염(decontamination)으로 파란 프린지도 제거.
+- CSS의 모든 캐릭터 마스크(`mask-image` / `mask-composite`) 제거, `hero-spot`은 평상시 꺼 두고 행동 포즈 중에만 은은한 색 기운으로 켜짐. 접지감은 `hero-floor` 타원 그림자 + `drop-shadow`로 처리. 낡은 트레이닝복(0단계)의 과한 투명·탈색(`grayscale .55 / brightness .86`)도 완화.
+- 보드판 중앙·실내·타이틀 포스터·캐릭터 선택·피팅룸·집 쇼케이스·VS·엔딩 전부 동일한 컷아웃 실루엣으로 통일.
+
+### 3) 보드판·실내 모션 보강
+- 타일 클릭 시 **2차 베지어 골드 궤적(SVG 점선 + 리딩 라인)** 을 따라 주인공이 **620ms** 동안 통통 튀며(스텝 바운스·진행 방향 기울기·스케일) 달려갑니다. 발밑 먼지(`.hub-dust`), 스피드 잔상(`.hub-ghost`, 잔상 효과 ON일 때), 목표 타일 골드 펄스(`.tile.picked`), 도착 바운스 → **줌인(`board.zooming`) → 실내 진입**. 중복 클릭 가드 유지, 총 완료 < 1초.
+- 대기 중 호흡·스웨이 강화(`hubSway`), 타일에 호버/포커스하면 주인공이 **그 방향으로 기울어지는 반응**(`peekTile` → `--peek-x`), 존 마커 부유 + 파동 링(`johnRing`).
+- 보드판 7동 타일 썸네일 밝기·채도 상향(`opacity .92`, `brightness(1.16)`), 하단 그라데이션 완화로 서울 마을이 살아나게.
+- 실내 행동 클릭 시 `playPose`가 **카메라/배경 줌 펄스(`#stage.pulse`) + NPC 반짝 반응(`npcReact`·`.npc-spark`)** 을 함께 실행. `prefers-reduced-motion: reduce`에서는 CSS·JS 모두 모션을 끄고 즉시 진입.
+
+### 4) UI/버그 마무리
+- NPC 이름표(`.npc-name`) 말줄임 제거 — 줄바꿈 허용(`word-break:keep-all`), 7동 전 이름이 1280×800 · 904×1040 · 390×844에서 잘리지 않음(`스타일리스트 윤센스` 포함).
+- 타자기 대사 `renderDlg`를 코드 유닛 `slice` → **그래핌(`Intl.Segmenter` / `Array.from`) 단위**로 잘라 멀티바이트 이모지·ZWJ가 타이핑 중 깨지지 않게 수정.
+
+### 검증
+- Playwright 검증 스크립트: `browser/seoul-rush-pr22/verify_pr22.py`, 결과 `verify_results.json`
+- 필수 스크린샷: `browser/seoul-rush-pr22/` — `foldable-my-home.png`, `desktop-my-home.png`, `desktop-board-bright.png`, `desktop-board-moving.png`, `foldable-shop-clean.png`

@@ -93,30 +93,28 @@ body.mb-on .stage-bg.switching{animation:bgSwitchMb .8s cubic-bezier(.2,.7,.2,1)
 /* ============ Hero actor (실사 주인공 + 살아 움직이는 모션) ============ */
 .hero-zone{position:absolute;left:1%;bottom:0;height:94%;aspect-ratio:512/682;z-index:8;
   pointer-events:none;transform-origin:50% 100%}
-.hero-spot{position:absolute;left:50%;bottom:1%;width:136%;height:98%;transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(ellipse at 50% 52%, rgba(5,9,18,.88) 0%, rgba(5,9,18,.7) 34%, rgba(8,14,28,.36) 50%, rgba(232,199,122,.1) 60%, rgba(0,0,0,0) 73%);
-  filter:blur(17px);transition:opacity .3s, background .3s;opacity:1}
-.hero-floor{position:absolute;left:50%;bottom:1.5%;width:64%;height:7%;transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.62), rgba(0,0,0,0) 70%);filter:blur(3px)}
+/* 투명 컷아웃 리액션 후광 — 평상시엔 꺼 두고, 포즈(행동) 중에만 은은한 색 기운으로 켜진다 */
+.hero-spot{position:absolute;left:50%;bottom:2%;width:118%;height:90%;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 62%, rgba(232,199,122,.34) 0%, rgba(232,199,122,.12) 42%, rgba(0,0,0,0) 72%);
+  filter:blur(14px);transition:opacity .3s, background .3s;opacity:0}
+.hero-zone:not([data-pose="idle"]) .hero-spot{opacity:.9}
+.hero-floor{position:absolute;left:50%;bottom:0.8%;width:58%;height:6.5%;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.7) 0%, rgba(0,0,0,.34) 46%, rgba(0,0,0,0) 72%);filter:blur(3px)}
 .hero-actor{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
-  transform:scaleX(-1);transform-origin:50% 100%;pointer-events:none;
-  filter:drop-shadow(0 22px 34px rgba(0,0,0,.6)) saturate(1.04) contrast(1.02) brightness(1.03);
-  -webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 46%, #000 50%, rgba(0,0,0,.94) 64%, rgba(0,0,0,.55) 80%, rgba(0,0,0,0) 96%);
-  mask-image:radial-gradient(ellipse 74% 72% at 50% 46%, #000 50%, rgba(0,0,0,.94) 64%, rgba(0,0,0,.55) 80%, rgba(0,0,0,0) 96%);
+  transform:scaleX(-1);transform-origin:50% 100%;pointer-events:none;opacity:1;
+  filter:drop-shadow(0 16px 20px rgba(0,0,0,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.4)) saturate(1.05) contrast(1.03) brightness(1.04);
   animation:heroBreath 4.4s ease-in-out infinite;will-change:transform}
 @keyframes heroBreath{0%,100%{transform:scaleX(-1) translateY(0) scale(1)}50%{transform:scaleX(-1) translateY(-3px) scale(1.008)}}
 .hero-ghost{position:absolute;inset:0;pointer-events:none;opacity:0}
 .hero-ghost::before,.hero-ghost::after{content:"";position:absolute;inset:0;background:inherit;opacity:0}
 .hero-ghost .ghost-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
-  transform:scaleX(-1);opacity:0;filter:blur(10px) brightness(1.3);pointer-events:none;
-  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 55%, rgba(0,0,0,0) 89%);
-  mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 55%, rgba(0,0,0,0) 89%)}
+  transform:scaleX(-1);opacity:0;filter:blur(8px) brightness(1.25);pointer-events:none}
 body.mb-on .hero-ghost.play .ghost-img.g1{animation:ghostTrail .55s ease-out both}
 body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05s both}
-@keyframes ghostTrail{0%{opacity:.55;transform:scaleX(-1) translateX(60px) scale(1.04)}100%{opacity:0;transform:scaleX(-1) translateX(-40px) scale(1.02)}}
+@keyframes ghostTrail{0%{opacity:.5;transform:scaleX(-1) translateX(60px) scale(1.04)}100%{opacity:0;transform:scaleX(-1) translateX(-40px) scale(1.02)}}
 
-/* 의상/캐릭터별 톤 — 4인 모두 각자의 실사 세트를 쓰므로 색 보정 없음 */
-.hero-zone.outfit-0 .hero-actor{filter:grayscale(.55) brightness(.86) contrast(.97) drop-shadow(0 22px 34px rgba(0,0,0,.55))}
+/* 의상/캐릭터별 톤 — 낡은 트레이닝복(0단계)도 사람은 또렷하게 */
+.hero-zone.outfit-0 .hero-actor{filter:drop-shadow(0 16px 20px rgba(0,0,0,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.4)) grayscale(.28) brightness(.96) contrast(1.0)}
 
 /* 포즈 모션 */
 .hero-zone[data-pose="walk"] .hero-actor{animation:poseWalk 1.5s cubic-bezier(.2,.7,.2,1) both}
@@ -128,21 +126,21 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 @keyframes poseWork{0%{transform:scaleX(-1) scale(1)}18%{transform:scaleX(-1) scale(1.07) translateY(-5px) rotate(-1deg)}
   36%{transform:scaleX(-1) scale(1.07) translateY(0) rotate(1deg)}54%{transform:scaleX(-1) scale(1.07) translateY(-5px) rotate(-1deg)}
   72%{transform:scaleX(-1) scale(1.07) translateY(0) rotate(1deg)}88%{transform:scaleX(-1) scale(1.07) translateY(-3px)}100%{transform:scaleX(-1) scale(1) translateY(0)}}
-.hero-zone[data-pose="work"] .hero-spot{background:radial-gradient(ellipse at 50% 52%, rgba(5,9,18,.86) 0%, rgba(5,9,18,.6) 34%, rgba(255,214,120,.55) 52%, rgba(232,199,122,.2) 63%, rgba(0,0,0,0) 76%)}
+.hero-zone[data-pose="work"] .hero-spot{background:radial-gradient(ellipse at 50% 56%, rgba(255,214,120,.46) 0%, rgba(232,199,122,.2) 40%, rgba(0,0,0,0) 72%)}
 .hero-zone[data-pose="study"] .hero-actor{animation:poseStudy 1.4s ease-in-out both}
 @keyframes poseStudy{0%{transform:scaleX(-1) scale(1)}25%{transform:scaleX(-1) scale(1.06) translateY(-3px)}50%{transform:scaleX(-1) scale(1.03) translateY(0) rotate(-1deg)}75%{transform:scaleX(-1) scale(1.06) translateY(-3px) rotate(1deg)}100%{transform:scaleX(-1) scale(1)}}
-.hero-zone[data-pose="study"] .hero-spot{background:radial-gradient(ellipse at 50% 52%, rgba(5,9,18,.86) 0%, rgba(5,9,18,.6) 34%, rgba(155,124,255,.5) 52%, rgba(111,182,255,.16) 63%, rgba(0,0,0,0) 76%)}
+.hero-zone[data-pose="study"] .hero-spot{background:radial-gradient(ellipse at 50% 56%, rgba(155,124,255,.42) 0%, rgba(155,124,255,.16) 40%, rgba(0,0,0,0) 72%)}
 .hero-zone[data-pose="eat"] .hero-actor{animation:poseEat 1.2s ease-in-out both}
 @keyframes poseEat{0%,100%{transform:scaleX(-1) translateY(0)}20%{transform:scaleX(-1) translateY(-9px) rotate(-1.6deg)}40%{transform:scaleX(-1) translateY(0) rotate(0)}60%{transform:scaleX(-1) translateY(-9px) rotate(1.6deg)}80%{transform:scaleX(-1) translateY(0)}}
-.hero-zone[data-pose="eat"] .hero-spot{background:radial-gradient(ellipse at 50% 52%, rgba(5,9,18,.86) 0%, rgba(5,9,18,.6) 34%, rgba(255,170,90,.46) 52%, rgba(232,199,122,.14) 63%, rgba(0,0,0,0) 76%)}
+.hero-zone[data-pose="eat"] .hero-spot{background:radial-gradient(ellipse at 50% 56%, rgba(255,170,90,.42) 0%, rgba(232,199,122,.16) 40%, rgba(0,0,0,0) 72%)}
 .hero-zone[data-pose="shop"] .hero-actor{animation:poseShop 1.1s ease-out both}
 @keyframes poseShop{0%{transform:scaleX(-1) rotateY(0) scale(1);filter:brightness(1)}35%{transform:scaleX(-1) rotateY(80deg) scale(.94);filter:brightness(1.9)}65%{transform:scaleX(-1) rotateY(-14deg) scale(1.06);filter:brightness(1.4)}100%{transform:scaleX(-1) rotateY(0) scale(1);filter:brightness(1)}}
 .hero-zone[data-pose="up"] .hero-actor{animation:poseUp 1.4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes poseUp{0%{transform:scaleX(-1) translateY(0)}25%{transform:scaleX(-1) translateY(-22px) scale(1.04)}45%{transform:scaleX(-1) translateY(0)}65%{transform:scaleX(-1) translateY(-12px)}80%{transform:scaleX(-1) translateY(0)}100%{transform:scaleX(-1) translateY(0)}}
-.hero-zone[data-pose="up"] .hero-spot{background:radial-gradient(ellipse at 50% 52%, rgba(5,9,18,.86) 0%, rgba(5,9,18,.6) 34%, rgba(61,220,151,.55) 52%, rgba(61,220,151,.14) 63%, rgba(0,0,0,0) 76%)}
+.hero-zone[data-pose="up"] .hero-spot{background:radial-gradient(ellipse at 50% 56%, rgba(61,220,151,.42) 0%, rgba(61,220,151,.15) 40%, rgba(0,0,0,0) 72%)}
 .hero-zone[data-pose="down"] .hero-actor{animation:poseDown 1.2s ease-out both}
 @keyframes poseDown{0%,100%{transform:scaleX(-1) translateX(0)}15%{transform:scaleX(-1) translateX(-7px) rotate(-1deg)}30%{transform:scaleX(-1) translateX(7px) rotate(1deg)}45%{transform:scaleX(-1) translateX(-6px)}60%{transform:scaleX(-1) translateX(6px)}75%{transform:scaleX(-1) translateX(-3px)}}
-.hero-zone[data-pose="down"] .hero-spot{background:radial-gradient(ellipse at 50% 52%, rgba(5,9,18,.86) 0%, rgba(5,9,18,.6) 34%, rgba(255,93,108,.55) 52%, rgba(255,93,108,.12) 63%, rgba(0,0,0,0) 76%)}
+.hero-zone[data-pose="down"] .hero-spot{background:radial-gradient(ellipse at 50% 56%, rgba(255,93,108,.42) 0%, rgba(255,93,108,.15) 40%, rgba(0,0,0,0) 72%)}
 .hero-zone[data-pose="celebrate"] .hero-actor{animation:poseCelebrate 1.3s ease-in-out both}
 @keyframes poseCelebrate{0%{transform:scaleX(-1) translateY(0) scale(1)}20%{transform:scaleX(-1) translateY(-26px) scale(1.05) rotate(-2deg)}40%{transform:scaleX(-1) translateY(0) scale(1)}60%{transform:scaleX(-1) translateY(-16px) scale(1.04) rotate(2deg)}80%{transform:scaleX(-1) translateY(0)}100%{transform:scaleX(-1) translateY(0)}}
 .hero-zone[data-pose="rest"] .hero-actor{animation:poseRest 2.4s ease-in-out both}
@@ -194,7 +192,23 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 @keyframes npcShake{from{transform:translateX(-3px) rotate(-1deg)}to{transform:translateX(3px) rotate(1deg)}}
 .npc-frame.mood-worried{border-color:#7fb2ff;box-shadow:0 16px 40px rgba(0,0,0,.65), 0 0 0 4px rgba(127,178,255,.2), 0 0 30px rgba(127,178,255,.45)}
 .npc-mood{position:absolute;right:5px;bottom:5px;font-size:20px;font-family:var(--emoji);filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
-.npc-name{font-family:var(--display);font-size:12px;color:var(--gold-3);background:rgba(6,11,22,.7);padding:3px 10px;border-radius:999px;border:1px solid var(--gold-line);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.npc-name{font-family:var(--display);font-size:12px;color:var(--gold-3);background:rgba(6,11,22,.7);padding:3px 10px;border-radius:12px;border:1px solid var(--gold-line);white-space:normal;word-break:keep-all;text-align:center;line-height:1.22;max-width:100%;overflow:visible;text-overflow:clip}
+/* NPC 반짝 반응 (행동 클릭 시) + 카메라 줌 펄스 */
+.npc-frame.react{animation:npcReact .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes npcReact{0%{transform:scale(1) rotate(0);filter:brightness(1)}30%{transform:scale(1.09) rotate(-2.5deg);filter:brightness(1.35) drop-shadow(0 0 18px rgba(255,220,140,.9))}60%{transform:scale(1.03) rotate(2deg)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+.npc-zone{overflow:visible}
+.npc-spark{position:absolute;right:8%;top:6%;z-index:12;font-size:18px;font-family:var(--emoji);pointer-events:none;opacity:0;animation:npcSpark .7s ease-out forwards}
+@keyframes npcSpark{0%{opacity:0;transform:translate(0,6px) scale(.5) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--sx,10px),-34px) scale(1.15) rotate(var(--sr,20deg))}}
+/* 행동 순간의 짧은 카메라/배경 줌 펄스 */
+#stage.pulse .stage-bg{animation:stagePulse .58s cubic-bezier(.2,.7,.25,1) both}
+#stage.pulse .scene{animation:scenePulse .58s cubic-bezier(.2,.7,.25,1) both;transform-origin:50% 72%}
+@keyframes stagePulse{0%{transform:scale(1.02)}38%{transform:scale(1.055) translate3d(-.6%,-.5%,0)}100%{transform:scale(1.02)}}
+@keyframes scenePulse{0%{transform:scale(1)}38%{transform:scale(1.022)}100%{transform:scale(1)}}
+/* 모션 최소화 설정 존중 */
+@media (prefers-reduced-motion:reduce){
+  .hub-hero img,.hub-hero-spot,.stage-bg,.stage-bg.switching,.hero-actor,.hero-zone[data-pose] .hero-actor,.mh-bg,.mh-hero,.tile,.tile-thumb,.tile-john,.tile-john::after,.npc-frame,.npc-frame.react,.npc-spark,#stage.pulse .stage-bg,#stage.pulse .scene,.board-route .rt-line,.board-route .rt-lead,.hub-dust,.hub-ghost,.board.zooming,.board.peeking .hub-hero{animation:none !important;transition:none !important}
+  .board.peeking .hub-hero{transform:none}
+}
 
 /* ============ 중앙 비주얼노벨 대사창 (#centerDialogue) ============ */
 .center-dialogue{position:absolute;left:10px;right:calc(var(--npc-w) + 20px);bottom:12px;z-index:12;cursor:pointer;
@@ -402,8 +416,7 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 .poster-bg{position:absolute;inset:-3%;background:url("assets/house-4.jpg") center/cover no-repeat;filter:brightness(.55) saturate(1.15) contrast(1.05);animation:kenburns 30s ease-in-out infinite alternate}
 .poster-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(4,8,16,.94) 0%, rgba(4,8,16,.78) 34%, rgba(4,8,16,.2) 62%, rgba(4,8,16,.1) 100%), linear-gradient(180deg, rgba(4,8,16,.72) 0%, rgba(4,8,16,0) 22%, rgba(4,8,16,0) 70%, rgba(4,8,16,.86) 100%)}
 .poster-hero{position:absolute;right:2%;bottom:0;height:92%;aspect-ratio:512/682;z-index:2;pointer-events:none;animation:posterHeroIn 1.4s cubic-bezier(.2,.8,.2,1) both}
-.poster-hero img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);filter:drop-shadow(0 30px 60px rgba(0,0,0,.7)) saturate(1.08) contrast(1.04);
-  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 55%, rgba(0,0,0,.88) 70%, rgba(0,0,0,0) 90%);mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 55%, rgba(0,0,0,.88) 70%, rgba(0,0,0,0) 90%)}
+.poster-hero img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);filter:drop-shadow(0 26px 46px rgba(0,0,0,.65)) saturate(1.06) contrast(1.03) brightness(1.02);opacity:.98}
 @keyframes posterHeroIn{0%{opacity:0;transform:translateX(60px) scale(1.03)}100%{opacity:1;transform:translateX(0) scale(1)}}
 .poster-glow{position:absolute;right:6%;bottom:8%;width:52vw;height:70vh;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 60% 60%, rgba(232,199,122,.28), rgba(111,182,255,.08) 46%, rgba(0,0,0,0) 72%);filter:blur(10px)}
 .poster-content{position:relative;z-index:5;height:100%;width:min(640px,62%);display:flex;flex-direction:column;justify-content:center;gap:6px;padding:24px clamp(18px,4vw,58px)}
@@ -490,9 +503,9 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
   background:linear-gradient(165deg, rgba(255,255,255,.07), rgba(255,255,255,.02));border:1px solid rgba(232,199,122,.22);transition:transform .18s, border-color .18s, box-shadow .18s, background .18s}
 .char-card:hover{border-color:var(--gold);transform:translateY(-4px)}
 .char-card.sel{border-color:var(--gold-3);background:linear-gradient(165deg, rgba(232,199,122,.22), rgba(232,199,122,.03));box-shadow:0 0 0 2px rgba(232,199,122,.55), 0 18px 40px rgba(232,199,122,.26);transform:translateY(-5px) scale(1.025)}
-.char-photo{display:block;position:relative;width:100%;height:clamp(230px,38vh,330px);border-radius:12px;overflow:hidden;border:1px solid rgba(232,199,122,.35);background:#0d1628;flex:none}
+.char-photo{display:block;position:relative;width:100%;height:clamp(230px,38vh,330px);border-radius:12px;overflow:hidden;border:1px solid rgba(232,199,122,.35);background:radial-gradient(ellipse at 50% 26%, #2c4269 0%, #182a46 46%, #0b1424 100%);flex:none}
 .char-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg, rgba(5,9,18,0) 58%, rgba(5,9,18,.5) 100%)}
-.char-card img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transform:scaleX(-1)}
+.char-card img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;transform:scaleX(-1);filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
 .char-card.sel .char-photo{border-color:var(--gold-3);box-shadow:inset 0 0 0 1px rgba(232,199,122,.5)}
 /* 4인 캐릭터 모두 각자의 실사 세트 사용 — 색조 필터 없음 */
 .char-card.tone-sky{border-color:rgba(111,182,255,.4)}
@@ -634,9 +647,7 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 .fit-title{font-family:var(--display);font-size:clamp(18px,2.6vw,26px);font-weight:700;color:#fbf3dd;margin-top:2px;text-shadow:0 4px 20px rgba(0,0,0,.7)}
 .fit-figures{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,4vw,56px);padding:60px 18px 76px}
 .fit-fig{position:relative;height:100%;aspect-ratio:512/682;max-width:36%;display:flex;align-items:flex-end;justify-content:center;perspective:900px;min-width:0}
-.fit-fig img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:50% 100%;display:block;
-  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.88) 70%, rgba(0,0,0,0) 90%);
-  mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.88) 70%, rgba(0,0,0,0) 90%)}
+.fit-fig img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:50% 100%;display:block}
 .fit-fig.before img{filter:grayscale(.85) brightness(.6) blur(.4px);transform:scale(.9);transform-origin:50% 100%}
 .fit-fig.after img{filter:drop-shadow(0 20px 34px rgba(0,0,0,.6)) saturate(1.1) contrast(1.04);transform-origin:50% 100%;animation:fitReveal 1.25s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fitReveal{0%{opacity:0;transform:rotateY(-92deg) scale(.86)}45%{opacity:1;filter:brightness(2.4) drop-shadow(0 0 30px rgba(255,230,170,.9))}70%{transform:rotateY(10deg) scale(1.04)}100%{opacity:1;transform:rotateY(0) scale(1);filter:brightness(1) drop-shadow(0 20px 34px rgba(0,0,0,.6))}}
@@ -669,9 +680,7 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 .house-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(5,9,18,.72) 0%, rgba(5,9,18,.2) 40%, rgba(5,9,18,.05) 70%, rgba(5,9,18,.5) 100%), linear-gradient(180deg, rgba(5,9,18,.5), rgba(5,9,18,0) 30%, rgba(5,9,18,.85) 100%);pointer-events:none}
 .house-hero{position:absolute;left:3%;bottom:0;height:88%;aspect-ratio:512/682;z-index:5;pointer-events:none;animation:houseHeroIn 1.5s cubic-bezier(.2,.7,.2,1) both}
 .house-hero img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);
-  filter:drop-shadow(0 22px 34px rgba(0,0,0,.6)) saturate(1.06);
-  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%);
-  mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%)}
+  filter:drop-shadow(0 18px 26px rgba(0,0,0,.6)) saturate(1.05) contrast(1.02) brightness(1.02)}
 @keyframes houseHeroIn{0%{opacity:0;transform:translateX(-46%)}30%{opacity:1}58%{transform:translateX(0) translateY(-12px)}74%{transform:translateY(0)}88%{transform:translateY(-5px)}100%{transform:translateY(0)}}
 .house-sweep{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(105deg, rgba(255,240,200,0) 32%, rgba(255,244,214,.5) 50%, rgba(255,240,200,0) 68%);background-size:260% 100%;animation:beamSweep 1.8s ease-out .35s both}
 .house-info{position:absolute;right:16px;bottom:16px;z-index:8;width:min(330px,52%);padding:14px 16px;border-radius:18px;background:linear-gradient(165deg, rgba(13,22,40,.9), rgba(6,11,22,.94));border:1px solid var(--gold-line);box-shadow:0 18px 44px rgba(0,0,0,.55);backdrop-filter:blur(12px)}
@@ -690,10 +699,8 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 .ending-hero{left:1.5%}
 .ending-john{right:1.5%;animation-delay:.15s}
 .ending-hero img,.ending-john img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 24px 40px rgba(0,0,0,.7)) saturate(1.06)}
-.ending-hero img{transform:scaleX(-1);
-  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%);mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%)}
-.ending-john img{transform:scaleX(-1);
-  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%);mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%)}
+.ending-hero img{transform:scaleX(-1)}
+.ending-john img{transform:scaleX(-1)}
 @keyframes endingFigIn{0%{opacity:0;transform:translateY(40px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .ending-center{position:relative;z-index:10;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 20px;overflow-y:auto;overflow-x:hidden;text-align:center}
 .ending-kicker{font-size:11px;letter-spacing:.26em;color:var(--gold);font-weight:800;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.8)}
@@ -779,19 +786,21 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 .hub-thought::before{content:"";position:absolute;right:8px;bottom:-16px;width:7px;height:7px;border-radius:50%;background:rgba(14,26,48,.96);border:1px solid rgba(232,199,122,.5)}
 .hub-thought.pop{animation:thoughtPop .4s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes thoughtPop{0%{transform:translateY(8px) scale(.95);opacity:.4}100%{transform:translateY(0) scale(1);opacity:1}}
-.hub-hero{position:relative;z-index:2;flex:0 1 auto;height:80%;max-height:80%;width:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
-.hub-hero-spot{position:absolute;left:50%;bottom:0;width:72%;height:74%;transform:translateX(-50%);border-radius:50%;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 55%, rgba(232,199,122,.26) 0%, rgba(111,182,255,.08) 46%, rgba(0,0,0,0) 72%);filter:blur(10px)}
+.hub-hero{position:relative;z-index:2;flex:0 1 auto;height:82%;max-height:82%;width:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.hub-hero-spot{position:absolute;left:50%;bottom:2%;width:76%;height:60%;transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 62%, rgba(232,199,122,.24) 0%, rgba(232,199,122,.08) 44%, rgba(0,0,0,0) 72%);filter:blur(12px)}
 .hub-hero img{position:relative;height:100%;max-height:100%;max-width:100%;width:auto;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;
-  filter:drop-shadow(0 22px 30px rgba(0,0,0,.65)) saturate(1.05) contrast(1.03);
-  -webkit-mask-image:radial-gradient(ellipse 62% 56% at 50% 48%, #000 55%, rgba(0,0,0,.88) 70%, rgba(0,0,0,0) 90%);
-  mask-image:radial-gradient(ellipse 62% 56% at 50% 48%, #000 55%, rgba(0,0,0,.88) 70%, rgba(0,0,0,0) 90%);
-  transform-origin:50% 100%;animation:hubSway 3.8s ease-in-out infinite}
-@keyframes hubSway{0%,100%{transform:translateX(-12px) translateY(0) rotate(-1.6deg) scale(1)}
-  22%{transform:translateX(10px) translateY(-3px) rotate(1.8deg) scale(1.012)}
-  45%{transform:translateX(2px) translateY(0) rotate(.4deg) scale(1.004)}
-  68%{transform:translateX(12px) translateY(-2px) rotate(-1.2deg) scale(1.01)}
-  86%{transform:translateX(-6px) translateY(-1px) rotate(1deg) scale(1.004)}}
+  filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.35)) saturate(1.05) contrast(1.03) brightness(1.04);
+  transform-origin:50% 100%;animation:hubSway 4.2s ease-in-out infinite;will-change:transform}
+@keyframes hubSway{0%,100%{transform:translateX(-7px) translateY(0) rotate(-1.3deg) scale(1)}
+  22%{transform:translateX(6px) translateY(-4px) rotate(1.5deg) scale(1.018)}
+  45%{transform:translateX(1px) translateY(0) rotate(.3deg) scale(1.006)}
+  68%{transform:translateX(7px) translateY(-3px) rotate(-1deg) scale(1.014)}
+  86%{transform:translateX(-4px) translateY(-1px) rotate(.9deg) scale(1.006)}}
+/* 타일 호버/포커스 시 주인공이 그 방향을 바라보며 기울어지는 반응 */
+.board.peeking .hub-hero{transform:translateX(calc(var(--peek-x, 0) * 16px)) rotate(calc(var(--peek-x, 0) * 2.4deg)) scale(1.02)}
+.board.moving .hub-hero{transform:none;transition:none}
+.board.moving .hub-hero img{animation:none}
 .hub-hero.dash img{animation:hubDash .6s cubic-bezier(.3,.7,.2,1) both}
 @keyframes hubDash{0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}
   35%{transform:translate(calc(var(--dx) * .42), calc(var(--dy) * .38)) scale(1.05) rotate(5deg);opacity:1}
@@ -807,12 +816,29 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
   background:linear-gradient(165deg, rgba(18,32,58,.86), rgba(6,12,24,.94));border:1px solid rgba(232,199,122,.32);
   box-shadow:0 12px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);transition:transform .18s cubic-bezier(.2,.8,.2,1), border-color .18s, box-shadow .18s;animation:tileIn .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes tileIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-.tile:hover{transform:translateY(-3px) scale(1.02);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 26px rgba(232,199,122,.28)}
+.tile:hover{transform:translateY(-3px) scale(1.02);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 26px rgba(232,199,122,.28);animation:none}
 .tile:active{transform:scale(.98)}
-.tile.picked{border-color:var(--gold-3);box-shadow:0 0 0 2px rgba(232,199,122,.55), 0 0 36px rgba(232,199,122,.5);transform:scale(1.05)}
-.tile-thumb{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55;filter:saturate(1.08) contrast(1.02);transition:opacity .2s, transform .35s}
-.tile:hover .tile-thumb,.tile.picked .tile-thumb{opacity:.78;transform:scale(1.07)}
-.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(5,9,18,.28) 0%, rgba(5,9,18,.5) 46%, rgba(5,9,18,.94) 100%);pointer-events:none}
+.tile.picked{border-color:#fff3cf;box-shadow:0 0 0 2px rgba(232,199,122,.9), 0 0 40px rgba(232,199,122,.8);transform:scale(1.05);animation:tileTargetPulse .42s ease-in-out infinite alternate}
+@keyframes tileTargetPulse{from{box-shadow:0 0 0 2px rgba(232,199,122,.75), 0 0 26px rgba(232,199,122,.55)}to{box-shadow:0 0 0 3px rgba(255,243,207,.95), 0 0 46px rgba(232,199,122,.95)}}
+
+/* 보드판 이동 궤적·먼지·잔상 (PR #22) */
+.board-route{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible;transition:opacity .22s}
+.board-route.fade{opacity:0}
+.board-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.board-route .rt-glow{stroke:rgba(232,199,122,.4);stroke-width:11}
+.board-route .rt-line{stroke:#f1d590;stroke-width:4;stroke-dasharray:1 15;animation:routeDash .45s linear infinite}
+.board-route .rt-lead{stroke:#fff6d8;stroke-width:5;stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);animation:routeLead .58s cubic-bezier(.25,.8,.3,1) forwards}
+@keyframes routeLead{to{stroke-dashoffset:0}}
+@keyframes routeDash{to{stroke-dashoffset:-32}}
+.board-route .rt-dot{fill:#fff3cf}
+.hub-dust{position:absolute;z-index:5;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(255,244,214,.95) 0%, rgba(232,199,122,.55) 45%, rgba(232,199,122,0) 72%);animation:hubDust .55s ease-out forwards}
+@keyframes hubDust{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx), var(--dy)) scale(1.5)}}
+.hub-ghost{position:absolute;z-index:1;height:auto;pointer-events:none;opacity:0;filter:blur(1.5px) brightness(1.25) saturate(1.05);animation:hubGhost .44s ease-out forwards}
+@keyframes hubGhost{0%{opacity:.42;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--gx), var(--gy)) scale(.98)}}
+.tile-thumb{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.92;filter:saturate(1.16) contrast(1.06) brightness(1.16);transition:opacity .2s, transform .35s, filter .2s}
+.tile:hover .tile-thumb,.tile.picked .tile-thumb{opacity:1;transform:scale(1.08);filter:saturate(1.2) contrast(1.08) brightness(1.24)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(5,9,18,.04) 0%, rgba(5,9,18,.1) 40%, rgba(5,9,18,.42) 66%, rgba(5,9,18,.88) 100%);pointer-events:none}
 .tile-top{position:absolute;left:7px;right:7px;top:7px;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
 .tile-emoji{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none;font-family:var(--emoji);
   background:radial-gradient(circle at 30% 25%, rgba(232,199,122,.5), rgba(232,199,122,.1));border:1px solid rgba(232,199,122,.5);box-shadow:0 6px 14px rgba(0,0,0,.4)}
@@ -821,9 +847,11 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 .tile-badge.rec{background:linear-gradient(180deg,#f2da9b,#c9a24b);color:#171105;box-shadow:0 4px 12px rgba(232,199,122,.4)}
 .tile-badge.goal{background:rgba(155,124,255,.24);border:1px solid rgba(155,124,255,.6);color:#e2d8ff}
 .tile-john{position:absolute;left:7px;top:44px;z-index:2;display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;
-  background:rgba(155,124,255,.92);color:#140d2e;box-shadow:0 4px 14px rgba(155,124,255,.5);animation:johnPulse 1.4s ease-in-out infinite}
+  background:rgba(155,124,255,.94);color:#140d2e;box-shadow:0 4px 14px rgba(155,124,255,.5);animation:johnPulse 1.4s ease-in-out infinite}
+.tile-john::after{content:"";position:absolute;inset:-2px;border-radius:999px;border:1.5px solid rgba(180,155,255,.9);pointer-events:none;animation:johnRing 1.6s ease-out infinite}
+@keyframes johnRing{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.3,1.55);opacity:0}}
 .tile-john[hidden]{display:none}
-@keyframes johnPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.05)}}
+@keyframes johnPulse{0%,100%{transform:translateY(0) translateX(0) scale(1)}50%{transform:translateY(-3px) translateX(3px) scale(1.05)}}
 .tile-txt{position:relative;z-index:2;display:flex;flex-direction:column;gap:1px;min-width:0}
 .tile-txt b{font-family:var(--display);font-size:13px;font-weight:700;color:#fbf3dd;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .tile-txt small{font-size:9.5px;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1058,9 +1086,8 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
   .ending-hero,.ending-john{height:34%;top:10%}
   .char-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .char-photo{height:clamp(180px,25vh,230px)}
-  .mh-info{width:min(280px,72%);right:6px;bottom:6px;padding:8px 9px}
-  .mh-info p{display:none}
-  .mh-stage{height:clamp(170px,28vh,230px)}
+  .mh-chip{font-size:9px;padding:2px 6px}
+  .mh-top{width:min(100%, calc(48dvh * 16 / 9))}
   .mh-items{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 }
 @media (max-height:520px) and (min-width:700px){
@@ -1101,26 +1128,42 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
   .hub-chip{padding:3px 8px;font-size:10px}
 }
 
-/* ============ PR #20 — 🏠 내 집 보기 모달 ============ */
+/* ============ PR #20 · #22 — 🏠 내 집 보기 모달 (집 사진 전면 + 슬림 정보 바) ============ */
 #myHomeOverlay{padding:10px;background:radial-gradient(ellipse at 50% 30%, rgba(10,18,34,.84), rgba(3,6,12,.95))}
 .mh-wrap{width:min(1120px,100%);height:100%;max-height:calc(100dvh - 20px);display:flex;flex-direction:column;gap:8px;min-height:0}
-.mh-stage{position:relative;flex:none;height:clamp(190px,34vh,310px);border-radius:22px;overflow:hidden;border:1px solid rgba(232,199,122,.55);box-shadow:0 24px 70px rgba(0,0,0,.7), 0 0 50px rgba(232,199,122,.12);background:#0b1322}
-.mh-bg{position:absolute;inset:0;background-size:cover;background-position:center 58%;animation:houseKen 22s ease-in-out infinite alternate;filter:saturate(1.06) contrast(1.03)}
-.mh-bg.h2{filter:hue-rotate(-8deg) saturate(1.12) brightness(1.02)}
-.mh-bg.h3{filter:brightness(1.03) saturate(1.06)}
-.mh-bg.h4{filter:saturate(1.12) contrast(1.05)}
-.mh-bg.h5{filter:hue-rotate(-12deg) saturate(1.22) contrast(1.06) brightness(1.05)}
-.mh-bg.h6{filter:hue-rotate(-20deg) saturate(1.3) contrast(1.08)}
-.mh-shade{position:absolute;inset:0;background:linear-gradient(90deg, rgba(5,9,18,.8) 0%, rgba(5,9,18,.28) 34%, rgba(5,9,18,.06) 60%, rgba(5,9,18,.74) 100%), linear-gradient(180deg, rgba(5,9,18,.55) 0%, rgba(5,9,18,0) 34%, rgba(5,9,18,.82) 100%)}
-.mh-hero{position:absolute;left:2%;bottom:0;height:94%;aspect-ratio:512/682;z-index:3;pointer-events:none;animation:houseHeroIn 1.2s cubic-bezier(.2,.7,.2,1) both}
-.mh-hero img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);filter:drop-shadow(0 18px 30px rgba(0,0,0,.65)) saturate(1.05);
-  -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%);
-  mask-image:radial-gradient(ellipse 60% 55% at 50% 47%, #000 56%, rgba(0,0,0,.86) 70%, rgba(0,0,0,0) 90%)}
-.mh-info{position:absolute;right:14px;bottom:12px;z-index:4;width:min(600px,66%);padding:12px 15px;border-radius:16px;background:linear-gradient(165deg, rgba(13,22,40,.88), rgba(6,11,22,.93));border:1px solid var(--gold-line);box-shadow:0 16px 40px rgba(0,0,0,.55);backdrop-filter:blur(12px)}
-.mh-kicker{font-size:9.5px;letter-spacing:.2em;color:var(--gold);font-weight:800}
-.mh-info h3{margin:2px 0 3px;font-family:var(--display);font-size:clamp(17px,2.3vw,24px);color:var(--gold-3);line-height:1.15}
-.mh-info p{font-size:11.5px;color:var(--ink-dim);line-height:1.4;margin-bottom:7px}
-.mh-chips{display:flex;flex-wrap:wrap;gap:4px}
+.mh-top{flex:none;width:min(100%, 900px, calc(48dvh * 16 / 9));margin:0 auto;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mh-stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:1px solid rgba(232,199,122,.55);box-shadow:0 24px 70px rgba(0,0,0,.7), 0 0 50px rgba(232,199,122,.12);background:#0b1322}
+.mh-bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:houseKen 22s ease-in-out infinite alternate;filter:saturate(1.12) contrast(1.06) brightness(1.32)}
+.mh-bg.h2{filter:hue-rotate(-8deg) saturate(1.12) contrast(1.04) brightness(1.06)}
+.mh-bg.h3{filter:brightness(1.08) saturate(1.08) contrast(1.04)}
+.mh-bg.h4{filter:saturate(1.14) contrast(1.06) brightness(1.06)}
+.mh-bg.h5{filter:hue-rotate(-12deg) saturate(1.22) contrast(1.06) brightness(1.08)}
+.mh-bg.h6{filter:hue-rotate(-16deg) saturate(1.28) contrast(1.07) brightness(1.08)}
+/* 방 조명·무드 — 구매 아이템이 쌓일수록 따뜻한 빛이 도는 정도 (JS가 --mood 설정) */
+.mh-mood{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:soft-light;opacity:var(--mood,.0);transition:opacity .4s;
+  background:radial-gradient(ellipse at 64% 28%, rgba(255,218,150,.85) 0%, rgba(255,204,120,.35) 40%, rgba(255,204,120,0) 68%)}
+/* 스크림 최소화 — 사진 전체가 밝고 선명하게 보이도록 모서리만 약하게 */
+.mh-shade{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg, rgba(5,9,18,0) 66%, rgba(5,9,18,.34) 100%), linear-gradient(90deg, rgba(5,9,18,.3) 0%, rgba(5,9,18,0) 20%)}
+.mh-hero{position:absolute;left:1.5%;bottom:0;height:92%;aspect-ratio:512/682;z-index:3;pointer-events:none;animation:houseHeroIn 1.2s cubic-bezier(.2,.7,.2,1) both}
+.mh-hero img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.35)) saturate(1.05) contrast(1.03) brightness(1.03)}
+.mh-floor{position:absolute;left:calc(1.5% + 4%);bottom:2.4%;width:17%;height:5%;z-index:2;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.6) 0%, rgba(0,0,0,.28) 48%, rgba(0,0,0,0) 74%);filter:blur(3px)}
+/* 방 구석 미니 진열 메달리온 — 사진 구조를 가리지 않는 작은 아이콘들 */
+.mh-furnish{position:absolute;right:10px;bottom:8px;z-index:5;display:flex;align-items:center;gap:5px;max-width:62%;pointer-events:none}
+.mh-furn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-family:var(--emoji);flex:none;
+  background:rgba(8,14,27,.62);border:1px solid rgba(232,199,122,.6);box-shadow:0 6px 14px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.mh-furn-more{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(8,14,27,.72);border:1px solid rgba(232,199,122,.5);color:var(--gold-3);white-space:nowrap}
+/* 사진 바로 아래 슬림 정보 바 — 사진 영역과 겹치지 않는다 */
+.mh-info{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:9px 14px;border-radius:16px;
+  background:linear-gradient(165deg, rgba(13,22,40,.92), rgba(6,11,22,.95));border:1px solid var(--gold-line);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.mh-info-main{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 240px}
+.mh-info-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mh-kicker{font-size:9.5px;letter-spacing:.18em;color:var(--gold);font-weight:800;white-space:nowrap}
+.mh-info h3{margin:0;font-family:var(--display);font-size:clamp(16px,2vw,21px);color:var(--gold-3);line-height:1.15;white-space:nowrap}
+.mh-info p{font-size:11px;color:var(--ink-dim);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh-chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:1 1 auto;min-width:0}
 .mh-chip{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(232,199,122,.28);color:#e9e3d3;white-space:nowrap}
 .mh-chip.gold{color:var(--gold-3);background:var(--gold-soft);border-color:rgba(232,199,122,.5)}
 .mh-panel{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-radius:18px;background:linear-gradient(165deg, rgba(16,27,48,.9), rgba(7,12,24,.95));border:1px solid rgba(232,199,122,.36);box-shadow:0 18px 46px rgba(0,0,0,.5)}
@@ -1148,11 +1191,16 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 @media (max-width:700px){
   #myHomeOverlay{padding:8px}
   .mh-wrap{max-height:calc(100dvh - 16px)}
-  .mh-stage{height:clamp(170px,28vh,230px);border-radius:16px}
-  .mh-hero{height:92%;left:1%}
-  .mh-info{width:min(300px,66%);right:8px;bottom:8px;padding:9px 10px;border-radius:13px}
-  .mh-info h3{font-size:16px}
+  .mh-stage{border-radius:16px}
+  .mh-hero{height:90%;left:1%}
+  .mh-furnish{right:6px;bottom:6px;gap:3px}
+  .mh-furn{width:26px;height:26px;font-size:13px}
+  .mh-furn-more{font-size:9px;padding:2px 6px}
+  .mh-info{padding:7px 9px;border-radius:13px;gap:5px 8px}
+  .mh-info-main{flex:1 1 100%}
+  .mh-info h3{font-size:15.5px}
   .mh-info p{display:none}
+  .mh-chips{justify-content:flex-start}
   .mh-chip{font-size:9px;padding:2px 6px}
   .mh-panel{padding:8px 9px 10px;border-radius:14px}
   .mh-items{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:5px}
@@ -1168,17 +1216,8 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 /* ==========================================================================
    PR #21 — P0~P2 고도화 (규칙·목표 산식·정산 근거·공유 카드·모바일 고정 바)
    ========================================================================== */
-/* 인물 합성 경계 — 넓은 페더 마스크 + 배경 톤 매칭 (박스/테두리 제거) */
-.poster-hero img,.fit-fig img,.house-hero img,.mh-hero img,.ending-hero img,.ending-john img,.hub-hero img,.vs-side img{
-  -webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 46%, #000 50%, rgba(0,0,0,.94) 64%, rgba(0,0,0,.55) 80%, rgba(0,0,0,0) 96%);
-  mask-image:radial-gradient(ellipse 74% 72% at 50% 46%, #000 50%, rgba(0,0,0,.94) 64%, rgba(0,0,0,.55) 80%, rgba(0,0,0,0) 96%);
-}
-.hero-ghost .ghost-img{
-  -webkit-mask-image:radial-gradient(ellipse 70% 68% at 50% 47%, #000 55%, rgba(0,0,0,.6) 78%, rgba(0,0,0,0) 95%);
-  mask-image:radial-gradient(ellipse 70% 68% at 50% 47%, #000 55%, rgba(0,0,0,.6) 78%, rgba(0,0,0,0) 95%);
-}
-.vs-side img{filter:drop-shadow(0 14px 22px rgba(0,0,0,.55)) saturate(1.04) brightness(1.03)}
-.hero-spot{background:radial-gradient(ellipse at 50% 52%, rgba(8,14,28,.82) 0%, rgba(10,18,34,.58) 34%, rgba(16,27,48,.28) 52%, rgba(232,199,122,.08) 62%, rgba(0,0,0,0) 75%)}
+/* PR #22 — 캐릭터는 투명 컷아웃(WebP)이므로 마스크 없이 알파 실루엣 그대로 합성한다 */
+.vs-side img{filter:drop-shadow(0 10px 16px rgba(0,0,0,.5)) saturate(1.04) brightness(1.03)}
 
 /* 타이틀 규칙 블록 */
 .poster-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;margin-top:8px;width:min(520px,100%);padding:9px 12px;border-radius:14px;
@@ -1327,13 +1366,7 @@ body.mb-on .hero-ghost.play .ghost-img.g2{animation:ghostTrail .75s ease-out .05
 .ev-outcome.blocked{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#e9e3d3}
 .film-status{min-height:14px;font-size:10.5px;font-weight:800;color:var(--gold-3);text-align:center;padding:0 18px 12px}
 
-/* 인물 합성 — 타원 페더(가로) ∩ 상하 소프트 페이드 → 사각 배경 박스 제거 */
-.hero-actor,.hero-ghost .ghost-img,.poster-hero img,.fit-fig img,.house-hero img,.mh-hero img,.ending-hero img,.ending-john img,.hub-hero img,.vs-side img{
-  -webkit-mask-image: radial-gradient(ellipse 34% 70% at 50% 50%, #000 52%, rgba(0,0,0,.96) 68%, rgba(0,0,0,.55) 82%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 2.5%, #000 97.5%, rgba(0,0,0,0) 100%) !important;
-  mask-image: radial-gradient(ellipse 34% 70% at 50% 50%, #000 52%, rgba(0,0,0,.96) 68%, rgba(0,0,0,.55) 82%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 2.5%, #000 97.5%, rgba(0,0,0,0) 100%) !important;
-  -webkit-mask-composite: source-in !important;
-  mask-composite: intersect !important;
-}
+/* PR #22 — 사각 배경 박스 후광 제거: 컷아웃 실루엣 + 타원 바닥 그림자로 통일 */
 .pose-badge{bottom:26%}
 .poster-btns{width:min(440px,100%)}
 .poster-btn.continue{height:auto;min-height:56px;padding-top:7px;padding-bottom:7px}
