@@ -43,7 +43,7 @@
       <span class="hud-savings" id="hudSavings">예금 0</span>
     </div>
     <div class="hud-r">
-      <button class="hud-chip hud-house" id="hudHouse" type="button" title="내 집 쇼케이스"><span id="hudHouseIco">🏚️</span><span id="hudHouseName">반지하 원룸</span></button>
+      <button class="hud-chip hud-house" id="hudHouse" type="button" title="🏠 내 집 보기"><span id="hudHouseIco">🏚️</span><span id="hudHouseName">반지하 원룸</span></button>
       <div class="hud-chip hud-chapter" id="hudChapter" title="현재 인생 챕터">제1막</div>
       <div class="hud-chip hud-vs" id="hudVs" title="나 vs 라이벌 존">
         <span>⚔ 존</span><div class="vs-mini"><i id="hudVsFill"></i></div><b id="hudVsPct">0%</b>
@@ -62,7 +62,10 @@
         <span class="hub-title-ico">🗺</span>
         <div><b>서울 라이프 보드판</b><small id="hubSub">건물 타일을 누르면 입장! · 오늘은 어디부터 가볼까?</small></div>
       </div>
-      <div class="hub-meta" id="hubMeta"></div>
+      <div class="hub-meta-wrap">
+        <button class="hub-chip hub-myhome" id="btnHubMyHome" type="button" title="내 집 구조와 구매 아이템 보기"><span>🏠</span><span>내 집 보기</span></button>
+        <div class="hub-meta" id="hubMeta"></div>
+      </div>
     </div>
     <div class="board" id="board">
       <!-- 7개 건물 타일은 buildBoard()가 생성 -->
@@ -175,6 +178,7 @@
 <div id="vsOverlay" class="overlay hidden"></div>
 <div id="fittingOverlay" class="overlay hidden"></div>
 <div id="houseOverlay" class="overlay hidden"></div>
+<div id="myHomeOverlay" class="overlay hidden"></div>
 <div id="endingOverlay" class="overlay hidden"></div>
 
 <div id="cutin" class="cutin hidden"></div>
