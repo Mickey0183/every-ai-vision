@@ -17,6 +17,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const SAVE_KEY = 'mickey-life-save-v4';
 const MB_KEY = 'mickey-life-mb';
 const SOUND_KEY = 'mickey-life-sound';
+const THEME_KEY = 'mickey-life-theme';   /* '' / 'light' = ☀️ 낮의 서울(기본), 'dark' = 🌙 밤의 서울 */
 const WEEKS_HOURS = 60;
 const MAX_WEEKS = 16;
 const SHIFT_HOURS = 8;            /* 8시간 근무 = 1교대 */
@@ -357,6 +358,7 @@ let ui = { building: 'burger', tab: 0 };
 let titleState = { step: 'menu', rival: true, charId: 'miki', preset: 'normal', goals: { wealth: 5000000, happiness: 65, edu: 3, career: 8 } };
 let audioCtx = null;
 let soundOn = true;
+let theme = 'light';   /* 기본은 밝은 '☀️ 낮의 서울' 테마 */
 let mbOn = true;
 let _poseTimer = null;
 let _settling = false;
@@ -2017,7 +2019,7 @@ function renderSettle(r) {
       ${duelHtml}
       ${wowHtml}
       ${s.rival ? `<div class="rep-john"><img src="${jimg}" alt="존"><div><b>라이벌 존의 한 주</b><small>${r.johnMoves.map((m) => esc(m)).join('<br>')}</small></div></div>` : ''}
-      <div class="rep-list">${r.priceChanges.map((p) => `<div>${p.emoji} ${p.name} — ₩${fmt(p.price)} <b style="color:${p.pct >= 0 ? '#8ff0c9' : '#ff9ca6'}">${p.pct >= 0 ? '▲' : '▼'} ${Math.abs(p.pct).toFixed(1)}%</b></div>`).join('')}</div>
+      <div class="rep-list">${r.priceChanges.map((p) => `<div>${p.emoji} ${p.name} — ₩${fmt(p.price)} <b style="color:${p.pct >= 0 ? 'var(--emerald-ink)' : 'var(--rose-ink)'}">${p.pct >= 0 ? '▲' : '▼'} ${Math.abs(p.pct).toFixed(1)}%</b></div>`).join('')}</div>
       <div class="rep-rows rep-info">
         <div class="rep-row"><span>😴 남은 시간 휴식 보너스</span><b class="plus">${r.restBonus > 0 ? '휴식 +' + r.restBonus : '없음'}</b></div>
         <div class="rep-row"><span>🍚 배고픔 (주간 소모 −35)</span><b>${Math.round(r.hungerBefore)} → ${Math.round(r.hungerAfter)}</b></div>
@@ -2269,32 +2271,48 @@ function buildSummaryText(s, ctx = {}) {
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
+/* 결과 카드 팔레트 — ☀️ 밝은 테마(기본) / 🌙 밤 테마 */
+function resultPalette() {
+  if (theme === 'dark') return {
+    g1: 'rgba(10,20,40,1)', g2: '#101b30', g3: '#050a14', grad: ['#0a1428', '#101b30', '#050a14'],
+    glow: 'rgba(232,199,122,.24)', glow0: 'rgba(232,199,122,0)', line1: 'rgba(232,199,122,.6)', line2: 'rgba(232,199,122,.2)',
+    kicker: '#e8c77a', title: '#f6ecd2', sub: 'rgba(232,199,122,.92)', med1: '#f6e6bd', med2: '#c9a24b', medInk: '#171105',
+    gradeTitle: '#f6e6bd', dim: '#a7b3c8', rowBg: 'rgba(255,255,255,.055)', rowLine: 'rgba(232,199,122,.22)', val: '#f6ecd2', foot: 'rgba(167,179,200,.8)',
+  };
+  return {
+    grad: ['#FFFFFF', '#F1F6FB', '#E3EFFA'],
+    glow: 'rgba(14,165,233,.20)', glow0: 'rgba(14,165,233,0)', line1: 'rgba(14,165,233,.55)', line2: 'rgba(15,23,42,.10)',
+    kicker: '#0369A1', title: '#0F172A', sub: '#B45309', med1: '#FDE68A', med2: '#F59E0B', medInk: '#451A03',
+    gradeTitle: '#92400E', dim: '#475569', rowBg: '#FFFFFF', rowLine: '#DDE6F0', val: '#0F172A', foot: '#64748B',
+  };
+}
 /* Canvas 기반 결과 카드 — 순자산 · 최종 직업 · 엔딩 등급 · 존 승패 · 플레이 주차 포함 */
 function buildResultCard(ctxObj = {}) {
   const s = state; if (!s) return null;
   const m = endingSummaryOf(s, ctxObj);
+  const pal = resultPalette();
   const W = 900, H = 1200;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
-  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0a1428'); g.addColorStop(.55, '#101b30'); g.addColorStop(1, '#050a14');
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, pal.grad[0]); g.addColorStop(.55, pal.grad[1]); g.addColorStop(1, pal.grad[2]);
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const rg = c.createRadialGradient(450, 300, 20, 450, 300, 540); rg.addColorStop(0, 'rgba(232,199,122,.24)'); rg.addColorStop(1, 'rgba(232,199,122,0)');
+  const rg = c.createRadialGradient(450, 300, 20, 450, 300, 540); rg.addColorStop(0, pal.glow); rg.addColorStop(1, pal.glow0);
   c.fillStyle = rg; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(232,199,122,.6)'; c.lineWidth = 4; rr(c, 28, 28, W - 56, H - 56, 34); c.stroke();
-  c.strokeStyle = 'rgba(232,199,122,.2)'; c.lineWidth = 2; rr(c, 44, 44, W - 88, H - 88, 24); c.stroke();
+  c.strokeStyle = pal.line1; c.lineWidth = 4; rr(c, 28, 28, W - 56, H - 56, 34); c.stroke();
+  c.strokeStyle = pal.line2; c.lineWidth = 2; rr(c, 44, 44, W - 88, H - 88, 24); c.stroke();
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#e8c77a'; c.font = '700 30px "Pretendard Variable", Pretendard, sans-serif'; c.fillText('SEOUL RUSH', 450, 118);
-  c.fillStyle = '#f6ecd2'; c.font = '700 68px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText('미키의 생활', 450, 198);
-  c.fillStyle = 'rgba(232,199,122,.92)'; c.font = '600 23px "Pretendard Variable", Pretendard, sans-serif';
+  c.fillStyle = pal.kicker; c.font = '700 30px "Pretendard Variable", Pretendard, sans-serif'; c.fillText('SEOUL RUSH', 450, 118);
+  c.fillStyle = pal.title; c.font = '700 68px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText('미키의 생활', 450, 198);
+  c.fillStyle = pal.sub; c.font = '600 23px "Pretendard Variable", Pretendard, sans-serif';
   const sub = m.course || (m.gameOver === 'bankrupt' ? '파산 — 게임 오버' : m.gameOver === 'burnout' ? '번아웃 — 게임 오버' : '인생 레이스 결과 카드');
   c.fillText(sub, 450, 246);
   /* 등급 원 */
   const gx = 450, gy = 370, gr = 96;
-  const gg = c.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr); gg.addColorStop(0, '#f6e6bd'); gg.addColorStop(1, '#c9a24b');
+  const gg = c.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr); gg.addColorStop(0, pal.med1); gg.addColorStop(1, pal.med2);
   c.fillStyle = gg; c.beginPath(); c.arc(gx, gy, gr, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#171105'; c.font = '700 104px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText(m.grade, gx, gy + 38);
-  c.fillStyle = '#f6e6bd'; c.font = '700 34px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(m.gradeTitle, 450, 512);
-  c.fillStyle = '#a7b3c8'; c.font = '600 22px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(`종합 목표 달성률 ${m.overall}%`, 450, 548);
+  c.fillStyle = pal.medInk; c.font = '700 104px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText(m.grade, gx, gy + 38);
+  c.fillStyle = pal.gradeTitle; c.font = '700 34px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(m.gradeTitle, 450, 512);
+  c.fillStyle = pal.dim; c.font = '600 22px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(`종합 목표 달성률 ${m.overall}%`, 450, 548);
   /* 스탯 행 */
   const rows = [
     ['💰 최종 순자산', won(m.netWorth)],
@@ -2307,13 +2325,13 @@ function buildResultCard(ctxObj = {}) {
   ];
   let y = 600;
   for (const [k, v] of rows) {
-    c.fillStyle = 'rgba(255,255,255,.055)'; rr(c, 96, y, W - 192, 58, 16); c.fill();
-    c.strokeStyle = 'rgba(232,199,122,.22)'; c.lineWidth = 1.5; rr(c, 96, y, W - 192, 58, 16); c.stroke();
-    c.textAlign = 'left'; c.fillStyle = '#a7b3c8'; c.font = '600 23px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(k, 124, y + 37);
-    c.textAlign = 'right'; c.fillStyle = '#f6ecd2'; c.font = '700 25px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(String(v), W - 124, y + 37);
+    c.fillStyle = pal.rowBg; rr(c, 96, y, W - 192, 58, 16); c.fill();
+    c.strokeStyle = pal.rowLine; c.lineWidth = 1.5; rr(c, 96, y, W - 192, 58, 16); c.stroke();
+    c.textAlign = 'left'; c.fillStyle = pal.dim; c.font = '600 23px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(k, 124, y + 37);
+    c.textAlign = 'right'; c.fillStyle = pal.val; c.font = '700 25px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(String(v), W - 124, y + 37);
     y += 70;
   }
-  c.textAlign = 'center'; c.fillStyle = 'rgba(167,179,200,.8)'; c.font = '600 20px "Pretendard Variable", Pretendard, sans-serif';
+  c.textAlign = 'center'; c.fillStyle = pal.foot; c.font = '600 20px "Pretendard Variable", Pretendard, sans-serif';
   c.fillText('1991년 《존의 사생활》 오마주 · 2027 서울 라이프 레이스', 450, H - 72);
   let dataUrl = ''; try { dataUrl = cv.toDataURL('image/png'); } catch (e) {}
   return { canvas: cv, dataUrl, summary: buildSummaryText(s, ctxObj), info: m };
@@ -2554,12 +2572,14 @@ function renderTitle() {
         </div>
       </div>
       <div class="poster-foot">1991년 《존의 사생활》 오마주 · 2027 서울</div>
+      <button class="poster-theme js-theme-toggle" id="btnTitleTheme" type="button" aria-pressed="false" title="☀️ 낮의 서울 / 🌙 밤의 서울 테마 바꾸기" aria-label="낮과 밤 테마 바꾸기"><span class="pt-ico">☀️</span><span class="pt-lb">낮</span></button>
       ${titleState.step !== 'menu' ? renderTitleSheet() : ''}
     </div>`;
   $('btnPlay').onclick = () => { sfx('click'); titleState.step = 'players'; titleState.goals = defaultGoals(titleState.preset); renderTitle(); };
   $('btnContinue').onclick = () => { sfx('click'); continueGame(); };
   $('btnDemo').onclick = () => { sfx('click'); startDemo(); };
   bindTitleSheet();
+  applyTheme();
 }
 function renderTitleSheet() {
   const st = titleState;
@@ -2589,7 +2609,7 @@ function renderTitleSheet() {
     const cards = CHAR_IDS.map((id) => {
       const c = CHARACTERS[id];
       return `<button class="char-card ${c.theme} ${st.charId === id ? 'sel' : ''}" type="button" data-char="${id}" aria-pressed="${st.charId === id}">
-        ${st.charId === id ? '<span class="sel-ribbon">선택됨</span>' : ''}
+        ${st.charId === id ? '<span class="sel-ribbon">✓ 선택됨</span>' : ''}
         <span class="char-photo"><img src="${c.img}" alt="${c.name} 실사 전신"></span>
         <span class="char-info"><b>${c.name} <small>${c.en}</small></b><em>${c.role}</em><span class="char-tag">${c.tag}</span><small>${c.desc}</small></span></button>`;
     }).join('');
@@ -2638,6 +2658,7 @@ function bindTitleSheet() {
     };
   });
   const start = $('btnStart'); if (start) start.onclick = () => { sfx('click'); startNewGame(); };
+  const tt = $('btnTitleTheme'); if (tt) tt.onclick = () => { setTheme(theme === 'dark' ? 'light' : 'dark'); sfx('click'); };
 }
 function startNewGame() {
   const st = titleState;
@@ -2764,11 +2785,34 @@ function applySound() {
     b.setAttribute('aria-label', b.title);
   }
 }
+function applyTheme() {
+  const dark = theme === 'dark';
+  if (dark) document.documentElement.dataset.theme = 'dark';
+  else document.documentElement.removeAttribute('data-theme');
+  const icon = dark ? '🌙' : '☀️', label = dark ? '밤' : '낮';
+  const tip = dark ? '🌙 밤의 서울 테마 — 눌러서 ☀️ 낮의 서울로' : '☀️ 낮의 서울 테마 — 눌러서 🌙 밤의 서울로';
+  for (const id of ['btnTheme', 'btnTitleTheme']) {
+    const b = $(id); if (!b) continue;
+    const ico = b.querySelector('.hi-ico') || b.querySelector('.pt-ico'); const lb = b.querySelector('.hi-lb') || b.querySelector('.pt-lb');
+    if (ico) ico.textContent = icon; if (lb) lb.textContent = label;
+    b.classList.toggle('on', !dark);
+    b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    b.title = tip; b.setAttribute('aria-label', tip);
+  }
+  const mt = document.querySelector('meta[name="theme-color"]');
+  if (mt) mt.setAttribute('content', dark ? '#0b1220' : '#F6F9FC');
+}
+function setTheme(next) {
+  theme = next === 'dark' ? 'dark' : 'light';
+  try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  applyTheme();
+}
 function initToggles() {
-  try { mbOn = localStorage.getItem(MB_KEY) !== '0'; soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch (e) {}
-  applyMb(); applySound();
+  try { mbOn = localStorage.getItem(MB_KEY) !== '0'; soundOn = localStorage.getItem(SOUND_KEY) !== '0'; theme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) {}
+  applyMb(); applySound(); applyTheme();
   $('btnBlur').onclick = () => { mbOn = !mbOn; try { localStorage.setItem(MB_KEY, mbOn ? '1' : '0'); } catch (e) {} applyMb(); toast(mbOn ? '🌀 잔상 효과 ON — 움직일 때 궤적이 남아요' : '잔상 효과 OFF', ''); sfx('click'); };
   $('btnSound').onclick = () => { soundOn = !soundOn; try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) {} applySound(); if (soundOn) sfx('ok'); };
+  const bt = $('btnTheme'); if (bt) bt.onclick = () => { setTheme(theme === 'dark' ? 'light' : 'dark'); sfx('click'); toast(theme === 'dark' ? '🌙 밤의 서울 테마' : '☀️ 낮의 서울 테마', 'gold'); };
 }
 let _resetArm = 0;
 function renderAll() { if (!state) return; renderStage(false); renderDeck(); updateHUD({ instant: true }); refreshNpc(true); }
@@ -2815,6 +2859,8 @@ window.__ml = {
   get boardOpen() { return boardOpen; },
   get lastSettle() { return _lastSettle; },
   get demo() { return demo; },
+  get theme() { return theme; },
+  setTheme, applyTheme, resultPalette,
   get endingCtx() { return _endingCtx; },
   get dialogue() { const el = $('dlgText'); const txt = el ? el.textContent : ''; return { full: _tw.full, shown: txt.length, shownGraphemes: graphemesOf(txt).length, total: _tw.total || 0, done: _tw.done, typing: !_tw.done }; },
   get hub() { return { thought: ($('hubThoughtTxt') || {}).textContent || '', heroSrc: $('hubHeroImg') ? $('hubHeroImg').getAttribute('src') : '', john: state ? johnLocation(state) : null }; },

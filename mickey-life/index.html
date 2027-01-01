@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SEOUL RUSH — 미키의 생활 · 2027</title>
 <meta name="description" content="1991년 《존의 사생활》을 2027년 서울 실사 스테이지로 재탄생시킨 인생 레이스 — 16주 서울 라이프 보드판 · 4인 플레이어블 실사 캐릭터 · 비주얼노벨 중앙 타자기 대사 · 직업 16종·식사 21종·쇼핑 33종·주거 6단계·주 1회 자동 돌발 양자택일 이벤트 18종·6개 코스 엔딩.">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#F6F9FC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
@@ -28,14 +28,14 @@
       <div class="hud-chip hud-week" id="hudWeek" title="현재 주차 (전체 16주)">W1</div>
       <div class="hud-clock" id="hudClock" title="남은 시간 — 이번 주에 쓸 수 있는 시간(최대 60시간)">
         <svg viewBox="0 0 36 36" aria-hidden="true">
-          <circle cx="18" cy="18" r="15.5" fill="rgba(8,13,25,.55)" stroke="rgba(232,199,122,.55)" stroke-width="1.6"/>
-          <circle cx="18" cy="18" r="13.2" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2.4"/>
-          <circle id="clockRing" cx="18" cy="18" r="13.2" fill="none" stroke="#e8c77a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="82.94" stroke-dashoffset="0" transform="rotate(-90 18 18)"/>
-          <path d="M18 5.2v1.8M18 29v1.8M5.2 18h1.8M29 18h1.8" stroke="rgba(232,199,122,.7)" stroke-width="1.2" stroke-linecap="round"/>
-          <line id="clockHour" x1="18" y1="18" x2="18" y2="10.6" stroke="#f6ecd2" stroke-width="2.6" stroke-linecap="round"/>
-          <line id="clockMin" x1="18" y1="18" x2="18" y2="7.4" stroke="#e8c77a" stroke-width="1.6" stroke-linecap="round"/>
-          <line class="clock-sec" x1="18" y1="19.5" x2="18" y2="7" stroke="#ff7a7a" stroke-width="0.8" stroke-linecap="round"/>
-          <circle cx="18" cy="18" r="1.8" fill="#e8c77a"/>
+          <circle class="ck-face" cx="18" cy="18" r="15.5" stroke-width="1.6"/>
+          <circle class="ck-track" cx="18" cy="18" r="13.2" fill="none" stroke-width="2.4"/>
+          <circle id="clockRing" class="ck-ring" cx="18" cy="18" r="13.2" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="82.94" stroke-dashoffset="0" transform="rotate(-90 18 18)"/>
+          <path class="ck-tick" d="M18 5.2v1.8M18 29v1.8M5.2 18h1.8M29 18h1.8" stroke-width="1.2" stroke-linecap="round"/>
+          <line id="clockHour" class="ck-hour" x1="18" y1="18" x2="18" y2="10.6" stroke-width="2.6" stroke-linecap="round"/>
+          <line id="clockMin" class="ck-min" x1="18" y1="18" x2="18" y2="7.4" stroke-width="1.6" stroke-linecap="round"/>
+          <line class="clock-sec ck-sec" x1="18" y1="19.5" x2="18" y2="7" stroke-width="0.8" stroke-linecap="round"/>
+          <circle class="ck-pin" cx="18" cy="18" r="1.8"/> 
         </svg>
         <div class="hc-txt"><b id="hudHours">60</b><small>/60h</small></div>
       </div>
@@ -51,6 +51,7 @@
       <button class="hud-ico" id="btnFilm" type="button" title="🎞 인생 필름 — 지금까지의 기록" aria-label="인생 필름 보기"><span class="hi-ico">🎞</span><span class="hi-lb">필름</span><span id="filmCount">0</span></button>
       <button class="hud-ico on" id="btnBlur" type="button" aria-pressed="true" title="잔상 효과(모션 블러) 켜기/끄기 — 움직일 때 궤적이 남아요" aria-label="잔상 효과 켜기 또는 끄기"><span class="hi-ico">🌀</span><span class="hi-lb">잔상</span></button>
       <button class="hud-ico on" id="btnSound" type="button" title="소리 켜기/끄기" aria-label="소리 켜기 또는 끄기"><span class="hi-ico">🔊</span><span class="hi-lb">소리</span></button>
+      <button class="hud-ico on" id="btnTheme" type="button" title="☀️ 낮의 서울 / 🌙 밤의 서울 테마 바꾸기" aria-label="낮과 밤 테마 바꾸기" aria-pressed="false"><span class="hi-ico">☀️</span><span class="hi-lb">낮</span></button>
       <button class="hud-ico" id="btnReset" type="button" title="처음부터 다시 (두 번 누르면 저장 삭제)" aria-label="처음부터 다시 시작"><span class="hi-ico">⟲</span><span class="hi-lb">초기화</span></button>
     </div>
   </header>
