@@ -870,9 +870,10 @@ function renderStage(animate = true) {
 }
 function buildDock() {
   const d = $('dock');
-  d.innerHTML = `<button class="dock-btn board-btn" id="btnBoard" type="button" title="서울 라이프 보드판으로 돌아가기"><em>🗺</em><span>보드판</span></button>` +
-    BUILDING_ORDER.map((id) => { const b = BUILDINGS[id]; return `<button class="dock-btn" type="button" data-b="${id}" title="${b.name}"><em>${b.emoji}</em><span>${b.short}</span></button>`; }).join('');
-  $('btnBoard').addEventListener('click', () => { sfx('click'); showBoard(); });
+  /* PR #26 — '← 🗺️ 보드판으로' 복귀 버튼은 #dock-row 왼쪽에 독립 고정(index.html). #dock 에는 7동 칩만 채운다 */
+  d.innerHTML = BUILDING_ORDER.map((id) => { const b = BUILDINGS[id]; return `<button class="dock-btn" type="button" data-b="${id}" title="${b.name} 입장" aria-label="${b.name} 입장"><em aria-hidden="true">${b.emoji}</em><span>${b.short}</span></button>`; }).join('');
+  const bb = $('btnBoard');
+  if (bb) bb.addEventListener('click', () => { sfx('click'); showBoard(); });
   d.querySelectorAll('.dock-btn[data-b]').forEach((btn) => btn.addEventListener('click', () => { sfx('click'); enterBuilding(btn.dataset.b); }));
 }
 function enterBuilding(id, opts = {}) {

@@ -274,3 +274,40 @@ mickey-life/
 - 가독성 감사: 밝은 테마 전 화면 텍스트 **2,316개** 대비 측정 — WCAG AA 미달 **0건**, 흰 배경 위 흰 글씨 **0건**
 - 회귀 불변식: 수동 돌발 버튼 0 · 99만/1억=1.0% · 종합=(부+행복+학력+커리어)/4 · 정산 `sum===deltaNetWorth` + `일치 ✓` · 보드판 이동 모션(궤적·잔상·먼지·0.55~1.0초) · 7동 NPC 이름표 무잘림(`스타일리스트 윤센스`) · 이모지 타자기 깨짐 0건 · 모든 액션 카드 -Nh 칩 · 내 집 보기 배치/밝기 필터/메달리온 · `prefers-reduced-motion`
 - 필수 스크린샷 (`browser/seoul-rush-pr23/`): `foldable-char-select-bright.png` · `desktop-char-select-bright.png` · `desktop-board-bright-theme.png` · `foldable-shop-bright.png` · `foldable-my-home-bright.png` · `desktop-weekly-settlement-bright.png` (+ 보너스: `bonus-desktop-title-dark.png`, `bonus-desktop-shop-dark.png`, `bonus-desktop-ending.png`, `bonus-desktop-share.png`, `bonus-desktop-event.png`, `bonus-mobile-char-select-bright.png` 등)
+
+---
+
+## PR #26 — 🧭 '← 🗺️ 보드판으로' 복귀 바 개선 · 상단 HUD 겹침 제거 (mickey-life/)
+
+사용자 라이브 캡처 제보(`"이게 너무 작게보여서 처음하는 사람들이 보드판 돌아가기가어려워"`, 2027-01-02)를 반영해 건물 내부 상단의 보드판 복귀 동선과 퀵 도크 가독성을 개선했습니다. 수정 범위는 `mickey-life/` 내부(`index.html` · `style.css` · `game.js` · `README.md`)뿐이며 `bus-heist/` · `seoul-3d.*`는 그대로입니다.
+
+### 1) '← 🗺️ 보드판으로' — 독립 대형 골드 버튼으로 분리
+- 기존: `#dock` 안의 작은 알약 하나(904px 폭에서 **65×24px · 글자 10px** · 밤 테마에서 파란 테두리) — 다른 7동 칩과 섞여 눈에 띄지 않았습니다.
+- 변경: `#stage .stage-top` 안에 **`.dock-row`(정상 Flex Row)** 를 두고, 왼쪽에 `#btnBoard.board-return-btn`을 **독립 고정(flex:none)** 으로 배치. `#dock`에는 7동 칩만 남겼습니다 → 두 요소가 같은 좌표계에서 겹치는 일 자체가 불가능한 구조입니다.
+- 버튼 크기: **높이 44px(데스크톱) / 42px(폴더블) / 40px(모바일)**, 글자 15/14/13px GmarketSans Bold, 패딩 0 18px, `←` 화살표 + `🗺️` 아이콘 + `보드판으로` 문구.
+- 색: 테마 공통 **골드 CTA 그라데이션 + 진한 글씨 `#171105`** (낮 테마 `#FDE68A→#F59E0B`, 밤 테마 `#f7e4ae→#c9a24b`), 테두리·링·그림자로 사진 배경 위에서도 또렷. 실측 대비 **낮 8.74:1 · 밤 7.82:1** (WCAG AAA 수준).
+
+### 2) 7동 이동 칩 가독성·터치 영역 확대 + 좁은 화면에서만 칩 스크롤
+- 칩 크기: **높이 36px · 글자 12.5px(폴더블) / 12px(데스크톱) / 11.5px(모바일), 아이콘 15px**, 패딩 5px 10px 5px 8px, 간격 4~5px — 이전(높이 24px · 글자 10px)보다 약 1.5배.
+- 모바일(≤700px)에서 **라벨을 숨기던 규칙(`.dock-btn span{display:none}`)을 제거** — 작은 화면에서도 `버거 · 회사 · 대학 · 쇼핑 · 부동산 · 은행 · 공원` 이름이 그대로 보입니다.
+- `.dock-row` 왼쪽 `← 보드판으로` 버튼은 **스크롤과 무관하게 왼쪽 고정**, 나머지 7동 칩만 `#dock` 안에서 `overflow-x:auto` + `-webkit-overflow-scrolling:touch` + `scroll-behavior:smooth`로 부드럽게 가로 스크롤됩니다(390px에서 칩 영역 474/236px → 스크롤, 904px·1280px은 7동 전부 한 줄에 표시).
+- 밤 테마의 비활성 칩 배경 알파를 0.66→**0.84**로 올려(최악 밝은 배경 위에서도 대비 **4.96:1**) 글씨가 묻히지 않게 했고, `:root[data-theme="dark"] .dock-btn:not(.active)`로 한정해 **활성 칩의 골드 CTA 배경이 밤 테마에서 덮여 어두운 글씨가 어두운 배경 위에 놓이던 대비 사고를 함께 수정**했습니다(활성 칩 낮 8.74:1 · 밤 7.82:1).
+
+### 3) 상단 HUD `제1막` / `존 21%` 겹침 원천 제거
+- 원인: `#hud`가 `height:var(--hud-h)` 고정 + `flex-wrap` 없음 + `.hud-l/.hud-r{min-width:0}` → 글자가 커지거나 폭이 좁아지면 좌측 그룹 자식들이 줄어든 상자 밖으로 흘러 우측 그룹(`제1막`·`존`)과 겹쳤습니다(사용자 폰의 글자 확대 설정에서 재현되는 형태).
+- 수정: `#hud`는 `min-height:var(--hud-h); height:auto; flex-wrap:wrap`, `.hud-l/.hud-r`는 `flex:0 1 auto; max-width:100%; flex-wrap:wrap` → 공간이 부족하면 **겹치는 대신 다음 줄로 줄바꿈**하고 HUD 높이가 자연스럽게 늘어납니다. `#game`의 그리드 첫 행도 `var(--hud-h)` 고정 → `auto`(데스크톱·≤960·≤700 모두)로 바꿔 HUD가 커져도 스테이지와 겹치지 않습니다.
+- 모바일 `.hud-ico`의 `min-width:32px`가 `width:25/27px`를 덮어 390px에서 초기화 버튼이 1px 넘치던 문제도 `min-width:0`으로 해결(가로 오버플로 0px).
+
+### 검증 (Playwright 206/206 통과)
+- 스크립트 `browser/seoul-rush-pr26/verify_pr26.py` · 결과 `browser/seoul-rush-pr26/verify_results.json`
+- 3 뷰포트(1280×800 · 904×1040 · 390×844, 모바일은 390×844 @2x) × 2 테마(낮/밤) × 7동 전 건물(버거·회사·대학·쇼핑·부동산·은행·공원)에서:
+  - `#btnBoard` × `#stageLabel`(건물 배지) · 7동 칩 · `#vitals`(생체 바) · `#dock` **겹침 0**
+  - 상단 HUD 요소 간 겹침 0 (`제1막` × `존 %` 포함) · HUD 밖 넘침 0
+  - `#btnBoard` 높이 ≥40px · 글자 ≥13px · weight 700 · 클릭 히트테스트 통과
+  - 7동 칩 라벨 표시 · 글자 ≥11.5px · 높이 ≥34px · 겹침 0 · (모바일) 칩만 가로 스크롤 / (904·1280) 7동 전부 한 줄 표시
+  - 대비: 보드판 버튼 8.74(낮)/7.82(밤) · 활성 칩 8.74/7.82 · 비활성 칩 최악 배경 6.94/4.96 — 전부 AA(≥4.5) 통과
+  - 실제 클릭: `#btnBoard` → `#boardHub` 복귀(`#game.board-mode`, `#stage` display:none, 타일 7개) → 타일(쇼핑) 클릭 재입장 + 복귀 버튼 유지
+  - `seoul-3d.html` 링크 2곳(`#btnSeoul3D`·`#btnHubSeoul3D`) 유지 · HTTP 200 · 콘솔 0 · pageerror 0 · 4xx/5xx 0 · 가로 오버플로 0px
+  - 추가 폭 스캔(1440·1101·1000·961·960·900·701·700·600·480·360·320·340·300px): HUD 겹침 0 · 버튼/배지 겹침 0 · 300~340px에서는 HUD가 줄바꿈(높이 78→91px)으로 겹침 없이 수용
+- 스크린샷 (`browser/seoul-rush-pr26/`): `foldable-shop-dark.png` · `foldable-shop-bright.png` · `mobile-shop-bright.png` (필수) + `desktop-shop-bright.png` · `desktop-shop-dark.png` · `mobile-shop-dark.png` · `foldable-board-bright.png` · `mobile-board-bright.png` · 도크 바 클로즈업 `foldable-dock-bar-dark.png` · `foldable-dock-bar-light.png` · `mobile-dock-bar-light.png` · 비교용 Before `before-foldable-shop-dark.png`(기본 65×24 · 10px) / `before-foldable-shop-bright.png`
+- Before→After(904×1040): 보드판 버튼 **65×24px · 10px → 141×42px · 14px**, 7동 칩 **56×24px · 10px → 약 66×36px · 12.5px**
