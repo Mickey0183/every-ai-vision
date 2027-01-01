@@ -334,9 +334,9 @@ const COURSES = {
 
 const CHARACTERS = {
   miki:   { id: 'miki',   name: '미키', en: 'MIKI',   role: '쿨한 올라운더',        theme: 'tone-sky',    img: 'assets/hero-casual.jpg',        tag: '스카이블루 · 올라운더', desc: '어디서든 통하는 쿨한 기본기 — 부·행복·학력·커리어 밸런스의 정석' },
-  sujin:  { id: 'sujin',  name: '수진', en: 'SUJIN',  role: '빠른 커리어 러너',     theme: 'tone-gold',   img: 'assets/char-sujin-casual.jpg',  tag: '옐로우 · 커리어 러너', desc: '밝고 빠른 승부사 — 알바·자격증을 속도전으로 밀어붙이는 커리어 러너' },
+  sujin:  { id: 'sujin',  name: '수진', en: 'SUJIN',  role: '시크 글램 커리어 러너', theme: 'tone-gold',   img: 'assets/char-sujin-casual.jpg',  tag: '블랙 · 시크 글램', desc: '블랙 수트 한 벌로 판을 뒤집는다 — 시크한 카리스마로 커리어를 치고 나가는 승부사' },
   gihong: { id: 'gihong', name: '기홍', en: 'GIHONG', role: '든든한 전략가',        theme: 'tone-lav',    img: 'assets/char-gihong-casual.jpg', tag: '라벤더 · 전략가', desc: '계획대로 이룬다 — 학력·투자·ETF를 탄탄하게 쌓는 전략가' },
-  jimin:  { id: 'jimin',  name: '지민', en: 'JIMIN',  role: '감각파 크리에이터',    theme: 'tone-mint',   img: 'assets/char-jimin-casual.jpg',  tag: '민트 · 크리에이터', desc: '감각이 곧 자산 — 사이드프로젝트와 라이프스타일로 빛나는 크리에이터' },
+  jimin:  { id: 'jimin',  name: '지민', en: 'JIMIN',  role: '우아한 프로페셔널 크리에이터', theme: 'tone-mint',   img: 'assets/char-jimin-casual.jpg',  tag: '아이보리 · 우아한 정중', desc: '단정한 트위드 한 벌, 말투는 정중하게 실력은 확실하게 — 감각과 품격의 크리에이터' },
 };
 const CHAR_IDS = ['miki', 'sujin', 'gihong', 'jimin'];
 
@@ -361,7 +361,7 @@ let _hubTimer = null;
 let _hubLineIdx = 0;
 let _hubBusy = false;
 let _hubDelay = null;
-const _tw = { timer: null, full: '', done: true, speed: 28 };
+const _tw = { timer: null, full: '', segs: [], done: true, speed: 28 };
 let _dlgHold = false, _dlgHoldTimer = null;
 
 /* ---------- DERIVED ---------- */
@@ -623,52 +623,51 @@ function updateHUD(opts = {}) {
   if (boardOpen) updateBoard();
 }
 function npcLine(id, s) {
-  const job = s.career ? JOBS[s.career] : null;
   if (id === 'burger') {
-    if (s.hunger < 25) return { text: '어머, 얼굴이 핼쓸해 보여요! 삼각김밥부터 드시고 가요~', mood: 'worried' };
-    if (s.hunger < 82) return { text: '오늘 수제버거랑 크로아상 브런치 신메뉴 들어왔어요! 21가지 메뉴 골라 드세요 💛', mood: 'happy' };
-    return { text: '배부르신가요? 여기 단기 알바도 구해요 — 시급 10,500원!', mood: 'happy' };
+    if (s.hunger < 25) return { text: '어머, 얼굴이 핼쓸해요! **삼각김밥 2,500원**으로 영혼부터 구출하시죠~ 🍙', mood: 'worried' };
+    if (s.hunger < 82) return { text: '오늘도 갓성비 **삼각김밥**이냐, 영혼을 채우는 **수제버거**냐! 21가지 메뉴 골라 드세요 💛', mood: 'happy' };
+    return { text: '배부르신가요? 여기 단기 알바해요 — 시급 **10,500원**! 배부른 김에 지갑도 채우고 가시죠 ㅋㅋ', mood: 'happy' };
   }
   if (id === 'company') {
-    if (s.career >= 16) return { text: '대표이사님, 오늘도 사옥 뷰가 멋지시네요. …회의실 비품 좀 아껴 쓰세요 ㅎㅎ', mood: 'happy' };
+    if (s.career >= 16) return { text: '대표이사님, 오늘도 **사옥 뷰**가 멋지시네요. …회의실 비품 좀 아껴 쓰세요 ㅎㅎ', mood: 'happy' };
     if (s.career === 0) {
-      if (s.clothing < 1) return { text: '복장 불량! 면접 보러 오려면 쇼핑몰부터 다녀오세요~ 입구컷! 🚫', mood: 'strict' };
-      return { text: '어서 오세요! 편한복 차림이면 편의점·카페 알바는 바로 면접 가능합니다.', mood: 'happy' };
+      if (s.clothing < 1) return { text: '면접장에 트레이닝복이요? **용기엔 박수, 합격엔 탈락**입니다~ 쇼핑몰부터 다녀오세요! 입구컷 🚫', mood: 'strict' };
+      return { text: '어서 오세요! 편한복 차림이면 **편의점·카페 알바는 당장 면접** 가능합니다. 오늘부터 출근?', mood: 'happy' };
     }
-    const next = JOBS[s.career + 1]; if (!next) return { text: '이미 정상이시네요!', mood: 'happy' };
-    if (s.clothing < next.reqCloth) return { text: `복장 불량! ${next.name} 자리는 ${CLOTHING[next.reqCloth].name}이 필요해요.`, mood: 'strict' };
-    if (s.edu < next.reqEdu) return { text: `학력이 조금 부족해요! 대학교에서 ${EDU_LEVELS[next.reqEdu].short} 과정부터 들으세요~`, mood: 'worried' };
-    if (s.workHours < PROMOTE_HOURS[s.career]) return { text: `근무 기록이 ${s.workHours}/${PROMOTE_HOURS[s.career]}시간이에요. 4시간씩 좀 더 출근하시죠~`, mood: 'worried' };
-    return { text: `서류 다 되셨어요! ${next.name} 자리, 지금 지원하시면 바로 합격입니다 🎉`, mood: 'happy' };
+    const next = JOBS[s.career + 1]; if (!next) return { text: '이미 정상이시네요! 여기서 더 오르시면 제 자리를 뺏겠는데요 ㅋㅋ', mood: 'happy' };
+    if (s.clothing < next.reqCloth) return { text: `복장 불량! **${next.name}** 자리는 **${CLOTHING[next.reqCloth].name}**이 필요해요. 옷이 곧 이력서입니다!`, mood: 'strict' };
+    if (s.edu < next.reqEdu) return { text: `학력이 조금 부족해요! 대학교에서 **${EDU_LEVELS[next.reqEdu].short}** 과정부터 들으세요~ 커피는 제가 살게요`, mood: 'worried' };
+    if (s.workHours < PROMOTE_HOURS[s.career]) return { text: `근무 기록이 **${s.workHours}/${PROMOTE_HOURS[s.career]}시간**이에요. 4시간씩 좀 더 출근하시죠~ 월급은 거짓말 안 합니다`, mood: 'worried' };
+    return { text: `서류 다 되셨어요! **${next.name}** 자리, 지금 지원하시면 바로 합격입니다 🎉`, mood: 'happy' };
   }
   if (id === 'school') {
-    if (s.edu >= 5) return { text: '박사님이시군요! 이제 제가 가르칠 게 없습니다. 후배들 좀 도와주세요 ㅎㅎ', mood: 'happy' };
+    if (s.edu >= 5) return { text: '박사님이시군요! 이제 제가 가르칠 게 없습니다. **후배들** 좀 도와주세요 ㅎㅎ', mood: 'happy' };
     const deg = DEGREES[s.edu];
-    if (s.eduProg === 0 && s.cash < deg.cost) return { text: `등록금이 먼저랍니다~ ${fmt(deg.cost)}원! 카드 결제는 안 된답니다.`, mood: 'worried' };
-    if (s.eduProg > 0) return { text: `${deg.name} ${s.eduProg}/${deg.hours}시간 들으셨네요. 3시간씩 차근차근 들으면 금방 수료예요!`, mood: 'neutral' };
-    return { text: `2027년엔 배움도 온라인입니다. ${deg.name}부터 시작해 볼까요?`, mood: 'happy' };
+    if (s.eduProg === 0 && s.cash < deg.cost) return { text: `등록금이 먼저랍니다~ **${fmt(deg.cost)}원**! 카드 결제는 안 된답니다.`, mood: 'worried' };
+    if (s.eduProg > 0) return { text: `**${deg.name}** ${s.eduProg}/${deg.hours}시간 들으셨네요. 3시간씩 차근차근 들으면 금방 수료예요!`, mood: 'neutral' };
+    return { text: `잠은 무덤에서 잔다고 했습니다! 오늘 **3시간**이면 AI 시대가 열립니다. **${deg.name}**부터 시작하죠!`, mood: 'happy' };
   }
   if (id === 'shop') {
-    if (s.clothing >= 4) return { text: '임원룩 핏 미쳤어요! 대표님 냄새가 솔솔~ ✨', mood: 'happy' };
-    return { text: '신상 입고됐어요~ 옷은 면접 복장, 가전·자동차·여행은 행복도가 쑥쑥 올라갑니다!', mood: 'happy' };
+    if (s.clothing >= 4) return { text: '임원룩 핏 미쳤어요! 대표님 냄새가 솔솔~ ✨ 오늘은 **명품 시계** 어때요?', mood: 'happy' };
+    return { text: '신상 입고됐어요~ 옷은 **면접 복장**, 가전·자동차·여행은 **행복도**가 쑥쑥 올라갑니다!', mood: 'happy' };
   }
   if (id === 'realty') {
-    if (s.housing >= 5) return { text: '한강뷰 펜트하우스! 여기 사시는 분들은 다들 성공하시더라고요~', mood: 'happy' };
-    if (s.rentMissed > 0) return { text: `월세가 ${s.rentMissed}주 연체됐네요… 3주 연체하면 반지하로 쫓겨납니다!`, mood: 'strict' };
-    return { text: `지금 ${HOUSING[s.housing].name}이시죠? 보증금은 순자산에 그대로 남습니다. 차곡차곡 모아 보세요~`, mood: 'neutral' };
+    if (s.housing >= 5) return { text: '한강뷰 펜트하우스! 여기 사시는 분들은 다들 성공하시더라고요~ 다음 목표는 **남산뷰**인가요? ㅋㅋ', mood: 'happy' };
+    if (s.rentMissed > 0) return { text: `월세가 **${s.rentMissed}주 연체**됐네요… 3주 연체하면 반지하로 쫓겨납니다!`, mood: 'strict' };
+    return { text: `로또 맞으셨죠? **한강뷰는 야경 값이 반**입니다, 고객님~ 지금 **${HOUSING[s.housing].name}**에서 어느 집이든 바로 이사 가능해요!`, mood: 'neutral' };
   }
   if (id === 'bank') {
-    if (s.loan > 0) return { text: `대출 잔액 ${fmt(s.loan)}원에 주 4% 이자가 붙고 있습니다. 상환하실 의향 있으신가요?`, mood: 'worried' };
-    if (holdingsValueOf(s) > 0) return { text: 'ETF 잘 운용하고 계시군요. 배당주는 매주 0.5% 현금이 들어옵니다. 드립니다.', mood: 'happy' };
-    if (s.cash < 50000 && (s.savings || 0) < 50000) return { text: '정말 죄송합니다만~ 잔고가 부족하셔서… (원작의 그 대사)', mood: 'worried' };
-    return { text: '예적금 주 2.5%, ETF는 매주 시세가 움직입니다. 분산 투자가 정답이죠.', mood: 'neutral' };
+    if (s.loan > 0) return { text: `대출 잔액 **${fmt(s.loan)}원**, 주 4% 이자가 붙고 있습니다. 상환하실 의향 있으신가요?`, mood: 'worried' };
+    if (holdingsValueOf(s) > 0) return { text: 'ETF 잘 운용하고 계시군요. 배당주는 매주 **0.5% 현금**이 들어옵니다. 드립니다.', mood: 'happy' };
+    if (s.cash < 50000 && (s.savings || 0) < 50000) return { text: '정말 죄송합니다만~ **잔고가 부족**하셔서… (원작의 그 대사)', mood: 'worried' };
+    return { text: '예적금 **주 2.5%**, ETF는 매주 시세가 움직입니다. 분산 투자가 정답이죠.', mood: 'neutral' };
   }
   if (id === 'park') {
-    if ((s.relax || 0) >= 45) return { text: '마음이 이미 충만하시네요! 오늘 바람이 참 좋아요~ 🌤️', mood: 'happy' };
-    if (s.appliances['gym:hobby']) return { text: '러닝 크루 오늘 한 바퀴 어때요? 제가 페이스메이커 해드릴게요! 🏃', mood: 'happy' };
-    return { text: '산책 1시간이면 휴식 +8! 커피 한 잔도 좋고요. 헬스 멤버십이 있으면 러닝도 가능해요!', mood: 'neutral' };
+    if ((s.relax || 0) >= 45) return { text: '마음이 이미 **충만**하시네요! 오늘 바람이 참 좋아요~ 🌤️', mood: 'happy' };
+    if (s.appliances['gym:hobby']) return { text: '러닝 크루 오늘 **한 바퀴** 어때요? 제가 페이스메이커 해드릴게요! 🏃', mood: 'happy' };
+    return { text: '산책 1시간이면 휴식 **+8**! 커피 한 잔도 좋고요. 헬스 멤버십이 있으면 러닝도 가능해요!', mood: 'neutral' };
   }
-  return { text: '어서 오세요!', mood: 'neutral' };
+  return { text: '어서 오세요! 오늘도 좋은 하루 보내세요~', mood: 'neutral' };
 }
 const MOOD_META = { neutral: ['응대 중', '🙂'], happy: ['아주 좋아요!', '😄'], strict: ['엄격!', '🚫'], worried: ['걱정 중', '💦'] };
 function setNpcMood(mood, flash = true) {
@@ -681,10 +680,28 @@ function setNpcMood(mood, flash = true) {
   if (flash && cd) { cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); }
 }
 
-/* ---------- 중앙 비주얼노벨 대사창 타자기(typewriter) ---------- */
+/* ---------- 중앙 비주얼노벨 대사창 타자기(typewriter) — **골드 강조** 마크업 지원 ---------- */
+function parseDlgSegs(text) {
+  const src = String(text == null ? '' : text), segs = []; let gold = false, buf = '';
+  for (let i = 0; i < src.length; i++) {
+    if (src[i] === '*' && src[i + 1] === '*') { if (buf) { segs.push({ t: buf, g: gold }); buf = ''; } gold = !gold; i++; continue; }
+    buf += src[i];
+  }
+  if (buf) segs.push({ t: buf, g: gold });
+  return segs;
+}
+function renderDlg(el, segs, count) {
+  let out = '', left = count;
+  for (const sg of segs) {
+    if (left <= 0) break;
+    const part = sg.t.slice(0, left); left -= part.length;
+    out += sg.g ? `<span class="dlg-hl">${esc(part)}</span>` : esc(part);
+  }
+  el.innerHTML = out;
+}
 function finishTypewriter() {
   if (_tw.timer) { clearInterval(_tw.timer); _tw.timer = null; }
-  const el = $('dlgText'); if (el) el.textContent = _tw.full;
+  const el = $('dlgText'); if (el) renderDlg(el, _tw.segs && _tw.segs.length ? _tw.segs : parseDlgSegs(_tw.full), (_tw.full || '').length);
   _tw.done = true;
   const cd = $('centerDialogue'); if (cd) { cd.classList.remove('typing'); cd.classList.add('done'); }
   const f = $('npcFrame'); if (f) f.classList.remove('speaking');
@@ -692,9 +709,10 @@ function finishTypewriter() {
 function typeDialogue(text, opts = {}) {
   const el = $('dlgText'); if (!el) return;
   if (_tw.timer) { clearInterval(_tw.timer); _tw.timer = null; }
-  _tw.full = String(text == null ? '' : text);
+  _tw.segs = parseDlgSegs(text);
+  _tw.full = _tw.segs.map((sg) => sg.t).join('');
   _tw.done = false;
-  el.textContent = '';
+  el.innerHTML = '';
   const cd = $('centerDialogue');
   if (cd) { cd.classList.remove('done'); cd.classList.add('typing'); }
   const f = $('npcFrame'); if (f) f.classList.add('speaking');
@@ -703,7 +721,7 @@ function typeDialogue(text, opts = {}) {
   let i = 0;
   _tw.timer = setInterval(() => {
     i = Math.min(_tw.full.length, i + 1);
-    el.textContent = _tw.full.slice(0, i);
+    renderDlg(el, _tw.segs, i);
     if (i >= _tw.full.length) finishTypewriter();
   }, speed);
 }
@@ -915,7 +933,7 @@ function tabsOf(bid) {
 function cardHtml(c, i) {
   const chips = (c.chips || []).map((ch) => `<span class="ac-chip ${ch.cls || ''}">${ch.t}</span>`).join('');
   const acts = c.acts || (c.btn ? [c.btn] : []);
-  const btns = acts.map((a, j) => `<button class="ac-btn ${a.ghost ? 'ghost' : ''}" type="button" data-act="${j}" data-card="${i}" ${a.disabled ? 'disabled' : ''}>${a.label}</button>`).join('');
+  const btns = acts.map((a, j) => `<button class="ac-btn ${a.ghost ? 'ghost' : ''} ${a.multi ? 'multi' : ''}" type="button" data-act="${j}" data-card="${i}" ${a.disabled ? 'disabled' : ''}>${a.label}</button>`).join('');
   return `<article class="act-card ${c.cls || ''}" style="animation-delay:${Math.min(i * 16, 200)}ms">
     ${c.badge && c.badge !== 'NEXT' ? `<span class="ac-badge">${c.badge}</span>` : ''}
     ${c.photo ? `<div class="ac-photo" style="background-image:url('${c.photo}')"></div>` : ''}
@@ -1062,19 +1080,34 @@ function deckPack(bid, tab) {
     return { cards: list, count: tab === 'all' ? `전체 ${total}종` : `${list.length}종`, foot: `쇼핑 ${total}종 — 의상 구매 시 실사 피팅룸 BEFORE → AFTER, 여행은 인생 필름 스페셜 컷!` };
   }
   if (bid === 'realty') {
+    /* 부동산 자유 이사 — 단계 잠금 없음. 현재 보증금 + 현금 + 예금으로 어느 집이든 바로 계약!
+       기존 집 보증금은 차액만 정산(이사할 때 자동 환급/정산). */
+    const curIdx = s.housing, curDep = HOUSING[curIdx].deposit;
+    const funds = s.cash + s.savings + curDep;
     const cards = HOUSING.map((h, i) => {
-      const cur = i === s.housing, next = i === s.housing + 1, prev = i < s.housing;
-      const diff = next ? h.deposit - HOUSING[s.housing].deposit : 0;
+      const cur = i === curIdx;
+      const delta = h.deposit - curDep; /* +면 추가 납부, −면 자동 환급 */
+      const afford = funds >= h.deposit;
       const chips = [{ t: `보증금 ₩${fmt(h.deposit)}`, cls: 'gold' }, { t: `월세 ₩${fmt(h.rent)}` }, { t: `😊+${h.happy}` }];
-      if (next) chips.push({ t: `차액 ₩${fmt(Math.max(0, diff))}`, cls: (s.cash + s.savings) >= diff ? 'ok' : 'need' });
       let btn, cls = '', badge = '';
-      if (cur) { cls = 'current'; badge = '거주 중'; btn = { label: '현재 거주 중', disabled: true, ghost: true, fn: () => {} }; }
-      else if (prev) { cls = 'locked'; btn = { label: '이전 단계', disabled: true, ghost: true, fn: () => {} }; }
-      else if (next) { btn = (s.cash + s.savings) >= diff ? { label: '이사하기 · 새 집 공개', fn: () => doMoveHouse(i) } : { label: '보증금 부족', disabled: true, fn: () => {} }; }
-      else { cls = 'locked'; btn = { label: '잠금', disabled: true, ghost: true, fn: () => {} }; }
+      if (cur) {
+        cls = 'current'; badge = '거주 중';
+        btn = { label: '🏠 내 집 보기', fn: () => openMyHome() };
+      } else {
+        if (delta > 0) chips.push({ t: `차액 ₩${fmt(delta)}`, cls: afford ? 'ok' : 'need' });
+        else if (delta < 0) chips.push({ t: `환급 ₩${fmt(-delta)}`, cls: 'ok' });
+        if (afford) {
+          btn = { label: '이사하기 · 새 집 공개', fn: () => doMoveHouse(i) };
+        } else {
+          const short = h.deposit - funds;
+          chips.push({ t: `₩${fmt(short)} 부족`, cls: 'need' });
+          btn = { label: `보증금 ₩${fmt(short)} 부족`, disabled: true, fn: () => {}, multi: true };
+          cls = 'locked';
+        }
+      }
       return { emoji: h.emoji, name: h.name, desc: h.desc, chips, btn, cls, badge, photo: h.img };
     });
-    return { cards, count: `주거 ${HOUSING.length}단계`, foot: `현재: ${HOUSING[s.housing].name} · 월세 ₩${fmt(HOUSING[s.housing].rent)} · 3주 연체 시 퇴거!` };
+    return { cards, count: `주거 ${HOUSING.length}단계 · 자유 이사`, foot: `현재: ${HOUSING[s.housing].name} · 보증금 ₩${fmt(curDep)}은 이사 정산에 자동 반영 · 어느 집이든 바로 이사 가능!` };
   }
   if (bid === 'bank' && tab === 'save') {
     const cards = [];
@@ -1157,7 +1190,7 @@ function doEat(f) {
   if (!s.flags[key] && (f.cat === 'fine' || f.id === 'hanwoo' || f.id === 'sushi' || f.id === 'afternoon')) { s.flags[key] = true; film('🍽️', f.name, f.desc, 'gold'); }
   playPose('eat', `+${f.hunger} 배부름!`, { particles: ['♨️', '❤️', '😋', '🍽️', '✨'], dur: 1900 });
   toast(`${f.emoji} ${f.name} — 배고픔 +${f.hunger} · 행복 +${f.relax || 0}${f.buff && f.buff.cond ? ` · 컨디션 +${f.buff.cond}` : ''}${f.buff && f.buff.luck ? ` · 행운 +${f.buff.luck}` : ''}`, 'gold');
-  sfx('eat'); refreshNpcAfterFlash('happy', `${f.name} 맛있게 드세요! 😋`); afterAction();
+  sfx('eat'); refreshNpcAfterFlash('happy', `${f.name} **맛있게** 드세요! 한 입에 영혼 충전 완료 😋`); afterAction();
 }
 function doWork() {
   const s = state;
@@ -1168,18 +1201,18 @@ function doWork() {
   earn(payAmt); s.workHours += SHIFT_HOURS; s.flags.workedOnce = true;
   playPose('work', `+₩${fmt(payAmt)} · 출근!`, { particles: ['💼', '⌨️', '💰', '📄', '✨'], beam: 'up', dur: 1900 });
   toast(`💼 ${JOBS[s.career].name} 4시간 근무 — 현금 +₩${fmt(payAmt)}`, 'gold');
-  sfx('coin'); refreshNpcAfterFlash('happy', '수고하셨어요! 오늘 급여는 즉시 입금됐습니다 💰'); afterAction();
+  sfx('coin'); refreshNpcAfterFlash('happy', '수고하셨어요! 오늘 급여는 **즉시 입금**됐습니다 💰 월급날이 제일 신나죠!'); afterAction();
 }
 function doApply(lvl) {
   const s = state, el = jobEligible(lvl);
-  if (!el.ok) { deny(`지원 조건 미달 — ${el.reason}`); refreshNpcAfterFlash('strict', `조건이 안 되시네요! ${el.reason}`); return; }
+  if (!el.ok) { deny(`지원 조건 미달 — ${el.reason}`); refreshNpcAfterFlash('strict', `앗, 조건이 안 되시네요! **${el.reason}** — 다음에 또 오세요!`); return; }
   if (!actGuard(2, 0)) return;
   const wasFirst = s.career === 0;
   spendTime(2); s.career = lvl; s.workHours = 0;
   film(wasFirst ? '💼' : '🎉', wasFirst ? `첫 직장 — ${JOBS[lvl].name}` : `승진 — ${JOBS[lvl].name}`, `시급 ₩${fmt(JOBS[lvl].wage)} · 4시간 근무 시 ₩${fmt(JOBS[lvl].wage * 4)}`, 'gold');
   playPose('celebrate', wasFirst ? `💼 ${JOBS[lvl].name} 합격!` : `🎉 승진 · ${JOBS[lvl].name}!`, { particles: ['🎉', '💼', '✨', '🏆'], confetti: 24, dur: 2000 });
   toast(wasFirst ? `💼 ${JOBS[lvl].name}에 취업했습니다!` : `🎉 ${JOBS[lvl].name}로 승진!`, 'gold');
-  sfx('win'); refreshNpcAfterFlash('happy', wasFirst ? '축하드립니다! 첫 출근을 환영해요 🎉' : '승진 축하드립니다! 정말 자랑스러워요 🎉'); afterAction();
+  sfx('win'); refreshNpcAfterFlash('happy', wasFirst ? '축하드립니다! **첫 출근**을 환영해요 🎉 오늘부터 월급쟁이!' : '승진 축하드립니다! **연봉 협상**은 이제부터죠 🎉'); afterAction();
 }
 function doSide(id) {
   const s = state, sp = SIDE_PROJECTS.find((x) => x.id === id); if (!sp) return;
@@ -1206,11 +1239,11 @@ function doClass() {
     film('🎓', `학위 취득 — ${deg.name}`, `${deg.school} · ${EDU_LEVELS[s.edu].name}`, 'gold');
     playPose('celebrate', `🎓 ${deg.name} 수료!`, { particles: ['🎓', '💡', '📚', '✨'], confetti: 30, dur: 2100 });
     toast(`🎓 ${deg.name} 수료!! 학력이 ${EDU_LEVELS[s.edu].name}(으)로 올랐습니다!`, 'gold');
-    sfx('win'); refreshNpcAfterFlash('happy', `축하합니다! ${deg.name} 수료를 진심으로 축하해요 🎓`);
+    sfx('win'); refreshNpcAfterFlash('happy', `축하합니다! **${deg.name}** 수료! 이력서가 반짝이네요 🎓`);
   } else {
     playPose('study', `📚 ${s.eduProg}/${deg.hours}h`, { particles: ['💡', '📖', '✏️', '✨'], dur: 1700 });
     toast(`📚 ${deg.name} ${s.eduProg}/${deg.hours}시간 수강${cost ? ` · 등록금 −₩${fmt(cost)}` : ''}`, '');
-    sfx('ok'); refreshNpcAfterFlash('neutral', `${s.eduProg}/${deg.hours}시간 들으셨네요. 3시간씩 차근차근!`);
+    sfx('ok'); refreshNpcAfterFlash('neutral', `**${s.eduProg}/${deg.hours}시간** 들으셨네요. 3시간씩 차근차근, 졸지 마세요 ㅋㅋ`);
   }
   afterAction();
 }
@@ -1249,14 +1282,27 @@ function doTravel(t) {
 }
 function doMoveHouse(level) {
   const s = state, h = HOUSING[level], old = s.housing;
-  if (level !== old + 1) { deny('다음 단계 집으로만 이사할 수 있어요.'); return; }
-  const diff = h.deposit - HOUSING[old].deposit;
-  if (s.cash + s.savings < diff) { deny(`보증금이 ₩${fmt(diff - s.cash - s.savings)} 부족해요.`); return; }
-  let need = diff;
-  const useSav = Math.min(s.savings, need); s.savings -= useSav; need -= useSav;
-  if (need > 0) pay(need);
+  if (!h) return;
+  if (level === old) { deny('이미 살고 있는 집이에요.'); return; }
+  const curDep = HOUSING[old].deposit;
+  const diff = h.deposit - curDep; /* +면 추가 납부, −면 기존 보증금 차액 자동 환급 */
+  let settle = '';
+  if (diff > 0) {
+    if (s.cash + s.savings < diff) { deny(`보증금이 ₩${fmt(diff - s.cash - s.savings)} 부족해요.`); return; }
+    let need = diff;
+    const useSav = Math.min(s.savings, need); s.savings -= useSav; need -= useSav;
+    if (need > 0) pay(need);
+    settle = `기존 보증금 ₩${fmt(curDep)} 환급 + 차액 ₩${fmt(diff)} 정산`;
+  } else if (diff < 0) {
+    const refund = -diff;
+    s.cash += refund; /* 보증금 차액 즉시 환급(수입 아님) */
+    settle = `기존 보증금 환급 ₩${fmt(refund)} 입금`;
+  } else {
+    settle = '보증금 차액 없음 — 맞교환 정산';
+  }
   s.housing = level;
-  film('🏠', `${h.name} 이사!`, `보증금 ₩${fmt(h.deposit)} · 월세 ₩${fmt(h.rent)} · 행복 +${h.happy}`, 'gold');
+  film('🏠', `${h.name} 이사!`, `보증금 ₩${fmt(h.deposit)} · 월세 ₩${fmt(h.rent)} · 행복 +${h.happy} · ${settle}`, 'gold');
+  toast(`🏠 ${h.name} 입주 완료! ${settle}`, 'gold');
   sfx('win');
   openHouse(old, level, () => afterAction());
 }
@@ -1315,7 +1361,7 @@ function doPark(pa) {
   if (pa.id === 'runcrew') s.cond = Math.min(30, s.cond + 5);
   if (pa.id === 'spa') s.luck = Math.min(20, s.luck + 5);
   playPose('rest', `😌 휴식 +${pa.relax}`, { particles: ['🍃', '☕', '🌿', '✨'], dur: 1800 });
-  toast(`${pa.emoji} ${pa.name} — 행복 +${pa.relax}`, 'gold'); sfx('ok'); refreshNpcAfterFlash('happy', '좋아요~ 그런 재충전이 필요해요 🌿'); afterAction();
+  toast(`${pa.emoji} ${pa.name} — 행복 +${pa.relax}`, 'gold'); sfx('ok'); refreshNpcAfterFlash('happy', '좋아요~ 그런 **재충전**이 필요해요 🌿 일도 인생도 페이스 조절!'); afterAction();
 }
 function checkChapter() {
   const s = state, want = chapterOf(s);
@@ -1616,6 +1662,68 @@ function openHouse(oldLvl, newLvl, onClose) {
   confettiBurst(24); sfx('win');
   $('houseDone').onclick = () => { $('houseOverlay').classList.add('hidden'); $('houseOverlay').innerHTML = ''; sfx('ok'); if (onClose) onClose(); };
 }
+/* ---------- 🏠 내 집 보기 — 내 집 구조(실사 배경) + 선택 캐릭터 + 구매 아이템 진열 ---------- */
+function ownedHomeItems(s) {
+  const cur = CLOTHING[s.clothing];
+  const appliance = APPLIANCES.filter((a) => s.appliances[a.id + ':app']).map((a) => ({ emoji: a.emoji, name: a.name, cost: a.cost, sub: '거실·주방' }));
+  const fashion = [];
+  if (s.clothing > 0 && cur) fashion.push({ emoji: cur.emoji, name: cur.name, cost: cur.cost, sub: '지금 착용 중' });
+  FASHION.filter((f) => s.owned['fashion:' + f.id]).forEach((f) => fashion.push({ emoji: f.emoji, name: f.name, cost: f.cost, sub: '드레스룸' }));
+  const car = CARS.filter((c) => s.owned['car:' + c.id]).map((c) => ({ emoji: c.emoji, name: c.name, cost: c.cost, sub: '주차장' }));
+  const travel = TRAVELS.filter((t) => s.travelDone[t.id] > 0).map((t) => ({ emoji: t.emoji, name: `${t.name}${s.travelDone[t.id] > 1 ? ` ×${s.travelDone[t.id]}` : ''}`, cost: t.cost, sub: '추억 액자' }));
+  const hobby = HOBBIES.filter((h) => s.appliances[h.id + ':hobby']).map((h) => ({ emoji: h.emoji, name: h.name, cost: h.cost, sub: '취미 코너' }));
+  const groups = [
+    { key: 'appliance', label: '가전·전자제품', ico: '📺', items: appliance },
+    { key: 'fashion', label: '패션·의상', ico: '👔', items: fashion },
+    { key: 'car', label: '자동차', ico: '🚗', items: car },
+    { key: 'travel', label: '해외여행', ico: '✈️', items: travel },
+    { key: 'hobby', label: '취미', ico: '🎯', items: hobby },
+  ];
+  const all = groups.flatMap((g) => g.items.map((it) => ({ ...it, cat: g.label })));
+  return { groups, all, count: all.length, total: all.reduce((n, it) => n + it.cost, 0) };
+}
+function openMyHome() {
+  const s = state; if (!s) return;
+  const H = HOUSING[s.housing], ch = CHARACTERS[s.charId] || CHARACTERS.miki;
+  const owned = ownedHomeItems(s), himg = outfitImg(s);
+  const chip = (t, cls = '') => `<span class="mh-chip ${cls}">${t}</span>`;
+  let body;
+  if (!owned.count) {
+    body = `<div class="mh-empty"><div class="mh-empty-ico">🛋️</div><b>${esc(H.name)}는 아직 텅 비어 있어요</b><p>쇼핑몰에서 가전·가구를 채워 보세요!</p><button class="btn" type="button" id="mhShop">🛍️ 쇼핑몰 가기</button></div>`;
+  } else {
+    body = owned.groups.map((g) => {
+      if (!g.items.length) return '';
+      const cards = g.items.map((it) => `<div class="mh-item"><span class="mh-item-ico">${it.emoji}</span><div class="mh-item-tx"><b>${esc(it.name)}</b><small>${esc(g.label)} · ${esc(it.sub)} · ₩${fmt(it.cost)}</small></div><span class="mh-placed">배치됨</span></div>`).join('');
+      return `<section class="mh-cat" data-cat="${g.key}"><div class="mh-cat-head"><span class="mh-cat-ico">${g.ico}</span><b>${g.label}</b><small>${g.items.length}개</small></div><div class="mh-items">${cards}</div></section>`;
+    }).join('') + owned.groups.filter((g) => !g.items.length).map((g) => `<div class="mh-cat-none">${g.ico} ${g.label} — 아직 비어 있어요</div>`).join('');
+  }
+  $('myHomeOverlay').innerHTML = `<div class="mh-wrap" role="dialog" aria-label="내 집 보기">
+    <div class="mh-stage">
+      <div class="mh-bg ${H.cls}" style="background-image:url('${H.img}')"></div>
+      <div class="mh-shade"></div>
+      <div class="mh-hero"><img src="${himg}" alt="${esc(ch.name)} 실사 전신"></div>
+      <div class="mh-info">
+        <div class="mh-kicker">MY HOME · ${s.housing + 1} / ${HOUSING.length}</div>
+        <h3>${H.emoji} ${esc(H.name)}</h3>
+        <p>${esc(H.desc)}</p>
+        <div class="mh-chips">${chip(`보증금 ₩${fmt(H.deposit)}`, 'gold')}${chip(`월세 ₩${fmt(H.rent)}`)}${chip(`😊 행복 +${H.happy}`)}${chip(`🛋️ 보유 아이템 ${owned.count}개`, 'gold')}${chip(`💰 총 구매액 ₩${fmt(owned.total)}`)}</div>
+      </div>
+    </div>
+    <div class="mh-panel">
+      <div class="mh-panel-head"><b>🏠 우리 집 진열장</b><small>구매한 가전·패션·자동차·여행·취미가 집 안에 배치되어 있습니다</small></div>
+      ${body}
+    </div>
+    <div class="mh-foot"><button class="btn ghost" type="button" id="mhShop2">🛍️ 쇼핑몰 가기</button><button class="btn big" type="button" id="mhClose">내 집 구경 완료 ✓</button></div>
+  </div>`;
+  const ov = $('myHomeOverlay');
+  ov.classList.remove('hidden');
+  const close = () => { ov.classList.add('hidden'); ov.innerHTML = ''; };
+  const goShop = () => { close(); enterBuilding('shop'); };
+  const shopBtn = $('mhShop'); if (shopBtn) shopBtn.onclick = () => { sfx('click'); goShop(); };
+  const shop2 = $('mhShop2'); if (shop2) shop2.onclick = () => { sfx('click'); goShop(); };
+  $('mhClose').onclick = () => { sfx('ok'); close(); };
+  sfx('click');
+}
 function openHouseShowcase() {
   const s = state; if (!s) return; sfx('click');
   const h = HOUSING[s.housing], himg = outfitImg(s);
@@ -1768,13 +1876,13 @@ function renderTitleSheet() {
   if (st.step === 'chars') {
     const cards = CHAR_IDS.map((id) => {
       const c = CHARACTERS[id];
-      return `<button class="char-card ${c.theme} ${st.charId === id ? 'sel' : ''}" type="button" data-char="${id}">
+      return `<button class="char-card ${c.theme} ${st.charId === id ? 'sel' : ''}" type="button" data-char="${id}" aria-pressed="${st.charId === id}">
         ${st.charId === id ? '<span class="sel-ribbon">SELECTED</span>' : ''}
-        <img src="${c.img}" alt="${c.name} 실사">
-        <div class="char-info"><b>${c.name} <small>${c.en}</small></b><em>${c.role}</em><small>${c.desc}</small></div></button>`;
+        <span class="char-photo"><img src="${c.img}" alt="${c.name} 실사 전신"></span>
+        <span class="char-info"><b>${c.name} <small>${c.en}</small></b><em>${c.role}</em><span class="char-tag">${c.tag}</span><small>${c.desc}</small></span></button>`;
     }).join('');
-    return `<div class="title-sheet"><div class="sheet-card">
-      <div class="sheet-head"><div><div class="sh-k">STEP 2 · SELECT YOUR CHARACTER</div><div class="sh-t">나로 살아갈 캐릭터를 고르세요</div></div></div>
+    return `<div class="title-sheet"><div class="sheet-card char-sheet">
+      <div class="sheet-head"><div><div class="sh-k">STEP 2 · SELECT YOUR CHARACTER</div><div class="sh-t">나로 살아갈 캐릭터를 고르세요</div></div><span class="sh-badge">4인 전신 라인업</span></div>
       <div class="sheet-body"><div class="char-grid">${cards}</div></div>
       <div class="sheet-nav"><button class="btn ghost small" type="button" id="tsBack">← 뒤로</button><div class="tp-hint">선택한 캐릭터의 실사 의상이 스테이지에 등장합니다</div><button class="btn" type="button" id="tsNext">다음: 4대 목표 →</button></div>
     </div></div>`;
@@ -1891,7 +1999,8 @@ function updateAll() { if (!state) return; updateHUD(); renderDeck(); refreshNpc
 function bindUI() {
   $('btnFilm').onclick = () => openFilm();
   $('hudVs').onclick = () => openVs();
-  $('hudHouse').onclick = () => openHouseShowcase();
+  $('hudHouse').onclick = () => openMyHome();
+  const hubHome = $('btnHubMyHome'); if (hubHome) hubHome.onclick = () => { if (state) openMyHome(); };
   $('btnRest').onclick = () => { if (!state || state.ended || _settling) return; sfx('click'); doSettle(true); };
   $('btnEvent').onclick = () => { if (!state || state.ended || _settling) return; sfx('click'); triggerEvent('manual'); };
   const cd = $('centerDialogue');
@@ -1906,7 +2015,7 @@ function bindUI() {
   };
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    ['filmOverlay', 'vsOverlay', 'settleOverlay', 'eventOverlay', 'fittingOverlay', 'houseOverlay'].forEach((id) => {
+    ['filmOverlay', 'vsOverlay', 'settleOverlay', 'eventOverlay', 'fittingOverlay', 'houseOverlay', 'myHomeOverlay'].forEach((id) => {
       const el = $(id); if (el && !el.classList.contains('hidden') && id !== 'settleOverlay' && id !== 'eventOverlay') el.classList.add('hidden');
     });
   });
@@ -1931,7 +2040,7 @@ window.__ml = {
   get hub() { return { thought: ($('hubThoughtTxt') || {}).textContent || '', heroSrc: $('hubHeroImg') ? $('hubHeroImg').getAttribute('src') : '', john: state ? johnLocation(state) : null }; },
   DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, CHAR_OUTFITS, OUTFIT_KEYS, ASSET_LIST, GAME_EN_TITLE },
   countShop() { return (CLOTHING.length - 1) + FASHION.length + APPLIANCES.length + CARS.length + TRAVELS.length + HOBBIES.length; },
-  newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
+  newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, openMyHome, ownedHomeItems, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
   doEat, doApply, doWork, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doBuyAsset, jobEligible,
   showBoard, hideBoard, pickBuilding, updateBoard, recommendedTiles, goalTiles, johnLocation, hubThoughtLines, charOutfitImg, outfitImg, sayDialogue, finishTypewriter,
   gotoTitle() { toTitle(); },
