@@ -18,12 +18,23 @@ const SAVE_KEY = 'mickey-life-save-v4';
 const MB_KEY = 'mickey-life-mb';
 const SOUND_KEY = 'mickey-life-sound';
 const WEEKS_HOURS = 60;
-const SHIFT_HOURS = 4;
+const MAX_WEEKS = 16;
+const SHIFT_HOURS = 8;            /* 8시간 근무 = 1교대 */
+const WORK_HUNGER = 20;           /* 8시간 근무 후 포만감 감소 */
+const WORK_RELAX = 4;             /* 8시간 근무 후 행복(휴식) 감소 */
+const WORK_STRESS = 15;           /* 8시간 근무 후 스트레스 증가 */
 const CLASS_HOURS = 3;
+const MOVE_HOURS = 3;             /* 이사(계약·짐 싸기) 시간 */
+const CLOTHING_HOURS = 2;         /* 의상 구매·피팅 시간 */
+const ITEM_HOURS = 1;             /* 쇼핑·취미·가전·자동차 구매 시간 */
+const BANK_HOURS = 1;             /* 예적금·대출·투자 거래 시간 */
+const BASE_LIVING = 120000;       /* 매주 기본 식비·생활비 */
+const LIVING_PER_HOUSE = 20000;   /* 주거 단계별 추가 생활비 */
 const RELAX_CAP = 60;
 const MAX_LOAN = 5000000;
-const SAVINGS_RATE = 0.025;
+const SAVINGS_RATE = 0.01;        /* 주 1% — 과한 패시브 소득 억제 */
 const LOAN_RATE = 0.04;
+const pctTxt = (v) => (Math.round(v * 1000) / 10) + '%';
 
 const BUILDINGS = {
   burger:  { id: 'burger',  emoji: '🍔', name: '버거·카페',        short: '버거',  blurb: '수제버거 · 카페 · 21가지 메뉴',            bg: 'assets/bg-burger.jpg',  npc: 'assets/npc-burger.jpg',  npcName: '알바 매니저 김햇살', npcShort: '김햇살 매니저' },
@@ -36,18 +47,18 @@ const BUILDINGS = {
 };
 const BUILDING_ORDER = ['burger', 'company', 'school', 'shop', 'realty', 'bank', 'park'];
 
-/* 4인 플레이어블 캐릭터 — 각자 전용 실사 세트(4벌: casual / street / suit / ceo) */
+/* 4인 플레이어블 캐릭터 — 각자 전용 실사 세트(5벌: worn / casual / street / suit / ceo) */
 const CHAR_OUTFITS = {
-  miki:   { casual: 'assets/hero-casual.jpg',        street: 'assets/hero-street.jpg',        suit: 'assets/hero-suit.jpg',        ceo: 'assets/hero-ceo.jpg' },
-  sujin:  { casual: 'assets/char-sujin-casual.jpg',  street: 'assets/char-sujin-street.jpg',  suit: 'assets/char-sujin-suit.jpg',  ceo: 'assets/char-sujin-ceo.jpg' },
-  gihong: { casual: 'assets/char-gihong-casual.jpg', street: 'assets/char-gihong-street.jpg', suit: 'assets/char-gihong-suit.jpg', ceo: 'assets/char-gihong-ceo.jpg' },
-  jimin:  { casual: 'assets/char-jimin-casual.jpg',  street: 'assets/char-jimin-street.jpg',  suit: 'assets/char-jimin-suit.jpg',  ceo: 'assets/char-jimin-ceo.jpg' },
+  miki:   { worn: 'assets/hero-worn.jpg',        casual: 'assets/hero-casual.jpg',        street: 'assets/hero-street.jpg',        suit: 'assets/hero-suit.jpg',        ceo: 'assets/hero-ceo.jpg' },
+  sujin:  { worn: 'assets/char-sujin-worn.jpg',  casual: 'assets/char-sujin-casual.jpg',  street: 'assets/char-sujin-street.jpg',  suit: 'assets/char-sujin-suit.jpg',  ceo: 'assets/char-sujin-ceo.jpg' },
+  gihong: { worn: 'assets/char-gihong-worn.jpg', casual: 'assets/char-gihong-casual.jpg', street: 'assets/char-gihong-street.jpg', suit: 'assets/char-gihong-suit.jpg', ceo: 'assets/char-gihong-ceo.jpg' },
+  jimin:  { worn: 'assets/char-jimin-worn.jpg',  casual: 'assets/char-jimin-casual.jpg',  street: 'assets/char-jimin-street.jpg',  suit: 'assets/char-jimin-suit.jpg',  ceo: 'assets/char-jimin-ceo.jpg' },
 };
-const OUTFIT_KEYS = ['casual', 'street', 'suit', 'ceo'];
+const OUTFIT_KEYS = ['worn', 'casual', 'street', 'suit', 'ceo'];
 
-/* 실사 에셋 목록 (검증용 — 캐릭터 4인×4벌 + 존 3종 + 배경·집·NPC) */
+/* 실사 에셋 목록 (검증용 — 캐릭터 4인×5벌 + 존 5종 + 배경·집·NPC) */
 const HERO_IMGS = Object.keys(CHAR_OUTFITS).flatMap((c) => OUTFIT_KEYS.map((o) => CHAR_OUTFITS[c][o]));
-const JOHN_IMGS = ['assets/john-casual.jpg', 'assets/john-street.jpg', 'assets/john-suit.jpg'];
+const JOHN_IMGS = ['assets/john-worn.jpg', 'assets/john-casual.jpg', 'assets/john-street.jpg', 'assets/john-suit.jpg', 'assets/john-ceo.jpg'];
 const BG_IMGS = ['assets/bg-burger.jpg', 'assets/bg-company.jpg', 'assets/bg-school.jpg', 'assets/bg-shop.jpg', 'assets/bg-realty.jpg', 'assets/bg-bank.jpg', 'assets/bg-park.jpg'];
 const HOUSE_IMGS = ['assets/house-1.jpg', 'assets/house-2.jpg', 'assets/house-3.jpg', 'assets/house-4.jpg'];
 const ASSET_LIST = [...HERO_IMGS, ...JOHN_IMGS, ...BG_IMGS, ...HOUSE_IMGS, ...BUILDING_ORDER.map((b) => BUILDINGS[b].npc)];
@@ -58,7 +69,7 @@ const GOAL_PRESETS = {
   hard:   { key: 'hard',   name: '하드', emoji: '💎', desc: '박사·CEO·한강뷰',    wealth: 15000000, happiness: 90, edu: 5, career: 16 },
 };
 const GOAL_LIMITS = {
-  wealth: { min: 1000000, max: 50000000, step: 500000 },
+  wealth: { min: 1000000, max: 100000000, step: 1000000 },
   happiness: { min: 20, max: 100, step: 5 },
   edu: { min: 1, max: 5, step: 1 },
   career: { min: 1, max: 16, step: 1 },
@@ -104,8 +115,8 @@ const JOBS = [
 const PROMOTE_HOURS = [0, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 14, 14, 16, 16, 18, 0];
 
 const CLOTHING = [
-  { level: 0, name: '낡은 트레이닝복', emoji: '🧦', happy: 0, cost: 0, img: 'assets/hero-casual.jpg', desc: '집에서 입던 옷. 면접에 가면… 아찔.' },
-  { level: 1, name: '편한복 데일리룩', emoji: '👕', happy: 6, cost: 60000, img: 'assets/hero-casual.jpg', desc: '흰 티 + 그레이 재킷 + 데님. 알바 첫 출근룩!' },
+  { level: 0, name: '낡은 트레이닝복', emoji: '🧦', happy: 0, cost: 0, img: 'assets/hero-worn.jpg', desc: '집에서 입던 낡은 트레이닝복. 면접에 가면… 아찔.' },
+  { level: 1, name: '편한복 데일리룩', emoji: '👕', happy: 6, cost: 60000, img: 'assets/hero-casual.jpg', desc: '어디에나 어울리는 편한 데일리룩. 알바 첫 출근룩!' },
   { level: 2, name: '캐주얼 OOTD', emoji: '🧥', happy: 10, cost: 150000, img: 'assets/hero-street.jpg', desc: '2027 서울 스트릿 무드. IT 회사 입구 통과!' },
   { level: 3, name: '비즈니스 정장', emoji: '👔', happy: 16, cost: 450000, img: 'assets/hero-suit.jpg', desc: '프로덕트 리드의 품격, 네이비 수트.' },
   { level: 4, name: '임원룩 테일러드 수트', emoji: '🕴️', happy: 28, cost: 1500000, img: 'assets/hero-ceo.jpg', desc: '회의실 문을 열면 모두가 일어난다.' },
@@ -165,15 +176,15 @@ const HOUSING = [
 ];
 
 const ASSETS = [
-  { id: 'sp500', emoji: '📈', name: 'S&P500 ETF', price0: 100000, drift: 0.016, vol: 0.045, dividend: 0, desc: '미국 500대 기업에 한 번에 — 변동성 낮음' },
-  { id: 'usa', emoji: '🚀', name: '미국 빅테크 주식', price0: 185000, drift: 0.022, vol: 0.085, dividend: 0, desc: 'AI·빅테크 집중 — 변동성 큼, 기대 수익도 큼' },
-  { id: 'dividend', emoji: '💵', name: '고배당·리츠', price0: 52000, drift: 0.008, vol: 0.02, dividend: 0.005, desc: '매주 배당 0.5% — 든든한 현금흐름' },
+  { id: 'sp500', emoji: '📈', name: 'S&P500 ETF', price0: 100000, drift: 0.010, vol: 0.045, dividend: 0, desc: '미국 500대 기업에 한 번에 — 변동성 낮음' },
+  { id: 'usa', emoji: '🚀', name: '미국 빅테크 주식', price0: 185000, drift: 0.014, vol: 0.085, dividend: 0, desc: 'AI·빅테크 집중 — 변동성 큼, 기대 수익도 큼' },
+  { id: 'dividend', emoji: '💵', name: '고배당·리츠', price0: 52000, drift: 0.005, vol: 0.02, dividend: 0.0025, desc: '매주 배당 0.25% — 든든한 현금흐름' },
 ];
 
 const SIDE_PROJECTS = [
-  { id: 'blog', emoji: '✍️', name: '블로그·뉴스레터 수익화', reqEdu: 0, effort: [4, 8, 12], income: [30000, 90000, 250000], desc: '경험을 글로 쓰면 광고·제휴 수익이 매주 들어온다.' },
-  { id: 'tube', emoji: '🎬', name: '유튜브·숏폼 채널', reqEdu: 0, effort: [6, 10, 14], income: [25000, 80000, 220000], desc: '짧은 영상 한 편이 브랜드가 되는 시대.' },
-  { id: 'app', emoji: '📱', name: 'AI 앱·마이크로 SaaS', reqEdu: 1, effort: [8, 12, 16], income: [60000, 200000, 550000], desc: 'AI를 얹은 작은 앱 하나로 매주 구독 수익을. (부트캠프 수료 필요)' },
+  { id: 'blog', emoji: '✍️', name: '블로그·뉴스레터 수익화', reqEdu: 0, effort: [4, 8, 12], income: [20000, 60000, 150000], desc: '경험을 글로 쓰면 광고·제휴 수익이 매주 들어온다.' },
+  { id: 'tube', emoji: '🎬', name: '유튜브·숏폼 채널', reqEdu: 0, effort: [6, 10, 14], income: [15000, 50000, 130000], desc: '짧은 영상 한 편이 브랜드가 되는 시대.' },
+  { id: 'app', emoji: '📱', name: 'AI 앱·마이크로 SaaS', reqEdu: 1, effort: [8, 12, 16], income: [40000, 120000, 300000], desc: 'AI를 얹은 작은 앱 하나로 매주 구독 수익을. (부트캠프 수료 필요)' },
 ];
 
 /* 식사·카페 21종 */
@@ -205,13 +216,13 @@ const FOOD_TABS = [
 ];
 
 const PARK_ACTIONS = [
-  { id: 'walk', emoji: '🚶', name: '공원 한 바퀴 산책', hours: 1, cost: 0, relax: 8, desc: '10분만 걸어도 기분이 풀린다.' },
-  { id: 'nightwalk', emoji: '🌙', name: '야간 산책', hours: 1, cost: 0, relax: 6, desc: '한강 바람 맞으며 생각 정리.' },
-  { id: 'coffee', emoji: '☕', name: '카페에서 커피 한 잔', hours: 2, cost: 6000, relax: 12, desc: '카페 구독 패스 보유 시 무료!' },
-  { id: 'run', emoji: '🏃', name: '한강 러닝', hours: 2, cost: 0, relax: 16, reqGym: true, desc: '러닝 크루·헬스 멤버십 보유 시 가능. 컨디션 +4.' },
-  { id: 'runcrew', emoji: '👟', name: '러닝 크루 합류', hours: 2, cost: 0, relax: 14, reqGym: true, desc: '함께 뛰면 더 멀리 간다. 컨디션 +5.' },
-  { id: 'picnic', emoji: '🧺', name: '피크닉·힐링 타임', hours: 4, cost: 15000, relax: 24, desc: '돗자리 펴고 아무것도 안 하기.' },
-  { id: 'spa', emoji: '💆', name: '힐링 스파', hours: 4, cost: 90000, relax: 30, desc: '온몸이 녹는다. 행운 버프 +5.' },
+  { id: 'walk', emoji: '🚶', name: '공원 한 바퀴 산책', hours: 1, cost: 0, relax: 8, stressRelief: 8, desc: '10분만 걸어도 기분이 풀린다. 스트레스 -8.' },
+  { id: 'nightwalk', emoji: '🌙', name: '야간 산책', hours: 1, cost: 0, relax: 6, stressRelief: 6, desc: '한강 바람 맞으며 생각 정리. 스트레스 -6.' },
+  { id: 'coffee', emoji: '☕', name: '카페에서 커피 한 잔', hours: 2, cost: 6000, relax: 12, stressRelief: 8, desc: '카페 구독 패스 보유 시 무료! 스트레스 -8.' },
+  { id: 'run', emoji: '🏃', name: '한강 러닝', hours: 2, cost: 0, relax: 16, stressRelief: 14, reqGym: true, desc: '러닝 크루·헬스 멤버십 보유 시 가능. 컨디션 +4 · 스트레스 -14.' },
+  { id: 'runcrew', emoji: '👟', name: '러닝 크루 합류', hours: 2, cost: 0, relax: 14, stressRelief: 16, reqGym: true, desc: '함께 뛰면 더 멀리 간다. 컨디션 +5 · 스트레스 -16.' },
+  { id: 'picnic', emoji: '🧺', name: '피크닉·힐링 타임', hours: 4, cost: 15000, relax: 24, stressRelief: 18, desc: '돗자리 펴고 아무것도 안 하기. 스트레스 -18.' },
+  { id: 'spa', emoji: '💆', name: '힐링 스파', hours: 4, cost: 90000, relax: 30, stressRelief: 30, desc: '온몸이 녹는다. 행운 버프 +5 · 스트레스 -30.' },
 ];
 
 /* ---------- 돌발 양자택일 이벤트 18종 ---------- */
@@ -312,22 +323,22 @@ const CHAPTERS = [
 
 /* ---------- 6개 코스 엔딩 ---------- */
 const COURSES = {
-  ai:      { id: 'ai',      emoji: '🧠', tag: 'AI ARCHITECT · TECH LEADER COURSE', title: 'AI 아키텍트 · 테크 리더', bg: 'assets/bg-company.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-suit.jpg',
+  ai:      { id: 'ai',      emoji: '🧠', tag: 'AI 아키텍트 · 테크 리더 코스', title: 'AI 아키텍트 · 테크 리더', bg: 'assets/bg-company.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-suit.jpg',
              story: '데이터와 모델, 그리고 사람을 이해하는 기술 리더. 당신이 설계한 AI가 회사의 다음 10년을 바꿨다.',
              cardTitle: '🏆 AI 아키텍트 대상', cardText: '초거대 AI 플랫폼 설계 · 글로벌 컨퍼런스 기조연설 · AI 특허 12건' },
-  ceo:     { id: 'ceo',     emoji: '👑', tag: 'FOUNDER · CEO COURSE', title: '스타트업 창업가 · 대표이사', bg: 'assets/bg-bank.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-suit.jpg',
+  ceo:     { id: 'ceo',     emoji: '👑', tag: '창업가 · 대표이사 코스', title: '스타트업 창업가 · 대표이사', bg: 'assets/bg-bank.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-ceo.jpg',
              story: '아이디어 하나로 회사를 세우고, 사람을 모으고, 시장을 만들었다. 이제 모두가 당신의 이야기를 한다.',
              cardTitle: '🦄 유니콘 창업가 상', cardText: '기업가치 1조 돌파 · 직원 320명 · 해외 5개 법인 설립' },
-  wealth:  { id: 'wealth',  emoji: '💎', tag: 'WEALTH · INVESTOR COURSE', title: '자산가 · 투자 달인', bg: 'assets/house-4.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-suit.jpg',
+  wealth:  { id: 'wealth',  emoji: '💎', tag: '자산가 · 투자 달인 코스', title: '자산가 · 투자 달인', bg: 'assets/house-4.jpg', hero: 'assets/hero-ceo.jpg', john: 'assets/john-ceo.jpg',
              story: '복리의 마법을 누구보다 일찍 이해했다. 한강뷰 창가에서 오늘의 포트폴리오를 바라본다.',
              cardTitle: '💎 한강뷰 자산가 상', cardText: '복리 수익률 연 34% · 한강뷰 펜트하우스 · 배당금으로 은퇴 준비 완료' },
-  creator: { id: 'creator', emoji: '🎬', tag: 'CREATOR · INFLUENCER COURSE', title: '크리에이터 · 인플루언서', bg: 'assets/bg-park.jpg', hero: 'assets/hero-street.jpg', john: 'john-street.jpg',
+  creator: { id: 'creator', emoji: '🎬', tag: '크리에이터 코스', title: '크리에이터 · 인플루언서', bg: 'assets/bg-park.jpg', hero: 'assets/hero-street.jpg', john: 'assets/john-street.jpg',
              story: '일상의 순간을 콘텐츠로 만들었다. 구독자 100만이 당신의 다음 여행을 기다린다.',
              cardTitle: '🎥 밀리언 크리에이터 상', cardText: '구독자 128만 · 브랜드 콜라보 40건 · 자체 굿즈 완판' },
-  scholar: { id: 'scholar', emoji: '🎓', tag: 'SCHOLAR · PHD COURSE', title: '학자 · AI 박사', bg: 'assets/bg-school.jpg', hero: 'assets/hero-suit.jpg', john: 'assets/john-suit.jpg',
+  scholar: { id: 'scholar', emoji: '🎓', tag: '학자 · 박사 코스', title: '학자 · AI 박사', bg: 'assets/bg-school.jpg', hero: 'assets/hero-suit.jpg', john: 'assets/john-suit.jpg',
              story: '끝없는 질문과 연구. 당신의 논문은 다음 세대가 AI를 이해하는 언어가 됐다.',
              cardTitle: '🎓 우수 AI 박사 학위', cardText: 'SCI 논문 18편 · 국제학회 최우수논문상 · 대학원 특임교수' },
-  happy:   { id: 'happy',   emoji: '🌿', tag: 'LIFE DESIGNER COURSE', title: '행복한 라이프 디자이너', bg: 'assets/house-3.jpg', hero: 'assets/hero-casual.jpg', john: 'assets/john-casual.jpg',
+  happy:   { id: 'happy',   emoji: '🌿', tag: '행복한 라이프 디자이너 코스', title: '행복한 라이프 디자이너', bg: 'assets/house-3.jpg', hero: 'assets/hero-casual.jpg', john: 'assets/john-casual.jpg',
              story: '돈과 성공 너머, 매일 아침이 기다려지는 삶을 설계했다. 이게 진짜 승리다.',
              cardTitle: '🌿 행복 지수 만렙 상', cardText: '행복도 100 · 가족과 6개국 여행 · 취미 6개 · 워라밸 밸런스 마스터' },
 };
@@ -374,8 +385,10 @@ function ownedHappyOf(s) {
   return h;
 }
 function lifeHappiness(s) {
-  return clamp(6 + s.relax + HOUSING[s.housing].happy + CLOTHING[s.clothing].happy + ownedHappyOf(s), 0, 100);
+  const stressPen = Math.round((s.stress || 0) * 0.15);
+  return clamp(6 + s.relax + HOUSING[s.housing].happy + CLOTHING[s.clothing].happy + ownedHappyOf(s) - stressPen, 0, 100);
 }
+function livingCostOf(s) { return BASE_LIVING + (s.housing || 0) * LIVING_PER_HOUSE; }
 function holdingsValueOf(s) {
   let v = 0;
   for (const a of ASSETS) v += (s.holdings[a.id] || 0) * (s.price[a.id] || a.price0);
@@ -398,13 +411,26 @@ function goalRatios(s) {
     career: clamp(s.career / g.career, 0, 1.5),
   };
 }
-function overallPct(s) {
-  const r = goalRatios(s);
-  return Math.round(clamp((Math.min(1, r.wealth) + Math.min(1, r.happiness) + Math.min(1, r.edu) + Math.min(1, r.career)) / 4 * 100, 0, 100));
+/* 목표 달성률 — 실제 비율 기준.
+   부 % = clamp(순자산 ÷ 목표 부, 0, 1) × 100  (1억 목표에 99만 원이면 0.99% → 1.0%)
+   종합 % = (부 % + 행복 % + 학력 % + 커리어 %) ÷ 4  */
+function goalBreakdown(s) {
+  const g = s.goals;
+  const nw = netWorthOf(s), hap = lifeHappiness(s);
+  const raw = {
+    wealth:    { key: 'wealth',    label: '부 (순자산)', ico: '💰', cur: nw,                goal: g.wealth,    pct: clamp(nw / g.wealth, 0, 1) * 100,          curText: '순자산 ' + won(nw),                   goalText: won(g.wealth) },
+    happiness: { key: 'happiness', label: '행복도',      ico: '😊', cur: hap,               goal: g.happiness, pct: clamp(hap / g.happiness, 0, 1) * 100,     curText: hap + '',                            goalText: g.happiness + '' },
+    edu:       { key: 'edu',       label: '학력',        ico: '🎓', cur: s.edu,             goal: g.edu,       pct: clamp(s.edu / g.edu, 0, 1) * 100,         curText: EDU_LEVELS[s.edu] ? EDU_LEVELS[s.edu].short : '고졸', goalText: EDU_LEVELS[Math.min(5, g.edu)].short },
+    career:    { key: 'career',    label: '커리어',      ico: '🚀', cur: s.career,          goal: g.career,    pct: clamp(s.career / g.career, 0, 1) * 100,   curText: s.career ? JOBS[s.career].name : '무직', goalText: JOBS[g.career] ? JOBS[g.career].name : '' },
+  };
+  const overall = (raw.wealth.pct + raw.happiness.pct + raw.edu.pct + raw.career.pct) / 4;
+  return { ...raw, overall, overallPct: Math.round(overall) };
 }
+function pct1(v) { return (Math.round(v * 10) / 10).toFixed(1) + '%'; }
+function overallPct(s) { return goalBreakdown(s).overallPct; }
 function allGoalsMet(s) {
-  const r = goalRatios(s);
-  return r.wealth >= 1 && r.happiness >= 1 && r.edu >= 1 && r.career >= 1;
+  const b = goalBreakdown(s);
+  return b.wealth.pct >= 100 && b.happiness.pct >= 100 && b.edu.pct >= 100 && b.career.pct >= 100;
 }
 function johnProgressOf(s) {
   const J = s.jones; if (!J || !J.active) return 0;
@@ -412,12 +438,13 @@ function johnProgressOf(s) {
   const r = [clamp(J.netWorth / g.wealth, 0, 1), clamp(J.happiness / g.happiness, 0, 1), clamp(J.edu / g.edu, 0, 1), clamp(J.career / g.career, 0, 1)];
   return Math.round((r[0] + r[1] + r[2] + r[3]) / 4 * 100);
 }
-function outfitKeyOf(level) { return level >= 4 ? 'ceo' : level === 3 ? 'suit' : level === 2 ? 'street' : 'casual'; }
+function outfitKeyOf(level) { return level >= 4 ? 'ceo' : level === 3 ? 'suit' : level === 2 ? 'street' : level === 1 ? 'casual' : 'worn'; }
 function charOutfitImg(charId, level) { const set = CHAR_OUTFITS[charId] || CHAR_OUTFITS.miki; return set[outfitKeyOf(clamp(level, 0, 4))]; }
 function outfitImg(s) { return charOutfitImg(s.charId || 'miki', s.clothing); }
 function johnOutfitImg(s) {
   const c = s.jones ? s.jones.clothing : 1;
-  return c <= 1 ? 'assets/john-casual.jpg' : c === 2 ? 'assets/john-street.jpg' : 'assets/john-suit.jpg';
+  const key = outfitKeyOf(clamp(c, 0, 4));
+  return 'assets/john-' + key + '.jpg';
 }
 function gradeOf(s) {
   const p = overallPct(s);
@@ -434,6 +461,11 @@ function chapterOf(s) {
   if (s.career >= 1 || s.week >= 3) return 2;
   return 1;
 }
+function emptyLedger() {
+  return { salary: 0, side: 0, event: 0, dividend: 0, interest: 0, loanInterest: 0, rent: 0, living: 0, purchase: 0, travel: 0, education: 0, other: 0, market: 0 };
+}
+function ledgerOf(s) { if (!s.ledger) s.ledger = emptyLedger(); return s.ledger; }
+let _lastSettle = null;
 function newJohn(active) {
   return { active, netWorth: 620000, happiness: 18, edu: 1, career: 1, housing: 0, clothing: 1, log: [] };
 }
@@ -441,7 +473,7 @@ function newState(presetKey = 'normal', charId = 'miki', rival = true, goalsOver
   const p = GOAL_PRESETS[presetKey] || GOAL_PRESETS.normal;
   const goals = goalsOverride ? { ...goalsOverride } : { wealth: p.wealth, happiness: p.happiness, edu: p.edu, career: p.career };
   const s = {
-    v: 4, week: 1, hoursLeft: WEEKS_HOURS, cash: 500000, savings: 0, loan: 0, hunger: 75, relax: 8,
+    v: 4, week: 1, hoursLeft: WEEKS_HOURS, cash: 500000, savings: 0, loan: 0, hunger: 75, relax: 8, stress: 0,
     housing: 0, clothing: 0, edu: 0, eduProg: 0, career: 0, workHours: 0, cond: 0, luck: 0,
     appliances: {}, owned: {}, travelDone: {}, side: { blog: 0, tube: 0, app: 0 },
     holdings: { sp500: 0, usa: 0, dividend: 0 },
@@ -449,6 +481,8 @@ function newState(presetKey = 'normal', charId = 'miki', rival = true, goalsOver
     prevPrice: { sp500: 100000, usa: 185000, dividend: 52000 },
     flags: {}, film: [], seenEvents: [], chapter: 1, charId, preset: presetKey, rival,
     goals, jones: newJohn(rival), wkEarned: 0, wkSpent: 0, wkStartNet: 500000, rentMissed: 0, ended: false,
+    ledger: emptyLedger(), weekEventClaimed: false, claimedEventWeek: 0, lastAutoEventWeek: 0,
+    eventClaims: {}, pendingEvent: null, prevWeek: null, eventCount: 0,
   };
   return s;
 }
@@ -465,6 +499,16 @@ function loadSave() {
     if (!s.flags) s.flags = {};
     if (!s.film) s.film = [];
     if (!s.seenEvents) s.seenEvents = [];
+    /* 구버전 저장 마이그레이션 */
+    if (typeof s.stress !== 'number') s.stress = 0;
+    if (!s.ledger) { s.ledger = emptyLedger(); s.wkStartNet = netWorthOf(s); s.prevWeek = null; }
+    if (typeof s.wkStartNet !== 'number') s.wkStartNet = netWorthOf(s);
+    if (typeof s.weekEventClaimed !== 'boolean') s.weekEventClaimed = false;
+    if (typeof s.claimedEventWeek !== 'number') s.claimedEventWeek = 0;
+    if (typeof s.lastAutoEventWeek !== 'number') s.lastAutoEventWeek = 0;
+    if (!s.eventClaims) s.eventClaims = {};
+    if (typeof s.pendingEvent === 'undefined') s.pendingEvent = null;
+    if (typeof s.prevWeek === 'undefined') s.prevWeek = null;
     return s;
   } catch (e) { return null; }
 }
@@ -566,9 +610,33 @@ function rollMoney(to) {
   requestAnimationFrame(step);
 }
 function deny(msg) { toast(msg, 'bad'); sfx('bad'); shakeDeck(); }
-function pay(v) { state.cash -= v; state.wkSpent += v; }
-function earn(v) { state.cash += v; state.wkEarned += v; }
+/* cat: living / purchase / travel / education / transfer(순자산 변동 없음) */
+function pay(v, cat = 'transfer') { state.cash -= v; state.wkSpent += v; const L = ledgerOf(state); if (cat && cat !== 'transfer' && L[cat] != null) L[cat] += v; }
+function earn(v, cat = 'transfer') { state.cash += v; state.wkEarned += v; const L = ledgerOf(state); if (cat && cat !== 'transfer' && L[cat] != null) L[cat] += v; }
 function spendTime(h) { state.hoursLeft = Math.max(0, state.hoursLeft - h); }
+/* 행동 직후 시간·돈·스탯 변화를 칩으로 즉시 노출 */
+function dTime(h) { return h > 0 ? { ico: '⏱', t: `-${h}h`, cls: 'time' } : null; }
+function dStat(ico, label, v) { const n = Math.round(v); if (!n) return null; return { ico, t: `${label} ${n > 0 ? '+' : '-'}${Math.abs(n)}`, cls: n > 0 ? 'up' : 'down' }; }
+function showDeltas(list) {
+  const el = $('deltaChips'); if (!el) return;
+  const items = (list || []).filter(Boolean);
+  el.innerHTML = items.map((d) => `<span class="delta-chip ${d.cls || ''}">${d.ico ? d.ico + ' ' : ''}${esc(d.t)}</span>`).join('');
+  el.dataset.stamp = String(Date.now());
+  clearTimeout(showDeltas._t);
+  showDeltas._t = setTimeout(() => { if (el) el.innerHTML = ''; }, 6000);
+}
+/* 스탯 스냅샷 — 이벤트 등 예측하기 어려운 변화를 측정해 칩·원장에 기록 */
+function statSnap(s) { return { cash: s.cash, savings: s.savings, loan: s.loan, hunger: s.hunger, relax: s.relax, stress: s.stress || 0, hours: s.hoursLeft, cond: s.cond || 0, luck: s.luck || 0 }; }
+function deltaChipsFrom(before, after) {
+  const out = [];
+  const dh = before.hours - after.hoursLeft; if (dh > 0) out.push(dTime(dh));
+  const dc = after.cash - before.cash; if (dc) out.push(dStat('💰', '현금', dc));
+  const ds = (after.savings - before.savings) + (before.loan - after.loan); if (ds) out.push(dStat('🏦', '예금·대출', ds));
+  const dg = after.hunger - before.hunger; if (dg) out.push(dStat('🍚', '포만감', dg));
+  const dr = after.relax - before.relax; if (dr) out.push(dStat('😊', '행복', dr));
+  const dst = (after.stress || 0) - (before.stress || 0); if (dst) out.push(dStat('😵', '스트레스', dst));
+  return out;
+}
 function actGuard(hours = 0, cost = 0) {
   if (hours > state.hoursLeft) { deny(`⏳ 남은 시간이 부족해요 (필요 ${hours}h · 남은 ${state.hoursLeft}h)`); return false; }
   if (cost > state.cash) { deny(`💸 현금이 부족해요 (필요 ₩${fmt(cost)})`); return false; }
@@ -604,6 +672,9 @@ function updateHUD(opts = {}) {
   const hap = lifeHappiness(s);
   $('hungerFill').style.width = clamp(s.hunger, 0, 100) + '%'; $('hungerVal').textContent = Math.round(s.hunger);
   $('happyFill').style.width = hap + '%'; $('happyVal').textContent = hap;
+  const st = Math.round(s.stress || 0);
+  if ($('stressFill')) $('stressFill').style.width = clamp(st, 0, 100) + '%';
+  if ($('stressVal')) $('stressVal').textContent = st;
   const buffs = [];
   if (s.cond > 0) buffs.push(`<span class="buff-chip">💪 컨디션 +${s.cond}%</span>`);
   if (s.luck > 0) buffs.push(`<span class="buff-chip">🍀 행운 +${s.luck}</span>`);
@@ -637,7 +708,7 @@ function npcLine(id, s) {
     const next = JOBS[s.career + 1]; if (!next) return { text: '이미 정상이시네요! 여기서 더 오르시면 제 자리를 뺏겠는데요 ㅋㅋ', mood: 'happy' };
     if (s.clothing < next.reqCloth) return { text: `복장 불량! **${next.name}** 자리는 **${CLOTHING[next.reqCloth].name}**이 필요해요. 옷이 곧 이력서입니다!`, mood: 'strict' };
     if (s.edu < next.reqEdu) return { text: `학력이 조금 부족해요! 대학교에서 **${EDU_LEVELS[next.reqEdu].short}** 과정부터 들으세요~ 커피는 제가 살게요`, mood: 'worried' };
-    if (s.workHours < PROMOTE_HOURS[s.career]) return { text: `근무 기록이 **${s.workHours}/${PROMOTE_HOURS[s.career]}시간**이에요. 4시간씩 좀 더 출근하시죠~ 월급은 거짓말 안 합니다`, mood: 'worried' };
+    if (s.workHours < PROMOTE_HOURS[s.career]) return { text: `근무 기록이 **${s.workHours}/${PROMOTE_HOURS[s.career]}시간**이에요. 8시간씩 좀 더 출근하시죠~ 월급은 거짓말 안 합니다`, mood: 'worried' };
     return { text: `서류 다 되셨어요! **${next.name}** 자리, 지금 지원하시면 바로 합격입니다 🎉`, mood: 'happy' };
   }
   if (id === 'school') {
@@ -657,10 +728,10 @@ function npcLine(id, s) {
     return { text: `로또 맞으셨죠? **한강뷰는 야경 값이 반**입니다, 고객님~ 지금 **${HOUSING[s.housing].name}**에서 어느 집이든 바로 이사 가능해요!`, mood: 'neutral' };
   }
   if (id === 'bank') {
-    if (s.loan > 0) return { text: `대출 잔액 **${fmt(s.loan)}원**, 주 4% 이자가 붙고 있습니다. 상환하실 의향 있으신가요?`, mood: 'worried' };
-    if (holdingsValueOf(s) > 0) return { text: 'ETF 잘 운용하고 계시군요. 배당주는 매주 **0.5% 현금**이 들어옵니다. 드립니다.', mood: 'happy' };
+    if (s.loan > 0) return { text: `대출 잔액 **${fmt(s.loan)}원**, 주 ${pctTxt(LOAN_RATE)} 이자가 붙고 있습니다. 상환하실 의향 있으신가요?`, mood: 'worried' };
+    if (holdingsValueOf(s) > 0) return { text: `ETF 잘 운용하고 계시군요. 배당주는 매주 **${pctTxt(ASSETS[2].dividend)} 현금**이 들어옵니다. 드립니다.`, mood: 'happy' };
     if (s.cash < 50000 && (s.savings || 0) < 50000) return { text: '정말 죄송합니다만~ **잔고가 부족**하셔서… (원작의 그 대사)', mood: 'worried' };
-    return { text: '예적금 **주 2.5%**, ETF는 매주 시세가 움직입니다. 분산 투자가 정답이죠.', mood: 'neutral' };
+    return { text: `예적금 **주 ${pctTxt(SAVINGS_RATE)}**, ETF는 매주 시세가 움직입니다. 분산 투자가 정답이죠.`, mood: 'neutral' };
   }
   if (id === 'park') {
     if ((s.relax || 0) >= 45) return { text: '마음이 이미 **충만**하시네요! 오늘 바람이 참 좋아요~ 🌤️', mood: 'happy' };
@@ -857,8 +928,8 @@ function updateBoard() {
   const hi = $('hubHeroImg'); if (hi && hi.getAttribute('src') !== himg) hi.src = himg;
   if (hi) hi.alt = `${ch.name} 실사 전신`;
   $('hubHeroTag').textContent = `나 · ${ch.name} · ${CLOTHING[s.clothing].name}`;
-  const meta = [`<span class="hub-chip">⏱ <b>${s.hoursLeft}h</b> / 60h</span>`, `<span class="hub-chip">🎯 <b>${overallPct(s)}%</b></span>`];
-  if (s.rival) meta.push(`<span class="hub-chip">⚔ 존 <b>${johnProgressOf(s)}%</b></span>`);
+  const meta = [`<span class="hub-chip" title="이번 주 남은 시간 (최대 60시간)">⏱ <b>${s.hoursLeft}h</b> / 60h</span>`, `<button class="hub-chip hub-goal" id="btnGoalInfo" type="button" title="목표 달성률 산식 보기 — 종합 = (부 % + 행복 % + 학력 % + 커리어 %) ÷ 4 · 눌러서 확인">🎯 <b>${overallPct(s)}%</b> <small>산식</small></button>`];
+  if (s.rival) meta.push(`<span class="hub-chip hub-vs-chip" title="라이벌 존 진행도">⚔ 존 <b>${johnProgressOf(s)}%</b></span>`);
   $('hubMeta').innerHTML = meta.join('');
   const recTile = rec[0] ? BUILDINGS[rec[0]] : null;
   $('hubSub').textContent = recTile ? `추천: ${recTile.emoji} ${recTile.name} · 타일을 누르면 입장!` : '건물 타일을 누르면 입장! · 오늘은 어디부터 가볼까?';
@@ -975,7 +1046,7 @@ function deckPack(bid, tab) {
     const list = tab === 'all' ? FOODS : FOODS.filter((f) => f.cat === tab);
     const cards = list.map((f) => {
       const shortCash = f.cost > s.cash, shortTime = f.hours > s.hoursLeft;
-      const chips = [{ t: '₩' + fmt(f.cost), cls: 'gold' }, { t: `⏱${f.hours}h` }, { t: `🍚+${f.hunger}` }, { t: `😊+${f.relax || 0}` }];
+      const chips = [{ t: '₩' + fmt(f.cost), cls: 'gold' }, { t: `⏱ -${f.hours}h`, cls: 'time' }, { t: `🍚+${f.hunger}` }, { t: `😊+${f.relax || 0}` }];
       if (f.buff && f.buff.cond) chips.push({ t: `💪 컨디션 +${f.buff.cond}`, cls: 'ok' });
       if (f.buff && f.buff.luck) chips.push({ t: `🍀 행운 +${f.buff.luck}`, cls: 'ok' });
       return { emoji: f.emoji, name: f.name, desc: f.desc, chips,
@@ -991,14 +1062,17 @@ function deckPack(bid, tab) {
       if (cur) {
         cls = 'current'; badge = '현직';
         const payAmt = Math.round(j.wage * SHIFT_HOURS * (1 + s.cond / 100));
-        btn = s.hoursLeft < SHIFT_HOURS ? { label: '시간 부족', disabled: true, ghost: true, fn: () => {} } : { label: `출근 4h · +₩${fmt(payAmt)}`, fn: () => doWork() };
+        btn = s.hoursLeft < SHIFT_HOURS ? { label: '시간 부족', disabled: true, ghost: true, fn: () => {} } : { label: `출근 -${SHIFT_HOURS}h · +₩${fmt(payAmt)}`, fn: () => doWork() };
       } else if (next) {
         badge = 'NEXT'; const el = jobEligible(lvl);
-        if (el.ok) btn = s.hoursLeft < 2 ? { label: '시간 부족', disabled: true, ghost: true, fn: () => {} } : { label: '지원하기 (2h)', fn: () => doApply(lvl) };
+        if (el.ok) btn = s.hoursLeft < 2 ? { label: '시간 부족', disabled: true, ghost: true, fn: () => {} } : { label: '지원하기 (-2h)', fn: () => doApply(lvl) };
         else { cls = 'locked'; btn = { label: el.reason, disabled: true, ghost: true, fn: () => {} }; }
       } else { cls = 'locked'; btn = { label: j.level < s.career ? '완료' : '잠금', disabled: true, ghost: true, fn: () => {} }; }
-      const chips = [{ t: `시급 ₩${fmt(j.wage)}`, cls: 'gold' }, { t: `4h → ₩${fmt(j.wage * 4)}` }];
+      const chips = [{ t: `시급 ₩${fmt(j.wage)}`, cls: 'gold' }];
+      if (cur) chips.push({ t: `-${SHIFT_HOURS}h → ₩${fmt(Math.round(j.wage * SHIFT_HOURS * (1 + s.cond / 100)))}`, cls: 'time' }, { t: `포만감 -${WORK_HUNGER}`, cls: 'down' }, { t: `행복 -${WORK_RELAX}`, cls: 'down' }, { t: `스트레스 +${WORK_STRESS}`, cls: 'down' });
+      else chips.push({ t: `-${SHIFT_HOURS}h → ₩${fmt(j.wage * SHIFT_HOURS)}`, cls: 'time' });
       if (next) {
+        chips.push({ t: '-2h 지원', cls: 'time' });
         chips.push({ t: EDU_LEVELS[j.reqEdu].short, cls: s.edu >= j.reqEdu ? 'ok' : 'need' });
         chips.push({ t: CLOTHING[j.reqCloth].name, cls: s.clothing >= j.reqCloth ? 'ok' : 'need' });
         if (s.career > 0) chips.push({ t: `근무 ${s.workHours}/${PROMOTE_HOURS[s.career]}h`, cls: s.workHours >= PROMOTE_HOURS[s.career] ? 'ok' : 'need' });
@@ -1006,19 +1080,19 @@ function deckPack(bid, tab) {
       cards.push({ emoji: j.emoji, name: j.name, desc: j.desc, chips, btn, cls, badge });
     }
     const curTxt = s.career ? `${JOBS[s.career].name} · 시급 ₩${fmt(JOBS[s.career].wage)}` : '무직 — 편의점 알바부터 시작!';
-    return { cards, count: `직업 ${JOBS.length - 1}종`, foot: `현재: ${curTxt} · 근무 ${s.workHours}h · 정산 때 급여가 아니라 출근할 때 즉시 입금!` };
+    return { cards, count: `직업 ${JOBS.length - 1}종`, foot: `현재: ${curTxt} · 8시간 근무마다 현금 즉시 입금 · 포만감 -${WORK_HUNGER} · 행복 -${WORK_RELAX} · 스트레스 +${WORK_STRESS}` };
   }
   if (bid === 'company' && tab === 'side') {
     const cards = SIDE_PROJECTS.map((sp) => {
       const lv = s.side[sp.id] || 0, maxed = lv >= 3, reqOk = s.edu >= sp.reqEdu;
       const effort = maxed ? 0 : sp.effort[lv];
       const chips = [{ t: `Lv.${lv}/3`, cls: lv > 0 ? 'gold' : '' }, { t: `주 수입 ₩${fmt(lv > 0 ? sp.income[lv - 1] : 0)}` }];
-      if (!maxed) chips.push({ t: `다음 +₩${fmt(sp.income[lv])} · ⏱${effort}h`, cls: 'ok' });
+      if (!maxed) chips.push({ t: `다음 +₩${fmt(sp.income[lv])} · -${effort}h`, cls: 'ok' });
       if (!reqOk) chips.push({ t: `${EDU_LEVELS[sp.reqEdu].short} 필요`, cls: 'need' });
       let btn;
       if (maxed) btn = { label: '완성됨', disabled: true, ghost: true, fn: () => {} };
       else if (!reqOk) btn = { label: '학력 부족', disabled: true, ghost: true, fn: () => {} };
-      else btn = { label: effort > s.hoursLeft ? '시간 부족' : `작업하기 (⏱${effort}h)`, disabled: effort > s.hoursLeft, fn: () => doSide(sp.id) };
+      else btn = { label: effort > s.hoursLeft ? '시간 부족' : `작업하기 (-${effort}h)`, disabled: effort > s.hoursLeft, fn: () => doSide(sp.id) };
       return { emoji: sp.emoji, name: sp.name, desc: sp.desc, chips, btn, cls: lv > 0 ? 'current' : '' };
     });
     return { cards, count: '사이드 3종', foot: `이번 주 사이드 수입 ₩${fmt(sideIncomeOf(s))} — 매주 정산 때 입금!` };
@@ -1027,11 +1101,11 @@ function deckPack(bid, tab) {
     const cards = DEGREES.map((d, i) => {
       const done = i < s.edu, cur = i === s.edu;
       const cost = cur && s.eduProg === 0 ? d.cost : 0;
-      const chips = [{ t: `⏱${d.hours}h`, cls: 'gold' }, { t: `₩${fmt(d.cost)}` }, { t: EDU_LEVELS[i + 1].short, cls: 'ok' }];
+      const chips = [{ t: `⏱ -${d.hours}h`, cls: 'time' }, { t: `₩${fmt(d.cost)}` }, { t: EDU_LEVELS[i + 1].short, cls: 'ok' }];
       if (cur && s.eduProg > 0) chips.push({ t: `진행 ${s.eduProg}/${d.hours}h`, cls: 'ok' });
       let btn, cls = '', badge = '';
       if (done) { cls = 'locked'; badge = '완료'; btn = { label: '수료 완료', disabled: true, ghost: true, fn: () => {} }; }
-      else if (cur) { cls = 'current'; badge = '수강 중'; const noCash = cost > s.cash; const noTime = s.hoursLeft < CLASS_HOURS; btn = { label: noCash ? '현금 부족' : noTime ? '시간 부족' : `수강하기 (3h${cost ? ` · ₩${fmt(cost)}` : ''})`, disabled: noCash || noTime, fn: () => doClass() }; }
+      else if (cur) { cls = 'current'; badge = '수강 중'; const noCash = cost > s.cash; const noTime = s.hoursLeft < CLASS_HOURS; btn = { label: noCash ? '현금 부족' : noTime ? '시간 부족' : `수강하기 (-3h${cost ? ` · ₩${fmt(cost)}` : ''})`, disabled: noCash || noTime, fn: () => doClass() }; }
       else { cls = 'locked'; btn = { label: '이전 학위 필요', disabled: true, ghost: true, fn: () => {} }; }
       return { emoji: d.emoji, name: d.name, desc: `${d.school} — ${d.desc}`, chips, btn, cls, badge, bar: cur && s.eduProg > 0 ? s.eduProg / d.hours * 100 : null };
     });
@@ -1042,42 +1116,42 @@ function deckPack(bid, tab) {
     const clothing = [];
     for (let l = 1; l < CLOTHING.length; l++) {
       const c = CLOTHING[l], owned = s.clothing >= l, cur = s.clothing === l;
-      clothing.push({ emoji: c.emoji, name: c.name, desc: c.desc, chips: [{ t: `₩${fmt(c.cost)}`, cls: 'gold' }, { t: `😊+${c.happy}` }],
-        btn: cur ? { label: '착용 중', disabled: true, ghost: true, fn: () => {} } : owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: c.cost > s.cash ? '현금 부족' : '구매 · 피팅룸', disabled: c.cost > s.cash, fn: () => doBuyClothing(l) },
+      clothing.push({ emoji: c.emoji, name: c.name, desc: c.desc, chips: [{ t: `₩${fmt(c.cost)}`, cls: 'gold' }, { t: `⏱ -${CLOTHING_HOURS}h`, cls: 'time' }, { t: `😊+${c.happy}` }],
+        btn: cur ? { label: '착용 중', disabled: true, ghost: true, fn: () => {} } : owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: c.cost > s.cash ? '현금 부족' : `구매 (-${CLOTHING_HOURS}h) · 피팅룸`, disabled: c.cost > s.cash, fn: () => doBuyClothing(l) },
         cls: cur ? 'current' : '', badge: cur ? '착용 중' : (l === s.clothing + 1 ? 'NEXT' : '') });
     }
     const fashion = FASHION.map((f) => {
       const owned = !!s.owned['fashion:' + f.id];
-      return { emoji: f.emoji, name: f.name, desc: f.desc, chips: [{ t: `₩${fmt(f.cost)}`, cls: 'gold' }, { t: `😊+${f.happy}` }],
-        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: f.cost > s.cash ? '현금 부족' : '구매하기', disabled: f.cost > s.cash, fn: () => doBuyItem('fashion', f) }, cls: owned ? 'current' : '' };
+      return { emoji: f.emoji, name: f.name, desc: f.desc, chips: [{ t: `₩${fmt(f.cost)}`, cls: 'gold' }, { t: `⏱ -${ITEM_HOURS}h`, cls: 'time' }, { t: `😊+${f.happy}` }],
+        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: f.cost > s.cash ? '현금 부족' : `구매하기 (-${ITEM_HOURS}h)`, disabled: f.cost > s.cash, fn: () => doBuyItem('fashion', f) }, cls: owned ? 'current' : '' };
     });
     const appliance = APPLIANCES.map((a) => {
       const owned = !!s.appliances[a.id + ':app'];
-      return { emoji: a.emoji, name: a.name, desc: a.desc, chips: [{ t: `₩${fmt(a.cost)}`, cls: 'gold' }, { t: `😊+${a.happy}` }],
-        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: a.cost > s.cash ? '현금 부족' : '구매하기', disabled: a.cost > s.cash, fn: () => doBuyItem('appliance', a) }, cls: owned ? 'current' : '' };
+      return { emoji: a.emoji, name: a.name, desc: a.desc, chips: [{ t: `₩${fmt(a.cost)}`, cls: 'gold' }, { t: `⏱ -${ITEM_HOURS}h`, cls: 'time' }, { t: `😊+${a.happy}` }],
+        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: a.cost > s.cash ? '현금 부족' : `구매하기 (-${ITEM_HOURS}h)`, disabled: a.cost > s.cash, fn: () => doBuyItem('appliance', a) }, cls: owned ? 'current' : '' };
     });
     const car = CARS.map((c) => {
       const owned = !!s.owned['car:' + c.id];
-      return { emoji: c.emoji, name: c.name, desc: c.desc, chips: [{ t: `₩${fmt(c.cost)}`, cls: 'gold' }, { t: `😊+${c.happy}` }],
-        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: c.cost > s.cash ? '현금 부족' : '구매하기', disabled: c.cost > s.cash, fn: () => doBuyItem('car', c) }, cls: owned ? 'current' : '' };
+      return { emoji: c.emoji, name: c.name, desc: c.desc, chips: [{ t: `₩${fmt(c.cost)}`, cls: 'gold' }, { t: `⏱ -${ITEM_HOURS}h`, cls: 'time' }, { t: `😊+${c.happy}` }],
+        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: c.cost > s.cash ? '현금 부족' : `구매하기 (-${ITEM_HOURS}h)`, disabled: c.cost > s.cash, fn: () => doBuyItem('car', c) }, cls: owned ? 'current' : '' };
     });
     const travel = TRAVELS.map((t) => {
       const done = s.travelDone[t.id] || 0;
-      const chips = [{ t: `₩${fmt(t.cost)}`, cls: 'gold' }, { t: `⏱${t.hours}h` }, { t: `😊+${t.relax}` }, { t: '📸 스페셜 컷', cls: 'ok' }];
+      const chips = [{ t: `₩${fmt(t.cost)}`, cls: 'gold' }, { t: `⏱ -${t.hours}h`, cls: 'time' }, { t: `😊+${t.relax}` }, { t: '📸 스페셜 컷', cls: 'ok' }];
       if (done) chips.push({ t: `${done}회 다녀옴`, cls: '' });
       return { emoji: t.emoji, name: t.name, desc: t.desc, chips,
-        btn: { label: t.cost > s.cash ? '현금 부족' : t.hours > s.hoursLeft ? '시간 부족' : '예약하기', disabled: t.cost > s.cash || t.hours > s.hoursLeft, fn: () => doTravel(t) } };
+        btn: { label: t.cost > s.cash ? '현금 부족' : t.hours > s.hoursLeft ? '시간 부족' : `예약하기 (-${t.hours}h)`, disabled: t.cost > s.cash || t.hours > s.hoursLeft, fn: () => doTravel(t) } };
     });
     const hobby = HOBBIES.map((h) => {
       const owned = !!s.appliances[h.id + ':hobby'];
-      return { emoji: h.emoji, name: h.name, desc: h.desc, chips: [{ t: `₩${fmt(h.cost)}`, cls: 'gold' }, { t: `😊+${h.happy}` }],
-        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: h.cost > s.cash ? '현금 부족' : '구매하기', disabled: h.cost > s.cash, fn: () => doBuyItem('hobby', h) }, cls: owned ? 'current' : '' };
+      return { emoji: h.emoji, name: h.name, desc: h.desc, chips: [{ t: `₩${fmt(h.cost)}`, cls: 'gold' }, { t: `⏱ -${ITEM_HOURS}h`, cls: 'time' }, { t: `😊+${h.happy}` }],
+        btn: owned ? { label: '보유 중', disabled: true, ghost: true, fn: () => {} } : { label: h.cost > s.cash ? '현금 부족' : `구매하기 (-${ITEM_HOURS}h)`, disabled: h.cost > s.cash, fn: () => doBuyItem('hobby', h) }, cls: owned ? 'current' : '' };
     });
     const total = clothing.length + fashion.length + appliance.length + car.length + travel.length + hobby.length;
     const map = { all: [...clothing, ...fashion, ...appliance, ...car, ...travel, ...hobby], clothing, fashion, appliance, car, travel, hobby };
     const names = { all: '전체', clothing: '패션·의상', fashion: '패션·의상', appliance: '가전·라이프', car: '자동차', travel: '해외여행', hobby: '취미' };
     const list = map[tab] || map.all;
-    return { cards: list, count: tab === 'all' ? `전체 ${total}종` : `${list.length}종`, foot: `쇼핑 ${total}종 — 의상 구매 시 실사 피팅룸 BEFORE → AFTER, 여행은 인생 필름 스페셜 컷!` };
+    return { cards: list, count: tab === 'all' ? `전체 ${total}종` : `${list.length}종`, foot: `쇼핑 ${total}종 — 의상 구매 시 실사 피팅룸 입기 전 → 입은 후, 여행은 인생 필름 스페셜 컷!` };
   }
   if (bid === 'realty') {
     /* 부동산 자유 이사 — 단계 잠금 없음. 현재 보증금 + 현금 + 예금으로 어느 집이든 바로 계약!
@@ -1088,7 +1162,7 @@ function deckPack(bid, tab) {
       const cur = i === curIdx;
       const delta = h.deposit - curDep; /* +면 추가 납부, −면 자동 환급 */
       const afford = funds >= h.deposit;
-      const chips = [{ t: `보증금 ₩${fmt(h.deposit)}`, cls: 'gold' }, { t: `월세 ₩${fmt(h.rent)}` }, { t: `😊+${h.happy}` }];
+      const chips = [{ t: `보증금 ₩${fmt(h.deposit)}`, cls: 'gold' }, { t: `월세 ₩${fmt(h.rent)}` }, { t: `⏱ -${MOVE_HOURS}h`, cls: 'time' }, { t: `😊+${h.happy}` }];
       let btn, cls = '', badge = '';
       if (cur) {
         cls = 'current'; badge = '거주 중';
@@ -1097,7 +1171,7 @@ function deckPack(bid, tab) {
         if (delta > 0) chips.push({ t: `차액 ₩${fmt(delta)}`, cls: afford ? 'ok' : 'need' });
         else if (delta < 0) chips.push({ t: `환급 ₩${fmt(-delta)}`, cls: 'ok' });
         if (afford) {
-          btn = { label: '이사하기 · 새 집 공개', fn: () => doMoveHouse(i) };
+          btn = { label: `이사하기 (-${MOVE_HOURS}h) · 새 집 공개`, fn: () => doMoveHouse(i) };
         } else {
           const short = h.deposit - funds;
           chips.push({ t: `₩${fmt(short)} 부족`, cls: 'need' });
@@ -1111,37 +1185,37 @@ function deckPack(bid, tab) {
   }
   if (bid === 'bank' && tab === 'save') {
     const cards = [];
-    [100000, 500000, 1000000].forEach((v) => cards.push({ emoji: '💰', name: `예금 ${fmt(v)}원`, desc: `주 2.5% 이자 — 1주 뒤 +₩${fmt(Math.round(v * SAVINGS_RATE))}`, chips: [{ t: `현금 ₩${fmt(s.cash)}`, cls: 'gold' }, { t: `예금 ₩${fmt(s.savings)}` }], btn: { label: s.cash >= v ? '예금하기' : '현금 부족', disabled: s.cash < v, fn: () => doDeposit(v) } }));
-    cards.push({ emoji: '💎', name: '현금 전액 예금', desc: '가진 현금 전부를 예금으로 옮겨 이자를 받는다.', chips: [{ t: `현금 ₩${fmt(s.cash)}`, cls: 'gold' }], btn: { label: s.cash > 0 ? '전액 예금' : '현금 없음', disabled: s.cash <= 0, fn: () => doDeposit('all') } });
-    [100000, 500000].forEach((v) => cards.push({ emoji: '🏧', name: `예금 ${fmt(v)}원 출금`, desc: '예금에서 현금으로 인출.', chips: [{ t: `예금 ₩${fmt(s.savings)}`, cls: 'gold' }], btn: { label: s.savings >= v ? '출금하기' : '예금 부족', disabled: s.savings < v, ghost: true, fn: () => doWithdraw(v) } }));
-    cards.push({ emoji: '🏧', name: '예금 전액 출금', desc: '예금을 전부 현금으로.', chips: [{ t: `예금 ₩${fmt(s.savings)}`, cls: 'gold' }], btn: { label: s.savings > 0 ? '전액 출금' : '예금 없음', disabled: s.savings <= 0, ghost: true, fn: () => doWithdraw('all') } });
-    return { cards, count: '예적금', foot: `예금 ₩${fmt(s.savings)} · 주 2.5% 이자 · 다음 정산에 +₩${fmt(Math.round(s.savings * SAVINGS_RATE))}` };
+    [100000, 500000, 1000000].forEach((v) => cards.push({ emoji: '💰', name: `예금 ${fmt(v)}원`, desc: `주 ${pctTxt(SAVINGS_RATE)} 이자 — 1주 뒤 +₩${fmt(Math.round(v * SAVINGS_RATE))}`, chips: [{ t: `현금 ₩${fmt(s.cash)}`, cls: 'gold' }, { t: `예금 ₩${fmt(s.savings)}` }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }], btn: { label: s.cash >= v ? `예금하기 (-${BANK_HOURS}h)` : '현금 부족', disabled: s.cash < v, fn: () => doDeposit(v) } }));
+    cards.push({ emoji: '💎', name: '현금 전액 예금', desc: '가진 현금 전부를 예금으로 옮겨 이자를 받는다.', chips: [{ t: `현금 ₩${fmt(s.cash)}`, cls: 'gold' }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }], btn: { label: s.cash > 0 ? `전액 예금 (-${BANK_HOURS}h)` : '현금 없음', disabled: s.cash <= 0, fn: () => doDeposit('all') } });
+    [100000, 500000].forEach((v) => cards.push({ emoji: '🏧', name: `예금 ${fmt(v)}원 출금`, desc: '예금에서 현금으로 인출.', chips: [{ t: `예금 ₩${fmt(s.savings)}`, cls: 'gold' }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }], btn: { label: s.savings >= v ? `출금하기 (-${BANK_HOURS}h)` : '예금 부족', disabled: s.savings < v, ghost: true, fn: () => doWithdraw(v) } }));
+    cards.push({ emoji: '🏧', name: '예금 전액 출금', desc: '예금을 전부 현금으로.', chips: [{ t: `예금 ₩${fmt(s.savings)}`, cls: 'gold' }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }], btn: { label: s.savings > 0 ? `전액 출금 (-${BANK_HOURS}h)` : '예금 없음', disabled: s.savings <= 0, ghost: true, fn: () => doWithdraw('all') } });
+    return { cards, count: '예적금', foot: `예금 ₩${fmt(s.savings)} · 주 ${pctTxt(SAVINGS_RATE)} 이자 · 다음 정산에 +₩${fmt(Math.round(s.savings * SAVINGS_RATE))} · 거래마다 -${BANK_HOURS}h` };
   }
   if (bid === 'bank' && tab === 'loan') {
     const room = MAX_LOAN - s.loan, cards = [];
-    [500000, 1000000].forEach((v) => cards.push({ emoji: '🏦', name: `소액 대출 ${fmt(v)}원`, desc: '주 4% 이자. 빌린 만큼 이자가 붙는다.', chips: [{ t: `한도 ₩${fmt(room)}`, cls: 'gold' }, { t: `이자 주 ₩${fmt(Math.round(v * LOAN_RATE))}` }], btn: { label: room >= v ? '대출받기' : '한도 초과', disabled: room < v, fn: () => doLoan(v) } }));
-    cards.push({ emoji: '💳', name: '최대 한도 대출', desc: `남은 한도 ₩${fmt(room)} 전액.`, chips: [{ t: `현재 대출 ₩${fmt(s.loan)}`, cls: s.loan > 0 ? 'need' : '' }], btn: { label: room > 0 ? '한도까지 대출' : '한도 소진', disabled: room <= 0, fn: () => doLoan('max') } });
-    cards.push({ emoji: '🧾', name: '대출 전액 상환', desc: '현금으로 대출을 갚아 이자를 없앤다.', chips: [{ t: `대출 ₩${fmt(s.loan)}`, cls: s.loan > 0 ? 'need' : 'ok' }, { t: `현금 ₩${fmt(s.cash)}` }], btn: { label: s.loan > 0 ? '상환하기' : '대출 없음', disabled: s.loan <= 0, ghost: true, fn: () => doRepay() } });
-    return { cards, count: '대출', foot: `대출 잔액 ₩${fmt(s.loan)} · 주 이자 ₩${fmt(Math.round(s.loan * LOAN_RATE))} · 한도 ₩${fmt(MAX_LOAN)}` };
+    [500000, 1000000].forEach((v) => cards.push({ emoji: '🏦', name: `소액 대출 ${fmt(v)}원`, desc: `주 ${pctTxt(LOAN_RATE)} 이자. 빌린 만큼 이자가 붙는다.`, chips: [{ t: `한도 ₩${fmt(room)}`, cls: 'gold' }, { t: `이자 주 ₩${fmt(Math.round(v * LOAN_RATE))}` }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }], btn: { label: room >= v ? `대출받기 (-${BANK_HOURS}h)` : '한도 초과', disabled: room < v, fn: () => doLoan(v) } }));
+    cards.push({ emoji: '💳', name: '최대 한도 대출', desc: `남은 한도 ₩${fmt(room)} 전액.`, chips: [{ t: `현재 대출 ₩${fmt(s.loan)}`, cls: s.loan > 0 ? 'need' : '' }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }], btn: { label: room > 0 ? `한도까지 대출 (-${BANK_HOURS}h)` : '한도 소진', disabled: room <= 0, fn: () => doLoan('max') } });
+    cards.push({ emoji: '🧾', name: '대출 전액 상환', desc: '현금으로 대출을 갚아 이자를 없앤다.', chips: [{ t: `대출 ₩${fmt(s.loan)}`, cls: s.loan > 0 ? 'need' : 'ok' }, { t: `현금 ₩${fmt(s.cash)}` }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }], btn: { label: s.loan > 0 ? `상환하기 (-${BANK_HOURS}h)` : '대출 없음', disabled: s.loan <= 0, ghost: true, fn: () => doRepay() } });
+    return { cards, count: '대출', foot: `대출 잔액 ₩${fmt(s.loan)} · 주 이자 ₩${fmt(Math.round(s.loan * LOAN_RATE))} · 한도 ₩${fmt(MAX_LOAN)} · 거래마다 -${BANK_HOURS}h` };
   }
   if (bid === 'bank' && tab === 'invest') {
     const cards = ASSETS.map((a) => {
       const price = s.price[a.id], prev = s.prevPrice[a.id] || price, qty = s.holdings[a.id] || 0, val = qty * price;
       const chg = prev ? (price - prev) / prev * 100 : 0;
       const arrow = chg > 0 ? '▲' : chg < 0 ? '▼' : '–';
-      const chips = [{ t: `₩${fmt(price)}`, cls: 'gold' }, { t: `${arrow} ${Math.abs(chg).toFixed(1)}%`, cls: chg > 0 ? 'ok' : chg < 0 ? 'need' : '' }, { t: `보유 ${qty}주` }, { t: `평가 ₩${fmt(val)}` }];
-      if (a.dividend) chips.push({ t: `배당 주 ${(a.dividend * 100).toFixed(1)}%`, cls: 'ok' });
+      const chips = [{ t: `₩${fmt(price)}`, cls: 'gold' }, { t: `${arrow} ${Math.abs(chg).toFixed(1)}%`, cls: chg > 0 ? 'ok' : chg < 0 ? 'need' : '' }, { t: `보유 ${qty}주` }, { t: `평가 ₩${fmt(val)}` }, { t: `⏱ -${BANK_HOURS}h`, cls: 'time' }];
+      if (a.dividend) chips.push({ t: `배당 주 ${(a.dividend * 100).toFixed(2)}%`, cls: 'ok' });
       return { emoji: a.emoji, name: a.name, desc: a.desc, chips, cls: qty > 0 ? 'current' : '',
-        acts: [{ label: '1주 매수', disabled: s.cash < price, fn: () => doBuyAsset(a.id) }, { label: '1주 매도', ghost: true, disabled: qty < 1, fn: () => doSellAsset(a.id) }] };
+        acts: [{ label: `1주 매수 (-${BANK_HOURS}h)`, disabled: s.cash < price, fn: () => doBuyAsset(a.id) }, { label: `1주 매도 (-${BANK_HOURS}h)`, ghost: true, disabled: qty < 1 || s.hoursLeft < BANK_HOURS, fn: () => doSellAsset(a.id) }] };
     });
-    return { cards, count: '투자 3종', foot: `총 평가액 ₩${fmt(holdingsValueOf(s))} · 매주 정산 때 시세 갱신 + 배당 지급` };
+    return { cards, count: '투자 3종', foot: `총 평가액 ₩${fmt(holdingsValueOf(s))} · 매주 정산 때 시세 갱신 + 배당 지급 · 거래마다 -${BANK_HOURS}h` };
   }
   if (bid === 'park') {
     const cards = PARK_ACTIONS.map((pa) => {
       const needGym = pa.reqGym && !s.appliances['gym:hobby'];
       const free = pa.id === 'coffee' && s.appliances['cafePass:hobby'];
       const cost = free ? 0 : pa.cost;
-      const chips = [{ t: `⏱${pa.hours}h`, cls: 'gold' }, { t: cost ? `₩${fmt(cost)}` : '무료', cls: cost ? '' : 'ok' }, { t: `😊+${pa.relax}` }];
+      const chips = [{ t: `⏱ -${pa.hours}h`, cls: 'time' }, { t: cost ? `₩${fmt(cost)}` : '무료', cls: cost ? '' : 'ok' }, { t: `😊+${pa.relax}` }, { t: `😵-${pa.stressRelief}` }];
       if (pa.id === 'run') chips.push({ t: '💪 컨디션 +4', cls: 'ok' });
       if (pa.id === 'runcrew') chips.push({ t: '💪 컨디션 +5', cls: 'ok' });
       if (pa.id === 'spa') chips.push({ t: '🍀 행운 +5', cls: 'ok' });
@@ -1149,10 +1223,10 @@ function deckPack(bid, tab) {
       if (needGym) btn = { label: '헬스 멤버십 필요', disabled: true, ghost: true, fn: () => {} };
       else if (cost > s.cash) btn = { label: '현금 부족', disabled: true, fn: () => {} };
       else if (pa.hours > s.hoursLeft) btn = { label: '시간 부족', disabled: true, fn: () => {} };
-      else btn = { label: free ? '무료 이용' : '이용하기', fn: () => doPark(pa) };
+      else btn = { label: free ? `무료 이용 (-${pa.hours}h)` : `이용하기 (-${pa.hours}h)`, fn: () => doPark(pa) };
       return { emoji: pa.emoji, name: pa.name, desc: pa.desc, chips, btn, cls: needGym ? 'locked' : '' };
     });
-    return { cards, count: `액티비티 ${PARK_ACTIONS.length}종`, foot: `휴식 게이지 ${s.relax}/${RELAX_CAP} · 행복도 ${lifeHappiness(s)}/100` };
+    return { cards, count: `액티비티 ${PARK_ACTIONS.length}종`, foot: `휴식 게이지 ${s.relax}/${RELAX_CAP} · 행복도 ${lifeHappiness(s)}/100 · 스트레스 ${Math.round(s.stress || 0)}/100` };
   }
   return { cards: [], count: '0', foot: '' };
 }
@@ -1174,13 +1248,16 @@ function afterAction() {
   checkChapter();
   updateHUD(); renderDeck(); refreshNpc(); save();
   if (s.ended) return;
+  const go = gameOverReason(s, { settle: false });
+  if (go) { clearTimeout(_endingTimer); _endingTimer = setTimeout(() => { if (!state.ended) showEnding(null, { gameOver: go }); }, 500); return; }
   if (allGoalsMet(s)) { clearTimeout(_endingTimer); _endingTimer = setTimeout(() => { if (allGoalsMet(state) && !state.ended) showEnding(); }, 1100); return; }
   if (s.hoursLeft <= 0 && !_settling) { clearTimeout(_endingTimer); _endingTimer = setTimeout(() => { if (state.hoursLeft <= 0 && !_settling && !state.ended) doSettle(false); }, 900); }
 }
 function doEat(f) {
   if (!actGuard(f.hours, f.cost)) return;
   const s = state;
-  pay(f.cost); spendTime(f.hours);
+  pay(f.cost, 'living'); spendTime(f.hours);
+  const h0 = s.hunger, r0 = s.relax;
   s.hunger = Math.min(100, s.hunger + f.hunger);
   s.relax = Math.min(RELAX_CAP, s.relax + (f.relax || 0));
   if (f.buff && f.buff.cond) s.cond = Math.min(30, s.cond + f.buff.cond);
@@ -1188,8 +1265,9 @@ function doEat(f) {
   s.flags.ateOnce = true;
   const key = 'food_' + f.id;
   if (!s.flags[key] && (f.cat === 'fine' || f.id === 'hanwoo' || f.id === 'sushi' || f.id === 'afternoon')) { s.flags[key] = true; film('🍽️', f.name, f.desc, 'gold'); }
-  playPose('eat', `+${f.hunger} 배부름!`, { particles: ['♨️', '❤️', '😋', '🍽️', '✨'], dur: 1900 });
-  toast(`${f.emoji} ${f.name} — 배고픔 +${f.hunger} · 행복 +${f.relax || 0}${f.buff && f.buff.cond ? ` · 컨디션 +${f.buff.cond}` : ''}${f.buff && f.buff.luck ? ` · 행운 +${f.buff.luck}` : ''}`, 'gold');
+  showDeltas([dTime(f.hours), dStat('💸', '지출', -f.cost), dStat('🍚', '포만감', s.hunger - h0), dStat('😊', '행복', s.relax - r0), f.buff && f.buff.cond ? dStat('💪', '컨디션', f.buff.cond) : null, f.buff && f.buff.luck ? dStat('🍀', '행운', f.buff.luck) : null]);
+  playPose('eat', `-${f.hours}h · 포만감 +${f.hunger}`, { particles: ['♨️', '❤️', '😋', '🍽️', '✨'], dur: 1900 });
+  toast(`${f.emoji} ${f.name} (-${f.hours}h) — 포만감 +${f.hunger} · 행복 +${f.relax || 0}${f.buff && f.buff.cond ? ` · 컨디션 +${f.buff.cond}` : ''}${f.buff && f.buff.luck ? ` · 행운 +${f.buff.luck}` : ''}`, 'gold');
   sfx('eat'); refreshNpcAfterFlash('happy', `${f.name} **맛있게** 드세요! 한 입에 영혼 충전 완료 😋`); afterAction();
 }
 function doWork() {
@@ -1198,10 +1276,16 @@ function doWork() {
   if (!actGuard(SHIFT_HOURS, 0)) return;
   spendTime(SHIFT_HOURS);
   const payAmt = Math.round(JOBS[s.career].wage * SHIFT_HOURS * (1 + s.cond / 100));
-  earn(payAmt); s.workHours += SHIFT_HOURS; s.flags.workedOnce = true;
-  playPose('work', `+₩${fmt(payAmt)} · 출근!`, { particles: ['💼', '⌨️', '💰', '📄', '✨'], beam: 'up', dur: 1900 });
-  toast(`💼 ${JOBS[s.career].name} 4시간 근무 — 현금 +₩${fmt(payAmt)}`, 'gold');
-  sfx('coin'); refreshNpcAfterFlash('happy', '수고하셨어요! 오늘 급여는 **즉시 입금**됐습니다 💰 월급날이 제일 신나죠!'); afterAction();
+  earn(payAmt, 'salary'); s.workHours += SHIFT_HOURS; s.flags.workedOnce = true;
+  const h0 = s.hunger, r0 = s.relax, st0 = s.stress || 0;
+  s.hunger = Math.max(0, s.hunger - WORK_HUNGER);
+  s.relax = Math.max(0, s.relax - WORK_RELAX);
+  s.stress = Math.min(100, st0 + WORK_STRESS);
+  const hd = s.hunger - h0, rd = s.relax - r0, sd = s.stress - st0;
+  showDeltas([dTime(SHIFT_HOURS), { ico: '💰', t: `현금 +₩${fmt(payAmt)}`, cls: 'up' }, dStat('🍚', '포만감', hd), dStat('😊', '행복', rd), dStat('😵', '스트레스', sd)]);
+  playPose('work', `+₩${fmt(payAmt)} · -${SHIFT_HOURS}h`, { particles: ['💼', '⌨️', '💰', '📄', '✨'], beam: 'up', dur: 1900 });
+  toast(`💼 ${JOBS[s.career].name} ${SHIFT_HOURS}시간 근무 (-${SHIFT_HOURS}h) — 현금 +₩${fmt(payAmt)}`, 'gold');
+  sfx('coin'); refreshNpcAfterFlash('happy', `수고하셨어요! 8시간 근무, 오늘 급여는 **즉시 입금**됐습니다 💰 배도 고프니 밥 챙겨 드세요!`); afterAction();
 }
 function doApply(lvl) {
   const s = state, el = jobEligible(lvl);
@@ -1209,9 +1293,10 @@ function doApply(lvl) {
   if (!actGuard(2, 0)) return;
   const wasFirst = s.career === 0;
   spendTime(2); s.career = lvl; s.workHours = 0;
-  film(wasFirst ? '💼' : '🎉', wasFirst ? `첫 직장 — ${JOBS[lvl].name}` : `승진 — ${JOBS[lvl].name}`, `시급 ₩${fmt(JOBS[lvl].wage)} · 4시간 근무 시 ₩${fmt(JOBS[lvl].wage * 4)}`, 'gold');
+  showDeltas([dTime(2), dStat('🚀', '커리어', 1)]);
+  film(wasFirst ? '💼' : '🎉', wasFirst ? `첫 직장 — ${JOBS[lvl].name}` : `승진 — ${JOBS[lvl].name}`, `시급 ₩${fmt(JOBS[lvl].wage)} · 8시간 근무 시 ₩${fmt(JOBS[lvl].wage * 8)}`, 'gold');
   playPose('celebrate', wasFirst ? `💼 ${JOBS[lvl].name} 합격!` : `🎉 승진 · ${JOBS[lvl].name}!`, { particles: ['🎉', '💼', '✨', '🏆'], confetti: 24, dur: 2000 });
-  toast(wasFirst ? `💼 ${JOBS[lvl].name}에 취업했습니다!` : `🎉 ${JOBS[lvl].name}로 승진!`, 'gold');
+  toast(wasFirst ? `💼 ${JOBS[lvl].name}에 취업했습니다! (-2h)` : `🎉 ${JOBS[lvl].name}로 승진! (-2h)`, 'gold');
   sfx('win'); refreshNpcAfterFlash('happy', wasFirst ? '축하드립니다! **첫 출근**을 환영해요 🎉 오늘부터 월급쟁이!' : '승진 축하드립니다! **연봉 협상**은 이제부터죠 🎉'); afterAction();
 }
 function doSide(id) {
@@ -1222,9 +1307,10 @@ function doSide(id) {
   const effort = sp.effort[lv];
   if (!actGuard(effort, 0)) return;
   spendTime(effort); s.side[id] = lv + 1;
+  showDeltas([dTime(effort), { ico: '🚀', t: `주 수입 +₩${fmt(sp.income[lv])}`, cls: 'up' }]);
   film('🚀', `${sp.name} Lv.${lv + 1}`, `주 수입 ₩${fmt(sp.income[lv])} — 매주 정산 때 입금`, 'gold');
   playPose('work', `🚀 ${sp.name} Lv.${lv + 1}!`, { particles: ['🚀', '💻', '✨', '📈'], beam: 'up', dur: 1900 });
-  toast(`🚀 ${sp.name} Lv.${lv + 1} — 주 수입 ₩${fmt(sp.income[lv])}`, 'gold');
+  toast(`🚀 ${sp.name} Lv.${lv + 1} (-${effort}h) — 주 수입 ₩${fmt(sp.income[lv])}`, 'gold');
   sfx('win'); afterAction();
 }
 function doClass() {
@@ -1232,17 +1318,19 @@ function doClass() {
   if (!deg) { deny('이미 박사 학위를 취득했습니다!'); return; }
   const cost = s.eduProg === 0 ? deg.cost : 0;
   if (!actGuard(CLASS_HOURS, cost)) return;
-  if (cost > 0) pay(cost);
+  if (cost > 0) pay(cost, 'education');
   spendTime(CLASS_HOURS); s.flags.classOnce = true; s.eduProg += CLASS_HOURS;
   if (s.eduProg >= deg.hours) {
     s.edu++; s.eduProg = 0;
+    showDeltas([dTime(CLASS_HOURS), cost ? dStat('💸', '교육비', -cost) : null, dStat('🎓', '학력', 1)]);
     film('🎓', `학위 취득 — ${deg.name}`, `${deg.school} · ${EDU_LEVELS[s.edu].name}`, 'gold');
     playPose('celebrate', `🎓 ${deg.name} 수료!`, { particles: ['🎓', '💡', '📚', '✨'], confetti: 30, dur: 2100 });
-    toast(`🎓 ${deg.name} 수료!! 학력이 ${EDU_LEVELS[s.edu].name}(으)로 올랐습니다!`, 'gold');
+    toast(`🎓 ${deg.name} 수료!! (-${CLASS_HOURS}h) 학력이 ${EDU_LEVELS[s.edu].name}(으)로 올랐습니다!`, 'gold');
     sfx('win'); refreshNpcAfterFlash('happy', `축하합니다! **${deg.name}** 수료! 이력서가 반짝이네요 🎓`);
   } else {
+    showDeltas([dTime(CLASS_HOURS), cost ? dStat('💸', '교육비', -cost) : null, { ico: '📚', t: `학업 ${s.eduProg}/${deg.hours}h`, cls: 'up' }]);
     playPose('study', `📚 ${s.eduProg}/${deg.hours}h`, { particles: ['💡', '📖', '✏️', '✨'], dur: 1700 });
-    toast(`📚 ${deg.name} ${s.eduProg}/${deg.hours}시간 수강${cost ? ` · 등록금 −₩${fmt(cost)}` : ''}`, '');
+    toast(`📚 ${deg.name} ${s.eduProg}/${deg.hours}시간 수강 (-${CLASS_HOURS}h)${cost ? ` · 등록금 -₩${fmt(cost)}` : ''}`, '');
     sfx('ok'); refreshNpcAfterFlash('neutral', `**${s.eduProg}/${deg.hours}시간** 들으셨네요. 3시간씩 차근차근, 졸지 마세요 ㅋㅋ`);
   }
   afterAction();
@@ -1250,9 +1338,10 @@ function doClass() {
 function doBuyClothing(level) {
   const s = state, c = CLOTHING[level];
   if (level <= s.clothing) { deny('이미 보유한 의상이에요.'); return; }
-  if (!actGuard(0, c.cost)) return;
+  if (!actGuard(CLOTHING_HOURS, c.cost)) return;
   const old = s.clothing;
-  pay(c.cost); s.clothing = level;
+  pay(c.cost, 'purchase'); spendTime(CLOTHING_HOURS); s.clothing = level;
+  showDeltas([dTime(CLOTHING_HOURS), dStat('💸', '지출', -c.cost), dStat('😊', '행복', c.happy - CLOTHING[old].happy)]);
   film('👔', `${c.name} 구매`, `행복 +${c.happy} · ₩${fmt(c.cost)} · 실사 피팅룸`, 'gold');
   sfx('win');
   openFitting(old, level, () => afterAction());
@@ -1262,22 +1351,24 @@ function doBuyItem(kind, item) {
   const key = kind === 'fashion' ? 'fashion:' + item.id : kind === 'car' ? 'car:' + item.id : (kind === 'appliance' ? item.id + ':app' : item.id + ':hobby');
   const owned = kind === 'fashion' || kind === 'car' ? !!s.owned[key] : !!s.appliances[key];
   if (owned) { deny('이미 보유 중이에요.'); return; }
-  if (!actGuard(0, item.cost)) return;
-  pay(item.cost);
+  if (!actGuard(ITEM_HOURS, item.cost)) return;
+  pay(item.cost, 'purchase'); spendTime(ITEM_HOURS);
   if (kind === 'fashion' || kind === 'car') s.owned[key] = true; else s.appliances[key] = true;
+  showDeltas([dTime(ITEM_HOURS), dStat('💸', '지출', -item.cost), dStat('😊', '행복', item.happy)]);
   const label = kind === 'car' ? '🚗' : kind === 'fashion' ? '🕶️' : kind === 'appliance' ? '🏠' : '🎯';
   film(label, `${item.name} 구매`, `${item.desc} · 행복 +${item.happy}`, 'gold');
-  playPose(kind === 'car' ? 'celebrate' : 'shop', `${item.emoji} ${item.name}!`, { particles: [item.emoji, '✨', '💛', '🛍️'], confetti: kind === 'car' ? 26 : 0, dur: 1900 });
-  toast(`${item.emoji} ${item.name} 구매 완료 — 행복 +${item.happy}`, 'gold');
+  playPose(kind === 'car' ? 'celebrate' : 'shop', `${item.emoji} ${item.name}! (-${ITEM_HOURS}h)`, { particles: [item.emoji, '✨', '💛', '🛍️'], confetti: kind === 'car' ? 26 : 0, dur: 1900 });
+  toast(`${item.emoji} ${item.name} 구매 완료 (-${ITEM_HOURS}h) — 행복 +${item.happy}`, 'gold');
   sfx(kind === 'car' ? 'win' : 'coin'); afterAction();
 }
 function doTravel(t) {
   const s = state;
   if (!actGuard(t.hours, t.cost)) return;
-  pay(t.cost); spendTime(t.hours); s.relax = Math.min(RELAX_CAP, s.relax + t.relax); s.travelDone[t.id] = (s.travelDone[t.id] || 0) + 1;
+  pay(t.cost, 'travel'); spendTime(t.hours); s.relax = Math.min(RELAX_CAP, s.relax + t.relax); s.stress = Math.max(0, (s.stress || 0) - 20); s.travelDone[t.id] = (s.travelDone[t.id] || 0) + 1;
+  showDeltas([dTime(t.hours), dStat('💸', '지출', -t.cost), dStat('😊', '행복', t.relax), dStat('😵', '스트레스', -20)]);
   film('✈️', `${t.name} 스페셜 컷`, `${t.desc} · 행복 +${t.relax}`, 'gold');
   playPose('celebrate', `✈️ ${t.name}!`, { particles: ['✈️', '🌴', '📸', '✨', '💛'], confetti: 30, dur: 2100 });
-  toast(`✈️ ${t.name} 다녀왔습니다! 행복 +${t.relax} · 인생 필름 스페셜 컷 기록`, 'gold');
+  toast(`✈️ ${t.name} 다녀왔습니다! (-${t.hours}h) 행복 +${t.relax} · 인생 필름 스페셜 컷 기록`, 'gold');
   sfx('win'); afterAction();
 }
 function doMoveHouse(level) {
@@ -1286,12 +1377,13 @@ function doMoveHouse(level) {
   if (level === old) { deny('이미 살고 있는 집이에요.'); return; }
   const curDep = HOUSING[old].deposit;
   const diff = h.deposit - curDep; /* +면 추가 납부, −면 기존 보증금 차액 자동 환급 */
+  if (diff > 0 && s.cash + s.savings < diff) { deny(`보증금이 ₩${fmt(diff - s.cash - s.savings)} 부족해요.`); return; }
+  if (!actGuard(MOVE_HOURS, 0)) return;
   let settle = '';
   if (diff > 0) {
-    if (s.cash + s.savings < diff) { deny(`보증금이 ₩${fmt(diff - s.cash - s.savings)} 부족해요.`); return; }
     let need = diff;
     const useSav = Math.min(s.savings, need); s.savings -= useSav; need -= useSav;
-    if (need > 0) pay(need);
+    if (need > 0) pay(need, 'transfer');
     settle = `기존 보증금 ₩${fmt(curDep)} 환급 + 차액 ₩${fmt(diff)} 정산`;
   } else if (diff < 0) {
     const refund = -diff;
@@ -1300,54 +1392,66 @@ function doMoveHouse(level) {
   } else {
     settle = '보증금 차액 없음 — 맞교환 정산';
   }
-  s.housing = level;
+  s.housing = level; spendTime(MOVE_HOURS);
+  showDeltas([dTime(MOVE_HOURS), dStat('😊', '행복', h.happy - HOUSING[old].happy)]);
   film('🏠', `${h.name} 이사!`, `보증금 ₩${fmt(h.deposit)} · 월세 ₩${fmt(h.rent)} · 행복 +${h.happy} · ${settle}`, 'gold');
-  toast(`🏠 ${h.name} 입주 완료! ${settle}`, 'gold');
+  toast(`🏠 ${h.name} 입주 완료! (-${MOVE_HOURS}h) ${settle}`, 'gold');
   sfx('win');
   openHouse(old, level, () => afterAction());
 }
 function doDeposit(amount) {
   const s = state; const v = amount === 'all' ? s.cash : amount;
   if (v <= 0 || s.cash < v) { deny('예금할 현금이 부족해요.'); return; }
-  s.cash -= v; s.savings += v; s.flags.bankOnce = true;
+  if (!actGuard(BANK_HOURS, 0)) return;
+  s.cash -= v; s.savings += v; s.flags.bankOnce = true; spendTime(BANK_HOURS);
+  showDeltas([dTime(BANK_HOURS), { ico: '🏦', t: `예금 +₩${fmt(v)}`, cls: 'up' }]);
   playPose('up', `💰 예금 +₩${fmt(v)}`, { particles: ['💰', '🏦', '✨'], beam: 'up', dur: 1500 });
-  toast(`🏦 예금 +₩${fmt(v)} — 주 2.5% 이자!`, 'gold'); sfx('coin'); afterAction();
+  toast(`🏦 예금 +₩${fmt(v)} (-${BANK_HOURS}h) — 주 ${pctTxt(SAVINGS_RATE)} 이자!`, 'gold'); sfx('coin'); afterAction();
 }
 function doWithdraw(amount) {
   const s = state; const v = amount === 'all' ? s.savings : amount;
   if (v <= 0 || s.savings < v) { deny('출금할 예금이 부족해요.'); return; }
-  s.savings -= v; s.cash += v;
+  if (!actGuard(BANK_HOURS, 0)) return;
+  s.savings -= v; s.cash += v; spendTime(BANK_HOURS);
+  showDeltas([dTime(BANK_HOURS), { ico: '🏧', t: `현금 +₩${fmt(v)}`, cls: 'up' }]);
   playPose('up', `🏧 출금 +₩${fmt(v)}`, { particles: ['💵', '🏧', '✨'], dur: 1500 });
-  toast(`🏧 예금에서 ₩${fmt(v)} 출금`, ''); sfx('coin'); afterAction();
+  toast(`🏧 예금에서 ₩${fmt(v)} 출금 (-${BANK_HOURS}h)`, ''); sfx('coin'); afterAction();
 }
 function doLoan(amount) {
   const s = state; const room = MAX_LOAN - s.loan;
   const v = amount === 'max' ? room : amount;
   if (v <= 0 || v > room) { deny('대출 한도를 초과했어요.'); return; }
-  s.loan += v; s.cash += v;
+  if (!actGuard(BANK_HOURS, 0)) return;
+  s.loan += v; s.cash += v; spendTime(BANK_HOURS);
+  showDeltas([dTime(BANK_HOURS), { ico: '🏦', t: `대출 +₩${fmt(v)}`, cls: 'down' }, { ico: '💰', t: `현금 +₩${fmt(v)}`, cls: 'up' }]);
   playPose('up', `🏦 대출 +₩${fmt(v)}`, { particles: ['🏦', '💵', '💧'], dur: 1500 });
-  toast(`🏦 대출 +₩${fmt(v)} — 주 4% 이자 주의!`, ''); sfx('coin'); afterAction();
+  toast(`🏦 대출 +₩${fmt(v)} (-${BANK_HOURS}h) — 주 ${pctTxt(LOAN_RATE)} 이자 주의!`, ''); sfx('coin'); afterAction();
 }
 function doRepay() {
   const s = state; if (s.loan <= 0) { deny('갚을 대출이 없어요.'); return; }
   const v = Math.min(s.loan, s.cash); if (v <= 0) { deny('상환할 현금이 없어요.'); return; }
-  s.cash -= v; s.loan -= v;
-  playPose('up', `🧾 상환 −₩${fmt(v)}`, { particles: ['🧾', '✨', '💛'], dur: 1500 });
-  toast(`🧾 대출 ₩${fmt(v)} 상환 완료`, 'gold'); sfx('coin'); afterAction();
+  if (!actGuard(BANK_HOURS, 0)) return;
+  s.cash -= v; s.loan -= v; spendTime(BANK_HOURS);
+  showDeltas([dTime(BANK_HOURS), { ico: '🧾', t: `대출 상환 -₩${fmt(v)}`, cls: 'up' }]);
+  playPose('up', `🧾 상환 -₩${fmt(v)}`, { particles: ['🧾', '✨', '💛'], dur: 1500 });
+  toast(`🧾 대출 ₩${fmt(v)} 상환 완료 (-${BANK_HOURS}h)`, 'gold'); sfx('coin'); afterAction();
 }
 function doBuyAsset(id) {
   const s = state, a = ASSETS.find((x) => x.id === id), price = s.price[id];
-  if (!actGuard(0, price)) return;
-  pay(price); s.holdings[id] = (s.holdings[id] || 0) + 1; s.flags.bankOnce = true;
+  if (!actGuard(BANK_HOURS, price)) return;
+  pay(price, 'transfer'); s.holdings[id] = (s.holdings[id] || 0) + 1; s.flags.bankOnce = true; spendTime(BANK_HOURS);
+  showDeltas([dTime(BANK_HOURS), dStat('💰', '현금', -price), { ico: '📈', t: `${a.name} +1주`, cls: 'up' }]);
   playPose('up', `📈 ${a.name} 1주 매수`, { particles: ['📈', '🪙', '✨'], beam: 'up', dur: 1500 });
-  toast(`📈 ${a.name} 1주 매수 — ₩${fmt(price)}`, 'gold'); sfx('coin'); afterAction();
+  toast(`📈 ${a.name} 1주 매수 (-${BANK_HOURS}h) — ₩${fmt(price)}`, 'gold'); sfx('coin'); afterAction();
 }
 function doSellAsset(id) {
   const s = state, a = ASSETS.find((x) => x.id === id), price = s.price[id];
   if ((s.holdings[id] || 0) < 1) { deny('보유 주식이 없어요.'); return; }
-  s.holdings[id]--; earn(price);
+  if (!actGuard(BANK_HOURS, 0)) return;
+  s.holdings[id]--; earn(price, 'transfer'); spendTime(BANK_HOURS);
+  showDeltas([dTime(BANK_HOURS), dStat('💰', '현금', price), { ico: '📉', t: `${a.name} -1주`, cls: 'down' }]);
   playPose('up', `💵 ${a.name} 1주 매도`, { particles: ['💵', '📉', '✨'], dur: 1500 });
-  toast(`💵 ${a.name} 1주 매도 — 현금 +₩${fmt(price)}`, ''); sfx('coin'); afterAction();
+  toast(`💵 ${a.name} 1주 매도 (-${BANK_HOURS}h) — 현금 +₩${fmt(price)}`, ''); sfx('coin'); afterAction();
 }
 function doPark(pa) {
   const s = state;
@@ -1355,13 +1459,17 @@ function doPark(pa) {
   const free = pa.id === 'coffee' && s.appliances['cafePass:hobby'];
   const cost = free ? 0 : pa.cost;
   if (!actGuard(pa.hours, cost)) return;
-  if (cost > 0) pay(cost);
-  spendTime(pa.hours); s.relax = Math.min(RELAX_CAP, s.relax + pa.relax);
+  if (cost > 0) pay(cost, 'living');
+  spendTime(pa.hours);
+  const r0 = s.relax, st0 = s.stress || 0;
+  s.relax = Math.min(RELAX_CAP, s.relax + pa.relax);
+  s.stress = Math.max(0, st0 - (pa.stressRelief || 0));
   if (pa.id === 'run') s.cond = Math.min(30, s.cond + 4);
   if (pa.id === 'runcrew') s.cond = Math.min(30, s.cond + 5);
   if (pa.id === 'spa') s.luck = Math.min(20, s.luck + 5);
-  playPose('rest', `😌 휴식 +${pa.relax}`, { particles: ['🍃', '☕', '🌿', '✨'], dur: 1800 });
-  toast(`${pa.emoji} ${pa.name} — 행복 +${pa.relax}`, 'gold'); sfx('ok'); refreshNpcAfterFlash('happy', '좋아요~ 그런 **재충전**이 필요해요 🌿 일도 인생도 페이스 조절!'); afterAction();
+  showDeltas([dTime(pa.hours), cost ? dStat('💸', '지출', -cost) : null, dStat('😊', '행복', s.relax - r0), dStat('😵', '스트레스', s.stress - st0)]);
+  playPose('rest', `😌 휴식 +${pa.relax} · -${pa.hours}h`, { particles: ['🍃', '☕', '🌿', '✨'], dur: 1800 });
+  toast(`${pa.emoji} ${pa.name} (-${pa.hours}h) — 행복 +${pa.relax} · 스트레스 -${pa.stressRelief}`, 'gold'); sfx('ok'); refreshNpcAfterFlash('happy', '좋아요~ 그런 **재충전**이 필요해요 🌿 일도 인생도 페이스 조절!'); afterAction();
 }
 function checkChapter() {
   const s = state, want = chapterOf(s);
@@ -1374,21 +1482,67 @@ function checkChapter() {
 }
 
 /* ==========================================================================
-   돌발 양자택일 이벤트
+   돌발 양자택일 이벤트 — 주 1회 자동 발생 · 주차/이벤트ID별 중복 수령 불가
    ========================================================================== */
-function pickEvent() {
-  const s = state;
-  let pool = EVENTS.filter((e) => !s.seenEvents.includes(e.id));
-  if (!pool.length) { s.seenEvents = []; pool = EVENTS.slice(); }
+function hasClaimedWeeklyEvent(s) {
+  return !!s && !!s.weekEventClaimed && s.claimedEventWeek === s.week;
+}
+function eventIdClaimed(s, evId) {
+  return !!(s && s.eventClaims && (s.eventClaims['id:' + evId] || s.eventClaims[s.week + ':' + evId]));
+}
+function pickWeeklyEvent(s) {
+  s.eventClaims = s.eventClaims || {};
+  let pool = EVENTS.filter((e) => !eventIdClaimed(s, e.id) && !(s.seenEvents || []).includes(e.id));
+  if (!pool.length) pool = EVENTS.filter((e) => !eventIdClaimed(s, e.id));
+  if (!pool.length) return null;
   return pool[Math.floor(Math.random() * pool.length)];
 }
-function triggerEvent(source = 'manual') {
-  if (!state || state.ended) return;
-  _pendingEventSource = source; _curEvent = pickEvent(); _eventChoiceBusy = false;
+function pickEvent() { return pickWeeklyEvent(state); }
+function openEvent(ev, source) {
+  _pendingEventSource = source;
+  _curEvent = ev;
+  _eventChoiceBusy = false;
   state.eventCount = (state.eventCount || 0) + 1;
   renderEventCard();
   $('eventOverlay').classList.remove('hidden');
   sfx('dice');
+}
+/* 수동 소환 버튼은 제거됨 — 주차 전환 때 maybeAutoEvent()가 주 1회 자동으로 부릅니다.
+   triggerEvent는 자동 발생/저장 복구용이며, 같은 주에 이미 발생·수령했으면 거부합니다. */
+function triggerEvent(source = 'auto', opts = {}) {
+  if (!state || state.ended) return false;
+  const s = state;
+  if (hasClaimedWeeklyEvent(s)) { toast('이번 주 돌발 이벤트는 이미 처리했어요', ''); return false; }
+  if (s.lastAutoEventWeek === s.week && !opts.resume) { toast('이번 주 돌발 이벤트는 이미 발생했어요 (주 1회)', ''); return false; }
+  let ev = opts.eventId ? EVENTS.find((e) => e.id === opts.eventId) : null;
+  if (!ev && !opts.resume) ev = pickWeeklyEvent(s);
+  if (!ev) ev = pickWeeklyEvent(s);
+  if (!ev) { toast('이번 주에 열 수 있는 돌발 이벤트가 없어요', ''); return false; }
+  if (!opts.resume && eventIdClaimed(s, ev.id)) return false;
+  s.lastAutoEventWeek = s.week;
+  s.claimedEventWeek = s.week;
+  s.weekEventClaimed = false;
+  s.pendingEvent = ev.id;
+  save();
+  openEvent(ev, source);
+  return true;
+}
+function maybeAutoEvent(source = 'week') {
+  if (!state || state.ended || _settling) return false;
+  const s = state;
+  if (s.lastAutoEventWeek === s.week) return false;
+  if (hasClaimedWeeklyEvent(s)) return false;
+  return triggerEvent(source || 'auto');
+}
+function commitEventClaim(ev) {
+  const s = state; if (!s || !ev) return;
+  s.eventClaims = s.eventClaims || {};
+  s.eventClaims[s.week + ':' + ev.id] = true;
+  s.eventClaims['id:' + ev.id] = true;
+  s.weekEventClaimed = true;
+  s.claimedEventWeek = s.week;
+  s.pendingEvent = null;
+  save();
 }
 function renderEventCard() {
   const ev = _curEvent;
@@ -1402,7 +1556,7 @@ function renderEventCard() {
     </button>`;
   };
   $('eventOverlay').innerHTML = `<div class="event-card" id="evCard">
-    <div class="ev-kicker">⚡ WEEKLY PLOT TWIST · 돌발 양자택일 이벤트</div>
+    <div class="ev-kicker">⚡ 주간 돌발 양자택일 이벤트 · W${state.week} · 주 1회 자동 발생</div>
     <div class="ev-emoji">${ev.emoji}</div>
     <h2 class="ev-title">${ev.title}</h2>
     <p class="ev-text">${ev.text}</p>
@@ -1425,19 +1579,41 @@ function spawnEventFx(win) {
   }
   card.appendChild(fx); setTimeout(() => fx.remove(), 2800);
 }
+/* 선택지의 보상 적용 — 중복 수령 가드 + 순자산 변동 측정(원장 기록) */
+function applyEventChoice(c, ev) {
+  const s = state;
+  if (hasClaimedWeeklyEvent(s) || eventIdClaimed(s, ev.id)) return null;
+  const before = statSnap(s);
+  const nw0 = netWorthOf(s);
+  const out = c.result ? c.result(s) : (Math.random() < clamp(c.prob + (s.luck || 0) * 0.005, 0.02, 0.95) ? c.win(s) : c.lose(s));
+  const nw1 = netWorthOf(s);
+  ledgerOf(s).event += (nw1 - nw0);
+  commitEventClaim(ev);
+  const after = statSnap(s);
+  showDeltas(deltaChipsFrom(before, after));
+  return { text: out, netDelta: nw1 - nw0 };
+}
 function resolveEvent(key) {
-  if (_eventChoiceBusy || !_curEvent) return;
-  const ev = _curEvent, c = ev[key];
-  if (!c || (c.req && !c.req(state))) return;
+  if (_eventChoiceBusy || !_curEvent || !state) return;
+  const ev = _curEvent, c = ev[key], s = state;
+  if (!c || (c.req && !c.req(s))) return;
   _eventChoiceBusy = true;
   const stage = $('evStage'), choices = $('evChoices');
-  choices.classList.add('hidden');
-  if (c.prob == null) {
-    const text = c.result(state);
-    showEventResult('plain', text, 'plain', ev);
+  if (hasClaimedWeeklyEvent(s) || eventIdClaimed(s, ev.id)) {
+    /* 같은 주/같은 이벤트 중복 수령 원천 차단 — 상태·잔액 절대 변경 없음 */
+    if (choices) choices.classList.add('hidden');
+    s.pendingEvent = null; save();
+    showEventResult('blocked', '이미 이번 주 돌발 이벤트 보상은 받았어요. 같은 주에는 다시 받을 수 없습니다.', 'blocked', ev, { noClaim: true });
     return;
   }
-  const luck = state.luck || 0;
+  if (choices) choices.classList.add('hidden');
+  if (c.prob == null) {
+    const r = applyEventChoice(c, ev);
+    if (!r) return;
+    showEventResult('plain', r.text, 'plain', ev);
+    return;
+  }
+  const luck = s.luck || 0;
   const p = clamp(c.prob + luck * 0.005, 0.02, 0.95);
   stage.innerHTML = `<div class="ev-roll"><div class="ev-dice" id="evDice">🎲</div><div class="ev-meter"><i id="evMeter"></i></div><div class="ev-roll-txt">주사위를 굴리는 중… 성공 확률 ${Math.round(p * 100)}%</div></div>`;
   sfx('dice');
@@ -1446,48 +1622,61 @@ function resolveEvent(key) {
   requestAnimationFrame(() => { const m = $('evMeter'); if (m) m.style.width = Math.round(p * 100) + '%'; });
   setTimeout(() => {
     clearInterval(spin);
+    const before = statSnap(s);
+    const nw0 = netWorthOf(s);
     const win = Math.random() < p;
-    const text = win ? c.win(state) : c.lose(state);
+    const text = win ? c.win(s) : c.lose(s);
+    ledgerOf(s).event += (netWorthOf(s) - nw0);
+    commitEventClaim(ev);
+    showDeltas(deltaChipsFrom(before, statSnap(s)));
     showEventResult(win ? 'win' : 'lose', text, win ? 'win' : 'lose', ev);
   }, 1150);
 }
-function showEventResult(kind, text, tone, ev) {
+function showEventResult(kind, text, tone, ev, opts = {}) {
   const stage = $('evStage'), card = $('evCard');
+  const outcomeTxt = kind === 'win' ? '🎉 성공!' : kind === 'lose' ? '💥 실패…' : kind === 'blocked' ? '🚫 중복 수령 차단' : '✨ 결과';
+  if (!stage || !card) return;
   stage.innerHTML = `<div class="ev-result">
-      <span class="ev-outcome ${tone}">${kind === 'win' ? '🎉 성공!' : kind === 'lose' ? '💥 실패…' : '✨ 결과'}</span>
+      <span class="ev-outcome ${tone}">${outcomeTxt}</span>
       <div class="ev-res-text">${esc(text)}</div>
       <button class="btn" type="button" id="evContinue" style="margin-top:6px">계속하기 →</button>
     </div>`;
-  if (kind === 'win') {
-    card.classList.add('fx-win'); confettiBurst(30); sfx('win'); beam('up'); spawnEventFx(true);
-    playPose('celebrate', `🎉 ${ev.title}!`, { particles: ['🎉', '🪙', '✨', '💛'], dur: 1900 });
-  } else if (kind === 'lose') {
-    card.classList.add('fx-lose'); sfx('lose'); beam('down'); spawnEventFx(false);
-    playPose('down', `💥 ${ev.title}`, { particles: ['💧', '📉', '💦'], dur: 1700 });
+  if (!opts.noClaim) {
+    if (kind === 'win') {
+      card.classList.add('fx-win'); confettiBurst(30); sfx('win'); beam('up'); spawnEventFx(true);
+      playPose('celebrate', `🎉 ${ev.title}!`, { particles: ['🎉', '🪙', '✨', '💛'], dur: 1900 });
+    } else if (kind === 'lose') {
+      card.classList.add('fx-lose'); sfx('lose'); beam('down'); spawnEventFx(false);
+      playPose('down', `💥 ${ev.title}`, { particles: ['💧', '📉', '💦'], dur: 1700 });
+    } else {
+      sfx('ok'); confettiBurst(12);
+      playPose('celebrate', `✨ ${ev.title}`, { particles: ['✨', '💛'], dur: 1500 });
+    }
   } else {
-    sfx('ok'); confettiBurst(12);
-    playPose('celebrate', `✨ ${ev.title}`, { particles: ['✨', '💛'], dur: 1500 });
+    sfx('bad');
   }
   if (state.seenEvents && !state.seenEvents.includes(ev.id)) state.seenEvents.push(ev.id);
-  film('🎲', `돌발 이벤트 — ${ev.title}`, text, tone === 'win' ? 'good' : tone === 'lose' ? 'bad' : 'gold');
+  if (!opts.noClaim) film('🎲', `돌발 이벤트 — ${ev.title}`, text, tone === 'win' ? 'good' : tone === 'lose' ? 'bad' : 'gold');
   updateHUD(); save();
   $('evContinue').onclick = () => {
     $('eventOverlay').classList.add('hidden'); $('eventOverlay').innerHTML = '';
-    _eventChoiceBusy = false; _curEvent = null;
+    _eventChoiceBusy = false; _curEvent = null; _pendingEventSource = null;
     updateAll();
     if (state.ended) return;
+    const go = gameOverReason(state, { settle: false });
+    if (go) { showEnding(null, { gameOver: go }); return; }
     if (allGoalsMet(state)) { showEnding(); return; }
     if (state.hoursLeft <= 0 && !_settling) { doSettle(false); }
   };
 }
 
 /* ==========================================================================
-   주간 정산 & 라이벌 존
+   주간 정산 & 라이벌 존 — 항목별 합계 = 순자산 변화(Δ) 불변식
    ========================================================================== */
 function johnWeekly(s) {
   const J = s.jones; if (!J || !J.active) return [];
   const logs = [];
-  J.netWorth = Math.round(J.netWorth * (1 + 0.055 + Math.random() * 0.07));
+  J.netWorth = Math.round(J.netWorth * (1 + 0.035 + Math.random() * 0.055));
   J.happiness = clamp(Math.round(J.happiness + 2 + Math.random() * 6), 0, 100);
   if (Math.random() < 0.22 && J.career < 16) { J.career++; logs.push(`존: ${JOBS[J.career].name}${J.career === 1 ? '으로 취업!' : '로 승진!'}`); }
   if (Math.random() < 0.18 && J.edu < 5) { J.edu++; logs.push(`존: ${EDU_LEVELS[J.edu].short} 학위 취득!`); }
@@ -1496,24 +1685,94 @@ function johnWeekly(s) {
   if (!logs.length) logs.push('존: 이번 주도 조용히 실력을 쌓았다.');
   J.log = logs; return logs;
 }
+function gameOverReason(s, opts = {}) {
+  if (!s) return null;
+  const nw = netWorthOf(s);
+  if (nw < 0) return 'bankrupt';
+  if (opts.settle && nw <= 0) return 'bankrupt';
+  if (lifeHappiness(s) <= 0) return 'burnout';
+  return null;
+}
+function cmpOutcome(a, b) { return a > b ? 'win' : a < b ? 'lose' : 'draw'; }
+function snapshotWeek(s) {
+  const J = s.jones || {};
+  return {
+    week: s.week, overall: overallPct(s), netWorth: netWorthOf(s), happiness: lifeHappiness(s), edu: s.edu, career: s.career,
+    john: { overall: johnProgressOf(s), netWorth: Math.round(J.netWorth || 0), happiness: J.happiness || 0, edu: J.edu || 0, career: J.career || 0 },
+  };
+}
+function buildDuel(s) {
+  if (!s.rival || !s.jones || !s.jones.active) return null;
+  const J = s.jones;
+  const rows = [
+    { key: 'overall', label: '종합', me: overallPct(s), jo: johnProgressOf(s), unit: '%' },
+    { key: 'netWorth', label: '순자산', me: netWorthOf(s), jo: Math.round(J.netWorth), unit: 'won' },
+    { key: 'happiness', label: '행복', me: lifeHappiness(s), jo: J.happiness, unit: '' },
+    { key: 'edu', label: '학력', me: s.edu, jo: J.edu, unit: 'lvl' },
+    { key: 'career', label: '커리어', me: s.career, jo: J.career, unit: 'lvl' },
+  ].map((r) => ({ ...r, outcome: cmpOutcome(r.me, r.jo) }));
+  const wins = rows.filter((r) => r.outcome === 'win').length;
+  const draws = rows.filter((r) => r.outcome === 'draw').length;
+  const losses = rows.filter((r) => r.outcome === 'lose').length;
+  let verdict = 'draw';
+  if (wins > losses) verdict = 'win';
+  else if (losses > wins) verdict = 'lose';
+  else verdict = rows[0].outcome; /* 승패 동률이면 종합으로 판정 */
+  return { rows, wins, draws, losses, verdict, verdictText: verdict === 'win' ? '승' : verdict === 'lose' ? '패' : '무' };
+}
+function buildWow(cur, prev) {
+  if (!prev) return null;
+  const rows = [
+    { key: 'overall', label: '종합', prev: prev.overall, cur: cur.overall, unit: '%p' },
+    { key: 'netWorth', label: '순자산', prev: prev.netWorth, cur: cur.netWorth, unit: 'won' },
+    { key: 'happiness', label: '행복', prev: prev.happiness, cur: cur.happiness, unit: '' },
+    { key: 'edu', label: '학력', prev: prev.edu, cur: cur.edu, unit: 'lvl' },
+    { key: 'career', label: '커리어', prev: prev.career, cur: cur.career, unit: 'lvl' },
+    { key: 'johnOverall', label: '존 종합', prev: prev.john ? prev.john.overall : 0, cur: cur.john ? cur.john.overall : 0, unit: '%p' },
+  ].map((r) => ({ ...r, delta: r.cur - r.prev }));
+  return { prevWeek: prev.week, rows };
+}
 function doSettle(fromRest = true) {
   if (_settling || !state || state.ended) return;
   _settling = true;
   const s = state;
+  const L = ledgerOf(s);
+  const finishedWeek = s.week;
+  const beforeNet = (typeof s.wkStartNet === 'number') ? s.wkStartNet : netWorthOf(s);
   let restBonus = 0;
   if (s.hoursLeft > 0) { restBonus = Math.min(12, Math.floor(s.hoursLeft / 6)); if (restBonus > 0) s.relax = Math.min(RELAX_CAP, s.relax + restBonus); s.hoursLeft = 0; }
-  const beforeNet = netWorthOf(s);
-  const wkEarned = s.wkEarned, wkSpent = s.wkSpent;
-  const sideTotal = sideIncomeOf(s); if (sideTotal > 0) s.cash += sideTotal;
+  /* 1) 부업 수입 — 정산에서 딱 1회만 입금 (중복 표시 금지) */
+  const sideTotal = sideIncomeOf(s);
+  if (sideTotal > 0) { s.cash += sideTotal; L.side += sideTotal; }
+  /* 2) 배당금 */
   let divTotal = 0; for (const a of ASSETS) if (a.dividend) divTotal += Math.round((s.holdings[a.id] || 0) * s.price[a.id] * a.dividend);
+  if (divTotal) { s.cash += divTotal; L.dividend += divTotal; }
+  /* 3) 예금 이자 */
   const interest = Math.round(s.savings * SAVINGS_RATE);
+  if (interest) { s.cash += interest; L.interest += interest; }
+  /* 4) 대출 이자 */
   const loanInterest = Math.round(s.loan * LOAN_RATE);
+  if (loanInterest > 0) { if (s.cash >= loanInterest) s.cash -= loanInterest; else s.loan += loanInterest; L.loanInterest += loanInterest; }
+  /* 5) 월세 */
   const rent = HOUSING[s.housing].rent;
-  s.cash += divTotal + interest;
-  if (s.loan > 0) { if (s.cash >= loanInterest) s.cash -= loanInterest; else s.loan += loanInterest; }
   let rentPaid = false, evicted = false;
-  if (s.cash >= rent) { s.cash -= rent; rentPaid = true; s.rentMissed = 0; }
-  else { s.rentMissed++; s.cash = 0; if (s.rentMissed >= 3) { evicted = true; s.housing = 0; s.rentMissed = 0; } }
+  if (s.cash >= rent) { s.cash -= rent; L.rent += rent; rentPaid = true; s.rentMissed = 0; }
+  else {
+    s.rentMissed++; if (s.rentMissed >= 3) {
+      evicted = true;
+      const oldDep = HOUSING[s.housing].deposit;
+      s.cash += oldDep; /* 보증금은 돌려받고 퇴거 — 순자산 변동 없음 */
+      s.housing = 0; s.rentMissed = 0;
+    }
+  }
+  /* 6) 식비·생활비 (주거 단계별) */
+  const livingCost = livingCostOf(s);
+  const livingPaid = Math.min(Math.max(0, s.cash), livingCost);
+  if (livingPaid > 0) { s.cash -= livingPaid; L.living += livingPaid; }
+  const livingShort = livingCost - livingPaid;
+  if (livingShort > 0) s.stress = Math.min(100, (s.stress || 0) + Math.max(1, Math.round(livingShort / 20000)));
+  /* 7) 투자 시세 갱신 + 평가손익 */
+  const hvBefore = holdingsValueOf(s);
   const priceChanges = [];
   for (const a of ASSETS) {
     s.prevPrice[a.id] = s.price[a.id];
@@ -1522,53 +1781,139 @@ function doSettle(fromRest = true) {
     s.price[a.id] = p1;
     priceChanges.push({ id: a.id, emoji: a.emoji, name: a.name, pct: p1 ? (p1 - p0) / p0 * 100 : 0, price: p1 });
   }
+  const hvAfter = holdingsValueOf(s);
+  L.market += (hvAfter - hvBefore);
+  /* 8) 주간 생체 리듬 */
   const hungerBefore = s.hunger;
   s.hunger = Math.max(0, s.hunger - 35);
   if (s.hunger < 20) s.relax = Math.max(0, s.relax - 8);
+  s.stress = Math.max(0, Math.round((s.stress || 0) * 0.8)); /* 주간 수면으로 스트레스 20% 회복 */
   s.cond = Math.floor((s.cond || 0) / 2); s.luck = Math.floor((s.luck || 0) / 2);
+  /* 9) 라이벌 존 */
   const johnMoves = johnWeekly(s);
-  if (evicted) film('🏚️', '월세 3주 연체 — 반지하로 퇴거', '다음 주부터 다시 반지하 원룸에서 시작!', 'bad');
+  if (evicted) film('🏚️', '월세 3주 연체 — 반지하로 퇴거', '보증금은 돌려받았지만 다시 반지하 원룸에서 시작!', 'bad');
   else if (!rentPaid) film('🧾', '월세 연체!', `${s.rentMissed}주 연체 — 3주 연체 시 퇴거`, 'bad');
   const afterNet = netWorthOf(s);
-  const res = { week: s.week, restBonus, wkEarned, wkSpent, sideTotal, divTotal, interest, loanInterest, rent, rentPaid, evicted, priceChanges, johnMoves, beforeNet, afterNet, hungerBefore, hungerAfter: s.hunger, grade: gradeOf(s) };
-  s.week += 1; s.hoursLeft = WEEKS_HOURS; s.wkEarned = 0; s.wkSpent = 0; s.wkStartNet = afterNet;
+  const deltaNetWorth = afterNet - beforeNet;
+  /* 10) 항목별 정산 근거 — 합계 = Δ 불변식 */
+  const items = [];
+  const addItem = (key, icon, label, amount, always = true) => { const v = Math.round(amount); if (v !== 0 || always) items.push({ key, icon, label, amount: v }); };
+  addItem('salary', '💼', '급여 (근무)', L.salary);
+  addItem('side', '🚀', '부업 수입 (1회 반영)', L.side);
+  addItem('event', '🎲', '돌발 이벤트', L.event);
+  addItem('dividend', '💵', '배당금', L.dividend);
+  addItem('interest', '🏦', `예금 이자 (주 ${pctTxt(SAVINGS_RATE)})`, L.interest);
+  addItem('market', '📈', '투자 평가손익', L.market);
+  addItem('loanInterest', '💳', `대출 이자 (주 ${pctTxt(LOAN_RATE)})`, -L.loanInterest);
+  addItem('rent', '🏠', `월세 (${HOUSING[s.housing].name})`, -L.rent);
+  addItem('living', '🍚', '식비·생활비 (음식·공원·생활)', -L.living);
+  addItem('purchase', '🛍️', '쇼핑·구매', -L.purchase);
+  addItem('travel', '✈️', '여행·문화', -L.travel);
+  addItem('education', '🎓', '교육비', -L.education);
+  addItem('other', '🧾', '기타 변동', L.other, false);
+  let sum = items.reduce((n, it) => n + it.amount, 0);
+  const residual = Math.round(deltaNetWorth - sum);
+  if (residual !== 0) {
+    const ex = items.find((it) => it.key === 'other');
+    if (ex) ex.amount += residual; else items.push({ key: 'other', icon: '🧾', label: '기타 변동', amount: residual });
+    sum += residual;
+  }
+  /* 11) 이번 주 스냅샷 · 존 대결 · 지난주 대비(WoW) */
+  const snap = snapshotWeek(s);
+  const duel = buildDuel(s);
+  const wow = s.prevWeek ? buildWow(snap, s.prevWeek) : null;
+  s.prevWeek = snap;
+  const finalWeek = finishedWeek >= MAX_WEEKS;
+  const res = {
+    week: finishedWeek, fromRest, restBonus, beforeNet, afterNet, deltaNetWorth, items, sum,
+    wkEarned: s.wkEarned, wkSpent: s.wkSpent, sideTotal, divTotal, interest, loanInterest, rent, rentPaid, evicted,
+    livingCost, livingPaid, livingShort, priceChanges, johnMoves, hungerBefore, hungerAfter: s.hunger, stressAfter: s.stress,
+    duel, wow, finalWeek, grade: gradeOf(s),
+  };
+  if (evicted) res.evicted = true;
+  /* 12) 새 주 준비 */
+  if (!finalWeek) s.week = finishedWeek + 1;
+  s.hoursLeft = WEEKS_HOURS; s.wkEarned = 0; s.wkSpent = 0; s.wkStartNet = afterNet; s.ledger = emptyLedger();
+  s.pendingEvent = null;
+  res.gameOver = gameOverReason(s, { settle: true });
+  _lastSettle = res;
   updateHUD(); refreshNpc(); save();
   renderSettle(res);
   $('settleOverlay').classList.remove('hidden');
   sfx('ok');
 }
+function fmtSigned(n) { const v = Math.round(n); return (v > 0 ? '+' : v < 0 ? '−' : '±') + won(Math.abs(v)).replace(/^−/, ''); }
+function fmtDuelVal(r) {
+  if (r.key === 'netWorth') return won(r.me) + ' vs ' + won(r.jo);
+  if (r.key === 'overall') return r.me + '% vs ' + r.jo + '%';
+  if (r.key === 'happiness') return r.me + ' vs ' + r.jo;
+  if (r.key === 'edu') return EDU_LEVELS[Math.min(5, r.me)].short + ' vs ' + EDU_LEVELS[Math.min(5, r.jo)].short;
+  if (r.key === 'career') return (r.me ? JOBS[r.me].name : '무직') + ' vs ' + (JOBS[r.jo] ? JOBS[r.jo].name : '무직');
+  return r.me + ' vs ' + r.jo;
+}
+function fmtWowVal(row) {
+  if (row.key === 'netWorth') return won(row.cur);
+  if (row.key === 'overall' || row.key === 'johnOverall') return row.cur + '%';
+  if (row.key === 'edu') return EDU_LEVELS[Math.min(5, row.cur)].short;
+  if (row.key === 'career') return row.cur ? JOBS[row.cur].name : '무직';
+  return String(row.cur);
+}
+function fmtWowDelta(row) {
+  const d = row.delta;
+  if (row.key === 'netWorth') return (d >= 0 ? '+' : '−') + won(Math.abs(d));
+  if (row.key === 'overall' || row.key === 'johnOverall') return (d >= 0 ? '+' : '−') + Math.abs(d) + '%p';
+  if (row.key === 'edu' || row.key === 'career') return d === 0 ? '변동 없음' : (d > 0 ? '+' : '−') + Math.abs(d) + (row.key === 'edu' ? '단계' : '단계');
+  return (d >= 0 ? '+' : '−') + Math.abs(d);
+}
 function renderSettle(r) {
   const s = state;
-  const netDelta = r.afterNet - r.beforeNet;
+  const itemsHtml = r.items.map((it) => `<div class="rep-item" data-key="${it.key}"><span class="ri-label">${it.icon} ${esc(it.label)}</span><b class="${it.amount > 0 ? 'plus' : it.amount < 0 ? 'minus' : ''}">${fmtSigned(it.amount)}</b></div>`).join('');
+  const sumOk = r.sum === r.deltaNetWorth ? 'ok' : 'bad';
+  const duelHtml = r.duel ? `<section class="rep-duel" data-verdict="${r.duel.verdict}">
+      <div class="rd-head"><b>⚔ 이번 주 대결 — 나 vs 라이벌 존</b><span class="duel-verdict ${r.duel.verdict}">${r.duel.verdictText}</span></div>
+      <div class="rd-score">${r.duel.wins}승 ${r.duel.draws}무 ${r.duel.losses}패 · ${r.duel.rows.map((x) => `<span class="rd-pill ${x.outcome}">${x.label} ${x.outcome === 'win' ? '승' : x.outcome === 'lose' ? '패' : '무'}</span>`).join('')}</div>
+      <div class="rd-rows">${r.duel.rows.map((x) => `<div class="rd-row" data-key="${x.key}" data-outcome="${x.outcome}"><span>${x.label}</span><em class="me ${x.outcome}">${esc(fmtDuelVal({ ...x, me: x.me }).split(' vs ')[0])}</em><i class="rd-tag ${x.outcome}">${x.outcome === 'win' ? '승' : x.outcome === 'lose' ? '패' : '무'}</i><em class="jo">${esc(fmtDuelVal({ ...x, me: x.me }).split(' vs ')[1] || '')}</em></div>`).join('')}</div>
+    </section>` : `<section class="rep-duel off"><div class="rd-head"><b>⚔ 라이벌 존</b><span class="rd-off">이번 게임 미참가</span></div></section>`;
+  const wowHtml = r.wow ? `<section class="rep-wow">
+      <div class="rw-head"><b>📈 지난주 대비 리포트 (W${r.wow.prevWeek} → W${r.week})</b></div>
+      <div class="rw-rows">${r.wow.rows.map((x) => `<div class="rw-row" data-key="${x.key}"><span>${x.label}</span><small>${esc(fmtWowVal({ ...x, cur: x.prev }))} → ${esc(fmtWowVal(x))}</small><b class="${x.delta > 0 ? 'plus' : x.delta < 0 ? 'minus' : ''}">${esc(fmtWowDelta(x))}</b></div>`).join('')}</div>
+    </section>` : `<section class="rep-wow first"><div class="rw-head"><b>📈 지난주 대비 리포트</b></div><div class="rw-first-note">첫 주 정산이에요 — 다음 주부터 지난주 대비 증감(Δ)이 여기에 표시됩니다.</div></section>`;
   const jimg = johnOutfitImg(s);
-  $('settleOverlay').innerHTML = `<div class="glass-card" role="dialog" aria-label="주간 정산 리포트">
+  $('settleOverlay').innerHTML = `<div class="glass-card settle-card" role="dialog" aria-label="주간 정산 리포트">
     <div class="gc-head"><span class="gc-emoji">🧾</span><div class="gc-titles"><div class="gc-title">W${r.week} 주간 정산 리포트</div><div class="gc-sub">한 주를 마무리하고 새 주를 시작합니다</div></div></div>
     <div class="gc-body">
-      <div class="rep-hero"><div class="rep-grade">${r.grade.letter}</div><div><b>${r.grade.title} · 종합 ${overallPct(s)}%</b><small>순자산 ${won(r.afterNet)} (${netDelta >= 0 ? '+' : '−'}${won(Math.abs(netDelta))}) · ${r.grade.note}</small></div></div>
-      <div class="rep-rows">
-        <div class="rep-row"><span>💼 이번 주 수입 (급여·기타)</span><b class="plus">+${won(r.wkEarned)}</b></div>
-        <div class="rep-row"><span>🛍️ 이번 주 지출</span><b class="minus">−${won(r.wkSpent)}</b></div>
-        <div class="rep-row"><span>🚀 사이드 프로젝트 수입</span><b class="plus">+${won(r.sideTotal)}</b></div>
-        <div class="rep-row"><span>💵 배당금</span><b class="plus">+${won(r.divTotal)}</b></div>
-        <div class="rep-row"><span>🏦 예금 이자 (주 2.5%)</span><b class="plus">+${won(r.interest)}</b></div>
-        <div class="rep-row"><span>💳 대출 이자 (주 4%)</span><b class="minus">−${won(r.loanInterest)}</b></div>
-        <div class="rep-row"><span>🏠 월세 — ${HOUSING[s.housing].name}</span><b class="minus">${r.rentPaid ? '−' + won(r.rent) + ' 납부 완료' : (r.evicted ? '3주 연체 · 퇴거!' : '연체 ' + s.rentMissed + '주')}</b></div>
+      <div class="rep-hero"><div class="rep-grade">${r.grade.letter}</div><div><b>${r.grade.title} · 종합 ${overallPct(s)}%</b><small>순자산 ${won(r.afterNet)} (${fmtSigned(r.deltaNetWorth)}) · ${r.grade.note}</small></div></div>
+      <div class="rep-equation"><span>지난주 순자산 <b>${won(r.beforeNet)}</b></span><i>→</i><span>항목별 합계 <b class="${r.deltaNetWorth >= 0 ? 'plus' : 'minus'}">${fmtSigned(r.sum)}</b></span><i>→</i><span>이번주 순자산 <b>${won(r.afterNet)}</b></span></div>
+      <div class="rep-rows rep-items">${itemsHtml}
+        <div class="rep-item rep-sum" data-key="sum"><span class="ri-label">🧮 항목별 합계 = Δ 순자산</span><b class="${r.sum >= 0 ? 'plus' : 'minus'}">${fmtSigned(r.sum)} <em class="sum-check ${sumOk}">${sumOk === 'ok' ? '일치 ✓' : '불일치!'}</em></b></div>
+      </div>
+      ${duelHtml}
+      ${wowHtml}
+      ${s.rival ? `<div class="rep-john"><img src="${jimg}" alt="존"><div><b>라이벌 존의 한 주</b><small>${r.johnMoves.map((m) => esc(m)).join('<br>')}</small></div></div>` : ''}
+      <div class="rep-list">${r.priceChanges.map((p) => `<div>${p.emoji} ${p.name} — ₩${fmt(p.price)} <b style="color:${p.pct >= 0 ? '#8ff0c9' : '#ff9ca6'}">${p.pct >= 0 ? '▲' : '▼'} ${Math.abs(p.pct).toFixed(1)}%</b></div>`).join('')}</div>
+      <div class="rep-rows rep-info">
         <div class="rep-row"><span>😴 남은 시간 휴식 보너스</span><b class="plus">${r.restBonus > 0 ? '휴식 +' + r.restBonus : '없음'}</b></div>
         <div class="rep-row"><span>🍚 배고픔 (주간 소모 −35)</span><b>${Math.round(r.hungerBefore)} → ${Math.round(r.hungerAfter)}</b></div>
+        <div class="rep-row"><span>😵 스트레스 (주간 수면 회복 -20%)</span><b>${Math.round(r.stressAfter)}</b></div>
+        <div class="rep-row"><span>🏠 월세 — ${HOUSING[s.housing].name}</span><b class="${r.rentPaid ? 'minus' : 'minus'}">${r.rentPaid ? '−' + won(r.rent) + ' 납부 완료' : (r.evicted ? '3주 연체 · 퇴거!' : '연체 ' + s.rentMissed + '주')}</b></div>
+        <div class="rep-row"><span>🍚 식비·생활비 (주거 ${s.housing + 1}단계)</span><b class="minus">−${won(r.livingPaid)}${r.livingShort > 0 ? ` (₩${fmt(r.livingShort)} 미납)` : ''}</b></div>
       </div>
-      <div class="rep-list">${r.priceChanges.map((p) => `<div>${p.emoji} ${p.name} — ₩${fmt(p.price)} <b style="color:${p.pct >= 0 ? '#8ff0c9' : '#ff9ca6'}">${p.pct >= 0 ? '▲' : '▼'} ${Math.abs(p.pct).toFixed(1)}%</b></div>`).join('')}</div>
-      ${s.rival ? `<div class="rep-john"><img src="${jimg}" alt="존"><div><b>라이벌 존의 한 주</b><small>${r.johnMoves.map((m) => esc(m)).join('<br>')}</small></div></div>` : ''}
+      ${r.gameOver ? `<div class="rep-warn">${r.gameOver === 'bankrupt' ? '💀 파산 조건 달성 — 순자산이 0원 이하예요' : '🔥 번아웃 조건 달성 — 행복도가 0이에요'}</div>` : ''}
+      ${r.finalWeek ? `<div class="rep-warn final">🏁 16주 레이스 최종 정산 — 이제 엔딩이 기다립니다</div>` : ''}
     </div>
-    <div class="gc-foot"><button class="btn big" type="button" id="settleNext">W${s.week} 시작하기 →</button></div>
+    <div class="gc-foot"><button class="btn big" type="button" id="settleNext">${r.finalWeek || r.gameOver ? '결과 보기 →' : `W${s.week} 시작하기 →`}</button></div>
   </div>`;
   $('settleNext').onclick = () => {
     $('settleOverlay').classList.add('hidden'); _settling = false;
     updateAll();
     if (state.ended) return;
+    if (r.gameOver) { showEnding(null, { gameOver: r.gameOver }); return; }
     if (allGoalsMet(state)) { showEnding(); return; }
     if (state.rival && johnProgressOf(state) >= 100) { showEnding(null, { johnWon: true }); return; }
+    if (r.finalWeek) { showEnding(null, { finalWeek: true }); return; }
+    checkChapter();
     showBoard();
-    if (state.week >= 2) triggerEvent('week');
+    maybeAutoEvent('week');
   };
 }
 
@@ -1580,10 +1925,16 @@ function openFilm() {
   $('filmOverlay').innerHTML = `<div class="glass-card" role="dialog" aria-label="인생 필름">
     <div class="gc-head"><span class="gc-emoji">🎞</span><div class="gc-titles"><div class="gc-title">인생 필름 — 나의 이야기</div><div class="gc-sub">W${s.week}주차 · 기록 ${s.film.length}컷 · ${(CHARACTERS[s.charId] || CHARACTERS.miki).name}의 2027년</div></div><button class="gc-close" type="button" id="filmClose">✕</button></div>
     <div class="gc-body">${s.film.length ? `<div class="film-list">${s.film.map((f) => `<div class="film-item ${f.tone || ''}"><span class="film-week">W${f.week}</span><span class="film-ico">${f.icon}</span><div class="film-txt"><b>${esc(f.title)}</b><small>${esc(f.text)}</small></div></div>`).join('')}</div>` : `<div class="empty-note">아직 기록된 장면이 없어요. 첫 식사·첫 출근·첫 이사 순간이 여기에 쌓입니다!</div>`}</div>
-    <div class="gc-foot"><button class="btn" type="button" id="filmClose2">닫기</button></div>
+    <div class="gc-foot film-foot"><button class="btn small" type="button" id="filmCard">🖼 결과 카드</button><button class="btn small" type="button" id="filmSave">💾 이미지 저장</button><button class="btn small" type="button" id="filmShare">📤 공유</button><button class="btn small" type="button" id="filmCopy">📋 요약 복사</button><button class="btn small ghost" type="button" id="filmClose2">닫기</button></div>
+    <div class="film-status" id="filmStatus" role="status"></div>
   </div>`;
   $('filmOverlay').classList.remove('hidden');
   $('filmClose').onclick = $('filmClose2').onclick = () => $('filmOverlay').classList.add('hidden');
+  const runFilmCard = (mode) => runResultCardAction(mode, null);
+  if ($('filmCard')) $('filmCard').onclick = () => { sfx('click'); openShareCard(null); };
+  if ($('filmSave')) $('filmSave').onclick = () => { sfx('click'); runFilmCard('save'); };
+  if ($('filmShare')) $('filmShare').onclick = () => { sfx('click'); runFilmCard('share'); };
+  if ($('filmCopy')) $('filmCopy').onclick = () => { sfx('click'); runFilmCard('copy'); };
 }
 function openVs() {
   const s = state; if (!s) return; sfx('click');
@@ -1622,11 +1973,11 @@ function openFitting(oldLvl, newLvl, onClose) {
   $('fittingOverlay').innerHTML = `<div class="fit-shell">
     <div class="fit-stage">
       <div class="fit-bg"></div>
-      <div class="fit-head"><div class="fit-kicker">FITTING ROOM · 실사 피팅룸</div><div class="fit-title">BEFORE → AFTER</div></div>
+      <div class="fit-head"><div class="fit-kicker">실사 피팅룸</div><div class="fit-title">입기 전 → 입은 후</div></div>
       <div class="fit-figures">
-        <div class="fit-fig before"><span class="fit-tag before">BEFORE · 이전 의상</span><img src="${beforeImg}" alt="이전 의상"></div>
+        <div class="fit-fig before"><span class="fit-tag before">이전 의상</span><img src="${beforeImg}" alt="이전 의상"></div>
         <div class="fit-arrow">➜</div>
-        <div class="fit-fig after"><span class="fit-tag after">AFTER · NEW</span><img src="${afterImg}" alt="새 의상"></div>
+        <div class="fit-fig after"><span class="fit-tag after">새 의상</span><img src="${afterImg}" alt="새 의상"></div>
       </div>
       <div class="fit-flash"></div>
       <div class="fit-sparks">${Array.from({ length: 12 }).map((_, i) => `<i style="--dx:${(Math.random() * 260 - 130).toFixed(0)}px;--rot:${(Math.random() * 360 - 180).toFixed(0)}deg;--dl:${(0.5 + Math.random() * 0.7).toFixed(2)}s;left:${(55 + Math.random() * 15).toFixed(0)}%;bottom:${(22 + Math.random() * 30).toFixed(0)}%">${['✨', '💛', '⭐', '🛍️'][i % 4]}</i>`).join('')}</div>
@@ -1648,7 +1999,7 @@ function openHouse(oldLvl, newLvl, onClose) {
       <div class="house-hero"><img src="${himg}" alt="주인공"></div>
       <div class="house-sweep"></div>
       <div class="house-info">
-        <div class="hi-kicker">NEW HOME · ${newLvl + 1} / ${HOUSING.length}</div>
+        <div class="hi-kicker">새 집 · ${newLvl + 1} / ${HOUSING.length}</div>
         <h3>${h.emoji} ${h.name}</h3>
         <p>${h.desc}</p>
         <div class="hi-chips"><span class="hi-chip gold">보증금 ₩${fmt(h.deposit)}</span><span class="hi-chip">월세 ₩${fmt(h.rent)}</span><span class="hi-chip">😊 행복 +${h.happy}</span></div>
@@ -1703,7 +2054,7 @@ function openMyHome() {
       <div class="mh-shade"></div>
       <div class="mh-hero"><img src="${himg}" alt="${esc(ch.name)} 실사 전신"></div>
       <div class="mh-info">
-        <div class="mh-kicker">MY HOME · ${s.housing + 1} / ${HOUSING.length}</div>
+        <div class="mh-kicker">내 집 · ${s.housing + 1} / ${HOUSING.length}</div>
         <h3>${H.emoji} ${esc(H.name)}</h3>
         <p>${esc(H.desc)}</p>
         <div class="mh-chips">${chip(`보증금 ₩${fmt(H.deposit)}`, 'gold')}${chip(`월세 ₩${fmt(H.rent)}`)}${chip(`😊 행복 +${H.happy}`)}${chip(`🛋️ 보유 아이템 ${owned.count}개`, 'gold')}${chip(`💰 총 구매액 ₩${fmt(owned.total)}`)}</div>
@@ -1733,7 +2084,7 @@ function openHouseShowcase() {
       <div class="house-hero"><img src="${himg}" alt="주인공"></div>
       <div class="house-guide"></div>
       <div class="house-info">
-        <div class="hi-kicker">MY HOME · ${s.housing + 1} / ${HOUSING.length}</div>
+        <div class="hi-kicker">내 집 · ${s.housing + 1} / ${HOUSING.length}</div>
         <h3>${h.emoji} ${h.name}</h3>
         <p>${h.desc}</p>
         <div class="hi-chips"><span class="hi-chip gold">보증금 ₩${fmt(h.deposit)}</span><span class="hi-chip">월세 ₩${fmt(h.rent)}</span><span class="hi-chip">😊 행복 +${h.happy}</span></div>
@@ -1761,12 +2112,163 @@ function endingCourseOf(s) {
   if (nw >= s.goals.wealth) return 'wealth';
   return 'happy';
 }
+let _endingCtx = null;
+function endingSummaryOf(s, ctx = {}) {
+  const grade = ctx.grade || gradeOf(s);
+  let johnResult = '존 미참가';
+  if (s.rival && s.jones && s.jones.active) {
+    if (ctx.johnWon) johnResult = '패 (존 선착)';
+    else { const o = cmpOutcome(overallPct(s), johnProgressOf(s)); johnResult = o === 'win' ? '승 (종합 우위)' : o === 'lose' ? '패 (종합 열세)' : '무 (동률)'; }
+  }
+  return {
+    title: ctx.title || grade.title, course: ctx.courseTitle || '', week: s.week, netWorth: netWorthOf(s),
+    job: s.career ? JOBS[s.career].name : '무직', edu: EDU_LEVELS[s.edu].short,
+    grade: grade.letter, gradeTitle: grade.title, overall: overallPct(s), johnResult, gameOver: ctx.gameOver || null,
+  };
+}
+function buildSummaryText(s, ctx = {}) {
+  const m = endingSummaryOf(s, ctx);
+  return `[SEOUL RUSH — 미키의 생활] ${m.week}주차 · 순자산 ${won(m.netWorth)} · 최종 직업 ${m.job} · 엔딩 등급 ${m.grade}(${m.gradeTitle}) · 존 승패 ${m.johnResult} · 종합 목표 ${m.overall}%`;
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+/* Canvas 기반 결과 카드 — 순자산 · 최종 직업 · 엔딩 등급 · 존 승패 · 플레이 주차 포함 */
+function buildResultCard(ctxObj = {}) {
+  const s = state; if (!s) return null;
+  const m = endingSummaryOf(s, ctxObj);
+  const W = 900, H = 1200;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0a1428'); g.addColorStop(.55, '#101b30'); g.addColorStop(1, '#050a14');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const rg = c.createRadialGradient(450, 300, 20, 450, 300, 540); rg.addColorStop(0, 'rgba(232,199,122,.24)'); rg.addColorStop(1, 'rgba(232,199,122,0)');
+  c.fillStyle = rg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(232,199,122,.6)'; c.lineWidth = 4; rr(c, 28, 28, W - 56, H - 56, 34); c.stroke();
+  c.strokeStyle = 'rgba(232,199,122,.2)'; c.lineWidth = 2; rr(c, 44, 44, W - 88, H - 88, 24); c.stroke();
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#e8c77a'; c.font = '700 30px "Pretendard Variable", Pretendard, sans-serif'; c.fillText('SEOUL RUSH', 450, 118);
+  c.fillStyle = '#f6ecd2'; c.font = '700 68px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText('미키의 생활', 450, 198);
+  c.fillStyle = 'rgba(232,199,122,.92)'; c.font = '600 23px "Pretendard Variable", Pretendard, sans-serif';
+  const sub = m.course || (m.gameOver === 'bankrupt' ? '파산 — 게임 오버' : m.gameOver === 'burnout' ? '번아웃 — 게임 오버' : '인생 레이스 결과 카드');
+  c.fillText(sub, 450, 246);
+  /* 등급 원 */
+  const gx = 450, gy = 370, gr = 96;
+  const gg = c.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr); gg.addColorStop(0, '#f6e6bd'); gg.addColorStop(1, '#c9a24b');
+  c.fillStyle = gg; c.beginPath(); c.arc(gx, gy, gr, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#171105'; c.font = '700 104px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText(m.grade, gx, gy + 38);
+  c.fillStyle = '#f6e6bd'; c.font = '700 34px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(m.gradeTitle, 450, 512);
+  c.fillStyle = '#a7b3c8'; c.font = '600 22px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(`종합 목표 달성률 ${m.overall}%`, 450, 548);
+  /* 스탯 행 */
+  const rows = [
+    ['💰 최종 순자산', won(m.netWorth)],
+    ['💼 최종 직업', m.job],
+    ['🎓 학력', m.edu],
+    ['🏆 엔딩 등급', `${m.grade} · ${m.gradeTitle}`],
+    ['⚔ 존 승패', m.johnResult],
+    ['📅 플레이 주차', `${m.week}주차`],
+    ['🎯 종합 목표', `${m.overall}%`],
+  ];
+  let y = 600;
+  for (const [k, v] of rows) {
+    c.fillStyle = 'rgba(255,255,255,.055)'; rr(c, 96, y, W - 192, 58, 16); c.fill();
+    c.strokeStyle = 'rgba(232,199,122,.22)'; c.lineWidth = 1.5; rr(c, 96, y, W - 192, 58, 16); c.stroke();
+    c.textAlign = 'left'; c.fillStyle = '#a7b3c8'; c.font = '600 23px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(k, 124, y + 37);
+    c.textAlign = 'right'; c.fillStyle = '#f6ecd2'; c.font = '700 25px "Pretendard Variable", Pretendard, sans-serif'; c.fillText(String(v), W - 124, y + 37);
+    y += 70;
+  }
+  c.textAlign = 'center'; c.fillStyle = 'rgba(167,179,200,.8)'; c.font = '600 20px "Pretendard Variable", Pretendard, sans-serif';
+  c.fillText('1991년 《존의 사생활》 오마주 · 2027 서울 라이프 레이스', 450, H - 72);
+  let dataUrl = ''; try { dataUrl = cv.toDataURL('image/png'); } catch (e) {}
+  return { canvas: cv, dataUrl, summary: buildSummaryText(s, ctxObj), info: m };
+}
+function canvasToBlob(cv) { return new Promise((resolve) => { try { if (cv.toBlob) cv.toBlob((b) => resolve(b), 'image/png'); else resolve(null); } catch (e) { resolve(null); } }); }
+async function copyTextToClipboard(text) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
+function downloadResultCard(dataUrl, week) {
+  try {
+    const a = document.createElement('a'); a.href = dataUrl; a.download = `seoul-rush-result-W${week}.png`;
+    document.body.appendChild(a); a.click(); a.remove(); return true;
+  } catch (e) { return false; }
+}
+function setCardStatus(text) {
+  const el = $('shareStatus'); if (el) el.textContent = text;
+  const e2 = $('endingStatus'); if (e2) e2.textContent = text;
+  const e3 = $('filmStatus'); if (e3) e3.textContent = text;
+  window.__ml.lastCardStatus = text;
+}
+function openShareCard(ctxObj = null) {
+  const s = state; if (!s) return;
+  const ctx = ctxObj || _endingCtx || {};
+  const data = buildResultCard(ctx); if (!data) return;
+  window.__ml.lastCard = { summary: data.summary, dataUrl: data.dataUrl, info: data.info };
+  $('shareOverlay').innerHTML = `<div class="glass-card share-card" role="dialog" aria-label="결과 카드 공유">
+    <div class="gc-head"><span class="gc-emoji">🖼</span><div class="gc-titles"><div class="gc-title">결과 카드 — 이미지 저장 · 공유</div><div class="gc-sub">순자산 · 최종 직업 · 엔딩 등급 · 존 승패 · 플레이 주차</div></div><button class="gc-close" type="button" id="shareClose">✕</button></div>
+    <div class="gc-body share-body">
+      <div class="share-canvas-host" id="shareCanvasHost"></div>
+      <div class="share-summary" id="shareSummary">${esc(data.summary)}</div>
+      <div class="share-status" id="shareStatus" role="status"></div>
+    </div>
+    <div class="gc-foot share-foot">
+      <button class="btn small" type="button" id="shareSave">💾 이미지 저장 (PNG)</button>
+      <button class="btn small" type="button" id="shareShare">📤 공유하기</button>
+      <button class="btn small ghost" type="button" id="shareCopy">📋 요약 복사</button>
+      <button class="btn small ghost" type="button" id="shareClose2">닫기</button>
+    </div>
+  </div>`;
+  $('shareCanvasHost').appendChild(data.canvas);
+  data.canvas.id = 'resultCardCanvas'; data.canvas.className = 'result-card-canvas';
+  $('shareOverlay').classList.remove('hidden');
+  const close = () => { $('shareOverlay').classList.add('hidden'); $('shareOverlay').innerHTML = ''; };
+  $('shareClose').onclick = $('shareClose2').onclick = close;
+  $('shareSave').onclick = async () => { sfx('click'); await runResultCardAction('save', ctx); };
+  $('shareShare').onclick = async () => { sfx('click'); await runResultCardAction('share', ctx); };
+  $('shareCopy').onclick = async () => { sfx('click'); await runResultCardAction('copy', ctx); };
+  sfx('click');
+}
+async function runResultCardAction(mode, ctxObj = null) {
+  const ctx = ctxObj || _endingCtx || {};
+  const data = buildResultCard(ctx); if (!data) return null;
+  window.__ml.lastCard = { summary: data.summary, dataUrl: data.dataUrl, info: data.info };
+  window.__ml.lastCardAction = mode;
+  if (mode === 'save') {
+    const ok = downloadResultCard(data.dataUrl, state.week);
+    const msg = ok ? '💾 결과 카드 PNG를 저장했어요' : '이미지 저장에 실패했어요';
+    setCardStatus(msg); toast(msg, 'gold'); return data;
+  }
+  if (mode === 'copy') {
+    const ok = await copyTextToClipboard(data.summary);
+    const msg = ok ? '📋 결과 요약을 클립보드에 복사했어요' : '요약을 복사하지 못했어요';
+    setCardStatus(msg); toast(msg, 'gold'); return data;
+  }
+  if (mode === 'share') {
+    let shared = false, modeUsed = 'clipboard';
+    try {
+      const blob = await canvasToBlob(data.canvas);
+      let file = null;
+      try { if (blob && typeof File !== 'undefined') file = new File([blob], `seoul-rush-result-W${state.week}.png`, { type: 'image/png' }); } catch (e) {}
+      if (navigator.share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'SEOUL RUSH 결과 카드', text: data.summary, files: [file] }); shared = true; modeUsed = 'web-share-file';
+      } else if (navigator.share) {
+        await navigator.share({ title: 'SEOUL RUSH 결과 카드', text: data.summary }); shared = true; modeUsed = 'web-share';
+      }
+    } catch (e) { if (e && e.name === 'AbortError') { modeUsed = 'cancelled'; shared = true; } }
+    if (!shared) { const ok = await copyTextToClipboard(data.summary); modeUsed = ok ? 'clipboard' : 'failed'; }
+    window.__ml.lastShare = { mode: modeUsed, at: Date.now() };
+    const msg = modeUsed.indexOf('web-share') === 0 ? '📤 공유 창을 열었어요' : modeUsed === 'clipboard' ? '📋 공유 지원이 없어 요약을 클립보드에 복사했어요' : modeUsed === 'cancelled' ? '공유를 취소했어요' : '공유하지 못했어요';
+    setCardStatus(msg); toast(msg, 'gold'); return data;
+  }
+  return data;
+}
 function showEnding(courseOverride = null, opts = {}) {
   if (!state) return;
   const s = state; s.ended = true;
   const cid = courseOverride || endingCourseOf(s); const C = COURSES[cid] || COURSES.happy;
   const heroImg = outfitImg(s), johnImg = johnOutfitImg(s);
-  const r = goalRatios(s), grade = gradeOf(s), johnWon = !!opts.johnWon;
+  const r = goalRatios(s), johnWon = !!opts.johnWon, gameOver = opts.gameOver || null, finalWeek = !!opts.finalWeek;
+  const grade = gameOver ? { letter: 'F', title: gameOver === 'bankrupt' ? '파산' : '번아웃', note: gameOver === 'bankrupt' ? '순자산 0원 이하 — 게임 오버' : '행복도 0 — 게임 오버' } : gradeOf(s);
   const goalRow = (label, ratio, txt) => `<div class="ec-goal"><span>${label}</span><div class="ec-bar"><i style="width:${clamp(ratio, 0, 1) * 100}%"></i></div><b>${txt}</b></div>`;
   const goalRows = [
     goalRow('💰 부', r.wealth, `${fmt(netWorthOf(s))} / ${fmt(s.goals.wealth)}`),
@@ -1774,38 +2276,93 @@ function showEnding(courseOverride = null, opts = {}) {
     goalRow('🎓 학력', r.edu, `${EDU_LEVELS[s.edu].short} / ${EDU_LEVELS[s.goals.edu].short}`),
     goalRow('🚀 커리어', r.career, `${s.career ? JOBS[s.career].name : '무직'} / ${JOBS[s.goals.career] ? JOBS[s.goals.career].name : ''}`),
   ].join('');
+  let kicker, title, sub;
+  if (gameOver === 'bankrupt') { kicker = '게임 오버 · 파산'; title = '파산 — 인생 레이스 종료'; sub = '순자산이 0원 이하로 떨어졌어요. 빚과 생활비를 감당하지 못했습니다.'; }
+  else if (gameOver === 'burnout') { kicker = '게임 오버 · 번아웃'; title = '번아웃 — 인생 레이스 종료'; sub = '행복도가 0이 되었어요. 쉼 없이 달리다 몸과 마음이 지쳤습니다.'; }
+  else if (johnWon) { kicker = '레이스 종료 · 존이 먼저 도착'; title = '존이 먼저 결승선을 통과했다'; sub = '이번 레이스는 라이벌 존의 승리. 다음 인생에서는 당신이 주인공이다.'; }
+  else if (finalWeek) { kicker = '최종 정산 · 16주 레이스 완주'; title = C.title; sub = C.story; }
+  else { kicker = '피날레 · 6개 코스 엔딩'; title = C.title; sub = C.story; }
+  const J = s.jones;
+  let johnResultTxt = '존 미참가';
+  if (s.rival && J && J.active) { if (johnWon) johnResultTxt = '패 (존 선착)'; else { const o = cmpOutcome(overallPct(s), johnProgressOf(s)); johnResultTxt = o === 'win' ? '승 (종합 우위)' : o === 'lose' ? '패 (종합 열세)' : '무 (동률)'; } }
+  _endingCtx = { grade, gameOver, courseTitle: (gameOver || johnWon) ? title : `${C.emoji} ${C.tag} · ${C.title}`, title, johnWon };
   $('endingOverlay').innerHTML = `
     <div class="ending-bg" style="background-image:url('${C.bg}')"></div>
     <div class="ending-shade"></div>
     <div class="ending-hero"><img src="${heroImg}" alt="주인공"><div class="ending-hero-tag">나 · ${(CHARACTERS[s.charId] || CHARACTERS.miki).name} · ${CLOTHING[s.clothing].name}</div></div>
-    <div class="ending-john"><img src="${johnImg}" alt="라이벌 존"><div class="ending-john-tag">라이벌 존 (John)</div></div>
+    <div class="ending-john"><img src="${johnImg}" alt="라이벌 존"><div class="ending-john-tag">라이벌 존 · ${CLOTHING[J ? J.clothing : 1].name}</div></div>
     <div class="ending-center">
-      <div class="ending-kicker">${johnWon ? 'JOHN REACHED THE FINISH LINE FIRST' : 'FINALE · 6 COURSES · MICKEY IN THE FAST LANE'}</div>
-      <div class="ending-course">${C.emoji} ${C.tag}</div>
-      <h1 class="ending-title">${johnWon ? '존이 먼저 결승선을 통과했다' : C.title}</h1>
-      <p class="ending-sub">${johnWon ? '이번 레이스는 라이벌 존의 승리. 다음 인생에서는 당신이 주인공이다.' : C.story}</p>
+      <div class="ending-kicker">${kicker}</div>
+      <div class="ending-course">${C.emoji} ${gameOver ? (gameOver === 'bankrupt' ? '파산 게임 오버' : '번아웃 게임 오버') : C.tag}</div>
+      <h1 class="ending-title">${title}</h1>
+      <p class="ending-sub">${sub}</p>
       <div class="ending-card">
         <div class="ec-top"><div class="ec-medal">${C.emoji}</div><div class="ec-t"><b>${C.cardTitle}</b><small>${C.cardText}</small></div></div>
         <div class="ec-stats">
           <div class="ec-stat"><small>걸린 주차</small><b>${s.week}주차</b></div>
           <div class="ec-stat"><small>최종 순자산</small><b>${won(netWorthOf(s))}</b></div>
           <div class="ec-stat"><small>직업</small><b>${s.career ? JOBS[s.career].name : '무직'}</b></div>
-          <div class="ec-stat"><small>학력</small><b>${EDU_LEVELS[s.edu].short}</b></div>
+          <div class="ec-stat"><small>존 승패</small><b>${esc(johnResultTxt)}</b></div>
         </div>
         <div class="ec-goals">${goalRows}</div>
         <div class="ec-foot">
           <div class="ec-grade"><div class="g">${grade.letter}</div><small><b>${grade.title}</b><br>종합 ${overallPct(s)}% · ${grade.note}</small></div>
           <div class="end-btns"><button class="btn small" type="button" id="endAgain">🔄 다시 도전</button><button class="btn small ghost" type="button" id="endTitle">🏠 타이틀로</button></div>
         </div>
+        <div class="end-share-row">
+          <button class="btn small" type="button" id="endCard">🖼 결과 카드</button>
+          <button class="btn small" type="button" id="endSave">💾 이미지 저장</button>
+          <button class="btn small" type="button" id="endShare">📤 공유</button>
+          <button class="btn small ghost" type="button" id="endCopy">📋 요약 복사</button>
+        </div>
+        <div class="ending-status" id="endingStatus" role="status"></div>
       </div>
       <div class="ending-note">실사 주인공 × 실사 라이벌 존 × 실사 배경 — 6개 코스 엔딩</div>
     </div>`;
   $('endingOverlay').classList.remove('hidden');
-  startEndingConfetti(); sfx('win');
-  if (!johnWon) film('🏆', `엔딩 — ${C.title}`, `${C.cardTitle} · ${grade.letter}등급`, 'gold');
+  startEndingConfetti(); sfx(gameOver ? 'lose' : 'win');
+  if (!johnWon && !gameOver) film('🏆', `엔딩 — ${C.title}`, `${C.cardTitle} · ${grade.letter}등급`, 'gold');
   save();
   $('endAgain').onclick = () => { $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); restartNew(); };
   $('endTitle').onclick = () => { $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); toTitle(); };
+  $('endCard').onclick = () => { sfx('click'); openShareCard(_endingCtx); };
+  $('endSave').onclick = () => { sfx('click'); runResultCardAction('save', _endingCtx); };
+  $('endShare').onclick = () => { sfx('click'); runResultCardAction('share', _endingCtx); };
+  $('endCopy').onclick = () => { sfx('click'); runResultCardAction('copy', _endingCtx); };
+}
+/* 목표 달성률 산식 패널 — 숫자를 투명하게 공개 */
+function openGoals() {
+  const s = state; if (!s) return;
+  const b = goalBreakdown(s);
+  const row = (v, formula) => `<div class="goal-live-row" data-goal="${v.key}">
+      <span class="glr-ico">${v.ico}</span>
+      <div class="glr-tx"><b>${v.label}</b><small>${esc(v.curText)} ÷ 목표 ${esc(v.goalText)}</small><em class="glr-formula">${formula}</em></div>
+      <strong class="glr-pct">${pct1(v.pct)}</strong>
+    </div>`;
+  $('goalOverlay').innerHTML = `<div class="glass-card goal-card" role="dialog" aria-label="목표 달성률 산식">
+    <div class="gc-head"><span class="gc-emoji">🎯</span><div class="gc-titles"><div class="gc-title">목표 달성률 산식</div><div class="gc-sub">숫자가 어떻게 계산되는지 투명하게 공개합니다</div></div><button class="gc-close" type="button" id="goalClose">✕</button></div>
+    <div class="gc-body">
+      <div class="goal-formula">
+        <div class="gf-line"><b>부 %</b> = min(순자산 ÷ 목표 부, 1) × 100</div>
+        <div class="gf-line"><b>행복 %</b> = min(행복도 ÷ 목표 행복, 1) × 100</div>
+        <div class="gf-line"><b>학력 %</b> = min(학력 단계 ÷ 목표 학력, 1) × 100</div>
+        <div class="gf-line"><b>커리어 %</b> = min(직업 단계 ÷ 목표 커리어, 1) × 100</div>
+        <div class="gf-line gold"><b>종합 %</b> = (부 % + 행복 % + 학력 % + 커리어 %) ÷ 4</div>
+        <small>각 항목은 100%를 넘지 않게 상한 처리하며, 항목 %는 소수 첫째 자리까지·종합은 반올림한 정수로 표시합니다.</small>
+      </div>
+      <div class="goal-live">
+        ${row(b.wealth, `min(${fmt(b.wealth.cur)} ÷ ${fmt(b.wealth.goal)}, 1) × 100 = ${(Math.round(b.wealth.pct * 100) / 100).toFixed(2)}% → 표시 ${pct1(b.wealth.pct)}`)}
+        ${row(b.happiness, `min(${b.happiness.cur} ÷ ${b.happiness.goal}, 1) × 100 = ${(Math.round(b.happiness.pct * 100) / 100).toFixed(2)}% → 표시 ${pct1(b.happiness.pct)}`)}
+        ${row(b.edu, `min(${b.edu.cur} ÷ ${b.edu.goal}, 1) × 100 = ${(Math.round(b.edu.pct * 100) / 100).toFixed(2)}% → 표시 ${pct1(b.edu.pct)}`)}
+        ${row(b.career, `min(${b.career.cur} ÷ ${b.career.goal}, 1) × 100 = ${(Math.round(b.career.pct * 100) / 100).toFixed(2)}% → 표시 ${pct1(b.career.pct)}`)}
+        <div class="goal-live-total" id="goalTotalLine">종합 = (${pct1(b.wealth.pct)} + ${pct1(b.happiness.pct)} + ${pct1(b.edu.pct)} + ${pct1(b.career.pct)}) ÷ 4 = ${b.overall.toFixed(2)}% → <b>종합 ${b.overallPct}%</b></div>
+      </div>
+    </div>
+    <div class="gc-foot"><button class="btn" type="button" id="goalClose2">확인</button></div>
+  </div>`;
+  $('goalOverlay').classList.remove('hidden');
+  $('goalClose').onclick = $('goalClose2').onclick = () => $('goalOverlay').classList.add('hidden');
+  sfx('click');
 }
 function restartNew() {
   if (!state) return;
@@ -1843,16 +2400,24 @@ function renderTitle() {
       <div class="poster-glow"></div>
       <div class="poster-hero"><img src="assets/hero-ceo.jpg" alt="미키 실사 포스터"></div>
       <div class="poster-content">
-        <div class="poster-kicker">MICKEY IN THE FAST LANE · 2027</div>
+        <div class="poster-kicker">2027 서울 라이프 레이스</div>
         <h1 class="poster-title"><span>${esc(l1)}</span>${l2 ? `<span>${esc(l2)}</span>` : ''}</h1>
-        <div class="poster-sub">미키의 생활 · 2027</div>
+        <div class="poster-sub">미키의 생활 — 4대 목표 인생 레이스</div>
+        <div class="poster-rules" id="posterRules" aria-label="게임 규칙과 종료 조건">
+          <div class="pr-line"><b>🏁 진행</b><span>총 ${MAX_WEEKS}주(종료 주차 W${MAX_WEEKS}) · 매주 60시간 · 매주 월세·식비·생활비 정산</span></div>
+          <div class="pr-line"><b>💀 파산</b><span>순자산 0원 미만, 또는 정산 시 0원 이하 → 게임 오버</span></div>
+          <div class="pr-line"><b>🔥 번아웃</b><span>행복도 0 → 게임 오버 (스트레스 과다·휴식 부족)</span></div>
+          <div class="pr-line"><b>⚔ 존</b><span>라이벌 존이 먼저 100% 달성하면 패배</span></div>
+          <div class="pr-line"><b>🏆 엔딩</b><span>4대 목표 100% 조기 달성 또는 ${MAX_WEEKS}주 완주</span></div>
+          <div class="pr-line"><b>🎲 돌발</b><span>주차 전환 때 주 1회 자동 발생 · 중복 수령 불가</span></div>
+        </div>
         <div class="poster-btns">
-          <button class="poster-btn play" type="button" id="btnPlay"><span><b>PLAY</b> <small style="margin-left:8px">새 게임</small></span><span class="pb-arrow">▶</span></button>
-          <button class="poster-btn continue" type="button" id="btnContinue" ${saved ? '' : 'disabled'}><b>CONTINUE</b><small>${saved ? `W${saved.week}주차 · ${fmt(saved.cash)}원` : '저장 없음'}</small></button>
-          <button class="poster-btn demo" type="button" id="btnDemo"><b>DEMO</b><small>관전 모드</small></button>
+          <button class="poster-btn play" type="button" id="btnPlay"><span><b>새 게임</b> <small style="margin-left:8px">처음부터</small></span><span class="pb-arrow">▶</span></button>
+          <button class="poster-btn continue" type="button" id="btnContinue" ${saved ? '' : 'disabled'}><b>이어하기</b><small>${saved ? `W${saved.week}주차 · 현금 ₩${fmt(saved.cash)} · 순자산 ₩${fmt(netWorthOf(saved))}` : '저장 없음'}</small></button>
+          <button class="poster-btn demo" type="button" id="btnDemo"><b>시연 관전</b><small>AI가 대신 사는 하루 구경</small></button>
         </div>
       </div>
-      <div class="poster-foot">1991 JONES IN THE FAST LANE — 2027 SEOUL REMAKE</div>
+      <div class="poster-foot">1991년 《존의 사생활》 오마주 · 2027 서울</div>
       ${titleState.step !== 'menu' ? renderTitleSheet() : ''}
     </div>`;
   $('btnPlay').onclick = () => { sfx('click'); titleState.step = 'players'; titleState.goals = defaultGoals(titleState.preset); renderTitle(); };
@@ -1864,11 +2429,22 @@ function renderTitleSheet() {
   const st = titleState;
   if (st.step === 'players') {
     return `<div class="title-sheet"><div class="sheet-card">
-      <div class="sheet-head"><div><div class="sh-k">STEP 1 · PLAY STYLE</div><div class="sh-t">혼자서, 아니면 라이벌과 함께</div></div></div>
+      <div class="sheet-head"><div><div class="sh-k">1단계 · 플레이 방식</div><div class="sh-t">혼자서, 아니면 라이벌과 함께</div></div></div>
       <div class="sheet-body">
         <div class="rival-row"><div><b>🤖 AI 라이벌 존 참가</b><small>같은 목표를 향해 먼저 달려가는 라이벌 — VS 존·주간 정산에 등장</small></div>
           <button class="switch" id="rivalToggle" type="button" role="switch" aria-checked="${st.rival}"><i></i><span>${st.rival ? '참가 ON' : '참가 OFF'}</span></button></div>
-        <div class="rival-row"><div><b>🎯 인생 레이스 규칙</b><small>매주 60시간 · 월세 · 복장 규정 · 학업 · 투자 · 돌발 양자택일 이벤트 18종</small></div><span class="hud-chip">1인 플레이</span></div>
+        <div class="onboard-rules" id="onboardRules" aria-label="인생 레이스 규칙과 종료 조건">
+          <b>🎯 인생 레이스 규칙 · 종료와 패배 조건</b>
+          <ul>
+            <li>🏁 <b>종료 주차</b> — 총 ${MAX_WEEKS}주(W1~W${MAX_WEEKS}) · 매주 60시간 · ${MAX_WEEKS}주 정산 후 최종 엔딩</li>
+            <li>🏆 <b>조기 엔딩</b> — 4대 목표(부·행복·학력·커리어) 100% 달성 즉시</li>
+            <li>💀 <b>파산</b> — 순자산 0원 미만 또는 정산 시 0원 이하 → 게임 오버</li>
+            <li>🔥 <b>번아웃</b> — 행복도 0 → 게임 오버 (8시간 근무: 포만감 -${WORK_HUNGER} · 행복 -${WORK_RELAX} · 스트레스 +${WORK_STRESS})</li>
+            <li>⚔ <b>라이벌 존</b> — 존이 먼저 100% 달성하면 패배 엔딩</li>
+            <li>💸 <b>생활 압박</b> — 매주 월세 + 식비·생활비(반지하 ₩${fmt(BASE_LIVING)}~) · 돌발 이벤트는 주 1회 자동</li>
+            <li>⏱ <b>모든 행동에 시간 비용</b> — 근무 8h · 수업 3h · 쇼핑 1~2h · 이사 3h · 은행 1h</li>
+          </ul>
+        </div>
       </div>
       <div class="sheet-nav"><button class="btn ghost small" type="button" id="tsBack">← 뒤로</button><div class="tp-hint">라이벌과의 레이스가 더 짜릿합니다</div><button class="btn" type="button" id="tsNext">다음: 캐릭터 →</button></div>
     </div></div>`;
@@ -1877,12 +2453,12 @@ function renderTitleSheet() {
     const cards = CHAR_IDS.map((id) => {
       const c = CHARACTERS[id];
       return `<button class="char-card ${c.theme} ${st.charId === id ? 'sel' : ''}" type="button" data-char="${id}" aria-pressed="${st.charId === id}">
-        ${st.charId === id ? '<span class="sel-ribbon">SELECTED</span>' : ''}
+        ${st.charId === id ? '<span class="sel-ribbon">선택됨</span>' : ''}
         <span class="char-photo"><img src="${c.img}" alt="${c.name} 실사 전신"></span>
         <span class="char-info"><b>${c.name} <small>${c.en}</small></b><em>${c.role}</em><span class="char-tag">${c.tag}</span><small>${c.desc}</small></span></button>`;
     }).join('');
     return `<div class="title-sheet"><div class="sheet-card char-sheet">
-      <div class="sheet-head"><div><div class="sh-k">STEP 2 · SELECT YOUR CHARACTER</div><div class="sh-t">나로 살아갈 캐릭터를 고르세요</div></div><span class="sh-badge">4인 전신 라인업</span></div>
+      <div class="sheet-head"><div><div class="sh-k">2단계 · 캐릭터 선택</div><div class="sh-t">나로 살아갈 캐릭터를 고르세요</div></div><span class="sh-badge">4인 전신 라인업</span></div>
       <div class="sheet-body"><div class="char-grid">${cards}</div></div>
       <div class="sheet-nav"><button class="btn ghost small" type="button" id="tsBack">← 뒤로</button><div class="tp-hint">선택한 캐릭터의 실사 의상이 스테이지에 등장합니다</div><button class="btn" type="button" id="tsNext">다음: 4대 목표 →</button></div>
     </div></div>`;
@@ -1894,13 +2470,14 @@ function renderTitleSheet() {
       { k: 'wealth', label: '💰 부 (순자산)' }, { k: 'happiness', label: '😊 행복도' }, { k: 'edu', label: '🎓 학력' }, { k: 'career', label: '🚀 커리어' },
     ].map((g) => `<div class="goal-row"><span class="gl-label">${g.label}</span><span class="gl-val" data-v="${g.k}">${goalValText(g.k, st.goals[g.k])}</span><div class="gl-ctrl"><button type="button" data-g="${g.k}" data-d="-1" aria-label="감소">−</button><button type="button" data-g="${g.k}" data-d="1" aria-label="증가">+</button></div></div>`).join('');
     return `<div class="title-sheet"><div class="sheet-card">
-      <div class="sheet-head"><div><div class="sh-k">STEP 3 · GOAL SETTING</div><div class="sh-t">4대 목표를 정하고 PLAY!</div></div></div>
+      <div class="sheet-head"><div><div class="sh-k">3단계 · 목표 설정</div><div class="sh-t">4대 목표를 정하고 시작!</div></div></div>
       <div class="sheet-body">
         <div class="roster-strip"><span class="roster-chip">🎭 ${c.name} (${c.en}) · ${c.role}</span><span class="roster-chip">${st.rival ? '🤖 라이벌 존 참가' : '🧘 솔로 레이스'}</span></div>
         <div class="preset-row">${presets}</div>
         <div class="goal-editor">${rows}</div>
+        <div class="goal-formula-note">🎯 목표 달성률 산식: 부 % = min(순자산 ÷ 목표 부, 1) × 100 · 종합 % = (부 % + 행복 % + 학력 % + 커리어 %) ÷ 4</div>
       </div>
-      <div class="sheet-nav"><button class="btn ghost small" type="button" id="tsBack">← 뒤로</button><div class="tp-hint">4대 목표를 모두 이루면 엔딩!</div><button class="btn primary big" type="button" id="btnStart">🚀 PLAY</button></div>
+      <div class="sheet-nav"><button class="btn ghost small" type="button" id="tsBack">← 뒤로</button><div class="tp-hint">4대 목표 100% 조기 달성 · ${MAX_WEEKS}주 완주 · 파산·번아웃 주의!</div><button class="btn primary big" type="button" id="btnStart">🚀 시작하기</button></div>
     </div></div>`;
   }
   return '';
@@ -1934,7 +2511,7 @@ function startNewGame() {
   renderAll(); updateHUD({ instant: true });
   save(); sfx('win');
   showBoard({ animate: true });
-  cutin('CHAPTER 1', '제1막 · 반지하의 꿈', '월세 10만 원, 그러나 꿈은 크다');
+  cutin('챕터 1', '제1막 · 반지하의 꿈', '월세 10만 원, 그러나 꿈은 크다');
 }
 function continueGame() {
   const s = loadSave(); if (!s) return;
@@ -1942,34 +2519,84 @@ function continueGame() {
   showGame(); ui.building = 'burger'; ui.tab = 0;
   renderAll(); updateHUD({ instant: true }); sfx('ok');
   showBoard();
+  if (s.pendingEvent && !hasClaimedWeeklyEvent(s)) {
+    const ev = EVENTS.find((e) => e.id === s.pendingEvent);
+    if (ev) setTimeout(() => { if (state === s && !_curEvent && !s.ended) openEvent(ev, 'resume'); }, 420);
+    else { s.pendingEvent = null; save(); }
+  } else if (s.pendingEvent) { s.pendingEvent = null; save(); }
 }
 
-/* DEMO — AI가 대신 살아보는 관전 모드 */
-const demo = { active: false, timer: null, i: 0, acts: [] };
+/* DEMO — AI가 대신 살아보는 관전 모드
+   모든 자막은 같은 state에서 계산된 demoCaption() 하나로만 렌더링합니다. */
+const demo = { active: false, timer: null, i: 0, steps: [], last: null, lastPose: null };
 function demoText(t) { const el = $('demoTxt'); if (el) el.textContent = t; }
+function demoCaption() {
+  if (!state) return 'AI가 대신 살아보는 중…';
+  const s = state, b = BUILDINGS[ui.building] || BUILDINGS.burger;
+  const act = demo.last ? demo.last.label : '준비 중';
+  const hrs = demo.last && demo.last.hours ? `-${demo.last.hours}h` : '0h';
+  return `미키: ${b.emoji} ${b.name} · ${act} (${hrs}) · 현금 ₩${fmt(s.cash)} · W${s.week} · 남은 ${Math.round(s.hoursLeft)}h · 🍚 ${Math.round(s.hunger)} · 😊 ${lifeHappiness(s)} · 😵 ${Math.round(s.stress || 0)}`;
+}
+function demoInfo() {
+  if (!state) return null;
+  const s = state;
+  return {
+    active: demo.active, caption: ($('demoTxt') || {}).textContent || '', building: ui.building,
+    buildingName: (BUILDINGS[ui.building] || {}).name || '', cash: s.cash, week: s.week, hoursLeft: s.hoursLeft,
+    hunger: Math.round(s.hunger), happy: lifeHappiness(s), stress: Math.round(s.stress || 0),
+    hudMoney: ($('hudMoney') || {}).textContent || '', hudWeek: ($('hudWeek') || {}).textContent || '',
+    hudHours: ($('hudHours') || {}).textContent || '', hungerVal: ($('hungerVal') || {}).textContent || '',
+    happyVal: ($('happyVal') || {}).textContent || '', stressVal: ($('stressVal') || {}).textContent || '',
+    stageName: ($('stageName') || {}).textContent || '',
+    last: demo.last, index: demo.i,
+  };
+}
 function startDemo() {
   stopDemo();
   state = newState('normal', 'miki', true); state.demo = true; state.ended = false;
   titleState.step = 'menu'; showGame(); ui.building = 'burger'; ui.tab = 0; renderAll(); updateHUD({ instant: true });
-  demo.active = true; demo.i = 0;
+  demo.active = true; demo.i = 0; demo.last = null;
+  const deck = $('deck');
   const bar = document.createElement('div'); bar.id = 'demoBar'; bar.className = 'demo-bar';
-  bar.innerHTML = `<b>🎬 DEMO</b><span id="demoTxt">AI가 대신 살아보는 중…</span><button type="button" id="demoExit">← 메뉴로</button>`;
-  document.body.appendChild(bar);
+  bar.innerHTML = `<b>🎬 시연</b><span id="demoTxt">AI가 대신 살아보는 중…</span><button type="button" id="demoExit">← 메뉴로</button>`;
+  if (deck) deck.insertBefore(bar, deck.firstChild); else document.body.appendChild(bar);
   $('demoExit').onclick = () => { stopDemo(); toTitle(); };
-  demo.acts = [
-    () => { enterBuilding('burger'); state.cash += 44000; state.hunger = Math.min(100, state.hunger + 22); playPose('eat', '🍙 삼각김밥 냠냠!', { particles: ['🍙', '♨️', '✨'] }); demoText('미키: 출근 전 삼각김밥으로 든든하게!'); },
-    () => { enterBuilding('company'); if (!state.clothing) state.clothing = 1; state.career = Math.max(1, state.career); state.cash += 44000; state.workHours += 4; playPose('work', '💼 +₩44,000 출근!', { particles: ['💼', '⌨️', '💰', '✨'], beam: 'up' }); demoText('미키: 첫 알바 출근! 시급 10,500원'); },
-    () => { enterBuilding('school'); state.eduProg = Math.min(5, state.eduProg + 3); state.hoursLeft = Math.max(1, state.hoursLeft - 3); playPose('study', '📚 부트캠프 3/6h', { particles: ['💡', '📖', '✨'] }); demoText('미키: 온라인 부트캠프 수강 중'); },
-    () => { enterBuilding('shop'); state.relax = Math.min(RELAX_CAP, state.relax + 4); playPose('shop', '🛍️ 새 OOTD 피팅!', { particles: ['🛍️', '✨', '💛'] }); demoText('미키: 쇼핑몰에서 새 룩 피팅!'); },
-    () => { enterBuilding('bank'); state.savings += 300000; state.cash = Math.max(0, state.cash - 300000); state.holdings.sp500 += 1; playPose('up', '📈 ETF 매수!', { particles: ['📈', '🪙', '✨'], beam: 'up' }); demoText('미키: ETF와 예금으로 자산을 키운다'); },
-    () => { enterBuilding('realty'); playPose('move', '🏠 새 집 구경!', { particles: ['🏠', '✨', '💛'] }); demoText('미키: 다음 집은 오피스텔!'); },
-    () => { enterBuilding('park'); state.relax = Math.min(RELAX_CAP, state.relax + 8); playPose('rest', '🌿 한강 산책', { particles: ['🍃', '🌿', '✨'] }); demoText('미키: 한강 공원에서 재충전'); },
+  demo.steps = [
+    { building: 'burger', hours: 1, pose: 'eat', particles: ['🍙', '♨️', '✨'], badge: '🍙 삼각김밥',
+      run(s) { const c = 2500; pay(c, 'living'); s.hunger = Math.min(100, s.hunger + 22); return `삼각김밥 주문 (-₩${fmt(c)})`; } },
+    { building: 'company', hours: SHIFT_HOURS, pose: 'work', particles: ['💼', '⌨️', '💰', '✨'], badge: '💼 알바 출근',
+      run(s) { if (!s.career) s.career = 1; const wage = JOBS[s.career].wage; const amt = Math.round(wage * SHIFT_HOURS * (1 + s.cond / 100)); earn(amt, 'salary'); s.workHours += SHIFT_HOURS; s.hunger = Math.max(0, s.hunger - WORK_HUNGER); s.relax = Math.max(0, s.relax - WORK_RELAX); s.stress = Math.min(100, (s.stress || 0) + WORK_STRESS); return `${JOBS[s.career].name} ${SHIFT_HOURS}시간 출근 (+₩${fmt(amt)})`; } },
+    { building: 'park', hours: 1, pose: 'rest', particles: ['🍃', '🌿', '✨'], badge: '🌿 한강 산책',
+      run(s) { s.relax = Math.min(RELAX_CAP, s.relax + 8); s.stress = Math.max(0, (s.stress || 0) - 8); return '한강 공원 산책 · 스트레스 -8'; } },
+    { building: 'school', hours: CLASS_HOURS, pose: 'study', particles: ['💡', '📖', '✏️', '✨'], badge: '📚 부트캠프 수강',
+      run(s) { if (s.eduProg === 0 && s.cash >= DEGREES[s.edu].cost) pay(DEGREES[s.edu].cost, 'education'); s.eduProg += CLASS_HOURS; let done = false; if (s.eduProg >= DEGREES[s.edu].hours) { s.edu++; s.eduProg = 0; done = true; } return done ? `${DEGREES[Math.max(0, s.edu - 1)].name} 수료!` : `${DEGREES[s.edu].name} 수강 (${s.eduProg}/${DEGREES[s.edu].hours}h)`; } },
+    { building: 'shop', hours: CLOTHING_HOURS, pose: 'shop', particles: ['🛍️', '✨', '💛'], badge: '🛍️ 데일리룩',
+      run(s) { if (s.clothing < 1) { pay(CLOTHING[1].cost, 'purchase'); s.clothing = 1; return `편한복 데일리룩 구매 (-₩${fmt(CLOTHING[1].cost)})`; } return '편한복 데일리룩 피팅'; } },
+    { building: 'bank', hours: BANK_HOURS, pose: 'up', particles: ['💰', '🏦', '✨'], badge: '🏦 예금 이체',
+      run(s) { if (s.cash >= 100000) { s.cash -= 100000; s.savings += 100000; return `예금 10만 원 이체 (예금 ₩${fmt(s.savings)})`; } return `예금 잔액 확인 (₩${fmt(s.savings)})`; } },
+    { building: 'realty', hours: 1, pose: 'walk', particles: ['🏠', '✨'], badge: '🏠 이사 상담',
+      run(s) { return '공인중개사 이사 상담'; } },
   ];
   const tick = () => {
-    if (!demo.active) return;
-    demo.acts[demo.i % demo.acts.length]();
-    demo.i++; state.week = 1 + Math.floor(demo.i / 3); state.hoursLeft = Math.max(1, 60 - ((demo.i * 7) % 55));
-    updateHUD();
+    if (!demo.active || !state) return;
+    const s = state;
+    const step = demo.steps[demo.i % demo.steps.length];
+    if (s.hoursLeft < step.hours) {
+      s.week += 1; s.hoursLeft = WEEKS_HOURS; s.wkStartNet = netWorthOf(s); s.ledger = emptyLedger();
+      s.lastAutoEventWeek = 0; s.pendingEvent = null;
+      s.hunger = Math.max(0, s.hunger - 35); s.stress = Math.max(0, Math.round((s.stress || 0) * 0.8));
+    }
+    enterBuilding(step.building, { silent: true });
+    const label = step.run(s);
+    s.hoursLeft = Math.max(0, s.hoursLeft - step.hours);
+    demo.last = { label, hours: step.hours };
+    demo.i++;
+    updateHUD({ instant: true });
+    updateBoard();
+    const cap = demoCaption();
+    demoText(cap);
+    playPose(step.pose, step.badge, { particles: step.particles, trail: false, dur: 1600 });
+    window.__ml.lastDemo = { caption: cap, building: ui.building, buildingName: BUILDINGS[ui.building].name, cash: s.cash, week: s.week, hoursLeft: s.hoursLeft, hunger: Math.round(s.hunger), happy: lifeHappiness(s), stress: Math.round(s.stress || 0), label, hours: step.hours };
   };
   tick();
   demo.timer = setInterval(tick, 2800);
@@ -1984,13 +2611,27 @@ function stopDemo() {
    ========================================================================== */
 function applyMb() {
   document.body.classList.toggle('mb-on', mbOn);
-  const b = $('btnBlur'); if (b) { b.classList.toggle('on', mbOn); b.setAttribute('aria-pressed', mbOn ? 'true' : 'false'); b.textContent = 'MB'; b.title = mbOn ? '모션 블러 ON — 잔상·궤적 연출' : '모션 블러 OFF'; }
+  const b = $('btnBlur');
+  if (b) {
+    b.classList.toggle('on', mbOn);
+    b.setAttribute('aria-pressed', mbOn ? 'true' : 'false');
+    b.title = mbOn ? '잔상 효과(모션 블러) 켜짐 — 움직일 때 궤적이 남아요. 눌러서 끄기' : '잔상 효과(모션 블러) 꺼짐 — 눌러서 켜기';
+    b.setAttribute('aria-label', b.title);
+  }
 }
-function applySound() { const b = $('btnSound'); if (b) { b.classList.toggle('on', soundOn); b.textContent = soundOn ? '🔊' : '🔇'; } }
+function applySound() {
+  const b = $('btnSound');
+  if (b) {
+    b.classList.toggle('on', soundOn);
+    const ico = b.querySelector('.hi-ico'); if (ico) ico.textContent = soundOn ? '🔊' : '🔇';
+    b.title = soundOn ? '소리 켜짐 — 눌러서 끄기' : '소리 꺼짐 — 눌러서 켜기';
+    b.setAttribute('aria-label', b.title);
+  }
+}
 function initToggles() {
   try { mbOn = localStorage.getItem(MB_KEY) !== '0'; soundOn = localStorage.getItem(SOUND_KEY) !== '0'; } catch (e) {}
   applyMb(); applySound();
-  $('btnBlur').onclick = () => { mbOn = !mbOn; try { localStorage.setItem(MB_KEY, mbOn ? '1' : '0'); } catch (e) {} applyMb(); toast(mbOn ? '🎞 모션 블러 ON — 잔상·궤적 연출' : '모션 블러 OFF', ''); sfx('click'); };
+  $('btnBlur').onclick = () => { mbOn = !mbOn; try { localStorage.setItem(MB_KEY, mbOn ? '1' : '0'); } catch (e) {} applyMb(); toast(mbOn ? '🌀 잔상 효과 ON — 움직일 때 궤적이 남아요' : '잔상 효과 OFF', ''); sfx('click'); };
   $('btnSound').onclick = () => { soundOn = !soundOn; try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) {} applySound(); if (soundOn) sfx('ok'); };
 }
 let _resetArm = 0;
@@ -2001,8 +2642,8 @@ function bindUI() {
   $('hudVs').onclick = () => openVs();
   $('hudHouse').onclick = () => openMyHome();
   const hubHome = $('btnHubMyHome'); if (hubHome) hubHome.onclick = () => { if (state) openMyHome(); };
+  const hubMeta = $('hubMeta'); if (hubMeta) hubMeta.addEventListener('click', (e) => { const t = e.target.closest ? e.target.closest('#btnGoalInfo') : null; if (t) openGoals(); });
   $('btnRest').onclick = () => { if (!state || state.ended || _settling) return; sfx('click'); doSettle(true); };
-  $('btnEvent').onclick = () => { if (!state || state.ended || _settling) return; sfx('click'); triggerEvent('manual'); };
   const cd = $('centerDialogue');
   if (cd) {
     cd.addEventListener('click', () => { if (!_tw.done) { finishTypewriter(); sfx('click'); } });
@@ -2015,13 +2656,13 @@ function bindUI() {
   };
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    ['filmOverlay', 'vsOverlay', 'settleOverlay', 'eventOverlay', 'fittingOverlay', 'houseOverlay', 'myHomeOverlay'].forEach((id) => {
+    ['filmOverlay', 'vsOverlay', 'settleOverlay', 'eventOverlay', 'fittingOverlay', 'houseOverlay', 'myHomeOverlay', 'goalOverlay', 'shareOverlay'].forEach((id) => {
       const el = $(id); if (el && !el.classList.contains('hidden') && id !== 'settleOverlay' && id !== 'eventOverlay') el.classList.add('hidden');
     });
   });
 }
 function boot() {
-  document.title = `${GAME_EN_TITLE} — 미키의 생활 · 2027 | PHOTOREAL FINAL EDITION`;
+  document.title = `${GAME_EN_TITLE} — 미키의 생활 · 2027`;
   buildDock(); bindUI(); initToggles();
   renderTitle();
   $('titleOverlay').classList.remove('hidden');
@@ -2036,12 +2677,16 @@ window.__ml = {
   get settling() { return _settling; },
   get curEvent() { return _curEvent; },
   get boardOpen() { return boardOpen; },
+  get lastSettle() { return _lastSettle; },
+  get demo() { return demo; },
+  get endingCtx() { return _endingCtx; },
   get dialogue() { const el = $('dlgText'); return { full: _tw.full, shown: el ? el.textContent.length : 0, done: _tw.done, typing: !_tw.done }; },
   get hub() { return { thought: ($('hubThoughtTxt') || {}).textContent || '', heroSrc: $('hubHeroImg') ? $('hubHeroImg').getAttribute('src') : '', john: state ? johnLocation(state) : null }; },
-  DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, CHAR_OUTFITS, OUTFIT_KEYS, ASSET_LIST, GAME_EN_TITLE },
+  DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, CHAR_OUTFITS, OUTFIT_KEYS, ASSET_LIST, GAME_EN_TITLE, MAX_WEEKS, SHIFT_HOURS, WORK_HUNGER, WORK_RELAX, WORK_STRESS, BASE_LIVING, SAVINGS_RATE, LOAN_RATE },
   countShop() { return (CLOTHING.length - 1) + FASHION.length + APPLIANCES.length + CARS.length + TRAVELS.length + HOBBIES.length; },
-  newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, openMyHome, ownedHomeItems, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
-  doEat, doApply, doWork, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doBuyAsset, jobEligible,
+  newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, maybeAutoEvent, hasClaimedWeeklyEvent, pickWeeklyEvent, openEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, openMyHome, openGoals, openShareCard, buildResultCard, runResultCardAction, ownedHomeItems, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
+  doEat, doApply, doWork, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doWithdraw, doLoan, doRepay, doBuyAsset, doSellAsset, jobEligible,
+  goalBreakdown, overallPct, pct1, gameOverReason, livingCostOf, snapshotWeek, buildDuel, buildWow, resultSummary: (ctx) => (state ? buildSummaryText(state, ctx || _endingCtx || {}) : ''), demoInfo, showDeltas, cutin, toast,
   showBoard, hideBoard, pickBuilding, updateBoard, recommendedTiles, goalTiles, johnLocation, hubThoughtLines, charOutfitImg, outfitImg, sayDialogue, finishTypewriter,
   gotoTitle() { toTitle(); },
   quickStart(preset = 'normal', charId = 'miki', rival = true, goals = null) { state = newState(preset, charId, rival, goals); state.ended = false; stopDemo(); showGame(); ui.building = 'burger'; ui.tab = 0; renderAll(); updateHUD({ instant: true }); showBoard(); },
