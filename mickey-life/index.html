@@ -91,9 +91,12 @@
     <div id="stageBeam" class="stage-beam"></div>
     <div class="stage-grain"></div>
 
-    <!-- 상단 전용 행: 보드판 버튼 + 7동 퀵 도크 / 장소 라벨 + 생체 바 / 변화 칩 -->
+    <!-- 상단 전용 행: 보드판으로 버튼(왼쪽 고정) + 7동 퀵 도크(가로 스크롤) / 장소 라벨 + 생체 바 / 변화 칩 -->
     <div class="stage-top">
-      <nav id="dock" class="dock" aria-label="장소 이동"></nav>
+      <div class="dock-row">
+        <button class="board-return-btn" id="btnBoard" type="button" title="서울 라이프 보드판으로 돌아가기" aria-label="보드판으로 돌아가기"><span class="brb-arrow" aria-hidden="true">←</span><em aria-hidden="true">🗺️</em><span class="brb-lb">보드판으로</span></button>
+        <nav id="dock" class="dock" aria-label="장소 이동"></nav>
+      </div>
       <div class="stage-sub">
         <div id="stageLabel" class="stage-label">
           <span id="stageEmoji" class="sl-emoji">🍔</span>
