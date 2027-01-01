@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SEOUL RUSH — 미키의 생활 · 2027 | PHOTOREAL FINAL EDITION</title>
-<meta name="description" content="1991년 《존의 사생활》을 2027년 서울 실사 스테이지로 재탄생시킨 인생 레이스 — 인터랙티브 서울 라이프 보드판 · 4인 플레이어블 실사 캐릭터 · 비주얼노벨 중앙 타자기 대사 · 직업 16종·식사 21종·쇼핑 33종·주거 6단계·돌발 양자택일 이벤트 18종·6개 코스 엔딩.">
+<title>SEOUL RUSH — 미키의 생활 · 2027</title>
+<meta name="description" content="1991년 《존의 사생활》을 2027년 서울 실사 스테이지로 재탄생시킨 인생 레이스 — 16주 서울 라이프 보드판 · 4인 플레이어블 실사 캐릭터 · 비주얼노벨 중앙 타자기 대사 · 직업 16종·식사 21종·쇼핑 33종·주거 6단계·주 1회 자동 돌발 양자택일 이벤트 18종·6개 코스 엔딩.">
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -16,7 +16,7 @@
 <div id="loader">
   <div class="loader-logo">🌆</div>
   <div class="loader-title">미키의 생활</div>
-  <div class="loader-sub">PHOTOREAL FINAL EDITION · 보드판을 준비하는 중…</div>
+  <div class="loader-sub">서울 라이프 보드판을 준비하는 중…</div>
 </div>
 
 <main id="game" class="hidden">
@@ -25,8 +25,8 @@
   <header id="hud" aria-label="상태 HUD">
     <div class="hud-l">
       <div class="hud-brand"><span>🌆</span><b>미키의 생활</b></div>
-      <div class="hud-chip hud-week" id="hudWeek">W1</div>
-      <div class="hud-clock" id="hudClock" title="남은 시간 — 아날로그 시계">
+      <div class="hud-chip hud-week" id="hudWeek" title="현재 주차 (전체 16주)">W1</div>
+      <div class="hud-clock" id="hudClock" title="남은 시간 — 이번 주에 쓸 수 있는 시간(최대 60시간)">
         <svg viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15.5" fill="rgba(8,13,25,.55)" stroke="rgba(232,199,122,.55)" stroke-width="1.6"/>
           <circle cx="18" cy="18" r="13.2" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2.4"/>
@@ -39,19 +39,19 @@
         </svg>
         <div class="hc-txt"><b id="hudHours">60</b><small>/60h</small></div>
       </div>
-      <div class="hud-money" title="현금"><span class="won">₩</span><b id="hudMoney">500,000</b></div>
-      <span class="hud-savings" id="hudSavings">예금 0</span>
+      <div class="hud-money" title="현금 — 지금 당장 쓸 수 있는 돈"><span class="won">₩</span><b id="hudMoney">500,000</b></div>
+      <span class="hud-savings" id="hudSavings" title="예금 잔액 (매주 이자)">예금 0</span>
     </div>
     <div class="hud-r">
-      <button class="hud-chip hud-house" id="hudHouse" type="button" title="🏠 내 집 보기"><span id="hudHouseIco">🏚️</span><span id="hudHouseName">반지하 원룸</span></button>
+      <button class="hud-chip hud-house" id="hudHouse" type="button" title="🏠 내 집 보기 — 집 구조와 구매 아이템 진열" aria-label="내 집 보기"><span id="hudHouseIco">🏚️</span><span id="hudHouseName">반지하 원룸</span></button>
       <div class="hud-chip hud-chapter" id="hudChapter" title="현재 인생 챕터">제1막</div>
-      <div class="hud-chip hud-vs" id="hudVs" title="나 vs 라이벌 존">
+      <button class="hud-chip hud-vs" id="hudVs" type="button" title="나 vs 라이벌 존 — 눌러서 항목별 비교" aria-label="나 대 라이벌 존 비교">
         <span>⚔ 존</span><div class="vs-mini"><i id="hudVsFill"></i></div><b id="hudVsPct">0%</b>
-      </div>
-      <button class="hud-ico" id="btnFilm" type="button" title="🎞 인생 필름">🎞<span id="filmCount">0</span></button>
-      <button class="hud-ico on" id="btnBlur" type="button" aria-pressed="true" title="모션 블러 ON/OFF">MB</button>
-      <button class="hud-ico on" id="btnSound" type="button" title="소리 켜기/끄기">🔊</button>
-      <button class="hud-ico" id="btnReset" type="button" title="처음부터 다시">⟲</button>
+      </button>
+      <button class="hud-ico" id="btnFilm" type="button" title="🎞 인생 필름 — 지금까지의 기록" aria-label="인생 필름 보기"><span class="hi-ico">🎞</span><span class="hi-lb">필름</span><span id="filmCount">0</span></button>
+      <button class="hud-ico on" id="btnBlur" type="button" aria-pressed="true" title="잔상 효과(모션 블러) 켜기/끄기 — 움직일 때 궤적이 남아요" aria-label="잔상 효과 켜기 또는 끄기"><span class="hi-ico">🌀</span><span class="hi-lb">잔상</span></button>
+      <button class="hud-ico on" id="btnSound" type="button" title="소리 켜기/끄기" aria-label="소리 켜기 또는 끄기"><span class="hi-ico">🔊</span><span class="hi-lb">소리</span></button>
+      <button class="hud-ico" id="btnReset" type="button" title="처음부터 다시 (두 번 누르면 저장 삭제)" aria-label="처음부터 다시 시작"><span class="hi-ico">⟲</span><span class="hi-lb">초기화</span></button>
     </div>
   </header>
 
@@ -88,7 +88,7 @@
     <div id="stageBeam" class="stage-beam"></div>
     <div class="stage-grain"></div>
 
-    <!-- 상단 전용 행: 보드판 버튼 + 7동 퀵 도크 / 장소 라벨 + 생체 바 -->
+    <!-- 상단 전용 행: 보드판 버튼 + 7동 퀵 도크 / 장소 라벨 + 생체 바 / 변화 칩 -->
     <div class="stage-top">
       <nav id="dock" class="dock" aria-label="장소 이동"></nav>
       <div class="stage-sub">
@@ -97,17 +97,23 @@
           <div class="sl-txt"><b id="stageName">버거·카페</b><small id="stageBlurb">트렌디 버거 · 카페</small></div>
         </div>
         <div id="vitals" class="vitals">
-          <div class="vit" title="배고픔 — 0에 가까우면 일·공부 효율이 떨어져요">
+          <div class="vit" title="포만감 — 일하면 줄고, 밥을 먹으면 올라요. 낮으면 행복도가 떨어져요">
             <span class="vit-ico">🍚</span>
             <div class="vit-bar"><i id="hungerFill"></i></div><b id="hungerVal">75</b>
           </div>
-          <div class="vit" title="행복도 — 주거·의상·가전·식사·휴식으로 올라요">
+          <div class="vit" title="행복도 — 주거·의상·가전·식사·휴식으로 올라요. 0이 되면 번아웃 게임 오버!">
             <span class="vit-ico">😊</span>
-            <div class="vit-bar happy"><i id="happyFill"></i></div><b id="happyVal">10</b>
+            <div class="vit-bar happy"><i id="happyFill"></i></div><b id="happyVal">18</b>
+          </div>
+          <div class="vit vit-stress" title="스트레스 — 8시간 근무로 +15 쌓이고 휴식으로 풀려요. 높을수록 행복도가 떨어져요">
+            <span class="vit-ico">😵</span>
+            <div class="vit-bar stress"><i id="stressFill"></i></div><b id="stressVal">0</b>
           </div>
           <div class="vit-buffs" id="buffChips"></div>
         </div>
       </div>
+      <div id="deltaChips" class="delta-chips" aria-live="polite"></div>
+      <div id="toasts" class="toasts" aria-live="polite"></div>
     </div>
 
     <!-- 실내 씬: 좌측 주인공 · 중앙 타자기 대사창 · 우측 NPC -->
@@ -124,7 +130,7 @@
         <div class="hero-floor"></div>
         <div id="heroFx" class="hero-fx"></div>
         <div id="heroGhost" class="hero-ghost"></div>
-        <img id="heroImg" class="hero-actor" alt="주인공 실사" src="assets/hero-casual.jpg" draggable="false">
+        <img id="heroImg" class="hero-actor" alt="주인공 실사" src="assets/hero-worn.jpg" draggable="false">
         <div id="poseBadge" class="pose-badge"></div>
       </section>
 
@@ -152,7 +158,6 @@
 
   <!-- ============ 액션 덱 (우측 / 하단 글래스 패널) ============ -->
   <aside id="deck" aria-label="액션 카드">
-    <div id="toasts" class="toasts" aria-live="polite"></div>
     <div class="deck-head">
       <div class="deck-title">
         <span id="deckEmoji" class="dt-emoji">🍔</span>
@@ -160,8 +165,7 @@
       </div>
       <div class="deck-head-btns">
         <span id="deckCount" class="deck-count">21종</span>
-        <button id="btnEvent" class="deck-pill dice" type="button" title="돌발 양자택일 이벤트 소환">🎲 돌발</button>
-        <button id="btnRest" class="deck-pill" type="button" title="남은 시간을 쉬며 주간 정산">⏭ 정산</button>
+        <button id="btnRest" class="deck-pill" type="button" title="이번 주를 마무리하고 주간 정산하기" aria-label="주간 정산">⏭ 정산</button>
       </div>
     </div>
     <div id="tabRow" class="tab-row" role="tablist"></div>
@@ -179,6 +183,8 @@
 <div id="fittingOverlay" class="overlay hidden"></div>
 <div id="houseOverlay" class="overlay hidden"></div>
 <div id="myHomeOverlay" class="overlay hidden"></div>
+<div id="goalOverlay" class="overlay hidden"></div>
+<div id="shareOverlay" class="overlay hidden"></div>
 <div id="endingOverlay" class="overlay hidden"></div>
 
 <div id="cutin" class="cutin hidden"></div>
