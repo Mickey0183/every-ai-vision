@@ -1,13 +1,13 @@
-# 🌆 SEOUL RUSH — 미키의 생활 · 2027 (PHOTOREAL FINAL EDITION · PR #22)
+# ☀️ SEOUL RUSH — 미키의 생활 · 2027 (PHOTOREAL FINAL EDITION · PR #23)
 
 > 1991년 고전 명작 **《존의 사생활》(Jones in the Fast Lane)** 의 문법을 2027년 서울로 가져와,
-> **인터랙티브 서울 라이프 보드판 허브 + 4인 플레이어블 실사 캐릭터 + 비주얼노벨 중앙 타자기 대사 + 전원 실사 사진 스테이지 + 다크 딥 네이비 × 샴페인 골드 글래스 게임 UI + 돌발 양자택일 이벤트 + 6개 코스 엔딩**으로 다시 만든 인생 레이스 웹게임.
+> **인터랙티브 서울 라이프 보드판 허브 + 4인 플레이어블 실사 캐릭터 + 비주얼노벨 중앙 타자기 대사 + 전원 실사 사진 스테이지 + ☀️ 낮의 서울 화이트·크림·스카이 밝은 게임 UI(🌙 밤 토글) + 돌발 양자택일 이벤트 + 6개 코스 엔딩**으로 다시 만든 인생 레이스 웹게임.
 
 - 경로: `mickey-life/` — `index.html` + `style.css` + `game.js` + `assets/*` (합계 43장: 투명 컷아웃 캐릭터 `*.webp` 25장 + 배경·집·NPC `*.jpg` 18장)
 - 라이브(머지 후): `https://mickey0183.github.io/every-ai-vision/mickey-life/`
 - 로컬 실행: 저장소 루트에서 `python3 -m http.server 8000` → `http://localhost:8000/mickey-life/`
-- 저장: `localStorage['mickey-life-save-v4']` (모션 블러 `mickey-life-mb`, 소리 `mickey-life-sound`)
-- 검증: Playwright Chromium — 데스크톱 `1280×800` · 폴더블 `904×1040` · 태블릿 `768×1024` · 모바일 `390×844` (DPR2, 터치) — **86/86 통과** (+ `701→1280` 부동산·`390→1280` 보드판 가로 스윕 무클리핑 확인)
+- 저장: `localStorage['mickey-life-save-v4']` (모션 블러 `mickey-life-mb`, 소리 `mickey-life-sound`, 테마 `mickey-life-theme` — 기본은 밝은 `☀️ 낮의 서울`)
+- 검증: Playwright Chromium — 데스크톱 `1280×800` · 폴더블 `904×1040` · 모바일 `390×844` (DPR2, 터치) — **PR #23 103/103 통과** (콘솔·pageerror·네트워크 0, 가로 오버플로 0px, 대비 감사 2,316개 텍스트 0건 미달, `prefers-reduced-motion` 포함)
 
 ---
 
@@ -222,3 +222,30 @@ mickey-life/
 ### 검증
 - Playwright 검증 스크립트: `browser/seoul-rush-pr22/verify_pr22.py`, 결과 `verify_results.json`
 - 필수 스크린샷: `browser/seoul-rush-pr22/` — `foldable-my-home.png`, `desktop-my-home.png`, `desktop-board-bright.png`, `desktop-board-moving.png`, `foldable-shop-clean.png`
+
+
+---
+
+## PR #23 — ☀️ 낮의 서울 밝은 테마 · STEP 2 4인 캐릭터 라인업 확대
+
+사용자 피드백(`"우리 전체 게임을 밝은 분위기로 디자인 업그레이드하자!"`, `"캐릭터들이 안보여 ㅋㅋ"`, `"어둡고 분위기가"`)을 반영한 전면 디자인 업그레이드입니다. 수정 범위는 `mickey-life/` 내부(`index.html` · `style.css` · `game.js` · `README.md`)뿐이며, 투명 컷아웃 에셋 25장은 그대로 유지했습니다.
+
+### 1) ☀️ 낮의 서울 — 화이트·스카이 밝은 테마가 기본
+- **팔레트**: 배경 `#F6F9FC`→`#EEF4FA` / 표면 `#FFFFFF`·`rgba(255,255,255,.92)` / 보더 앰버·슬레이트 / 본문 `#0F172A`·보조 `#3F4C60`·`#55627A` / 포인트 스카이 `#0EA5E9`·웜 골드 `#D97706`·에메랄드 `#065F46`·로즈 `#BE123C`·바이올렛 `#5B21B6` — WCAG AA(4.5:1, 큰글씨 3:1) 대비 확보.
+- **CSS 변수 구조**: `:root` = 밝은 낮 테마(기본), `:root[data-theme="dark"]` = 딥 네이비×샴페인 골드 밤 테마(선택 토글). 색상은 RGB 트리플릿 토큰(`--surface-rgb`, `--ink-rgb`, `--gold-rgb` 등)과 그라데이션 토큰(`--grad-cta`, `--grad-title`, `--grad-hunger` …)으로 정리해 두 테마가 같은 규칙을 공유합니다.
+- **적용 화면(전 화면)**: 로더 · 오프닝 타이틀 포스터 · 4단계 위저드(플레이 방식·캐릭터 선택·목표 설정) · 상단 HUD · 보드판 허브(7동 타일·주인공·말풍선·스카이 이동 궤적) · 7동 실내 풀씬 + 화이트 글래스 대사창 + 액션 덱 → **내 집 보기 · 피팅룸 · 주간 정산 리포트 · 존과의 주간 대결 · 돌발 이벤트 카드 · 인생 필름 · 결과 카드/엔딩 · DEMO 모드 · 결과 카드 공유 캔버스**까지 전부 밝은 테마로 전환.
+- **☀️/🌙 테마 토글**: 타이틀 우상단(`#btnTitleTheme`)과 상단 HUD(`#btnTheme`)에 배치. 기본값은 `☀️ 낮의 서울`이며 `localStorage['mickey-life-theme']`에 저장됩니다. 토글 즉시 게임 화면·결과 카드 캔버스·`meta theme-color`까지 함께 전환됩니다.
+- **사진 스테이지**: 배경 사진 위 어두운 스크림을 **밝은 화이트 워시**로 바꾸고 사진 밝기를 올렸으며, 대사창·이름표·칩은 흰 글래스 + 진한 글씨로 또렷하게 유지했습니다. 엔딩 자막은 화이트 글로우·필로 밝은 사진 위에서도 읽힙니다.
+
+### 2) STEP 2 · 캐릭터 선택 — 4인 라인업 대폭 확대
+- 사진 프레임을 캐릭터 원본 비율에 맞춘 `aspect-ratio:2/3`로 바꿔 세로 빈 여백을 없애고, `object-fit:cover; object-position:50% 100%`로 좌우 투명 여백만 잘라냈습니다(머리 위·발 아래 잘림 없음).
+- 캐릭터별 확대 계수(`--char-scale`: 미키 1.10 · 수진 1.07 · 기홍 0.99 · 지민 1.07)로 **4인 모두 인물 높이가 사진 프레임의 약 90%**(85~94% 목표)에 꽉 차게 표시됩니다. 1280×800 · 904×1040 · 390×844(2열) 모두에서 검증.
+- 4인 각각 밝은 스튜디오 그라데이션 배경 — 미키 스카이 · 수진 크림/골드 · 기홍 라벤더 · 지민 민트 — 위에 배치하고, 발밑엔 부드러운 타원 그림자. 선택 카드는 골드/스카이 테두리 + 그림자 + `✓ 선택됨` 배지.
+
+### 3) 검증 (Playwright — 103/103 통과)
+- 스크립트 `browser/seoul-rush-pr23/verify_pr23.py` · 결과 `browser/seoul-rush-pr23/verify_results.json`
+- 콘솔 에러 0 · pageerror 0 · 네트워크 4xx/5xx 0 · 가로 오버플로 0px (1280×800 · 904×1040 · 390×844 · reduced-motion)
+- 기본 테마 밝기: 타이틀 평균 휘도 **211.1** · 보드판 **>200** · 주간 정산 **236.4** · 쇼핑몰 실내 **208.8** · 결과 카드 캔버스 **235.8** (밤 테마 토글 시 타이틀 **37.1** · 결과 카드 **46.8**)
+- 가독성 감사: 밝은 테마 전 화면 텍스트 **2,316개** 대비 측정 — WCAG AA 미달 **0건**, 흰 배경 위 흰 글씨 **0건**
+- 회귀 불변식: 수동 돌발 버튼 0 · 99만/1억=1.0% · 종합=(부+행복+학력+커리어)/4 · 정산 `sum===deltaNetWorth` + `일치 ✓` · 보드판 이동 모션(궤적·잔상·먼지·0.55~1.0초) · 7동 NPC 이름표 무잘림(`스타일리스트 윤센스`) · 이모지 타자기 깨짐 0건 · 모든 액션 카드 -Nh 칩 · 내 집 보기 배치/밝기 필터/메달리온 · `prefers-reduced-motion`
+- 필수 스크린샷 (`browser/seoul-rush-pr23/`): `foldable-char-select-bright.png` · `desktop-char-select-bright.png` · `desktop-board-bright-theme.png` · `foldable-shop-bright.png` · `foldable-my-home-bright.png` · `desktop-weekly-settlement-bright.png` (+ 보너스: `bonus-desktop-title-dark.png`, `bonus-desktop-shop-dark.png`, `bonus-desktop-ending.png`, `bonus-desktop-share.png`, `bonus-desktop-event.png`, `bonus-mobile-char-select-bright.png` 등)
