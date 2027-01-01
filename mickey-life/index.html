@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SEOUL RUSH — 미키의 생활 · 2027 | PHOTOREAL FINAL EDITION</title>
-<meta name="description" content="1991년 《존의 사생활》을 2027년 서울 실사 스테이지로 재탄생시킨 인생 레이스 — 직업 16종·식사 21종·쇼핑 33종·주거 6단계·돌발 양자택일 이벤트 18종·6개 코스 엔딩.">
+<meta name="description" content="1991년 《존의 사생활》을 2027년 서울 실사 스테이지로 재탄생시킨 인생 레이스 — 인터랙티브 서울 라이프 보드판 · 4인 플레이어블 실사 캐릭터 · 비주얼노벨 중앙 타자기 대사 · 직업 16종·식사 21종·쇼핑 33종·주거 6단계·돌발 양자택일 이벤트 18종·6개 코스 엔딩.">
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -16,85 +16,10 @@
 <div id="loader">
   <div class="loader-logo">🌆</div>
   <div class="loader-title">미키의 생활</div>
-  <div class="loader-sub">PHOTOREAL FINAL EDITION · 스테이지를 준비하는 중…</div>
+  <div class="loader-sub">PHOTOREAL FINAL EDITION · 보드판을 준비하는 중…</div>
 </div>
 
 <main id="game" class="hidden">
-  <!-- ============ 실사 스테이지 (전체 화면 배경) ============ -->
-  <section id="stage" aria-label="실사 스테이지">
-    <div id="stageBg" class="stage-bg"></div>
-    <div class="stage-shade"></div>
-    <div id="stageBeam" class="stage-beam"></div>
-    <div class="stage-grain"></div>
-
-    <div id="stageLabel" class="stage-label">
-      <span id="stageEmoji" class="sl-emoji">🍔</span>
-      <div class="sl-txt"><b id="stageName">버거·카페</b><small id="stageBlurb">트렌디 버거 · 카페</small></div>
-    </div>
-
-    <!-- 좌측: 실사 주인공 -->
-    <section class="hero-zone" id="heroZone" data-pose="idle">
-      <div class="hero-spot"></div>
-      <div class="hero-floor"></div>
-      <div id="heroFx" class="hero-fx"></div>
-      <div id="heroGhost" class="hero-ghost"></div>
-      <img id="heroImg" class="hero-actor" alt="주인공 미키 실사" src="assets/hero-casual.jpg" draggable="false">
-      <div id="poseBadge" class="pose-badge"></div>
-      <div class="hero-nameplate">
-        <span class="hnp-dot"></span>
-        <b id="heroTag">나 · 미키</b>
-        <small id="heroOutfitTag">낡은 트레이닝복</small>
-      </div>
-    </section>
-
-    <!-- 우측: 실사 NPC -->
-    <section class="npc-zone" id="npcZone">
-      <div class="npc-bubble" id="bubble">
-        <div class="nb-head"><b id="bubbleName">김햇살 매니저</b><span id="ibMood" class="mood-chip">응대 중</span></div>
-        <p id="bubbleText">어서 오세요!</p>
-      </div>
-      <div class="npc-frame" id="npcFrame">
-        <img id="npcImg" alt="NPC 실사" src="assets/npc-burger.jpg" draggable="false">
-        <em id="npcMood" class="npc-mood">🙂</em>
-      </div>
-      <div class="npc-name" id="npcName">알바 매니저 김햇살</div>
-    </section>
-
-    <!-- 좌하단: 생체/버프 -->
-    <div id="vitals" class="vitals">
-      <div class="vit" title="배고픔 — 0에 가까우면 일·공부 효율이 떨어져요">
-        <span class="vit-ico">🍚</span>
-        <div class="vit-bar"><i id="hungerFill"></i></div><b id="hungerVal">75</b>
-      </div>
-      <div class="vit" title="행복도 — 주거·의상·가전·식사·휴식으로 올라요">
-        <span class="vit-ico">😊</span>
-        <div class="vit-bar happy"><i id="happyFill"></i></div><b id="happyVal">10</b>
-      </div>
-      <div class="vit-buffs" id="buffChips"></div>
-    </div>
-
-    <!-- 건물 7동 도크 -->
-    <nav id="dock" class="dock" aria-label="장소 이동"></nav>
-    <div id="toasts" class="toasts"></div>
-  </section>
-
-  <!-- ============ 액션 덱 (우측 글래스 패널) ============ -->
-  <aside id="deck" aria-label="액션 카드">
-    <div class="deck-head">
-      <div class="deck-title">
-        <span id="deckEmoji" class="dt-emoji">🍔</span>
-        <div class="dt-txt"><h2 id="deckName">버거·카페</h2><small id="deckSub">…</small></div>
-      </div>
-      <div class="deck-head-btns">
-        <span id="deckCount" class="deck-count">21종</span>
-        <button id="btnEvent" class="deck-pill dice" type="button" title="돌발 양자택일 이벤트 소환">🎲 돌발</button>
-        <button id="btnRest" class="deck-pill" type="button" title="남은 시간을 쉬며 주간 정산">⏭ 정산</button>
-      </div>
-    </div>
-    <div id="tabRow" class="tab-row" role="tablist"></div>
-    <div id="cardGrid" class="card-grid"></div>
-    <div id="deckFoot" class="deck-foot"></div>
-  </aside>
 
   <!-- ============ 최상단 슬림 글래스 HUD ============ -->
   <header id="hud" aria-label="상태 HUD">
@@ -129,6 +54,117 @@
       <button class="hud-ico" id="btnReset" type="button" title="처음부터 다시">⟲</button>
     </div>
   </header>
+
+  <!-- ============ 인터랙티브 서울 라이프 보드판 허브 ============ -->
+  <section id="boardHub" class="board-hub" aria-label="서울 라이프 보드판">
+    <div class="hub-head">
+      <div class="hub-title">
+        <span class="hub-title-ico">🗺</span>
+        <div><b>서울 라이프 보드판</b><small id="hubSub">건물 타일을 누르면 입장! · 오늘은 어디부터 가볼까?</small></div>
+      </div>
+      <div class="hub-meta" id="hubMeta"></div>
+    </div>
+    <div class="board" id="board">
+      <!-- 7개 건물 타일은 buildBoard()가 생성 -->
+      <div class="board-center" id="boardCenter">
+        <div class="hub-thought" id="hubThought"><span id="hubThoughtTxt">오늘 뭐부터 해볼까? 🤔</span></div>
+        <div class="hub-hero" id="hubHero">
+          <div class="hub-hero-spot"></div>
+          <img id="hubHeroImg" src="assets/hero-casual.jpg" alt="보드판 위 주인공" draggable="false">
+          <span class="hub-q hq1">?</span><span class="hub-q hq2">?</span>
+        </div>
+        <div class="hub-hero-tag" id="hubHeroTag">나 · 미키</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 실사 스테이지 (건물 실내) ============ -->
+  <section id="stage" aria-label="실사 스테이지">
+    <div id="stageBg" class="stage-bg"></div>
+    <div class="stage-shade"></div>
+    <div id="stageBeam" class="stage-beam"></div>
+    <div class="stage-grain"></div>
+
+    <!-- 상단 전용 행: 보드판 버튼 + 7동 퀵 도크 / 장소 라벨 + 생체 바 -->
+    <div class="stage-top">
+      <nav id="dock" class="dock" aria-label="장소 이동"></nav>
+      <div class="stage-sub">
+        <div id="stageLabel" class="stage-label">
+          <span id="stageEmoji" class="sl-emoji">🍔</span>
+          <div class="sl-txt"><b id="stageName">버거·카페</b><small id="stageBlurb">트렌디 버거 · 카페</small></div>
+        </div>
+        <div id="vitals" class="vitals">
+          <div class="vit" title="배고픔 — 0에 가까우면 일·공부 효율이 떨어져요">
+            <span class="vit-ico">🍚</span>
+            <div class="vit-bar"><i id="hungerFill"></i></div><b id="hungerVal">75</b>
+          </div>
+          <div class="vit" title="행복도 — 주거·의상·가전·식사·휴식으로 올라요">
+            <span class="vit-ico">😊</span>
+            <div class="vit-bar happy"><i id="happyFill"></i></div><b id="happyVal">10</b>
+          </div>
+          <div class="vit-buffs" id="buffChips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 실내 씬: 좌측 주인공 · 중앙 타자기 대사창 · 우측 NPC -->
+    <div class="scene" id="scene">
+      <div class="hero-nameplate">
+        <span class="hnp-dot"></span>
+        <b id="heroTag">나 · 미키</b>
+        <small id="heroOutfitTag">낡은 트레이닝복</small>
+      </div>
+
+      <!-- 좌측: 실사 주인공 -->
+      <section class="hero-zone" id="heroZone" data-pose="idle">
+        <div class="hero-spot"></div>
+        <div class="hero-floor"></div>
+        <div id="heroFx" class="hero-fx"></div>
+        <div id="heroGhost" class="hero-ghost"></div>
+        <img id="heroImg" class="hero-actor" alt="주인공 실사" src="assets/hero-casual.jpg" draggable="false">
+        <div id="poseBadge" class="pose-badge"></div>
+      </section>
+
+      <!-- 중앙: 비주얼노벨 스타일 타자기 대사창 -->
+      <div id="centerDialogue" class="center-dialogue" role="button" tabindex="0" aria-label="NPC 대사 — 누르면 전체 표시">
+        <div class="cd-head">
+          <span class="cd-emoji" id="dlgEmoji">🍔</span>
+          <b class="cd-name" id="dlgName">알바 매니저 김햇살</b>
+          <span id="ibMood" class="mood-chip">응대 중</span>
+          <span class="cd-hint" id="dlgHint">탭하면 전체 표시</span>
+        </div>
+        <p class="cd-text"><span id="dlgText"></span><span class="cd-caret" id="dlgCaret" aria-hidden="true"></span></p>
+      </div>
+
+      <!-- 우측: 실사 NPC -->
+      <section class="npc-zone" id="npcZone">
+        <div class="npc-name" id="npcName">알바 매니저 김햇살</div>
+        <div class="npc-frame" id="npcFrame">
+          <img id="npcImg" alt="NPC 실사" src="assets/npc-burger.jpg" draggable="false">
+          <em id="npcMood" class="npc-mood">🙂</em>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 액션 덱 (우측 / 하단 글래스 패널) ============ -->
+  <aside id="deck" aria-label="액션 카드">
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div class="deck-head">
+      <div class="deck-title">
+        <span id="deckEmoji" class="dt-emoji">🍔</span>
+        <div class="dt-txt"><h2 id="deckName">버거·카페</h2><small id="deckSub">…</small></div>
+      </div>
+      <div class="deck-head-btns">
+        <span id="deckCount" class="deck-count">21종</span>
+        <button id="btnEvent" class="deck-pill dice" type="button" title="돌발 양자택일 이벤트 소환">🎲 돌발</button>
+        <button id="btnRest" class="deck-pill" type="button" title="남은 시간을 쉬며 주간 정산">⏭ 정산</button>
+      </div>
+    </div>
+    <div id="tabRow" class="tab-row" role="tablist"></div>
+    <div id="cardGrid" class="card-grid"></div>
+    <div id="deckFoot" class="deck-foot"></div>
+  </aside>
 </main>
 
 <!-- ============ 오버레이 ============ -->

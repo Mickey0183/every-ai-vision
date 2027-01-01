@@ -36,8 +36,17 @@ const BUILDINGS = {
 };
 const BUILDING_ORDER = ['burger', 'company', 'school', 'shop', 'realty', 'bank', 'park'];
 
-/* 실사 에셋 목록 (검증용) */
-const HERO_IMGS = ['assets/hero-casual.jpg', 'assets/hero-street.jpg', 'assets/hero-suit.jpg', 'assets/hero-ceo.jpg'];
+/* 4인 플레이어블 캐릭터 — 각자 전용 실사 세트(4벌: casual / street / suit / ceo) */
+const CHAR_OUTFITS = {
+  miki:   { casual: 'assets/hero-casual.jpg',        street: 'assets/hero-street.jpg',        suit: 'assets/hero-suit.jpg',        ceo: 'assets/hero-ceo.jpg' },
+  sujin:  { casual: 'assets/char-sujin-casual.jpg',  street: 'assets/char-sujin-street.jpg',  suit: 'assets/char-sujin-suit.jpg',  ceo: 'assets/char-sujin-ceo.jpg' },
+  gihong: { casual: 'assets/char-gihong-casual.jpg', street: 'assets/char-gihong-street.jpg', suit: 'assets/char-gihong-suit.jpg', ceo: 'assets/char-gihong-ceo.jpg' },
+  jimin:  { casual: 'assets/char-jimin-casual.jpg',  street: 'assets/char-jimin-street.jpg',  suit: 'assets/char-jimin-suit.jpg',  ceo: 'assets/char-jimin-ceo.jpg' },
+};
+const OUTFIT_KEYS = ['casual', 'street', 'suit', 'ceo'];
+
+/* 실사 에셋 목록 (검증용 — 캐릭터 4인×4벌 + 존 3종 + 배경·집·NPC) */
+const HERO_IMGS = Object.keys(CHAR_OUTFITS).flatMap((c) => OUTFIT_KEYS.map((o) => CHAR_OUTFITS[c][o]));
 const JOHN_IMGS = ['assets/john-casual.jpg', 'assets/john-street.jpg', 'assets/john-suit.jpg'];
 const BG_IMGS = ['assets/bg-burger.jpg', 'assets/bg-company.jpg', 'assets/bg-school.jpg', 'assets/bg-shop.jpg', 'assets/bg-realty.jpg', 'assets/bg-bank.jpg', 'assets/bg-park.jpg'];
 const HOUSE_IMGS = ['assets/house-1.jpg', 'assets/house-2.jpg', 'assets/house-3.jpg', 'assets/house-4.jpg'];
@@ -324,10 +333,10 @@ const COURSES = {
 };
 
 const CHARACTERS = {
-  miki:   { id: 'miki',   name: '미키', en: 'MIKI',   role: '쿨한 올라운더',        theme: 'tone-sky',    img: 'assets/hero-casual.jpg',  tag: '스카이블루 · 올라운더', desc: '어디서든 통하는 쿨한 기본기 — 부·행복·학력·커리어 밸런스의 정석' },
-  sujin:  { id: 'sujin',  name: '수진', en: 'SUJIN',  role: '빠른 커리어 러너',     theme: 'tone-gold',   img: 'assets/hero-street.jpg',  tag: '옐로우 · 커리어 러너', desc: '밝고 빠른 승부사 — 알바·자격증을 속도전으로 밀어붙이는 커리어 러너' },
-  gihong: { id: 'gihong', name: '기홍', en: 'GIHONG', role: '든든한 전략가',        theme: 'tone-lav',    img: 'assets/hero-suit.jpg',    tag: '라벤더 · 전략가', desc: '계획대로 이룬다 — 학력·투자·ETF를 탄탄하게 쌓는 전략가' },
-  jimin:  { id: 'jimin',  name: '지민', en: 'JIMIN',  role: '감각파 크리에이터',    theme: 'tone-mint',   img: 'assets/hero-casual.jpg',  tag: '민트 · 크리에이터', desc: '감각이 곧 자산 — 사이드프로젝트와 라이프스타일로 빛나는 크리에이터' },
+  miki:   { id: 'miki',   name: '미키', en: 'MIKI',   role: '쿨한 올라운더',        theme: 'tone-sky',    img: 'assets/hero-casual.jpg',        tag: '스카이블루 · 올라운더', desc: '어디서든 통하는 쿨한 기본기 — 부·행복·학력·커리어 밸런스의 정석' },
+  sujin:  { id: 'sujin',  name: '수진', en: 'SUJIN',  role: '빠른 커리어 러너',     theme: 'tone-gold',   img: 'assets/char-sujin-casual.jpg',  tag: '옐로우 · 커리어 러너', desc: '밝고 빠른 승부사 — 알바·자격증을 속도전으로 밀어붙이는 커리어 러너' },
+  gihong: { id: 'gihong', name: '기홍', en: 'GIHONG', role: '든든한 전략가',        theme: 'tone-lav',    img: 'assets/char-gihong-casual.jpg', tag: '라벤더 · 전략가', desc: '계획대로 이룬다 — 학력·투자·ETF를 탄탄하게 쌓는 전략가' },
+  jimin:  { id: 'jimin',  name: '지민', en: 'JIMIN',  role: '감각파 크리에이터',    theme: 'tone-mint',   img: 'assets/char-jimin-casual.jpg',  tag: '민트 · 크리에이터', desc: '감각이 곧 자산 — 사이드프로젝트와 라이프스타일로 빛나는 크리에이터' },
 };
 const CHAR_IDS = ['miki', 'sujin', 'gihong', 'jimin'];
 
@@ -347,6 +356,13 @@ let _eventChoiceBusy = false;
 let _endingConfettiTimer = null;
 let _shownCash = 500000;
 let _lastPose = 'idle';
+let boardOpen = false;
+let _hubTimer = null;
+let _hubLineIdx = 0;
+let _hubBusy = false;
+let _hubDelay = null;
+const _tw = { timer: null, full: '', done: true, speed: 28 };
+let _dlgHold = false, _dlgHoldTimer = null;
 
 /* ---------- DERIVED ---------- */
 function ownedHappyOf(s) {
@@ -396,7 +412,9 @@ function johnProgressOf(s) {
   const r = [clamp(J.netWorth / g.wealth, 0, 1), clamp(J.happiness / g.happiness, 0, 1), clamp(J.edu / g.edu, 0, 1), clamp(J.career / g.career, 0, 1)];
   return Math.round((r[0] + r[1] + r[2] + r[3]) / 4 * 100);
 }
-function outfitImg(s) { return CLOTHING[clamp(s.clothing, 0, 4)].img; }
+function outfitKeyOf(level) { return level >= 4 ? 'ceo' : level === 3 ? 'suit' : level === 2 ? 'street' : 'casual'; }
+function charOutfitImg(charId, level) { const set = CHAR_OUTFITS[charId] || CHAR_OUTFITS.miki; return set[outfitKeyOf(clamp(level, 0, 4))]; }
+function outfitImg(s) { return charOutfitImg(s.charId || 'miki', s.clothing); }
 function johnOutfitImg(s) {
   const c = s.jones ? s.jones.clothing : 1;
   return c <= 1 ? 'assets/john-casual.jpg' : c === 2 ? 'assets/john-street.jpg' : 'assets/john-suit.jpg';
@@ -602,6 +620,7 @@ function updateHUD(opts = {}) {
   $('heroTag').textContent = '나 · ' + (CHARACTERS[chId] || CHARACTERS.miki).name;
   $('heroOutfitTag').textContent = CLOTHING[s.clothing].name;
   document.querySelectorAll('#dock .dock-btn').forEach((b) => b.classList.toggle('active', b.dataset.b === ui.building));
+  if (boardOpen) updateBoard();
 }
 function npcLine(id, s) {
   const job = s.career ? JOBS[s.career] : null;
@@ -651,24 +670,68 @@ function npcLine(id, s) {
   }
   return { text: '어서 오세요!', mood: 'neutral' };
 }
+const MOOD_META = { neutral: ['응대 중', '🙂'], happy: ['아주 좋아요!', '😄'], strict: ['엄격!', '🚫'], worried: ['걱정 중', '💦'] };
 function setNpcMood(mood, flash = true) {
-  const f = $('npcFrame'), b = $('bubble');
-  f.className = 'npc-frame mood-' + mood; b.className = 'npc-bubble mood-' + mood;
-  const map = { neutral: ['응대 중', '🙂'], happy: ['아주 좋아요!', '😄'], strict: ['엄격!', '🚫'], worried: ['걱정 중', '💦'] };
-  $('ibMood').textContent = map[mood][0]; $('npcMood').textContent = map[mood][1];
-  if (flash) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  const f = $('npcFrame'), cd = $('centerDialogue');
+  const ms = ['mood-neutral', 'mood-happy', 'mood-strict', 'mood-worried'];
+  if (f) { f.classList.remove(...ms); f.classList.add('mood-' + mood); }
+  if (cd) { cd.classList.remove(...ms); cd.classList.add('mood-' + mood); }
+  const m = MOOD_META[mood] || MOOD_META.neutral;
+  $('ibMood').textContent = m[0]; $('npcMood').textContent = m[1];
+  if (flash && cd) { cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); }
+}
+
+/* ---------- 중앙 비주얼노벨 대사창 타자기(typewriter) ---------- */
+function finishTypewriter() {
+  if (_tw.timer) { clearInterval(_tw.timer); _tw.timer = null; }
+  const el = $('dlgText'); if (el) el.textContent = _tw.full;
+  _tw.done = true;
+  const cd = $('centerDialogue'); if (cd) { cd.classList.remove('typing'); cd.classList.add('done'); }
+  const f = $('npcFrame'); if (f) f.classList.remove('speaking');
+}
+function typeDialogue(text, opts = {}) {
+  const el = $('dlgText'); if (!el) return;
+  if (_tw.timer) { clearInterval(_tw.timer); _tw.timer = null; }
+  _tw.full = String(text == null ? '' : text);
+  _tw.done = false;
+  el.textContent = '';
+  const cd = $('centerDialogue');
+  if (cd) { cd.classList.remove('done'); cd.classList.add('typing'); }
+  const f = $('npcFrame'); if (f) f.classList.add('speaking');
+  if (!_tw.full.length) { finishTypewriter(); return; }
+  const speed = opts.speed || _tw.speed;
+  let i = 0;
+  _tw.timer = setInterval(() => {
+    i = Math.min(_tw.full.length, i + 1);
+    el.textContent = _tw.full.slice(0, i);
+    if (i >= _tw.full.length) finishTypewriter();
+  }, speed);
+}
+function clearDialogueHold() { clearTimeout(_dlgHoldTimer); _dlgHold = false; }
+function sayDialogue(text, mood, opts = {}) {
+  if (mood) setNpcMood(mood, false);
+  typeDialogue(text, opts);
+  const cd = $('centerDialogue');
+  if (cd) { cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); }
+  clearTimeout(_dlgHoldTimer); _dlgHold = false;
+  if (opts.hold) {
+    _dlgHold = true;
+    _dlgHoldTimer = setTimeout(() => {
+      _dlgHold = false;
+      if (!state) return;
+      const info = npcLine(ui.building, state);
+      sayDialogue(info.text, info.mood);
+    }, opts.hold);
+  }
 }
 function refreshNpc(flash = false) {
   if (!state) return;
+  if (_dlgHold) return; /* 행동 직후 대사가 타이핑되는 동안엔 덮어쓰지 않음 */
   const info = npcLine(ui.building, state);
-  $('bubbleText').textContent = info.text;
-  setNpcMood(info.mood, flash);
+  sayDialogue(info.text, info.mood, { flash });
 }
 function refreshNpcAfterFlash(mood, text) {
-  setNpcMood(mood, true);
-  if (text) $('bubbleText').textContent = text;
-  clearTimeout(refreshNpcAfterFlash._t);
-  refreshNpcAfterFlash._t = setTimeout(() => { if (state) refreshNpc(true); }, 2600);
+  sayDialogue(text, mood, { hold: 3200 });
 }
 function renderStage(animate = true) {
   if (!state) return;
@@ -677,20 +740,163 @@ function renderStage(animate = true) {
   bg.style.backgroundImage = `url("${b.bg}")`;
   if (animate) { bg.classList.remove('switching'); void bg.offsetWidth; bg.classList.add('switching'); setTimeout(() => bg.classList.remove('switching'), 900); }
   $('stageEmoji').textContent = b.emoji; $('stageName').textContent = b.name; $('stageBlurb').textContent = b.blurb;
-  $('npcImg').src = b.npc; $('npcName').textContent = b.npcName; $('bubbleName').textContent = b.npcShort;
+  $('npcImg').src = b.npc; $('npcName').textContent = b.npcName; $('dlgName').textContent = b.npcShort; $('dlgEmoji').textContent = b.emoji;
   $('deckEmoji').textContent = b.emoji; $('deckName').textContent = b.name; $('deckSub').textContent = b.blurb;
   refreshNpc(true);
 }
 function buildDock() {
   const d = $('dock');
-  d.innerHTML = BUILDING_ORDER.map((id) => { const b = BUILDINGS[id]; return `<button class="dock-btn" type="button" data-b="${id}" title="${b.name}"><em>${b.emoji}</em><span>${b.short}</span></button>`; }).join('');
-  d.querySelectorAll('.dock-btn').forEach((btn) => btn.addEventListener('click', () => { sfx('click'); enterBuilding(btn.dataset.b); }));
+  d.innerHTML = `<button class="dock-btn board-btn" id="btnBoard" type="button" title="서울 라이프 보드판으로 돌아가기"><em>🗺</em><span>보드판</span></button>` +
+    BUILDING_ORDER.map((id) => { const b = BUILDINGS[id]; return `<button class="dock-btn" type="button" data-b="${id}" title="${b.name}"><em>${b.emoji}</em><span>${b.short}</span></button>`; }).join('');
+  $('btnBoard').addEventListener('click', () => { sfx('click'); showBoard(); });
+  d.querySelectorAll('.dock-btn[data-b]').forEach((btn) => btn.addEventListener('click', () => { sfx('click'); enterBuilding(btn.dataset.b); }));
 }
 function enterBuilding(id, opts = {}) {
   if (!BUILDINGS[id]) return; const changed = ui.building !== id;
+  hideBoard();
+  clearDialogueHold();
   ui.building = id; ui.tab = 0;
   renderStage(changed); renderDeck(); updateHUD();
   if (changed && !opts.silent) playPose('walk', `${BUILDINGS[id].emoji} ${BUILDINGS[id].name} 입장!`, { particles: ['💨', '✨'], dur: 1500, trail: false });
+}
+
+/* ==========================================================================
+   인터랙티브 서울 라이프 보드판 허브 (#boardHub)
+   ========================================================================== */
+function buildBoard() {
+  const board = $('board'); if (!board || board.dataset.built) return;
+  const center = $('boardCenter');
+  BUILDING_ORDER.forEach((id, i) => {
+    const b = BUILDINGS[id];
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'tile'; el.dataset.b = id; el.title = b.name + ' 입장';
+    el.style.animationDelay = (i * 55) + 'ms';
+    el.innerHTML = `<span class="tile-thumb" style="background-image:url('${b.bg}')"></span>
+      <span class="tile-top"><span class="tile-emoji">${b.emoji}</span><span class="tile-badges" data-badges></span></span>
+      <span class="tile-john" data-john hidden>🏃 존</span>
+      <span class="tile-txt"><b>${b.name}</b><small>${b.blurb}</small></span>`;
+    el.addEventListener('click', () => pickBuilding(id));
+    board.insertBefore(el, center);
+  });
+  board.dataset.built = '1';
+}
+function recommendedTiles(s) {
+  const out = [];
+  if (s.hunger < 55) out.push('burger');
+  if (s.career === 0) out.push('company');
+  else if (jobEligible(s.career + 1).ok) out.push('company');
+  if (s.eduProg > 0) out.push('school');
+  if (s.clothing < 1) out.push('shop');
+  if (s.relax < 16) out.push('park');
+  return out;
+}
+function goalTiles(s) {
+  const g = s.goals, out = [];
+  if (s.career < g.career) out.push('company');
+  if (s.edu < g.edu) out.push('school');
+  if (netWorthOf(s) < g.wealth) out.push('bank');
+  if (s.housing < 2) out.push('realty');
+  if (lifeHappiness(s) < g.happiness) out.push('park');
+  return out;
+}
+function johnLocation(s) {
+  if (!s.rival || !s.jones || !s.jones.active) return null;
+  const J = s.jones, pool = [];
+  if (J.career >= 1) pool.push('company');
+  if (J.edu >= 1) pool.push('school');
+  if (J.clothing >= 2) pool.push('shop');
+  if (J.housing >= 1) pool.push('realty');
+  if (J.netWorth >= 1000000) pool.push('bank');
+  if (!pool.length) pool.push('burger', 'park');
+  return pool[(Math.max(1, s.week) - 1) % pool.length];
+}
+function hubThoughtLines(s) {
+  const rec = recommendedTiles(s);
+  const jl = johnLocation(s);
+  const lines = ['오늘 뭐부터 해볼까? 🤔', '돈부터 벌까, 공부부터 할까?', `이번 주 남은 시간 ${s.hoursLeft}시간… 어떻게 쓸까?`];
+  if (s.hunger < 55) lines.push('배고파… 일단 밥부터 먹을까? 🍚');
+  if (rec[0]) lines.push(`${BUILDINGS[rec[0]].emoji} ${BUILDINGS[rec[0]].name}부터 가볼까?`);
+  if (jl) lines.push(`존이 ${BUILDINGS[jl].name}에 있어요! 🏃`);
+  if (s.rival) lines.push(`존은 벌써 ${johnProgressOf(s)}%… 나도 서둘러야지!`);
+  lines.push('첫 알바를 구해볼까? 💼', '올해는 꼭 한강뷰에서 살고 싶다… 🌉', '오늘은 어떤 하루로 만들까? ✨');
+  return lines;
+}
+function updateBoard() {
+  if (!state) return;
+  buildBoard();
+  const s = state;
+  const rec = recommendedTiles(s), goals = goalTiles(s), jl = johnLocation(s);
+  document.querySelectorAll('#board .tile').forEach((t) => {
+    const id = t.dataset.b, badges = [];
+    if (rec.includes(id)) badges.push('<span class="tile-badge rec">추천</span>');
+    if (goals.includes(id)) badges.push('<span class="tile-badge goal">목표</span>');
+    const bw = t.querySelector('[data-badges]'); if (bw) bw.innerHTML = badges.join('');
+    const jm = t.querySelector('[data-john]'); if (jm) jm.hidden = (jl !== id);
+    t.classList.toggle('is-rec', rec.includes(id));
+  });
+  const ch = CHARACTERS[s.charId] || CHARACTERS.miki;
+  const himg = outfitImg(s);
+  const hi = $('hubHeroImg'); if (hi && hi.getAttribute('src') !== himg) hi.src = himg;
+  if (hi) hi.alt = `${ch.name} 실사 전신`;
+  $('hubHeroTag').textContent = `나 · ${ch.name} · ${CLOTHING[s.clothing].name}`;
+  const meta = [`<span class="hub-chip">⏱ <b>${s.hoursLeft}h</b> / 60h</span>`, `<span class="hub-chip">🎯 <b>${overallPct(s)}%</b></span>`];
+  if (s.rival) meta.push(`<span class="hub-chip">⚔ 존 <b>${johnProgressOf(s)}%</b></span>`);
+  $('hubMeta').innerHTML = meta.join('');
+  const recTile = rec[0] ? BUILDINGS[rec[0]] : null;
+  $('hubSub').textContent = recTile ? `추천: ${recTile.emoji} ${recTile.name} · 타일을 누르면 입장!` : '건물 타일을 누르면 입장! · 오늘은 어디부터 가볼까?';
+  _hubLineIdx = 0;
+  $('hubThoughtTxt').textContent = hubThoughtLines(s)[0];
+}
+function startHubThoughts() {
+  stopHubThoughts();
+  _hubTimer = setInterval(() => {
+    if (!state || !boardOpen) return;
+    const lines = hubThoughtLines(state);
+    _hubLineIdx = (_hubLineIdx + 1) % lines.length;
+    $('hubThoughtTxt').textContent = lines[_hubLineIdx];
+    const box = $('hubThought'); if (box) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+  }, 3200);
+}
+function stopHubThoughts() { if (_hubTimer) { clearInterval(_hubTimer); _hubTimer = null; } }
+function showBoard(opts = {}) {
+  if (!state) return;
+  boardOpen = true;
+  $('game').classList.add('board-mode');
+  updateBoard();
+  startHubThoughts();
+  clearDialogueHold();
+  if (opts.animate !== false) { const b = $('board'); if (b) { b.classList.remove('board-in'); void b.offsetWidth; b.classList.add('board-in'); } }
+}
+function hideBoard() {
+  if (!boardOpen) return;
+  boardOpen = false;
+  $('game').classList.remove('board-mode');
+  stopHubThoughts();
+}
+function pickBuilding(id) {
+  if (!state || _hubBusy || !BUILDINGS[id]) return;
+  sfx('click');
+  const tile = document.querySelector(`#board .tile[data-b="${id}"]`);
+  const hero = $('hubHero'), board = $('board');
+  if (tile && hero && board) {
+    const tr = tile.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    const dx = (tr.left + tr.width / 2) - (hr.left + hr.width / 2);
+    const dy = (tr.top + tr.height * 0.6) - (hr.bottom - Math.min(70, hr.height * 0.28));
+    hero.style.setProperty('--dx', Math.round(dx) + 'px');
+    hero.style.setProperty('--dy', Math.round(dy) + 'px');
+    hero.classList.add('dash');
+    tile.classList.add('picked');
+    board.classList.add('zooming');
+  }
+  _hubBusy = true;
+  clearTimeout(_hubDelay);
+  _hubDelay = setTimeout(() => {
+    _hubBusy = false;
+    if (hero) { hero.classList.remove('dash'); hero.style.removeProperty('--dx'); hero.style.removeProperty('--dy'); }
+    if (tile) tile.classList.remove('picked');
+    if (board) board.classList.remove('zooming');
+    enterBuilding(id, { fromBoard: true });
+  }, 620);
 }
 
 /* ==========================================================================
@@ -1315,6 +1521,7 @@ function renderSettle(r) {
     if (state.ended) return;
     if (allGoalsMet(state)) { showEnding(); return; }
     if (state.rival && johnProgressOf(state) >= 100) { showEnding(null, { johnWon: true }); return; }
+    showBoard();
     if (state.week >= 2) triggerEvent('week');
   };
 }
@@ -1363,15 +1570,17 @@ function openVs() {
 }
 function openFitting(oldLvl, newLvl, onClose) {
   const before = CLOTHING[oldLvl], after = CLOTHING[newLvl];
+  const beforeImg = charOutfitImg((state && state.charId) || 'miki', oldLvl);
+  const afterImg = charOutfitImg((state && state.charId) || 'miki', newLvl);
   const deltaHap = after.happy - before.happy;
   $('fittingOverlay').innerHTML = `<div class="fit-shell">
     <div class="fit-stage">
       <div class="fit-bg"></div>
       <div class="fit-head"><div class="fit-kicker">FITTING ROOM · 실사 피팅룸</div><div class="fit-title">BEFORE → AFTER</div></div>
       <div class="fit-figures">
-        <div class="fit-fig before"><span class="fit-tag before">BEFORE · 이전 의상</span><img src="${before.img}" alt="이전 의상"></div>
+        <div class="fit-fig before"><span class="fit-tag before">BEFORE · 이전 의상</span><img src="${beforeImg}" alt="이전 의상"></div>
         <div class="fit-arrow">➜</div>
-        <div class="fit-fig after"><span class="fit-tag after">AFTER · NEW</span><img src="${after.img}" alt="새 의상"></div>
+        <div class="fit-fig after"><span class="fit-tag after">AFTER · NEW</span><img src="${afterImg}" alt="새 의상"></div>
       </div>
       <div class="fit-flash"></div>
       <div class="fit-sparks">${Array.from({ length: 12 }).map((_, i) => `<i style="--dx:${(Math.random() * 260 - 130).toFixed(0)}px;--rot:${(Math.random() * 360 - 180).toFixed(0)}deg;--dl:${(0.5 + Math.random() * 0.7).toFixed(2)}s;left:${(55 + Math.random() * 15).toFixed(0)}%;bottom:${(22 + Math.random() * 30).toFixed(0)}%">${['✨', '💛', '⭐', '🛍️'][i % 4]}</i>`).join('')}</div>
@@ -1496,7 +1705,7 @@ function restartNew() {
   const preset = state.preset || 'normal', charId = state.charId || 'miki', rival = state.rival !== false;
   state = newState(preset, charId, rival);
   showGame(); ui.building = 'burger'; ui.tab = 0; renderAll(); updateHUD({ instant: true });
-  playPose('walk', '🌆 새 인생 시작!', { particles: ['✨', '💛'], dur: 1700 });
+  showBoard();
   save();
 }
 
@@ -1513,8 +1722,8 @@ function goalValText(k, v) {
   if (k === 'career') return JOBS[v] ? `${v}. ${JOBS[v].name}` : '';
   return String(v);
 }
-function showGame() { $('titleOverlay').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); $('game').classList.remove('hidden'); }
-function toTitle() { stopDemo(); $('game').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); titleState.step = 'menu'; renderTitle(); $('titleOverlay').classList.remove('hidden'); }
+function showGame() { $('titleOverlay').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); $('game').classList.remove('hidden', 'board-mode'); }
+function toTitle() { stopDemo(); hideBoard(); $('game').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); titleState.step = 'menu'; renderTitle(); $('titleOverlay').classList.remove('hidden'); }
 function renderTitle() {
   const saved = loadSave();
   const words = GAME_EN_TITLE.trim().split(/\s+/);
@@ -1616,17 +1825,15 @@ function startNewGame() {
   stopDemo(); showGame(); ui.building = 'burger'; ui.tab = 0;
   renderAll(); updateHUD({ instant: true });
   save(); sfx('win');
-  const nm = (CHARACTERS[st.charId] || CHARACTERS.miki).name;
-  playPose('walk', `🌆 ${nm}의 2027년 시작!`, { particles: ['✨', '💛', '🌆'], dur: 1800 });
+  showBoard({ animate: true });
   cutin('CHAPTER 1', '제1막 · 반지하의 꿈', '월세 10만 원, 그러나 꿈은 크다');
-  toast(`🌆 ${GAME_EN_TITLE} — ${nm}의 인생 레이스 시작!`, 'gold');
 }
 function continueGame() {
   const s = loadSave(); if (!s) return;
   stopDemo(); state = s; state.ended = false;
   showGame(); ui.building = 'burger'; ui.tab = 0;
   renderAll(); updateHUD({ instant: true }); sfx('ok');
-  toast(`▶ W${s.week}주차에서 이어서!`, 'gold');
+  showBoard();
 }
 
 /* DEMO — AI가 대신 살아보는 관전 모드 */
@@ -1687,6 +1894,11 @@ function bindUI() {
   $('hudHouse').onclick = () => openHouseShowcase();
   $('btnRest').onclick = () => { if (!state || state.ended || _settling) return; sfx('click'); doSettle(true); };
   $('btnEvent').onclick = () => { if (!state || state.ended || _settling) return; sfx('click'); triggerEvent('manual'); };
+  const cd = $('centerDialogue');
+  if (cd) {
+    cd.addEventListener('click', () => { if (!_tw.done) { finishTypewriter(); sfx('click'); } });
+    cd.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!_tw.done) finishTypewriter(); } });
+  }
   $('btnReset').onclick = () => {
     const now = Date.now(); sfx('click');
     if (now - _resetArm < 3200) { _resetArm = 0; clearSave(); stopDemo(); state = null; toTitle(); toast('저장을 지우고 타이틀로 돌아왔습니다', ''); }
@@ -1714,12 +1926,16 @@ window.__ml = {
   get ui() { return ui; },
   get settling() { return _settling; },
   get curEvent() { return _curEvent; },
-  DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, ASSET_LIST, GAME_EN_TITLE },
+  get boardOpen() { return boardOpen; },
+  get dialogue() { const el = $('dlgText'); return { full: _tw.full, shown: el ? el.textContent.length : 0, done: _tw.done, typing: !_tw.done }; },
+  get hub() { return { thought: ($('hubThoughtTxt') || {}).textContent || '', heroSrc: $('hubHeroImg') ? $('hubHeroImg').getAttribute('src') : '', john: state ? johnLocation(state) : null }; },
+  DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, CHAR_OUTFITS, OUTFIT_KEYS, ASSET_LIST, GAME_EN_TITLE },
   countShop() { return (CLOTHING.length - 1) + FASHION.length + APPLIANCES.length + CARS.length + TRAVELS.length + HOBBIES.length; },
   newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
   doEat, doApply, doWork, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doBuyAsset, jobEligible,
+  showBoard, hideBoard, pickBuilding, updateBoard, recommendedTiles, goalTiles, johnLocation, hubThoughtLines, charOutfitImg, outfitImg, sayDialogue, finishTypewriter,
   gotoTitle() { toTitle(); },
-  quickStart(preset = 'normal', charId = 'miki', rival = true, goals = null) { state = newState(preset, charId, rival, goals); state.ended = false; stopDemo(); showGame(); ui.building = 'burger'; ui.tab = 0; renderAll(); updateHUD({ instant: true }); },
+  quickStart(preset = 'normal', charId = 'miki', rival = true, goals = null) { state = newState(preset, charId, rival, goals); state.ended = false; stopDemo(); showGame(); ui.building = 'burger'; ui.tab = 0; renderAll(); updateHUD({ instant: true }); showBoard(); },
 };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
