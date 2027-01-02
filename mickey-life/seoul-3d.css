@@ -317,3 +317,21 @@ body.pad-on .h3-touch{display:block}
 
 /* Human edition */
 #qualChip{display:inline-flex!important;align-items:center;cursor:pointer;pointer-events:auto;border:1px solid rgba(255,255,255,.35);font-family:inherit}#qualChip:active{transform:scale(.96)}#hud3d .h3-perf{pointer-events:auto}.h3-hint.fade{opacity:0;pointer-events:none}
+
+/* Seoul 2027 */
+#hud3d :is(.h3-brand,.h3-back,.h3-minimap-wrap,.h3-dock,.h3-perf,.h3-specbtn){
+  background:linear-gradient(118deg,rgba(11,24,37,.92),rgba(20,39,52,.81));
+  border:1px solid #c5efff40;color:#fafbff;
+  box-shadow:inset 0 1px #ffffff18,0 5px 18px #00162835;
+}
+#hud3d :is(.h3-brandtxt b,.h3-bar-btn,.h3-mini-head b,.h3-fps,#qualChip){color:#f2f8ff}
+#hud3d :is(.h3-brandtxt b em,#miniZone,.h3-fps b){color:#78ffdf}
+#hud3d :is(.h3-mini-foot,.h3-brandtxt small){color:#c0d2e4}
+#hud3d .h3-logo{display:grid;place-items:center;width:24px;height:24px;background:linear-gradient(135deg,#90ffd3,#66bafd);border-radius:8px;color:#102539;font:bold italic 18px system-ui}
+#hud3d .h3-bar-btn{background:#b6e8ff0d;border-color:#d7f6ff22}
+#hud3d .h3-bar-btn:is(:hover,[aria-expanded=true]){background:#55ecce26;color:#8fffe7;border-color:#6effd8a3}
+#hud3d #qualChip{background:#ffffff12}
+@media(max-width:410px){#hud3d .h3-logo{display:none}}
+#hud3d .h3-fps{background:#091821e0}
+#hud3d .h3-perf{border-radius:18px}
+#hud3d .h3-topright .zoom-controller{position:static}
