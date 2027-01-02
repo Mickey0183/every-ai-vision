@@ -3143,7 +3143,7 @@ function renderTitle() {
       <div class="poster-content">
         <div class="poster-kicker">2027 서울 라이프 레이스</div>
         <h1 class="poster-title"><span>${esc(l1)}</span>${l2 ? `<span>${esc(l2)}</span>` : ''}</h1>
-        <div class="poster-sub">2027 · 4대 목표 인생 레이스</div>
+        <div class="poster-sub" style="display:flex;gap:8px;flex-wrap:wrap;pointer-events:auto"><a href="seoul-3d.html?ride=bus" style="color:#132a44;background:#ffda84;font:bold 15px system-ui;padding:11px 16px;border-radius:12px;text-decoration:none;letter-spacing:0">🚌 버스 타기</a><a href="seoul-3d.html?demo=bus" style="color:#fff;background:#14324f;font:bold 15px system-ui;padding:11px 16px;border-radius:12px;text-decoration:none;letter-spacing:0">▶ 버스 시연</a></div>
         <div class="poster-rules" id="posterRules" aria-label="게임 규칙과 종료 조건">
           <div class="pr-line"><b>🏁 진행</b><span>총 ${MAX_WEEKS}주(종료 주차 W${MAX_WEEKS}) · 매주 60시간 · 매주 월세·식비·생활비 정산</span></div>
           <div class="pr-line"><b>💀 파산</b><span>순자산 0원 미만, 또는 정산 시 0원 이하 → 게임 오버</span></div>

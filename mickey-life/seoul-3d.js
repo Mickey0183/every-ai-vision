@@ -24,7 +24,7 @@ function startCompat(){
   const color=['#b8c8c9','#c6c8b8','#9caeaf','#d0c3aa'];const blocks=[];
   for(let k=0;k<110;k++){const x=-260+((k*67)%520),z=(k%2?-1:1)*(100+(k*41)%175);blocks.push({x,z,w:12+k%12,h:12+(k*7)%20,c:color[k%4]});}
   mode.onchange=()=>{if(trip){mode.value=trip.mode;return;}const s=passenger();station.hidden=ride.hidden=!s;if(s){station.innerHTML=pickups().map((p,i)=>'<option value="'+i+'">'+p.n+'</option>').join('');info.textContent='가까운 승차 위치에서 목적지를 선택하세요.';target=null;}};
-  ride.onclick=()=>{if(trip)return;const list=pickups(),b=list[Number(station.value)],near=list.reduce((a,p)=>Math.hypot(p.x-loc.x,p.z-loc.z)<Math.hypot(a.x-loc.x,a.z-loc.z)?p:a);if(Math.hypot(near.x-loc.x,near.z-loc.z)>12){info.textContent='걷기 모드로 정류장 가까이 이동하세요.';return;}if(near===b){info.textContent='다른 목적지를 선택하세요.';return;}trip={x:loc.x,z:loc.z,b,t:0,mode:mode.value};};
+  ride.onclick=()=>{if(trip)return;const list=pickups(),b=list[Number(station.value)],near=list.reduce((a,p)=>Math.hypot(p.x-loc.x,p.z-loc.z)<Math.hypot(a.x-loc.x,a.z-loc.z)?p:a);if(Math.hypot(near.x-loc.x,near.z-loc.z)>12){info.textContent='걷기 모드로 정류장 가까이 이동하세요.';return;}if(near===b){info.textContent='다른 목적지를 선택하세요.';return;}trip={x:loc.x,z:loc.z,b,t:0,mode:mode.value};if(trip.mode==='bus')window.mlBus?.start(near.n,b.n,()=>{if(trip)trip.t=14},()=>simpleBus(false));};
   ui.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true;pulse[d]=performance.now()+250;try{b.setPointerCapture(e.pointerId)}catch(_){}});const off=()=>keys[d]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);});
   function simpleBus(demo){
     if(trip)return;
@@ -32,10 +32,10 @@ function startCompat(){
     loc.x=stop.x;loc.z=stop.z;mode.value='bus';mode.onchange();
     station.options[surface.indexOf(stop)].disabled=true;station.value=stop===surface[5]?'4':'5';
     info.textContent=stop.n+' 정류장 · 목적지 선택 후 탑승하기';
-    if(demo)ride.click();
+    if(demo)ride.click();else window.mlBus?.choose(surface.map(p=>p.n),surface.indexOf(stop),j=>{station.value=String(j);ride.click();});
   }
   document.getElementById('compatBus').onclick=()=>simpleBus(false);
-  if(new URLSearchParams(location.search).get('demo')==='bus')simpleBus(true);
+  const params=new URLSearchParams(location.search);if(params.get('demo')==='bus'||params.get('ride')==='bus')simpleBus(params.get('demo')==='bus');
   const kd={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
   window.addEventListener('keydown',e=>{if(kd[e.code]){e.preventDefault();keys[kd[e.code]]=true;}});window.addEventListener('keyup',e=>{if(kd[e.code])keys[kd[e.code]]=false;});
   const mapTouches=new Map();let span=0,multi=false;
@@ -47,9 +47,9 @@ function startCompat(){
   cv.addEventListener('wheel',e=>{e.preventDefault();mapZoom=clamp(mapZoom*Math.exp(-e.deltaY*.002),.65,3.8);},{passive:false});
   const draw=(now)=>{const dt=Math.min(.15,(now-last)/1000||.016);last=now;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}const dpr=Math.min(devicePixelRatio||1,1.5);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
     const on=k=>keys[k]||pulse[k]>now;let dx=(on('right')?1:0)-(on('left')?1:0),dz=(on('down')?1:0)-(on('up')?1:0);if(dx||dz)target=null;
-    if(trip){trip.t+=dt;const f=Math.min(1,trip.t/8);
+    if(trip){trip.t+=dt;const duration=trip.mode==='bus'?14:8,f=Math.min(1,trip.t/duration);if(trip.mode==='bus')window.mlBus?.tick(f,trip.t);
       if(trip.mode==='bus'&&trip.z*trip.b.z<0){const k=f*3;loc.x=k<1?trip.x*(1-k):k<2?0:trip.b.x*(k-2);loc.z=k<1?trip.z:k<2?trip.z+(trip.b.z-trip.z)*(k-1):trip.b.z;}
-      else{loc.x=trip.x+(trip.b.x-trip.x)*f;loc.z=trip.z+(trip.b.z-trip.z)*f;}info.textContent=trip.b.n+' · '+Math.ceil(8-trip.t)+'초';if(f>=1){trip=null;mode.value='walk';mode.onchange();info.textContent='도착했습니다.';}}
+      else{loc.x=trip.x+(trip.b.x-trip.x)*f;loc.z=trip.z+(trip.b.z-trip.z)*f;}info.textContent=trip.b.n+' · '+Math.max(0,Math.ceil(duration-trip.t))+'초';if(f>=1){if(trip.mode==='bus')window.mlBus?.end(trip.b.n);trip=null;mode.value='walk';mode.onchange();info.textContent='도착했습니다.';}}
     else if(!passenger()){if(target){dx=target.x-loc.x;dz=target.z-loc.z;if(Math.hypot(dx,dz)<1.6){target=null;dx=dz=0;}}const len=Math.hypot(dx,dz)||1;const v=speeds[mode.value];vel.x=dx/len*v;vel.z=dz/len*v;loc.x=Math.max(-295,Math.min(295,loc.x+vel.x*dt));loc.z=Math.max(-295,Math.min(295,loc.z+vel.z*dt));info.textContent=Math.round(Math.hypot(vel.x,vel.z)*3.6)+' km/h · 지도 터치 이동';}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#c1ccc1';ctx.fillRect(0,0,w,h);scale=Math.max(.9,Math.min(w,h)/440)*mapZoom;ox=w/2-loc.x*scale;oy=h/2-loc.z*scale;
     const rect=(x,z,ww,hh,col)=>{ctx.fillStyle=col;ctx.fillRect(ox+x*scale,oy+z*scale,ww*scale,hh*scale);};
@@ -61,6 +61,7 @@ function startCompat(){
   };requestAnimationFrame(draw);
 }
 function showFallback(msg, reason) {
+  if(/[?&](ride|demo)=bus(?:&|$)/.test(location.search)){startCompat();return;}
   const fb = $('fallback3d'), ld = $('loading3d'), hud = $('hud3d');
   if (ld) ld.classList.add('done');
   if (hud) hud.classList.add('hidden');
@@ -82,9 +83,8 @@ function webglOK() {
 
 if(new URLSearchParams(location.search).get('lite')==='1'){startCompat();return;}
 if (!webglOK()) {
-  if(new URLSearchParams(location.search).get('demo')==='bus'){startCompat();return;}
-  showFallback('이 브라우저/기기에서는 WebGL을 사용할 수 없어 3D 서울을 열 수 없어요. 2D 보드판은 그대로 즐길 수 있습니다.', 'no-webgl');
-  return;
+  startCompat();return;
+
 }
 
 (async function boot() {
@@ -2513,13 +2513,15 @@ function init(THREE,humanModel,wardrobe,motion) {
     const route=findRoadPath(n.index,to);if(!route){toast('현재 연결 도로가 없습니다. 다른 목적지를 선택하세요.');return false;}
     if(streetJourney)cancelStreetJourney();setTransport('walk',true);const start=route.path[0],next=route.path[1],model=mode==='bus'?roadBus:roadTaxi;
     transport=mode;trainTrip={kind:mode,from:n.index,to,path:route.path,distance:route.distance,duration:route.distance/(mode==='bus'?10:15),elapsed:0,wait:mode==='bus'?4:2,origin:hero.pos.clone(),along:0,segment:0,model};
+    if(mode==='bus')window.mlBus?.start(roadStops[n.index].name,roadStops[to].name,()=>{if(trainTrip?.kind==='bus')finishRoadTrip()},()=>startBus(false));
     model.visible=true;model.position.set(start[0],groundHeightAt(...start),start[1]);model.rotation.y=Math.atan2(next[0]-start[0],next[1]-start[1]);hero.yaw=model.rotation.y;closePops();camSnap=true;transportHud(true);toast(mode==='bus'?'버스 도착 · 잠시 후 탑승합니다.':'택시 도착 · 잠시 후 출발합니다.');return true;
   }
   function finishRoadTrip(){
-    const trip=trainTrip,p=roadStops[trip.to];trip.model.visible=false;trainTrip=null;transport='walk';hero.pos.set(p.x,groundHeightAt(p.x,p.z),p.z);hero.root.position.copy(hero.pos);setTransport('walk',true);resetCloth(cloth.scarf);toast(p.name+' 도착 · 하차했습니다.');
+    const trip=trainTrip,p=roadStops[trip.to];if(trip.kind==='bus')window.mlBus?.end(p.name);trip.model.visible=false;trainTrip=null;transport='walk';hero.pos.set(p.x,groundHeightAt(p.x,p.z),p.z);hero.root.position.copy(hero.pos);setTransport('walk',true);resetCloth(cloth.scarf);toast(p.name+' 도착 · 하차했습니다.');
   }
   function updateRoadTrip(dt,t){
     const r=trainTrip,m=r.model;
+    if(r.kind==='bus')window.mlBus?.tick((4-r.wait+r.elapsed)/(4+r.duration),4-r.wait+r.elapsed);
     if(r.wait>0&&r.kind==='bus'){
       r.wait=Math.max(0,r.wait-dt);
       const [x,z]=r.path[0],fx=Math.sin(m.rotation.y),fz=Math.cos(m.rotation.y);
@@ -3544,11 +3546,12 @@ function init(THREE,humanModel,wardrobe,motion) {
     const i=demo?4:nearRoadStop().index;if(!travelToRoadStop(i))return;
     setCamMode('follow');camYaw=0;camPitch=.21;camDist=4.8;
     if(demo){boardRoad('bus',5);return;}
+    if(window.mlBus){closePops();window.mlBus.choose(roadStops.map(p=>p.name),i,j=>boardRoad('bus',j));return;}
     openTransit('bus');$('roadDest').value=i===5?'4':'5';
     toast(roadStops[i].name+' 정류장 · 목적지를 선택하세요');
   }
   $('busStart').onclick=()=>startBus(false);$('busDemo').onclick=()=>startBus(true);
-  if(qs.get('demo')==='bus'&&!dest){const runDemo=()=>{if(api.ready)startBus(true);else requestAnimationFrame(runDemo)};requestAnimationFrame(runDemo);}
+  if((qs.get('demo')==='bus'||qs.get('ride')==='bus')&&!dest){const runDemo=()=>{if(api.ready)startBus(qs.get('demo')==='bus');else requestAnimationFrame(runDemo)};requestAnimationFrame(runDemo);}
   const jc=$('streetJourneyCancel');if(jc)jc.onclick=cancelStreetJourney;
   requestAnimationFrame(frame);
   // 디버그: 초기화 실패 시 상태 기록
