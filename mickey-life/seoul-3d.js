@@ -100,7 +100,8 @@ function init(THREE) {
   let nightMix = isNight ? 1 : 0;     // 0 = 낮, 1 = 밤 (부드럽게 보간)
   let windLevel = 0.4;                // 0..1
   let camMode = 'follow';             // follow | drone | first
-  let camYaw = 0.0, camPitch = 0.16, camDist = 6.5, droneDist = 34;
+  let camYaw = 0.0, camPitch = 0.11, camDist = 4.5, droneDist = 34;
+  let showGuides = qs.get('guides') === '1';
   let fpPitch = 0;
   const state = { ready: false, fps: 0, quality: 'high', fpsLowT: 0, degradeStep: 0, t: 0 };
 
@@ -441,7 +442,7 @@ function init(THREE) {
   const beaconMat = new THREE.MeshStandardMaterial({ color: 0xff5a4a, emissive: new THREE.Color(0xff3b2e), emissiveIntensity: 1.4, roughness: 0.4 });
   const windowWarmMat = new THREE.MeshStandardMaterial({ color: 0x7c8b98, emissive: new THREE.Color(0xffbe6a), emissiveIntensity: 0, roughness: 0.3, metalness: 0.25, envMapIntensity: 0.9 });
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.3 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.0, flatShading: true, envMapIntensity: 0.35 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.93, metalness: 0.0, flatShading: false, envMapIntensity: 0.35 });
   const carGlassMat = new THREE.MeshStandardMaterial({ color: 0x14202e, roughness: 0.12, metalness: 0.7, envMapIntensity: 1.2 });
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.9, metalness: 0.0 });
   const sandMat = new THREE.MeshStandardMaterial({ color: 0xd8c08c, roughness: 0.98, metalness: 0.0, envMapIntensity: 0.3 });
@@ -449,6 +450,33 @@ function init(THREE) {
   const rockMat = new THREE.MeshStandardMaterial({ color: 0x8b8d90, roughness: 0.9, metalness: 0.05, envMapIntensity: 0.4 });
   const towerWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f3f6, roughness: 0.45, metalness: 0.25, envMapIntensity: 0.8 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af5e, roughness: 0.28, metalness: 0.9, envMapIntensity: 1.3 });
+
+  /* Photographic-style atlas, asynchronously applied to existing PBR materials. */
+  const photoAtlas = new Image();
+  photoAtlas.onload = () => {
+    const half=photoAtlas.naturalWidth/2,vh=photoAtlas.naturalHeight/2;
+    function paint(tex,col,row,repeatX,overlay){
+      const c=tex.image,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+      for(let x=0;x<repeatX;x++)ctx.drawImage(photoAtlas,col*half+2,row*vh+2,half-4,vh-4,x*c.width/repeatX,0,c.width/repeatX,c.height);
+      if(overlay)overlay(ctx,c.width,c.height);tex.needsUpdate=true;
+    }
+    for(const k of ['glassBlue','glassDark','apartment','concrete']){
+      const m=facadeMats[k];paint(m.map,k.startsWith('glass')?0:1,0,2);
+      m.color.setHex(k==='glassDark'?0xc0c8d0:k==='concrete'?0xe5e1db:0xffffff);
+      m.envMapIntensity=k.startsWith('glass')?.85:.48;m.bumpScale=.018;m.needsUpdate=true;
+    }
+    paint(asphaltMap,0,1,1);
+    paint(roadMap,0,1,1,(ctx,w,h)=>{
+      ctx.fillStyle='rgba(225,221,211,.86)';ctx.fillRect(7,0,4,h);ctx.fillRect(w-11,0,4,h);
+      ctx.fillStyle='rgba(234,181,65,.90)';ctx.fillRect(w/2-7,0,3,h);ctx.fillRect(w/2+4,0,3,h);
+      ctx.fillStyle='rgba(235,231,220,.78)';
+      for(const u of [.27,.73])for(let y=0;y<h;y+=128)ctx.fillRect(u*w-2,y+14,4,66);
+    });
+    paint(sidewalkMap,1,1,1);sidewalkMat.color.setHex(0xffffff);
+    document.body.dataset.photoAtlas='ready';
+  };
+  photoAtlas.onerror=()=>{document.body.dataset.photoAtlas='fallback';};
+  photoAtlas.src='./seoul-realistic-atlas.webp';
 
   /* ======================================================================
      3. 렌더러 · 씬 · 카메라 · 하늘 · 환경맵 · 조명
@@ -467,7 +495,7 @@ function init(THREE) {
   }
   const isSoftGPU = detectSoftwareGL();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isSoftGPU, powerPreference: 'high-performance', alpha: false });
-  const baseDPR = Math.min(window.devicePixelRatio || 1, 1.75);
+  const baseDPR = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(baseDPR);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.shadowMap.enabled = true;
@@ -483,7 +511,7 @@ function init(THREE) {
   scene.fog = fog;
 
   /* --- 하늘 셰이더 (낮 ☀️ / 밤 🌙 · 별 · 도시 야경 글로우) --- */
-  const SUN_DIR = new THREE.Vector3(0.46, 0.58, 0.34).normalize();
+  const SUN_DIR = new THREE.Vector3(0.60, 0.39, 0.45).normalize();
   const MOON_DIR = new THREE.Vector3(-0.42, 0.5, -0.44).normalize();
   const SKY_VS = `
     varying vec3 vDir;
@@ -497,6 +525,12 @@ function init(THREE) {
     uniform vec3 uTopDay, uTopNight, uHorDay, uHorNight, uBotDay, uBotNight, uSunColDay, uMoonCol, uSunDirDay, uMoonDir;
     uniform float uNight, uTime;
     float hash13(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+    float noise3(vec3 p){
+      vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+      return mix(mix(mix(hash13(i),hash13(i+vec3(1,0,0)),f.x),mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x),f.y),
+                 mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x),mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x),f.y),f.z);
+    }
+    float cloudNoise(vec3 p){return noise3(p)*.52+noise3(p*2.05)*.26+noise3(p*4.12)*.13+noise3(p*8.25)*.065;}
     void main(){
       vec3 d = normalize(vDir);
       float h = d.y;
@@ -520,14 +554,21 @@ function init(THREE) {
         col += vec3(0.9, 0.94, 1.0) * star * uNight * smoothstep(0.02, 0.3, h) * 1.15;
       }
       col += vec3(0.72, 0.42, 0.18) * uNight * exp(-abs(h) * 13.0) * 0.42;
+      vec3 cloudP=vec3(d.x/(max(.12,h)+.25),d.z/(max(.12,h)+.25),.7)*5.0;
+      cloudP.x+=uTime*.008;
+      float density=cloudNoise(cloudP), cloud=smoothstep(.46,.65,density)*smoothstep(.02,.16,h);
+      vec3 cloudCol=mix(vec3(.40,.47,.53),vec3(.96,.95,.91),smoothstep(.43,.68,density));
+      cloudCol=mix(cloudCol,vec3(.055,.065,.085),uNight);
+      col=mix(col,cloudCol,cloud*.84);
       gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
     }`;
   function makeSkyMaterial(nightVal) {
     return new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false,
       uniforms: {
-        uTopDay: { value: new THREE.Color(0x3d84d8) }, uTopNight: { value: new THREE.Color(0x040817) },
-        uHorDay: { value: new THREE.Color(0xd9edfc) }, uHorNight: { value: new THREE.Color(0x16203c) },
+        uTopDay: { value: new THREE.Color(0x79a5c4) }, uTopNight: { value: new THREE.Color(0x040817) },
+        uHorDay: { value: new THREE.Color(0xe1e3de) }, uHorNight: { value: new THREE.Color(0x16203c) },
         uBotDay: { value: new THREE.Color(0xbcd3e6) }, uBotNight: { value: new THREE.Color(0x080d1a) },
         uSunColDay: { value: new THREE.Color(0xfff3d6) }, uMoonCol: { value: new THREE.Color(0xdfe9ff) },
         uSunDirDay: { value: SUN_DIR.clone() }, uMoonDir: { value: MOON_DIR.clone() },
@@ -572,7 +613,7 @@ function init(THREE) {
   if (isSoftGPU) renderer.shadowMap.autoUpdate = false;
   sun.shadow.camera.left = -78; sun.shadow.camera.right = 78; sun.shadow.camera.top = 78; sun.shadow.camera.bottom = -78;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 340;
-  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.75;
+  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.055;
   scene.add(sun); scene.add(sun.target);
   const moon = new THREE.DirectionalLight(0x9db4ff, 0.0);
   moon.position.set(-80, 90, -85);
@@ -1443,21 +1484,34 @@ function init(THREE) {
       const zc = i < 7 ? (-300 + R() * 205) : (-70 + R() * 300);
       sp.position.set(-270 + R() * 540, 42 + R() * 40, zc);
       sp.userData.speed = 1.2 + R() * 1.8;
-      world.add(sp); cloudSprites.push(sp);
+      sp.visible=false; world.add(sp); cloudSprites.push(sp); // clouds are now part of atmospheric sky shader
     }
   })();
 
   const carBodies = [0x3b6fb5, 0xd8dde3, 0x2b3038, 0xc94f3a, 0x4f9a7a, 0xe0b44a, 0x8a6fb8, 0xf0f0ea];
   const cars = [];
   (function makeCars() {
+    function carLoft(sections){
+      const p=[],ix=[],n=12;
+      for(const [z,w,low,high] of sections)for(let j=0;j<n;j++){
+        const a=j*Math.PI*2/n,xx=Math.cos(a),yy=Math.sin(a);
+        p.push(Math.sign(xx)*Math.pow(Math.abs(xx),.55)*w,(high+low)/2+yy*(high-low)/2,z);
+      }
+      for(let k=0;k<sections.length-1;k++)for(let j=0;j<n;j++){
+        const a=k*n+j,b=k*n+(j+1)%n,c=b+n,d=a+n;
+        ix.push(a,b,d,b,c,d);
+      }
+      for(let j=1;j<n-1;j++){ix.push(0,j+1,j);const a=(sections.length-1)*n;ix.push(a,a+j,a+j+1);}
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setIndex(ix);
+      geo.computeVertexNormals();return geo;
+    }
     function buildCar(color) {
       const g = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.65, envMapIntensity: 1.25 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.6, 4.3), bodyMat); body.position.y = 0.66; body.castShadow = true; g.add(body);
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.2, 1.15), bodyMat); hood.position.set(0, 0.98, 1.42); g.add(hood);
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.62, 2.15), carGlassMat); cabin.position.set(0, 1.22, -0.25); cabin.castShadow = true; g.add(cabin);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.1, 1.7), bodyMat); roof.position.set(0, 1.56, -0.3); g.add(roof);
-      for (const sx of [-1, 1]) for (const sz of [-1.35, 1.35]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 10), tireMat); w.rotation.z = Math.PI / 2; w.position.set(sx * 0.92, 0.34, sz); g.add(w); }
+      const bodyMat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, metalness: 0.58, clearcoat: .9, clearcoatRoughness: .15, envMapIntensity: 1.1, side: THREE.DoubleSide });
+      const body=new THREE.Mesh(carLoft([[-2.15,.68,.38,.86],[-1.95,.91,.32,1.01],[-1.1,.96,.30,1.05],[0,.96,.3,1.03],[1.3,.94,.33,.93],[1.95,.86,.39,.83],[2.15,.67,.45,.75]]),bodyMat);body.castShadow=true;g.add(body);
+      const cabin=new THREE.Mesh(carLoft([[-1.32,.78,.87,1.04],[-.83,.77,.93,1.43],[-.35,.72,.95,1.57],[.34,.72,.95,1.55],[1.05,.75,.88,1.02]]),carGlassMat);cabin.castShadow=true;g.add(cabin);
+      const roof=new THREE.Mesh(carLoft([[-.86,.45,1.37,1.43],[-.42,.62,1.48,1.58],[.30,.62,1.48,1.58],[.52,.43,1.40,1.47]]),bodyMat);g.add(roof);
+      for (const sx of [-1, 1]) for (const sz of [-1.35, 1.35]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 20), tireMat); w.rotation.z = Math.PI / 2; w.position.set(sx * 0.92, 0.34, sz); g.add(w); }
       const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6da, emissive: new THREE.Color(0xffe9a8), emissiveIntensity: 0.3, roughness: 0.3 });
       const tailMat = new THREE.MeshStandardMaterial({ color: 0xff4a3a, emissive: new THREE.Color(0xff2a1a), emissiveIntensity: 0.6, roughness: 0.4 });
       for (const sx of [-1, 1]) {
@@ -1486,6 +1540,34 @@ function init(THREE) {
     });
   })();
 
+  /* Beyond the playable 600m square: a layered Seoul skyline and hazy mountain ridge.
+     Noninteractive scenery is deliberately outside the movement boundary. */
+  (function cityHorizon(){
+    const rnd=mulberry32(927);const distant=new THREE.Group();world.add(distant);
+    const surfaces=['glassBlue','glassDark','apartment','concrete'];
+    for(const side of [-1,1]){
+      const ground=new THREE.Mesh(new THREE.PlaneGeometry(1050,280),groundAsphaltMat);
+      ground.rotation.x=-Math.PI/2;ground.position.set(0,-.05,side*460);distant.add(ground);
+      for(let i=0;i<44;i++){
+        const x=-500+i*23+(rnd()-.5)*14,z=side*(345+rnd()*170);
+        const w=12+rnd()*12,d=12+rnd()*16,h=13+rnd()*35+(rnd()>.86?45:0);
+        const b=new THREE.Mesh(towerSidesGeometry(w,h,d),facadeMats[surfaces[i%4]]);
+        b.position.set(x,0,z);distant.add(b);
+        const roof=new THREE.Mesh(roofGeo,roofMat);roof.scale.set(w,1,d);roof.position.set(x,h+.03,z);distant.add(roof);
+      }
+      const ridgeGeo=new THREE.PlaneGeometry(1300,240,96,16);ridgeGeo.rotateX(-Math.PI/2);
+      const p=ridgeGeo.attributes.position;
+      for(let j=0;j<p.count;j++){
+        const x=p.getX(j),z=p.getZ(j);
+        const y=Math.max(0,Math.sin(Math.PI*(z+120)/240))*(35+55*fbm(x*.009+side*5,z*.01,4));
+        p.setY(j,y);
+      }
+      ridgeGeo.computeVertexNormals();
+      const ridge=new THREE.Mesh(ridgeGeo,new THREE.MeshStandardMaterial({color:0x64756f,roughness:1}));
+      ridge.position.set(0,-2,side*665);distant.add(ridge);
+    }
+  })();
+
   /* --- 6.5 인스턴스 지오메트리 일괄 빌드 (절차적 생성 결과) --- */
   function buildInstanced(geo, mat, matrices, opts) {
     opts = opts || {};
@@ -1504,9 +1586,9 @@ function init(THREE) {
     const beamMats = { cable: cableMat, red: steelRedMat, white: steelWhiteMat, blue: steelBlueMat, dark: darkMetalMat };
     Object.keys(BEAMS).forEach((k) => { if (BEAMS[k].length) { buildInstanced(beamGeo, beamMats[k], BEAMS[k], { cast: k !== 'cable' }); counts.beams += BEAMS[k].length; } });
     // 나무
-    const trunkGeo = new THREE.CylinderGeometry(0.62, 1, 1, 4, 1, true);
+    const trunkGeo = new THREE.CylinderGeometry(0.62, 1, 1, 8, 1, true);
     buildInstanced(trunkGeo, trunkMat, INST.trunks, { cast: true });
-    const leafGeo = new THREE.OctahedronGeometry(0.78, 0);
+    const leafGeo = new THREE.IcosahedronGeometry(0.78, 1);
     const leafIM = buildInstanced(leafGeo, leafMat, INST.leaves, { cast: true });
     if (leafIM) { const c = new THREE.Color(); for (let i = 0; i < LEAF_COLORS.length; i++) { const k = LEAF_COLORS[i]; c.setHSL(0.27 + k * 0.06, 0.44 + k * 0.16, 0.19 + k * 0.1); leafIM.setColorAt(i, c); } leafIM.instanceColor.needsUpdate = true; }
     // 가로등
@@ -1608,8 +1690,8 @@ function init(THREE) {
     }
     if (buildingId) buildEntranceArch(id, BUILDING_META[buildingId], entry, gy);
     const sp = makeMarkerSprite(emoji, label, big); sp.position.set(markerPos[0], markerPos[1], markerPos[2]); world.add(sp); counts.sprites++;
-    markers.push({ sprite: sp, baseY: markerPos[1], phase: zoneRings.length * 1.37 });
-    zoneRings.push({ id, ring, sparks, entry, gy, building: !!buildingId });
+    markers.push({ sprite: sp, baseY: markerPos[1], phase: zoneRings.length * 1.37, entry, id });
+    zoneRings.push({ id, ring, disc, sparks, entry, gy, building: !!buildingId });
   }
   BUILDING_ORDER.forEach((id) => {
     const b = BUILDING_META[id];
@@ -1651,7 +1733,7 @@ function init(THREE) {
   blobShadow.renderOrder = 1; world.add(blobShadow);
   const HERO_RING_GEO = new THREE.RingGeometry(0.44, 0.48, 40); HERO_RING_GEO.rotateX(-Math.PI / 2);
   const heroRing = new THREE.Mesh(HERO_RING_GEO, new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
-  heroRing.renderOrder = 2; world.add(heroRing);
+  heroRing.renderOrder = 2; heroRing.visible=showGuides; world.add(heroRing);
 
   function paletteFor(id, lv) {
     const p = Object.assign({}, HERO_PALETTES[id] || HERO_PALETTES.miki);
@@ -2103,7 +2185,7 @@ function init(THREE) {
     const first = mode === 'first'; hero.root.visible = !first;
     if (cloth.scarf) cloth.scarf.mesh.visible = !first;
     if (blobShadow) blobShadow.visible = !first;
-    if (heroRing) heroRing.visible = !first;
+    if (heroRing) heroRing.visible = !first && showGuides;
     toast(mode === 'follow' ? '🎥 3인칭 추적 카메라' : mode === 'drone' ? '🚁 드론 오버뷰 카메라' : '👤 1인칭 시점');
   }
   function setCharacter(id) {
@@ -2224,7 +2306,7 @@ function init(THREE) {
       const fxv = Math.sin(hero.yaw), fzv = Math.cos(hero.yaw);
       camera.position.set(tx + fxv * 0.16, ty + 1.6, tz + fzv * 0.16);
       camera.lookAt(tx + fxv * 12, ty + 1.6 + Math.tan(fpPitch) * 12, tz + fzv * 12);
-      if (camera.fov !== 68) { camera.fov = 68; camera.updateProjectionMatrix(); }
+      if (camera.fov !== 64) { camera.fov = 64; camera.updateProjectionMatrix(); }
     } else if (camMode === 'drone') {
       if (!dragging) camYaw += dt * 0.075;
       const elev = clamp(0.45 + (camPitch - 0.27) * 1.2, 0.12, 1.25);
@@ -2241,12 +2323,12 @@ function init(THREE) {
       const dist = camDist;
       const hx = tx + Math.sin(camYaw) * dist * Math.cos(pitch);
       const hz = tz + Math.cos(camYaw) * dist * Math.cos(pitch);
-      let hy = ty + 1.25 + dist * Math.sin(pitch);
+      let hy = ty + 1.46 + dist * Math.sin(pitch);
       hy = Math.max(hy, groundHeightAt(hx, hz) + 0.6);
       camera.position.lerp(_tv.set(hx, hy, hz), snapK);
       camTarget.lerp(_tv2.set(tx, ty + 1.45, tz), camSnap ? 1 : 1 - Math.exp(-dt * 10));
       camera.lookAt(camTarget);
-      if (camera.fov !== 54) { camera.fov = 54; camera.updateProjectionMatrix(); }
+      if (camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
     }
     camSnap = false;
     skyMesh.position.copy(camera.position);
@@ -2293,15 +2375,15 @@ function init(THREE) {
   }
   function applyEnvironment(n) {
     skyUniforms.uNight.value = n; skyUniforms.uTime.value = state.t;
-    sun.intensity = lerp(3.05, 0.14, n);
+    sun.intensity = lerp(2.35, 0.12, n);
     sun.color.copy(mixCol(0xfff1d6, 0x93a9e0, n));
     moon.intensity = 0.64 * n;
-    hemi.intensity = lerp(0.95, 0.4, n);
+    hemi.intensity = lerp(0.75, 0.30, n);
     hemi.color.copy(mixCol(0xcfe6ff, 0x22325a, n));
     hemi.groundColor.copy(mixCol(0x8a8272, 0x0d1322, n));
-    renderer.toneMappingExposure = lerp(1.02, 1.1, n);
-    fog.color.copy(mixCol(0xcfe2f2, 0x0a1226, n));
-    fog.density = lerp(0.0017, 0.0021, n);
+    renderer.toneMappingExposure = lerp(0.97, 1.05, n);
+    fog.color.copy(mixCol(0xc9d2d5, 0x101923, n));
+    fog.density = lerp(0.00165, 0.00195, n);
     const env = n > 0.5 ? envNight : envDay; if (scene.environment !== env) scene.environment = env;
     const em = n * 1.55;
     for (const m of facadeList) m.emissiveIntensity = em;
@@ -2309,8 +2391,8 @@ function init(THREE) {
     windowWarmMat.emissiveIntensity = n * 1.15;
     clockFaceMat.emissiveIntensity = n * 0.8;
     beaconMat.emissiveIntensity = 0.7 + n * 2.2 + Math.sin(state.t * 3.2) * 0.5;
-    waterMat.color.copy(mixCol(0x2f86c2, 0x0d2e52, n));
-    waterMat.envMapIntensity = lerp(0.85, 1.25, n);
+    waterMat.color.copy(mixCol(0x526d71, 0x122d38, n));
+    waterMat.envMapIntensity = lerp(1.10, 1.25, n);
     roadMat.envMapIntensity = lerp(0.55, 0.95, n);
     groundAsphaltMat.envMapIntensity = lerp(0.5, 0.9, n);
     const sc = lerp(0.86, 1.0, n);
@@ -2562,10 +2644,10 @@ function init(THREE) {
     for (const sp of cloudSprites) { sp.position.x += sp.userData.speed * dt; if (sp.position.x > 330) sp.position.x = -330; }
     for (const b of boats) { b.position.x += b.userData.vx * dt; if (b.position.x > 320) b.position.x = -320; b.position.y = -1.05 + Math.sin(t * 1.1 + b.userData.phase) * 0.08; b.rotation.z = Math.sin(t * 0.9 + b.userData.phase) * 0.02; }
     for (let i = 0; i < markers.length; i++) {
-      const m = markers[i]; m.sprite.position.y = m.baseY + Math.sin(t * 1.5 + m.phase) * 0.55;
+      const m=markers[i];m.sprite.visible=showGuides;m.sprite.position.y=m.baseY+Math.sin(t*1.5+m.phase)*.55;
     }
     for (let i = 0; i < zoneRings.length; i++) {
-      const zr = zoneRings[i]; const hot = zr.id === nearBuilding;
+      const zr=zoneRings[i];const hot=zr.id===nearBuilding;const guide=showGuides||Math.hypot(hero.pos.x-zr.entry[0],hero.pos.z-zr.entry[1])<8;zr.ring.visible=guide;zr.disc.visible=guide;for(const sp of zr.sparks)sp.mesh.visible=guide;
       const pulse = 1 + Math.sin(t * 2.6 + i * 1.1) * 0.06;
       zr.ring.scale.setScalar(hot ? pulse * 1.14 : pulse);
       zr.ring.material.opacity = hot ? 0.95 : 0.5 + 0.22 * Math.sin(t * 2.6 + i * 1.1);
@@ -2583,7 +2665,7 @@ function init(THREE) {
     }
     heroLight.position.set(hero.pos.x, hero.pos.y + 2.6, hero.pos.z);
     // 그림자 카메라가 주인공을 따라간다
-    sun.position.set(hero.pos.x + 70, 96, hero.pos.z + 52);
+    sun.position.set(hero.pos.x + 102, 67, hero.pos.z + 77);
     sun.target.position.set(hero.pos.x, 0, hero.pos.z);
     sun.target.updateMatrixWorld();
     // 다가가는 건물 판정 (문 앞 반경 5m)
@@ -2627,7 +2709,7 @@ function init(THREE) {
   })();
   const api = {
     ready: false,
-    version: '3d-gameplay-ux-1.1',
+    version: '3d-realistic-world-2.0',
     teleport, setNight, setCamMode, triggerAnim, jump: tryJump, enter: goBuilding, openEnter: goBuilding, closeEnter, setCharacter, toast,
     setWind(v) { windLevel = clamp(Number(v) / (Number(v) > 1 ? 100 : 1), 0, 1); $('windRange').value = Math.round(windLevel * 100); $('windVal').textContent = Math.round(windLevel * 100) + '%'; },
     setOutfit(lv) { hero.outfitLv = clamp(lv | 0, 0, 4); buildHeroModel(); if (clothScarfMat) clothScarfMat.color.set(hero.palette.scarf); resetCloth(cloth.scarf); updateBadges(); },
@@ -2661,8 +2743,9 @@ function init(THREE) {
       };
     },
   };
-  window.__sr3d = api;
-
+  window.__sr3d=api;
+  const guideToggle=$('realGuide');
+  if(guideToggle){guideToggle.checked=showGuides;guideToggle.addEventListener('change',()=>{showGuides=guideToggle.checked;heroRing.visible=showGuides&&camMode!=='first';});}
   /* ---------- 메인 루프 ---------- */
   let lastT = performance.now(), frameCnt = 0, fpsAcc = 0, hudAcc = 0, miniAcc = 0;
   function setQuality(q) {

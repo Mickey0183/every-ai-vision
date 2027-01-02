@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SEOUL RUSH 3D — 서울 오픈월드 · 미키의 생활</title>
+<title>SEOUL RUSH 3D — 서울 리얼리즘 월드 · 미키의 생활</title>
 <meta name="description" content="SEOUL RUSH 3D 서울 오픈월드 — 강남·테헤란로 마천루, 한강과 대교, 남산타워, 대학 캠퍼스, 쇼핑 거리, 아파트 단지까지 이어진 넓은 3D 서울. Massive Maps · Procedural Geometry · PBR Materials · Rigged Character · Cloth Simulation 5종 3D 기술 스택.">
 <meta name="theme-color" content="#F6F9FC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="seoul-3d.css">
+<link rel="stylesheet" href="seoul-3d.css?v=realism20">
 </head>
 <body class="tod-day">
 
@@ -20,7 +20,7 @@
 <div id="loading3d" role="status" aria-live="polite">
   <div class="ld-logo">🌆</div>
   <div class="ld-title">SEOUL RUSH <em>3D</em></div>
-  <div class="ld-sub" id="ldSub">서울 오픈월드를 짓는 중…</div>
+  <div class="ld-sub" id="ldSub">서울의 거리와 빛을 불러오는 중…</div>
   <div class="ld-bar"><i id="ldBar"></i></div>
 </div>
 
@@ -29,7 +29,7 @@
   <div class="h3-topleft">
     <div class="h3-brand">
       <span class="h3-logo">🌆</span>
-      <div class="h3-brandtxt"><b>SEOUL RUSH <em>3D</em></b><small>서울 오픈월드</small></div>
+      <div class="h3-brandtxt"><b>SEOUL RUSH <em>3D</em></b><small>서울 리얼리즘 월드</small></div>
     </div>
     <a class="h3-pill h3-back" id="btnBack2D" href="index.html" title="2D SEOUL RUSH 보드판으로 돌아가기"><span aria-hidden="true">←</span> 2D 보드판</a>
   </div>
@@ -79,6 +79,7 @@
           <button type="button" data-anim="wave">👋 인사</button>
         </div>
       </div>
+      <label class="h3-wind"><span class="w-lb">안내 마커 표시</span><input id="realGuide" type="checkbox" aria-label="안내 마커 표시"></label>
       <label class="h3-wind" title="천 시뮬레이션에 부는 바람 세기">
         <span class="w-lb">🌬 바람</span>
         <input id="windRange" type="range" min="0" max="100" value="40" step="1" aria-label="바람 세기">
@@ -114,6 +115,6 @@
   </div>
 </div>
 
-<script src="seoul-3d.js"></script>
+<script src="seoul-3d.js?v=realism20"></script>
 </body>
 </html>
