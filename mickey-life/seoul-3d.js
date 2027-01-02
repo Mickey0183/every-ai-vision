@@ -82,7 +82,7 @@ if (!webglOK()) {
   }
   let humanModel=null;
   try{const {GLTFLoader}=await import('./vendor/GLTFLoader.js?v=human50');const model=await Promise.race([new GLTFLoader().loadAsync('./seoul-human.glb?v=human50'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('human load timeout')),15000))]);humanModel=model.scene;document.body.dataset.humanRig='ready';}catch(e){document.body.dataset.humanRig='fallback';console.warn('Human model fallback',e);}
-  let wardrobe=null;try{wardrobe=await import('./wardrobe.js?v=cloth70');}catch(e){console.warn('Wardrobe fallback',e);}
+  let wardrobe=null;try{wardrobe=await import('./wardrobe.js?v=cloth71');}catch(e){console.warn('Wardrobe fallback',e);}
   try { init(THREE,humanModel,wardrobe); }
   catch (err) {
     document.body.dataset.fallbackMsg = String((err && err.message) || err).slice(0, 240);

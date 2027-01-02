@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {applyWardrobe} from './wardrobe.js?v=cloth70';
+import {applyWardrobe} from './wardrobe.js?v=cloth71';
 import {PLACES,buildRoom,canMove,nearestSpot,findPath} from './interior-scenes.js?v=inside60';
 const $=id=>document.getElementById(id),game=$('game'),panel=$('interior3d'),canvas=$('interiorCanvas'),stage=$('stage');
 const query=new URLSearchParams(location.search);let manual2D=(window.__indoorViewMode||query.get('view'))==='2d',active=false,epoch=0,renderer=null,scene=null,camera=null,room=null,player=null,npcs=[],modelPromise=null,template=null,frame=0,last=0,kind='shop',yaw=0,pitch=.43,dist=4.8,run=false,first=false,walkTarget=null,path=[],pendingSpot=null,phase=0,selected=null,statusTime=0,lastLook=null,lastClothes=-1,lastChar='',pointerMap=new Map(),pinch=0,multi=false,drag=0;

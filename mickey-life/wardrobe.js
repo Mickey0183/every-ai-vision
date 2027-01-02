@@ -83,21 +83,34 @@ function refine(node,level,type){
     const elbow=Math.exp(-Math.pow((y-1.27)/.075,2));z+=.0035*Math.sin(a*31+y*70)*elbow;
     u.setX(i,.505+a*.49);
    }else{
-    const hem=level>=3?.925:level===2?.952:.968;
+    const hem=level>=3?.925:level===2?.946:.950;
     if(y<1.22)y=mix(hem,1.22,sat((y-.865)/(.355)));
     const shoulder=Math.exp(-Math.pow((y-1.49)/.13,2));x*=1-.070*shoulder;
     // Relax exaggerated hourglass and broad shoulders. Cloth fold displacement is small.
     x*=1+(level===1?.035:.018)*Math.exp(-Math.pow((y-1.10)/.10,2));
-    z*=.90;
+    z*=.90;const lower=sat((1.10-y)/.14);z*=1+.10*lower;x*=1+.025*lower;
     const wave=Math.sin(a*Math.PI*8+y*47)*Math.sin(y*28)*.0027;
     const normalAngle=a*Math.PI*2;x+=Math.cos(normalAngle)*wave;z+=Math.sin(normalAngle)*wave;
     u.setX(i,.005+a*.49);
    }
   }else if(type==='pants'){
-   if(bone>=11){const center=side*.092,rad=x-center;const t=sat((.83-y)/.68);x=center+rad*(level===0?1+.09*t:level===1?1+.13*t:level===2?1+.18*t:1+.06*t);z+=.0025*Math.sin(y*65+a*20)*Math.exp(-Math.pow((y-.51)/.17,2));}
+   if(p.count===1568&&i<1248){
+    const legSide=i<624?-1:1,center=legSide*.092,rad=x-center,t=sat((.83-y)/.68);
+    x=center+rad*(level===0?1+.09*t:level===1?1+.13*t:level===2?1+.18*t:1+.06*t);
+    z+=.0025*Math.sin(y*65+a*20)*Math.exp(-Math.pow((y-.51)/.17,2));
+    // Merge leg tubes into one continuous waistband rather than stacking a separate pelvic tube.
+    if(y>.77){
+      const alpha=sat((y-.77)/.17),blend=alpha*alpha*(3-2*alpha),ang=a*Math.PI*2;
+      const tx=legSide*.157*Math.max(0,legSide*Math.cos(ang));
+      x=mix(x,tx,blend);z=mix(z,.010+.092*Math.sin(ang),blend);
+      const pelvis=blend*.98;j.setXYZW(i,legSide>0?11:14,0,0,0);w.setXYZW(i,1-pelvis,pelvis,0,0);
+      y+=.043*blend;
+    }
+   }
   }
   p.setXYZ(i,x,y,z);
  }
+ if(type==='pants'&&p.count===1568){const ix=Array.from(g.index.array),tri=[];for(let k=0;k<ix.length;k+=3)if(ix[k]<1248&&ix[k+1]<1248&&ix[k+2]<1248)tri.push(ix[k],ix[k+1],ix[k+2]);g.setIndex(tri);j.needsUpdate=w.needsUpdate=true;}
  g.computeVertexNormals();p.needsUpdate=true;u.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();
  if(node.geometry!==base)node.geometry.dispose();node.geometry=g;node.userData.wardrobeOwned=true;
 }
