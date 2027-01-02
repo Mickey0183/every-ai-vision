@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SEOUL RUSH 3D — 서울 리얼리즘 월드 · 미키의 생활</title>
+<title>SEOUL RUSH 3D — 서울 라이프 월드 · 미키의 생활</title>
 <meta name="description" content="SEOUL RUSH 3D 서울 오픈월드 — 강남·테헤란로 마천루, 한강과 대교, 남산타워, 대학 캠퍼스, 쇼핑 거리, 아파트 단지까지 이어진 넓은 3D 서울. Massive Maps · Procedural Geometry · PBR Materials · Rigged Character · Cloth Simulation 5종 3D 기술 스택.">
 <meta name="theme-color" content="#F6F9FC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="seoul-3d.css?v=realism20">
+<link rel="stylesheet" href="seoul-3d.css?v=mobility30">
 </head>
 <body class="tod-day">
 
@@ -29,7 +29,7 @@
   <div class="h3-topleft">
     <div class="h3-brand">
       <span class="h3-logo">🌆</span>
-      <div class="h3-brandtxt"><b>SEOUL RUSH <em>3D</em></b><small>서울 리얼리즘 월드</small></div>
+      <div class="h3-brandtxt"><b>SEOUL RUSH <em>3D</em></b><small>서울 라이프 월드</small></div>
     </div>
     <a class="h3-pill h3-back" id="btnBack2D" href="index.html" title="2D SEOUL RUSH 보드판으로 돌아가기"><span aria-hidden="true">←</span> 2D 보드판</a>
   </div>
@@ -47,16 +47,36 @@
     <div class="h3-tech hidden" id="techBadges" aria-label="3D 기술 배지"></div>
   </div>
 
+  <div class="transport-readout" aria-live="off"><b id="transportStatus">걷기</b><span id="transportSpeed">0 km/h</span><progress id="transportProgress" max="1" value="0" hidden></progress></div>
   <button class="h3-prompt hidden" id="enterPrompt" type="button"></button>
 
   <div class="h3-dock" id="dock3d">
     <div class="h3-ctrlbar" role="toolbar" aria-label="게임 컨트롤">
       <button class="h3-bar-btn" id="btnMove" type="button" aria-expanded="false" aria-controls="movePop" title="구역 빠른 이동 (1~7)"><span class="bi" aria-hidden="true">📍</span><span class="bl">이동</span></button>
+      <button class="h3-bar-btn" id="btnTransport" type="button" aria-expanded="false" aria-controls="transportPop" title="이동수단"><span class="bi">🚘</span><span class="bl" id="transportButtonLabel">걷기</span></button>
       <button class="h3-bar-btn" id="btnTod" type="button" title="☀️ 낮의 서울 / 🌙 밤의 서울 (N)" aria-label="낮과 밤 전환"><span class="bi" id="todIco" aria-hidden="true">☀️</span><span class="bl" id="todLb">낮</span></button>
       <button class="h3-bar-btn" id="btnCam" type="button" aria-expanded="false" aria-controls="camPop" title="시점 · 동작"><span class="bi" aria-hidden="true">🎥</span><span class="bl">시점</span></button>
       <button class="h3-bar-btn" id="btnChar" type="button" aria-expanded="false" aria-controls="charPop" title="캐릭터 선택"><span class="bi" aria-hidden="true">👤</span><span class="bl">캐릭터</span></button>
     </div>
 
+    <div class="h3-pop h3-pop-transport hidden" id="transportPop" role="dialog" aria-label="이동수단">
+      <div class="h3-pop-head"><b>이동수단 선택</b><button class="h3-pop-x" type="button" data-close="transportPop" aria-label="닫기">✕</button></div>
+      <div id="transportModes" class="transport-modes">
+        <button type="button" data-transport="walk" class="on"><span>🚶</span>걷기</button>
+        <button type="button" data-transport="run"><span>🏃</span>달리기</button>
+        <button type="button" data-transport="bike"><span>🚲</span>자전거</button>
+        <button type="button" data-transport="car"><span>🚘</span>자동차</button>
+        <button type="button" data-transport="subway"><span>🚇</span>지하철</button>
+      </div>
+      <p class="transport-help">자동차·자전거: ▲/W 가속 · ▼/S 감속 · ◀▶/A·D 조향 · Space 브레이크</p>
+      <div id="subwayOptions" class="subway-options" hidden>
+        <div class="transport-near"><span>가까운 역</span><strong id="stationFrom">한강공원역</strong></div>
+        <button id="stationGo" type="button">가까운 역으로 빠른 이동</button>
+        <label>도착역 <select id="stationDest" aria-label="도착역"></select></label>
+        <button id="stationRide" type="button" class="transport-primary">탑승하기</button>
+        <small>게임 내 가상 노선입니다.</small>
+      </div>
+    </div>
     <div class="h3-pop h3-pop-move hidden" id="movePop" role="dialog" aria-label="구역 빠른 이동">
       <div class="h3-pop-head"><b>📍 순간이동</b><button class="h3-pop-x" type="button" data-close="movePop" aria-label="닫기">✕</button></div>
       <div class="h3-row h3-tp" id="tpRow" role="group" aria-label="구역 빠른 이동"></div>
@@ -102,7 +122,7 @@
     <button type="button" class="pad-btn pad-run" data-act="run" aria-label="달리기 전환">🏃</button>
   </div>
 
-  <div class="h3-hint" id="hint3d">WASD 이동 · Shift 달리기 · Space 점프 · E 문 들어가기 · 드래그 카메라 · 1~7 순간이동</div>
+  <div class="h3-hint" id="hint3d">WASD 이동 · V 이동수단 · Shift 달리기 · Space 점프/브레이크 · E 입장</div>
   <div class="h3-toast" id="toast3d" role="status" aria-live="polite"></div>
 </div>
 
@@ -115,6 +135,6 @@
   </div>
 </div>
 
-<script src="seoul-3d.js?v=realism20"></script>
+<script src="seoul-3d.js?v=mobility30"></script>
 </body>
 </html>

@@ -968,9 +968,11 @@ function init(THREE) {
   const roofGeo = new THREE.PlaneGeometry(1, 1); roofGeo.rotateX(-Math.PI / 2);
   const rooftopMats = {};
 
+  const solidBuildings=[];
   function addTowerBox(x, z, w, d, h, style, opts) {
     opts = opts || {};
     const baseY = opts.baseY || 0;
+    if(baseY<.35&&h>2&&w>2&&d>2)solidBuildings.push({x,z,w,d,rot:opts.rotY||0});
     const mesh = new THREE.Mesh(towerSidesGeometry(w, h, d), facadeMats[style]);
     mesh.position.set(x, baseY, z); if (opts.rotY) mesh.rotation.y = opts.rotY;
     mesh.castShadow = true; mesh.receiveShadow = true; world.add(mesh);
@@ -1489,7 +1491,7 @@ function init(THREE) {
   })();
 
   const carBodies = [0x3b6fb5, 0xd8dde3, 0x2b3038, 0xc94f3a, 0x4f9a7a, 0xe0b44a, 0x8a6fb8, 0xf0f0ea];
-  const cars = [];
+  const cars = [];let makePlayerCar;
   (function makeCars() {
     function carLoft(sections){
       const p=[],ix=[],n=12;
@@ -1511,7 +1513,17 @@ function init(THREE) {
       const body=new THREE.Mesh(carLoft([[-2.15,.68,.38,.86],[-1.95,.91,.32,1.01],[-1.1,.96,.30,1.05],[0,.96,.3,1.03],[1.3,.94,.33,.93],[1.95,.86,.39,.83],[2.15,.67,.45,.75]]),bodyMat);body.castShadow=true;g.add(body);
       const cabin=new THREE.Mesh(carLoft([[-1.32,.78,.87,1.04],[-.83,.77,.93,1.43],[-.35,.72,.95,1.57],[.34,.72,.95,1.55],[1.05,.75,.88,1.02]]),carGlassMat);cabin.castShadow=true;g.add(cabin);
       const roof=new THREE.Mesh(carLoft([[-.86,.45,1.37,1.43],[-.42,.62,1.48,1.58],[.30,.62,1.48,1.58],[.52,.43,1.40,1.47]]),bodyMat);g.add(roof);
-      for (const sx of [-1, 1]) for (const sz of [-1.35, 1.35]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 20), tireMat); w.rotation.z = Math.PI / 2; w.position.set(sx * 0.92, 0.34, sz); g.add(w); }
+      const wheels=[];
+      for(const sx of [-1,1])for(const sz of [-1.35,1.35]){
+        const swivel=new THREE.Group();swivel.position.set(sx*.92,.34,sz);g.add(swivel);
+        const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.24,24),tireMat);w.rotation.z=Math.PI/2;swivel.add(w);
+        const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.25,24),steelWhiteMat);rim.rotation.z=Math.PI/2;swivel.add(rim);
+        for(let j=0;j<5;j++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.014,.31,.028),darkMetalMat);spoke.position.x=sx*.13;spoke.rotation.x=j*Math.PI/5;swivel.add(spoke);}
+        wheels.push({swivel,w,rim,front:sz>0});
+      }
+      g.userData.wheels=wheels;
+      const grille=new THREE.Mesh(new THREE.BoxGeometry(.88,.14,.05),darkMetalMat);grille.position.set(0,.61,2.15);g.add(grille);
+      for(const sx of [-1,1]){const mirror=new THREE.Mesh(new THREE.SphereGeometry(.10,12,8),bodyMat);mirror.scale.set(1,.54,.7);mirror.position.set(sx*.93,1.13,.59);g.add(mirror);}
       const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6da, emissive: new THREE.Color(0xffe9a8), emissiveIntensity: 0.3, roughness: 0.3 });
       const tailMat = new THREE.MeshStandardMaterial({ color: 0xff4a3a, emissive: new THREE.Color(0xff2a1a), emissiveIntensity: 0.6, roughness: 0.4 });
       for (const sx of [-1, 1]) {
@@ -1521,6 +1533,7 @@ function init(THREE) {
       g.userData.headMat = headMat; g.userData.tailMat = tailMat;
       return g;
     }
+    makePlayerCar=()=>buildCar(0x293e50);
     const routes = [
       { axis: 'x', lane: 96.6, dir: -1, min: -270, max: 230, speed: 9.5 },
       { axis: 'x', lane: 103.4, dir: 1, min: -270, max: 230, speed: 11.0 },
@@ -1744,6 +1757,44 @@ function init(THREE) {
     return p;
   }
 
+  const faceMaps={},faceDetails=[];
+  const faceAtlas=new Image();
+  faceAtlas.onload=()=>{
+    for(const id of CHAR_IDS){
+      const idx=CHAR_IDS.indexOf(id),tex=faceMaps[id];if(!tex)continue;
+      const c=tex.image,ctx=c.getContext('2d'),w=c.width,h=c.height;
+      const sw=faceAtlas.naturalWidth/2,sh=faceAtlas.naturalHeight/2;
+      const layer=makeCanvas(w,h),lc=layer.getContext('2d');
+      for(let x=0;x<w;x++){
+        const angle=(x/w-.5)*TAU;if(Math.abs(angle)>1.35)continue;
+        const sourceX=(.5+Math.sin(angle)*.37)*sw;
+        lc.drawImage(faceAtlas,(idx%2)*sw+sourceX,Math.floor(idx/2)*sh+sh*.09,1,sh*.82,x,0,1,h);
+      }
+      lc.globalCompositeOperation='destination-in';
+      const gx=lc.createLinearGradient(0,0,w,0);gx.addColorStop(0,'transparent');gx.addColorStop(.28,'transparent');gx.addColorStop(.36,'black');gx.addColorStop(.64,'black');gx.addColorStop(.72,'transparent');gx.addColorStop(1,'transparent');lc.fillStyle=gx;lc.fillRect(0,0,w,h);
+      const gy=lc.createLinearGradient(0,0,0,h);gy.addColorStop(0,'transparent');gy.addColorStop(.10,'black');gy.addColorStop(.88,'black');gy.addColorStop(1,'transparent');lc.fillStyle=gy;lc.fillRect(0,0,w,h);
+      ctx.fillStyle=HERO_PALETTES[id].skin;ctx.fillRect(0,0,w,h);ctx.drawImage(layer,0,0);tex.needsUpdate=true;
+    }
+    document.body.dataset.faceAtlas='ready';for(const o of faceDetails)o.visible=false;
+    const row=$('charRow');if(row)row.classList.add('photo-characters');
+  };
+  faceAtlas.onerror=()=>document.body.dataset.faceAtlas='fallback';
+  for(const id of CHAR_IDS)faceMaps[id]=canvasTexture(512,512,(ctx,w,h)=>{ctx.fillStyle=HERO_PALETTES[id].skin;ctx.fillRect(0,0,w,h);},{clampEdge:true});
+  faceAtlas.src='./seoul-characters.webp';
+  function sculptHead(){
+    const g=new THREE.SphereGeometry(1,64,48);g.rotateY(-Math.PI/2);const a=g.attributes.position,u=g.attributes.uv;
+    for(let j=0;j<a.count;j++){
+      const xx=a.getX(j),yy=a.getY(j),zz=a.getZ(j),front=Math.max(0,zz),abs=Math.abs(xx);
+      const jaw=yy<-.15?1-.26*Math.pow((-yy-.15)/.85,1.2):1;
+      const cheek=.008*Math.exp(-Math.pow((abs-.60)/.25,2)-Math.pow((yy+.06)/.30,2))*front;
+      const nose=.026*Math.exp(-Math.pow(xx/.18,2)-Math.pow((yy+.04)/.24,2))*front;
+      const brow=.009*Math.exp(-Math.pow((abs-.39)/.22,2)-Math.pow((yy-.30)/.12,2))*front;
+      const socket=.009*Math.exp(-Math.pow((abs-.38)/.20,2)-Math.pow((yy-.12)/.12,2))*front;
+      a.setXYZ(j,xx*.094*jaw,.117+yy*.117,zz*.092+cheek+nose+brow-socket);
+      u.setY(j,.5+yy*.5);
+    }
+    g.computeVertexNormals();return g;
+  }
   let clothScarfMat = null;
   function buildHeroModel() {
     const pal = paletteFor(hero.charId, hero.outfitLv); hero.palette = pal;
@@ -1755,8 +1806,8 @@ function init(THREE) {
         if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) { if (m && m.dispose) m.dispose(); } }
       });
     }
-    hero.joints = {}; hero.bones = [];
-    const root = hero.root; root.scale.setScalar(0.94);
+    faceDetails.length=0;hero.joints = {}; hero.bones = [];
+    const root = hero.root; root.scale.setScalar(1.0);
     const lv = hero.outfitLv;
     const suit = lv >= 3;
     const coatCol = new THREE.Color(pal.coat);
@@ -1779,6 +1830,7 @@ function init(THREE) {
       lip: new THREE.MeshStandardMaterial({ color: 0xc0706a, roughness: 0.5 }),
       frame: new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.32, metalness: 0.55, envMapIntensity: 0.9 }),
     };
+    for(const k of ['coat','coatDark','pants','shirt','scarf']){M[k].bumpMap=fabricBump;M[k].bumpScale=.0032;M[k].roughnessMap=fabricRough;}
     hero.mats = M;
     function part(geo, mat, parent, x, y, z) {
       const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0);
@@ -1807,7 +1859,7 @@ function init(THREE) {
     /* ---------- 가슴 · 목선 ---------- */
     const chest = G(); chest.position.y = 0.17; spine.add(chest); hero.joints.chest = chest;
     const torso = part(lathe([[0.166, -0.12], [0.176, -0.04], [0.186, 0.06], [0.196, 0.16], [0.198, 0.22], [0.19, 0.275], [0.16, 0.32], [0.108, 0.345], [0.075, 0.35]], 30), M.coat, chest, 0, 0, 0);
-    torso.scale.set(1, 1, 0.74);
+    torso.scale.set(1.08,1,.81);
     const collar = part(new THREE.TorusGeometry(0.066, 0.016, 8, 24), suit ? M.shirt : M.coatDark, chest, 0, 0.342, 0.004);
     collar.rotation.x = Math.PI / 2; collar.scale.set(1, 0.92, 1);
     if (suit) {
@@ -1836,16 +1888,17 @@ function init(THREE) {
     const neck = G(); neck.position.y = 0.33; chest.add(neck); hero.joints.neck = neck;
     part(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 16), M.skin, neck, 0, 0.045, 0.004);
     const head = G(); head.position.y = 0.10; head.scale.setScalar(1.06); neck.add(head); hero.joints.head = head;
-    const skull = part(sph(0.102, 28, 20), M.skin, head, 0, 0.115, 0); skull.scale.set(0.93, 1.08, 0.96);
-    const jaw = part(sph(0.082, 22, 16), M.skin, head, 0, 0.066, 0.012); jaw.scale.set(0.86, 0.8, 0.84);
+    const faceMat=new THREE.MeshPhysicalMaterial({map:faceMaps[hero.charId],roughness:.67,metalness:0,clearcoat:.05,envMapIntensity:.3});
+    part(sculptHead(),faceMat,head,0,0,0);
     for (const s of [-1, 1]) { const ear = part(sph(0.022, 10, 8), M.skin, head, s * 0.094, 0.108, -0.002); ear.scale.set(0.55, 1, 0.78); }
     for (const s of [-1, 1]) {
-      const eye = part(sph(0.0125, 12, 10), M.eye, head, s * 0.035, 0.125, 0.089); eye.scale.set(1.05, 1.28, 0.5); eye.castShadow = false;
-      const hi = part(sph(0.0036, 8, 6), M.eyeHi, head, s * 0.035 - 0.0035, 0.129, 0.0955); hi.castShadow = false; hi.receiveShadow = false;
-      const brow = part(cap(0.0046, 0.026, 6), M.hair, head, s * 0.036, 0.153, 0.089); brow.rotation.z = Math.PI / 2 - s * 0.1; brow.castShadow = false;
+      const eye = part(sph(0.0125, 12, 10), M.eye, head, s * 0.035, 0.125, 0.089); eye.scale.set(1.05,.75,.35);eye.castShadow=false;faceDetails.push(eye);
+      const hi = part(sph(0.0036, 8, 6), M.eyeHi, head, s * 0.035 - 0.0035, 0.129, 0.0955); hi.castShadow=false;hi.receiveShadow=false;faceDetails.push(hi);
+      const brow = part(cap(0.0046, 0.026, 6), M.hair, head, s * 0.036, 0.153, 0.089); brow.rotation.z = Math.PI / 2 - s * 0.1; brow.castShadow=false;faceDetails.push(brow);
     }
-    const nose = part(sph(0.012, 10, 8), M.skin, head, 0, 0.096, 0.096); nose.scale.set(0.85, 1.05, 1.15);
-    const mouth = part(new THREE.TorusGeometry(0.018, 0.0042, 6, 16, Math.PI), M.lip, head, 0, 0.061, 0.0895); mouth.rotation.z = Math.PI; mouth.castShadow = false;
+    const nose = part(sph(0.012, 10, 8), M.skin, head, 0, 0.096, 0.096); nose.scale.set(.65,.9,.8);faceDetails.push(nose);
+    const mouth = part(new THREE.TorusGeometry(0.018, 0.0042, 6, 16, Math.PI), M.lip, head, 0, 0.061, 0.0895); mouth.rotation.z=Math.PI;mouth.castShadow=false;faceDetails.push(mouth);if(document.body.dataset.faceAtlas==='ready')for(const o of faceDetails)o.visible=false;
+    M.hair.roughness=.76;M.hair.metalness=0;M.hair.bumpMap=fabricBump;M.hair.bumpScale=.0015;
     // 헤어 — 공통 베이스
     const hairCap = part(new THREE.SphereGeometry(0.109, 26, 18, 0, TAU, 0, Math.PI * 0.6), M.hair, head, 0, 0.13, -0.01);
     hairCap.rotation.x = -0.2; hairCap.scale.set(0.985, 1.08, 1.04);
@@ -1908,7 +1961,8 @@ function init(THREE) {
       if (lv >= 4) { const ring = part(new THREE.TorusGeometry(0.049, 0.009, 8, 18), M.trim, el, 0, -0.188, 0); ring.rotation.x = Math.PI / 2; ring.castShadow = false; }
       const hand = G(); hand.position.y = -0.243; el.add(hand); hero.joints['hand' + side] = hand;
       const palm = part(sph(0.044, 14, 10), M.skin, hand, 0, -0.02, 0); palm.scale.set(0.86, 1.15, 0.68);
-      const thumb = part(cap(0.015, 0.03, 8), M.skin, hand, -s * 0.034, -0.005, 0.018); thumb.rotation.z = s * 0.55; thumb.rotation.x = -0.3;
+      const thumb=part(cap(.010,.03,8),M.skin,hand,-s*.034,-.005,.018);thumb.rotation.z=s*.55;thumb.rotation.x=-.3;
+      for(let f=0;f<4;f++){const digit=part(cap(.0085,.026-f*.002,8),M.skin,hand,(f-1.5)*.016,-.052,.002);digit.rotation.x=-.14;}
     }
 
     /* ---------- 다리 (엉덩이 → 무릎 → 발) ---------- */
@@ -1971,6 +2025,7 @@ function init(THREE) {
       T.pelvis.y = 0.075 * k * Math.sin(p); T.pelvis.z = 0.03 * Math.cos(p);
       T.head.y = 0.05 * Math.sin(p);
       pelvisBobT = (Math.abs(Math.sin(p)) - 0.45) * 0.045 * k;
+    } else if (clip==='cycle') { T.hipL.x=-.55+.50*Math.sin(p);T.hipR.x=-.55-.50*Math.sin(p);T.kneeL.x=.95-.40*Math.sin(p);T.kneeR.x=.95+.40*Math.sin(p);T.spine.x=.24;T.chest.x=.18;T.head.x=-.22;T.shL.x=-.84;T.shR.x=-.84;T.elL.x=-.42;T.elR.x=-.42;pelvisBobT=-.13;
     } else if (clip === 'jump') {
       const j = clamp(hero.airT / 0.55, 0, 1);
       const up = clamp(hero.vy / 5.6, -1, 1);
@@ -2159,14 +2214,134 @@ function init(THREE) {
      ====================================================================== */
   const keys = Object.create(null);
   const pad = { up: false, down: false, left: false, right: false, run: false };
-  let walkTarget = null, nearBuilding = null, overlayOpen = false, camSnap = true;
+  let walkTarget=null,nearBuilding=null,overlayOpen=false,camSnap=true;
+  const transportNames={walk:'걷기',run:'달리기',bike:'자전거',car:'자동차',subway:'지하철'};
+  let transport='walk',vehicleSpeed=0,steer=0,trainTrip=null;
+  const playerCar=makePlayerCar();playerCar.visible=false;world.add(playerCar);
+  const bike=new THREE.Group(),bikeWheels=[];
+  const bikePaint=new THREE.MeshPhysicalMaterial({color:0x27495a,metalness:.65,roughness:.28,clearcoat:.8});
+  function tube(parent,a,b,r,mat){const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),v=q.clone().sub(p);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),10),mat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());parent.add(m);return m;}
+  for(const z of [-.61,.61]){
+    const wheel=new THREE.Group();wheel.position.set(0,.35,z);bike.add(wheel);bikeWheels.push(wheel);
+    const tire=new THREE.Mesh(new THREE.TorusGeometry(.33,.027,10,36),tireMat);tire.rotation.y=Math.PI/2;wheel.add(tire);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.30,.009,8,36),steelWhiteMat);rim.rotation.y=Math.PI/2;wheel.add(rim);
+    for(let j=0;j<16;j++){const a=j*TAU/16;tube(wheel,[0,0,0],[0,.29*Math.cos(a),.29*Math.sin(a)],.0027,steelWhiteMat);}
+  }
+  for(const [a,b] of [[[0,.35,-.61],[0,.83,-.2]],[[0,.83,-.2],[0,.84,.38]],[[0,.84,.38],[0,.43,-.02]],[[0,.43,-.02],[0,.35,-.61]],[[0,.43,-.02],[0,.83,-.2]],[[0,.84,.38],[0,.35,.61]],[[0,.84,.38],[0,1.02,.43]]])tube(bike,a,b,.025,bikePaint);
+  tube(bike,[-.26,1.03,.43],[.26,1.03,.43],.017,darkMetalMat);
+  const saddle=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.28),tireMat);saddle.position.set(0,.89,-.20);bike.add(saddle);
+  const crank=new THREE.Group();crank.position.set(0,.43,-.02);bike.add(crank);
+  tube(crank,[-.11,0,0],[.11,0,0],.02,darkMetalMat);
+  for(const sign of [-1,1]){tube(crank,[sign*.10,0,0],[sign*.10,sign*.15,0],.013,steelWhiteMat);const pedal=new THREE.Mesh(new THREE.BoxGeometry(.15,.025,.085),darkMetalMat);pedal.position.set(sign*.15,sign*.15,0);crank.add(pedal);}
+  bike.visible=false;world.add(bike);
+  const stations=[{name:'한강공원역',x:36,z:56},{name:'테헤란로역',x:25,z:112},{name:'강남역',x:91,z:170},{name:'명동역',x:172,z:-81}];
+  for(const st of stations){
+    const g=new THREE.Group();g.position.set(st.x+3,0,st.z);world.add(g);
+    const box=(w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m);};
+    box(3.8,.18,3.4,0,.10,0,concreteMat);box(3.8,.14,3.4,0,2.9,0,steelBlueMat);
+    for(const x of [-1.7,1.7])for(const z of [-1.45,1.45])box(.15,2.8,.15,x,1.45,z,darkMetalMat);
+    for(let i=0;i<5;i++)box(2.5,.13,.40,0,.10+i*.11,-.8+i*.39,concreteMat);
+    box(3.4,.5,.12,0,2.55,-1.5,darkMetalMat);
+    addSign('M  '+st.name,{bg:'#164f71',fg:'#ffffff',border:'#d0e7ee'},3.4,.55,st.x+3,2.56,st.z+1.75,0);
+  }
+  // Original subway carriage interior; a self-contained scene under the map.
+  const train=new THREE.Group();train.position.y=-80;train.visible=false;scene.add(train);
+  const trainWall=new THREE.MeshStandardMaterial({color:0xc4c8c7,roughness:.64,metalness:.25});
+  const trainFloor=new THREE.MeshStandardMaterial({color:0x42474b,roughness:.85});
+  const trainSeat=new THREE.MeshStandardMaterial({color:0x315d70,roughness:.67});
+  const trainGlass=new THREE.MeshBasicMaterial({color:0x122638});
+  const trainLight=new THREE.MeshBasicMaterial({color:0xfff4db});
+  function trainBox(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);train.add(m);return m;}
+  trainBox(3,.16,14,0,-.08,0,trainFloor);trainBox(3,.13,14,0,2.6,0,trainWall);
+  trainBox(3,2.6,.14,0,1.3,7,trainWall);trainBox(3,2.6,.14,0,1.3,-7,trainWall);
+  const tunnelLights=[];
+  for(const x of [-1.48,1.48]){
+    trainBox(.12,.94,14,x,.47,0,trainWall);trainBox(.12,.55,14,x,2.32,0,trainWall);
+    for(let z=-6;z<=6;z+=3){
+      trainBox(.13,1.1,.26,x,1.48,z,trainWall);
+      trainBox(.08,1.04,2.64,x,1.5,z+1.45,trainGlass);
+      if(z<6){trainBox(.43,.16,2.28,x*.79,.52,z+1.45,trainSeat);trainBox(.14,.50,2.28,x*.89,.78,z+1.45,trainSeat);}
+    }
+    // moving streaks visible on interior windows as the train travels in tunnel
+    for(let i=0;i<6;i++){let m=trainBox(.014,.055,.65,x*.94,1.7,-6+i*2,trainLight);tunnelLights.push(m);}
+  }
+  for(const z of [-5,-1,3,6]){tube(train,[0,0,z],[0,2.5,z],.025,steelWhiteMat);}
+  for(const x of [-.8,.8]){trainBox(.12,.045,13,x,2.49,0,trainLight);tube(train,[x,2.2,-6],[x,2.2,6],.022,steelWhiteMat);}
+  const cabinLight=new THREE.PointLight(0xfff4df,27,14,1.4);cabinLight.position.set(0,2.1,0);train.add(cabinLight);
+  const cabinLight2=new THREE.PointLight(0xe1edff,15,11,1.5);cabinLight2.position.set(0,2.1,-4);train.add(cabinLight2);
+  function nearStation(){let best=0,d=Infinity;stations.forEach((st,i)=>{const v=Math.hypot(hero.pos.x-st.x,hero.pos.z-st.z);if(v<d){best=i;d=v;}});return {index:best,d};}
+  let hudTime=-20;
+  function transportHud(force=false){
+    if(!force&&state.t-hudTime<.12)return;hudTime=state.t;
+    const el=$('transportStatus'),speed=$('transportSpeed'),label=$('transportButtonLabel');
+    if(el){el.textContent=trainTrip?stations[trainTrip.from].name+' → '+stations[trainTrip.to].name:transportNames[transport];}
+    if(label)label.textContent=transportNames[transport];const jump=document.querySelector('[data-act="jump"]');if(jump){const drive=transport==='bike'||transport==='car';jump.textContent=drive?'■':'🤸';jump.setAttribute('aria-label',drive?'브레이크':'점프');}
+    if(speed)speed.textContent=trainTrip?Math.max(0,Math.ceil(trainTrip.duration-trainTrip.elapsed))+'초 후 도착':Math.round(hero.speed*3.6)+' km/h';
+    document.querySelectorAll('[data-transport]').forEach(b=>b.classList.toggle('on',b.dataset.transport===transport));
+    const e=$('stationFrom');if(e&&!trainTrip){const n=nearStation();e.textContent=stations[n.index].name+' · '+Math.round(n.d)+'m';}
+    const p=$('transportProgress');if(p){p.hidden=!trainTrip;p.value=trainTrip?trainTrip.elapsed/trainTrip.duration:0;}
+  }
+  function setTransport(mode,quiet=false){
+    if(!['walk','run','bike','car'].includes(mode)||trainTrip)return false;
+    transport=mode;vehicleSpeed=0;steer=0;hero.vel.set(0,0,0);hero.vy=0;hero.grounded=true;hero.override=null;walkTarget=null;pad.run=false;
+    playerCar.visible=mode==='car';bike.visible=mode==='bike';hero.root.visible=camMode!=='first'&&mode!=='car';
+    cloth.scarf.mesh.visible=hero.root.visible;blobShadow.visible=mode==='walk'||mode==='run';
+    heroRing.visible=showGuides&&hero.root.visible;camSnap=true;playerCar.position.copy(hero.pos);bike.position.copy(hero.pos);playerCar.rotation.y=hero.yaw;bike.rotation.y=hero.yaw;transportHud(true);
+    if(!quiet)toast(transportNames[mode]+' 모드');return true;
+  }
+  function travelToStation(i){
+    if(trainTrip||!stations[i])return false;setTransport('walk',true);const st=stations[i];hero.pos.set(st.x,groundHeightAt(st.x,st.z),st.z);hero.root.position.copy(hero.pos);hero.vel.set(0,0,0);camSnap=true;transportHud(true);toast(st.name+' 도착');return true;
+  }
+  function boardSubway(to){
+    if(trainTrip||!stations[to])return false;const n=nearStation();
+    if(n.d>11){toast('먼저 가까운 역으로 이동하세요.');return false;}
+    if(n.index===to){toast('다른 목적지를 선택하세요.');return false;}
+    setTransport('walk',true);const a=stations[n.index],b=stations[to];
+    trainTrip={from:n.index,to,duration:Math.max(9,Math.min(22,Math.hypot(b.x-a.x,b.z-a.z)/18)),elapsed:0};
+    transport='subway';train.visible=true;world.visible=false;skyMesh.visible=false;hero.root.visible=true;cloth.scarf.mesh.visible=false;camSnap=true;closePops();transportHud(true);return true;
+  }
+  function finishSubway(){
+    const trip=trainTrip;if(!trip)return;const dest=stations[trip.to];trainTrip=null;
+    world.visible=true;skyMesh.visible=true;train.visible=false;transport='walk';hero.pos.set(dest.x,groundHeightAt(dest.x,dest.z),dest.z);hero.root.position.copy(hero.pos);hero.vel.set(0,0,0);hero.speed=0;
+    setTransport('walk',true);resetCloth(cloth.scarf);toast(dest.name+' 도착 · 하차했습니다.');
+  }
+  function updateTrain(dt,t){
+    const trip=trainTrip;trip.elapsed+=dt;const f=clamp(trip.elapsed/trip.duration,0,1),a=stations[trip.from],b=stations[trip.to];
+    if(f>=1){finishSubway();return;}
+    hero.pos.x=lerp(a.x,b.x,f);hero.pos.z=lerp(a.z,b.z,f);hero.speed=Math.hypot(b.x-a.x,b.z-a.z)/trip.duration;
+    hero.root.position.set(.45,-80,-1.7);hero.root.rotation.y=.5;
+    computePoseTarget('idle',hero.phase,t,1);applyPose(dt,t);hero.root.updateMatrixWorld(true);
+    for(let i=0;i<tunnelLights.length;i++)tunnelLights[i].position.z=((t*7+i*2)%12)-6;
+    transportHud();
+  }
+  function blockedByBuilding(x,z,r){
+    return solidBuildings.some(b=>{const dx=x-b.x,dz=z-b.z,c=Math.cos(b.rot),sn=Math.sin(b.rot);return Math.abs(dx*c-dz*sn)<b.w/2+r&&Math.abs(dx*sn+dz*c)<b.d/2+r;});
+  }
+  function canDrive(x,z,r){if(Math.abs(x)>290||Math.abs(z)>290)return false;if(Math.abs(z)<45.2&&!BRIDGES.some(b=>Math.abs(x-b.x)<5.3))return false;return !blockedByBuilding(x,z,r);}
+  function updateVehicle(dt,t,ix,iy){
+    const car=transport==='car',model=car?playerCar:bike,max=car?18:6.8,reverse=car?4:0;
+    const target=iy>0?max:iy<0?-reverse:0,acc=car?4.8:3.4;
+    if(keys.Space||pad.brake){vehicleSpeed*=Math.exp(-dt*9);}else vehicleSpeed+=clamp(target-vehicleSpeed,-acc*dt,acc*dt);
+    const aim=ix*(car?.54:.7);steer+=(aim-steer)*(1-Math.exp(-dt*7));
+    hero.yaw+=steer*vehicleSpeed/(car?2.75:1.25)*dt;
+    const nx=hero.pos.x+Math.sin(hero.yaw)*vehicleSpeed*dt,nz=hero.pos.z+Math.cos(hero.yaw)*vehicleSpeed*dt;
+    if(canDrive(nx,nz,car?1.12:.35)||(blockedByBuilding(hero.pos.x,hero.pos.z,car?1.12:.35)&&!blockedByBuilding(nx,nz,.05))){hero.pos.x=nx;hero.pos.z=nz;}else vehicleSpeed=0;
+    hero.pos.y=groundHeightAt(hero.pos.x,hero.pos.z);hero.speed=Math.abs(vehicleSpeed);hero.moving=hero.speed>.15;hero.running=false;
+    model.position.copy(hero.pos);model.rotation.y=hero.yaw;
+    if(car){for(const w of model.userData.wheels){w.swivel.rotation.y=w.front?steer:0;w.w.rotateY(vehicleSpeed*dt/.34);w.rim.rotateY(vehicleSpeed*dt/.34);}}
+    else{for(const w of bikeWheels)w.rotation.x+=vehicleSpeed*dt/.33;crank.rotation.x+=vehicleSpeed*dt*2.4;bike.rotation.z=-steer*clamp(hero.speed/4,0,1)*.20;}
+    hero.root.position.copy(hero.pos);hero.root.rotation.y=hero.yaw;hero.root.position.y-=.05;
+    hero.phase+=Math.abs(vehicleSpeed)*dt*2.4;hero.clip=car?'drive':'cycle';
+    computePoseTarget(car?'idle':'cycle',hero.phase,t,1);applyPose(dt,t);hero.root.updateMatrixWorld(true);
+    transportHud();
+  }
   const _tv = new THREE.Vector3(), _tv2 = new THREE.Vector3(), camTarget = new THREE.Vector3(36, 1.45, 60);
   function lerpAngle(a, b, t) { let d = (b - a + Math.PI) % TAU; if (d < 0) d += TAU; d -= Math.PI; return a + d * t; }
   let toastTimer = null;
   function toast(msg) { const el = $('toast3d'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1900); }
 
   function tryJump() {
-    if (overlayOpen || !hero.grounded) return;
+    if (overlayOpen || !hero.grounded || transport==='car'||transport==='bike'||trainTrip) return;
     hero.vy = 5.8; hero.grounded = false; hero.airT = 0; hero.override = null; walkTarget = null;
   }
   function triggerAnim(name) {
@@ -2182,8 +2357,8 @@ function init(THREE) {
     if (!['follow', 'drone', 'first'].includes(mode)) return;
     camMode = mode; camSnap = true;
     document.querySelectorAll('#camSeg button').forEach((b) => b.classList.toggle('on', b.dataset.cam === mode));
-    const first = mode === 'first'; hero.root.visible = !first;
-    if (cloth.scarf) cloth.scarf.mesh.visible = !first;
+    const first=mode==='first';hero.root.visible=!first&&transport!=='car';
+    if(cloth.scarf)cloth.scarf.mesh.visible=hero.root.visible&&!trainTrip;
     if (blobShadow) blobShadow.visible = !first;
     if (heroRing) heroRing.visible = !first && showGuides;
     toast(mode === 'follow' ? '🎥 3인칭 추적 카메라' : mode === 'drone' ? '🚁 드론 오버뷰 카메라' : '👤 1인칭 시점');
@@ -2198,7 +2373,7 @@ function init(THREE) {
     toast(`${hero.palette.name} 캐릭터 · ${OUTFIT_NAMES[hero.outfitLv]}`);
   }
   function teleport(id) {
-    const z = ZONES.find((zz) => zz.id === id); if (!z) return;
+    const z=ZONES.find((zz)=>zz.id===id);if(!z||trainTrip)return;setTransport('walk',true);
     closeEnter();
     const e = z.entry;
     hero.pos.set(e[0], groundHeightAt(e[0], e[1]), e[1]);
@@ -2214,7 +2389,8 @@ function init(THREE) {
     toast(`✨ ${z.emoji} ${z.name}로 이동`);
   }
 
-  function updateHero(dt, t) {
+  function updateHero(dt,t){
+    if(trainTrip){updateTrain(dt,t);return;}
     let ix = 0, iy = 0, manual = false;
     if (!overlayOpen) {
       if (keys.KeyW || keys.ArrowUp || pad.up) { iy += 1; manual = true; }
@@ -2222,6 +2398,7 @@ function init(THREE) {
       if (keys.KeyA || keys.ArrowLeft || pad.left) { ix -= 1; manual = true; }
       if (keys.KeyD || keys.ArrowRight || pad.right) { ix += 1; manual = true; }
     }
+    if(transport==='car'||transport==='bike'){updateVehicle(dt,t,ix,iy);return;}
     if (manual) walkTarget = null;
     let mx = 0, mz = 0;
     const fpx = Math.sin(hero.yaw), fpz = Math.cos(hero.yaw);
@@ -2239,15 +2416,15 @@ function init(THREE) {
     if (hero.override && !over) hero.override = null;
     const overrideMove = over && (hero.override.clip === 'walk' || hero.override.clip === 'run');
     const hasInput = (mx !== 0 || mz !== 0);
-    const wantRun = !!(keys.ShiftLeft || keys.ShiftRight || pad.run || (walkTarget && !manual) || (overrideMove && hero.override.clip === 'run'));
-    const effSpeedTarget = hasInput || overrideMove ? (wantRun ? 5.2 : 2.55) : 0;
+    const wantRun=transport==='run'||!!(keys.ShiftLeft||keys.ShiftRight||pad.run||(overrideMove&&hero.override.clip==='run'));
+    const effSpeedTarget=hasInput||overrideMove?(wantRun?4.5:1.8):0;
     const accK = 1 - Math.exp(-dt * 9);
     hero.vel.x += ((hasInput ? mx * effSpeedTarget : 0) - hero.vel.x) * accK;
     hero.vel.z += ((hasInput ? mz * effSpeedTarget : 0) - hero.vel.z) * accK;
     hero.speed = Math.hypot(hero.vel.x, hero.vel.z);
     hero.moving = hero.speed > 0.3;
     hero.running = wantRun && hero.moving;
-    if (!overlayOpen) { hero.pos.x += hero.vel.x * dt; hero.pos.z += hero.vel.z * dt; }
+    if(!overlayOpen){const nx=hero.pos.x+hero.vel.x*dt,nz=hero.pos.z+hero.vel.z*dt;const inside=blockedByBuilding(hero.pos.x,hero.pos.z,.17);if(inside||!blockedByBuilding(nx,hero.pos.z,.17))hero.pos.x=nx;if(inside||!blockedByBuilding(hero.pos.x,nz,.17))hero.pos.z=nz;}
 
     // 월드 경계
     hero.pos.x = clamp(hero.pos.x, -292, 292); hero.pos.z = clamp(hero.pos.z, -292, 292);
@@ -2281,7 +2458,7 @@ function init(THREE) {
     const effSpeed = hero.moving ? hero.speed : (overrideMove ? effSpeedTarget : 0);
     if (clip === 'walk') hero.phase += dt * effSpeed * 2.95;
     else if (clip === 'run') hero.phase += dt * effSpeed * 2.3;
-    const k = clip === 'run' ? clamp(effSpeed / 5.2, 0.4, 1.15) : clamp(effSpeed / 2.55, 0.4, 1.15);
+    const k=clip==='run'?clamp(effSpeed/4.5,.4,1.15):clamp(effSpeed/1.8,.4,1.15);
 
     // 루트 변환 + 리깅 포즈 블렌딩
     hero.root.position.copy(hero.pos); hero.root.rotation.y = hero.yaw;
@@ -2296,10 +2473,17 @@ function init(THREE) {
     blobShadow.material.opacity = 0.85 * clamp(1 - hAbove / 5.5, 0.2, 1);
     heroRing.position.set(hero.pos.x, gy + 0.085, hero.pos.z);
     const rs = (1 + Math.sin(t * 2.4) * 0.05) * (1 + hAbove * 0.1); heroRing.scale.set(rs, 1, rs);
-    heroRing.material.opacity = 0.38 * clamp(1 - hAbove / 4.5, 0.15, 1);
+    heroRing.material.opacity=0.38*clamp(1-hAbove/4.5,.15,1);transportHud();
   }
 
-  function updateCamera(dt, t) {
+  function updateCamera(dt,t){
+    if(trainTrip){camera.position.set(-.72,-78.38,3.8);camera.lookAt(.15,-78.8,-3.5);if(camera.fov!==70){camera.fov=70;camera.updateProjectionMatrix();}camSnap=false;return;}
+    if(transport==='car'||transport==='bike'){
+      const car=transport==='car',x=hero.pos.x,y=hero.pos.y,z=hero.pos.z,fx=Math.sin(hero.yaw),fz=Math.cos(hero.yaw);
+      if(camMode==='first'){camera.position.set(x+fx*(car?1.7:.14),y+(car?1.48:1.70),z+fz*(car?1.7:.14));camera.lookAt(x+fx*12,y+1.5,z+fz*12);}
+      else{const dist=camMode==='drone'?19:car?7:4.5,up=camMode==='drone'?14:car?3:2.4;camera.position.lerp(_tv.set(x-fx*dist,y+up,z-fz*dist),camSnap?1:1-Math.exp(-dt*6));camera.lookAt(x+fx*1.3,y+.9,z+fz*1.3);}
+      if(camera.fov!==63){camera.fov=63;camera.updateProjectionMatrix();}skyMesh.position.copy(camera.position);camSnap=false;return;
+    }
     const tx = hero.pos.x, ty = hero.pos.y, tz = hero.pos.z;
     const snapK = camSnap ? 1 : (1 - Math.exp(-dt * 7.5));
     if (camMode === 'first') {
@@ -2349,7 +2533,7 @@ function init(THREE) {
     document.querySelectorAll('#tpRow [data-tp]').forEach((btn) => btn.classList.toggle('near', btn.dataset.tp === nearBuilding));
   }
   function goBuilding(id) {
-    if (!BUILDING_META[id]) return;
+    if(!BUILDING_META[id]||trainTrip||transport==='car'||transport==='bike')return;
     overlayOpen = false;
     try { window.location.href = './index.html?enter=' + encodeURIComponent(id); } catch (e) {}
   }
@@ -2448,6 +2632,8 @@ function init(THREE) {
     // 대교
     c.strokeStyle = night ? 'rgba(231,198,122,.85)' : '#f6ecd2';
     for (const b of BRIDGES) { const a = m2w(b.x, -50), bb = m2w(b.x, 50); c.lineWidth = 10 / 600 * S + 1.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(bb[0], bb[1]); c.stroke(); }
+    // Fictional transit line and station positions
+    c.strokeStyle='#2189a2';c.lineWidth=3;c.setLineDash([5,4]);c.beginPath();stations.forEach((st,i)=>{const [x,y]=m2w(st.x,st.z);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();c.setLineDash([]);for(const st of stations){const [x,y]=m2w(st.x,st.z);c.fillStyle='#167a91';c.fillRect(x-6,y-6,12,12);}
     // 구역 마커
     for (const z of ZONES) {
       const [px, py] = m2w(z.pos[0], z.pos[1]);
@@ -2479,7 +2665,8 @@ function init(THREE) {
     // 테두리
     c.strokeStyle = night ? 'rgba(231,198,122,.55)' : 'rgba(201,163,74,.55)'; c.lineWidth = 4; c.strokeRect(2, 2, S - 4, S - 4);
   }
-  function miniClick(ev) {
+  function miniClick(ev){
+    if(trainTrip)return;if(transport==='car'||transport==='bike'){toast('탑승 중에는 직접 운전하세요.');return;}
     const r = miniCanvas.getBoundingClientRect();
     const mx = (ev.clientX - r.left) / r.width * MW, my = (ev.clientY - r.top) / r.height * MW;
     // 구역 아이콘 클릭 → 순간이동
@@ -2506,8 +2693,8 @@ function init(THREE) {
   ];
   const badgeEls = {};
   function closePops() {
-    ['movePop', 'camPop', 'charPop'].forEach((id) => { const p = $(id); if (p) p.classList.add('hidden'); });
-    ['btnMove', 'btnCam', 'btnChar'].forEach((id) => { const b = $(id); if (b) b.setAttribute('aria-expanded', 'false'); });
+    ['movePop','camPop','charPop','transportPop'].forEach((id) => { const p = $(id); if (p) p.classList.add('hidden'); });
+    ['btnMove','btnCam','btnChar','btnTransport'].forEach((id) => { const b = $(id); if (b) b.setAttribute('aria-expanded', 'false'); });
   }
   (function buildHud() {
     const tb = $('techBadges');
@@ -2531,7 +2718,7 @@ function init(THREE) {
       cr.addEventListener('click', (e) => { const b = e.target.closest('[data-char]'); if (b) { setCharacter(b.dataset.char); closePops(); } });
     }
     // 슬림 컨트롤 바 팝오버 토글 (한 번에 하나만 열림)
-    [['btnMove', 'movePop'], ['btnCam', 'camPop'], ['btnChar', 'charPop']].forEach(([bid, pid]) => {
+    [['btnMove','movePop'],['btnCam','camPop'],['btnChar','charPop'],['btnTransport','transportPop']].forEach(([bid, pid]) => {
       const b = $(bid), p = $(pid); if (!b || !p) return;
       b.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2541,7 +2728,11 @@ function init(THREE) {
       });
     });
     document.querySelectorAll('.h3-pop-x').forEach((x) => x.addEventListener('click', closePops));
-    $('btnTod').onclick = () => setNight(!isNight);
+    $('btnTod').onclick=()=>setNight(!isNight);
+    $('transportModes').addEventListener('click',e=>{const b=e.target.closest('[data-transport]');if(!b)return;if(b.dataset.transport==='subway'){$('subwayOptions').hidden=false;transportHud(true);}else{setTransport(b.dataset.transport);$('subwayOptions').hidden=true;closePops();}});
+    $('stationDest').innerHTML=stations.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('');
+    $('stationDest').value='2';$('stationGo').onclick=()=>travelToStation(nearStation().index);
+    $('stationRide').onclick=()=>boardSubway(Number($('stationDest').value));transportHud();
     $('windRange').oninput = (e) => { windLevel = clamp(Number(e.target.value) / 100, 0, 1); $('windVal').textContent = Math.round(windLevel * 100) + '%'; };
     $('camSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b) { setCamMode(b.dataset.cam); closePops(); } });
     $('animSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { triggerAnim(b.dataset.anim); closePops(); } });
@@ -2552,10 +2743,10 @@ function init(THREE) {
       const on = (e) => {
         e.preventDefault();
         if (dir) { pad[dir] = true; btn.classList.add('down'); }
-        else if (act === 'jump') tryJump();
+        else if(act==='jump'){if(transport==='car'||transport==='bike'){pad.brake=true;btn.classList.add('down');}else tryJump();}
         else if (act === 'run') { pad.run = !pad.run; btn.classList.toggle('on', pad.run); }
       };
-      const off = (e) => { if (dir) { pad[dir] = false; btn.classList.remove('down'); } };
+      const off=()=>{if(dir)pad[dir]=false;if(act==='jump')pad.brake=false;btn.classList.remove('down');};
       btn.addEventListener('pointerdown', on);
       btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
     });
@@ -2563,7 +2754,7 @@ function init(THREE) {
     const dock = $('dock3d');
     if (dock && window.ResizeObserver) { const ro = new ResizeObserver(() => { document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px'); }); ro.observe(dock); }
     const hint = $('hint3d');
-    if (hint && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 700)) hint.textContent = '패드 이동 · 드래그 회전 · 📍 이동 · 👤 캐릭터 · 문 앞에서 🚪 들어가기';
+    if(hint&&(window.matchMedia('(pointer: coarse)').matches||window.innerWidth<=700))hint.textContent='이동수단 변경 · 방향키 조작 · 자동차/자전거 ■ 브레이크';
     setTimeout(() => { const h = $('hint3d'); if (h) h.classList.add('fade'); }, 9000);
     // 3D 화면을 누르면 열린 팝오버를 닫는다
     canvas.addEventListener('pointerdown', closePops);
@@ -2576,13 +2767,14 @@ function init(THREE) {
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     if (e.code === 'Space') tryJump();
     else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'NumpadEnter') { if (nearBuilding) goBuilding(nearBuilding); }
+    else if(e.code==='KeyV'&&!trainTrip){const a=['walk','run','bike','car'];setTransport(a[(a.indexOf(transport)+1)%a.length]);}
     else if (e.code === 'KeyN') setNight(!isNight);
     else if (e.code === 'KeyC') setCamMode(camMode === 'follow' ? 'drone' : camMode === 'drone' ? 'first' : 'follow');
     else if (e.code === 'Escape') { closePops(); const bs = $('btnSpec'), tb = $('techBadges'); if (tb && !tb.classList.contains('hidden')) { tb.classList.add('hidden'); if (bs) bs.setAttribute('aria-expanded', 'false'); } }
     else if (e.code.startsWith('Digit')) { const n = parseInt(e.code.slice(5), 10); if (n >= 1 && n <= 7) teleport(BUILDING_ORDER[n - 1]); }
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pad.up = pad.down = pad.left = pad.right = false; });
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pad.up=pad.down=pad.left=pad.right=pad.brake=false; });
 
   /* 포인터 드래그(카메라 회전) · 휠(줌) */
   let dragging = false, lastPX = 0, lastPY = 0;
@@ -2674,7 +2866,8 @@ function init(THREE) {
       const e = BUILDING_META[id].entry; const d = Math.hypot(hero.pos.x - e[0], hero.pos.z - e[1]);
       if (d < bd) { bd = d; best = id; }
     }
-    if (best !== nearBuilding) { nearBuilding = best; updatePrompt(); }
+    if(trainTrip||transport==='car'||transport==='bike')best=null;
+    if (best !== nearBuilding) { nearBuilding=best;updatePrompt(); }
     // 미니맵 존 이름
     let zn = '서울'; let zd = 46;
     for (const z of ZONES) { const d = Math.hypot(hero.pos.x - z.pos[0], hero.pos.z - z.pos[1]); if (d < zd) { zd = d; zn = z.name; } }
@@ -2709,7 +2902,8 @@ function init(THREE) {
   })();
   const api = {
     ready: false,
-    version: '3d-realistic-world-2.0',
+    version:'3d-mobility-world-3.0',
+    setTransport,travelToStation,boardSubway,transportInfo(){return {mode:transport,speed:hero.speed,stations,trip:trainTrip};},
     teleport, setNight, setCamMode, triggerAnim, jump: tryJump, enter: goBuilding, openEnter: goBuilding, closeEnter, setCharacter, toast,
     setWind(v) { windLevel = clamp(Number(v) / (Number(v) > 1 ? 100 : 1), 0, 1); $('windRange').value = Math.round(windLevel * 100); $('windVal').textContent = Math.round(windLevel * 100) + '%'; },
     setOutfit(lv) { hero.outfitLv = clamp(lv | 0, 0, 4); buildHeroModel(); if (clothScarfMat) clothScarfMat.color.set(hero.palette.scarf); resetCloth(cloth.scarf); updateBadges(); },
@@ -2745,7 +2939,7 @@ function init(THREE) {
   };
   window.__sr3d=api;
   const guideToggle=$('realGuide');
-  if(guideToggle){guideToggle.checked=showGuides;guideToggle.addEventListener('change',()=>{showGuides=guideToggle.checked;heroRing.visible=showGuides&&camMode!=='first';});}
+  if(guideToggle){guideToggle.checked=showGuides;guideToggle.addEventListener('change',()=>{showGuides=guideToggle.checked;heroRing.visible=showGuides&&camMode!=='first'&&transport!=='car'&&!trainTrip;});}
   /* ---------- 메인 루프 ---------- */
   let lastT = performance.now(), frameCnt = 0, fpsAcc = 0, hudAcc = 0, miniAcc = 0;
   function setQuality(q) {
@@ -2758,9 +2952,9 @@ function init(THREE) {
   }
   function step(dt, cdt) {
     state.t += dt;
-    const t = state.t;
-    updateHero(dt, t);
-    updateCloths(cdt, t);
+    const t=state.t;
+    updateHero(dt,t);
+    if(!trainTrip&&transport!=='car')updateCloths(cdt,t);
     updateCamera(dt, t);
     updateWorld(dt, t);
     const targetNight = isNight ? 1 : 0;
