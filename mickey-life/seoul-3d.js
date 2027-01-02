@@ -52,7 +52,7 @@ function showFallback(msg, reason) {
   if (ld) ld.classList.add('done');
   if (hud) hud.classList.add('hidden');
   if (msg && $('fbMsg')) $('fbMsg').textContent = msg;
-  if(fb)fb.classList.remove('hidden');const compat=$('compatStart');if(compat)compat.onclick=startCompat;
+  if(fb)fb.classList.remove('hidden');const dest=new URLSearchParams(location.search).get('destination');if(/^(burger|company|school|shop|realty|bank|park|home)$/.test(dest||'')){const link=document.createElement('a');link.className='fb-btn';link.textContent='목적지로 이동 (2D 호환)';link.href='./index.html?enter='+encodeURIComponent(dest)+'&view=2d&v=journey90';fb?.querySelector('.fb-card')?.append(link);}const compat=$('compatStart');if(compat)compat.onclick=startCompat;
   document.body.dataset.fallback = reason || '1';
   if (window.__sr3d && typeof window.__sr3d === 'object' && typeof window.__sr3d.info === 'function') { window.__sr3d.fallback = reason || '1'; window.__sr3d.ready = false; }
   else window.__sr3d = { ready: false, fallback: reason || '1' };
@@ -83,14 +83,15 @@ if (!webglOK()) {
   let humanModel=null;
   try{const {GLTFLoader}=await import('./vendor/GLTFLoader.js?v=human50');const model=await Promise.race([new GLTFLoader().loadAsync('./seoul-human.glb?v=human50'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('human load timeout')),15000))]);humanModel=model.scene;document.body.dataset.humanRig='ready';}catch(e){document.body.dataset.humanRig='fallback';console.warn('Human model fallback',e);}
   let wardrobe=null;try{wardrobe=await import('./wardrobe.js?v=cloth71');}catch(e){console.warn('Wardrobe fallback',e);}
-  try { init(THREE,humanModel,wardrobe); }
+  let motion=null;try{motion=await import('./journey-motion.js?v=journey90');}catch(e){console.warn('Motion fallback',e);}
+  try { init(THREE,humanModel,wardrobe,motion); }
   catch (err) {
     document.body.dataset.fallbackMsg = String((err && err.message) || err).slice(0, 240);
     showFallback('3D 서울을 준비하는 중 문제가 생겼어요. 2D 보드판은 그대로 즐길 수 있습니다.', 'init-error');
   }
 })();
 
-function init(THREE,humanModel,wardrobe) {
+function init(THREE,humanModel,wardrobe,motion) {
   /* ======================================================================
      0. 상수 · 상태
      ====================================================================== */
@@ -2173,6 +2174,7 @@ function init(THREE,humanModel,wardrobe) {
     T.handL.x = 0; T.handR.x = 0; T.hipL.x = 0; T.hipR.x = 0; T.hipL.z = 0; T.hipR.z = 0;
     T.kneeL.x = 0; T.kneeR.x = 0; T.footL.x = 0; T.footR.x = 0;
     const s1 = Math.sin(t * 1.7), b = s1 * 0.012;
+    if(motion&&(clip==='run'||clip==='walk'||clip==='idle')){const q=motion.gait(p,clip==='idle'?0:clamp(k,0,1),clip==='run',t);for(const [n,v] of Object.entries(q.rot)){if(T[n]){T[n].x=v[0];T[n].y=v[1];T[n].z=v[2];}}pelvisBobT=q.bob;return;}
     if (clip === 'run') {
       const A = 0.95 * k;
       T.hipL.x = -A * Math.sin(p); T.hipR.x = A * Math.sin(p);
@@ -2382,7 +2384,7 @@ function init(THREE,humanModel,wardrobe) {
   }
 
   /* ======================================================================
-     10. 입력 · 카메라 · 이동 · 점프 · 구역 순간이동
+     10. 입력 · 카메라 · 이동 · 점프 · 구역 자동 이동
      ====================================================================== */
   const keys = Object.create(null);
   const pad={up:false,down:false,left:false,right:false,run:false,brake:false};const padPulse={up:0,down:0,left:0,right:0};
@@ -2688,6 +2690,28 @@ function init(THREE,humanModel,wardrobe) {
     document.querySelectorAll('#charRow button').forEach((b) => b.classList.toggle('on', b.dataset.char === id));
     toast(`${hero.palette.name} 캐릭터 · ${OUTFIT_NAMES[hero.outfitLv]}`);
   }
+  let streetJourney=null;
+  function journeyHud(msg,fade=false){const box=$('streetJourney');if(!box)return;box.hidden=false;box.classList.toggle('fade',fade);$('streetJourneyText').textContent=msg;}
+  function cancelStreetJourney(){if(!streetJourney)return;streetJourney=null;walkTarget=null;hero.vel.set(0,0,0);const box=$('streetJourney');if(box){box.hidden=true;box.classList.remove('fade');}setTransport('walk',true);toast('자동 이동 취소');}
+  function startStreetJourney(id,tab=null){
+    const targetId=id==='home'?'realty':id,z=ZONES.find(v=>v.id===targetId);if(!z||trainTrip)return;
+    closePops();closeEnter();clearTouchState();for(const k of ['up','down','left','right']){pad[k]=false;padPulse[k]=0;}setTransport('run',true);setCamMode('follow');
+    streetJourney={id,targetId,zone:z,tab,elapsed:0,phase:'run',lastPlan:-1};
+    camPitch=.28;camDist=5.4;camYaw=hero.yaw+Math.PI;journeyHud((id==='home'?'내 집':z.name)+' · 달려가는 중');planStreetWaypoint();
+  }
+  function planStreetWaypoint(){const j=streetJourney;if(!j||j.phase!=='run')return;const [x,z]=j.zone.entry;const q=motion?.chooseWaypoint(hero.pos.x,hero.pos.z,x,z,(xx,zz)=>canDrive(xx,zz,.34));if(q)walkTarget=new THREE.Vector3(q.x,0,q.z);else walkTarget=null;j.lastPlan=j.elapsed;}
+  function tickStreetJourney(dt){const j=streetJourney;if(!j)return;j.elapsed+=dt;
+    if(j.phase==='run'){
+      const d=Math.hypot(hero.pos.x-j.zone.entry[0],hero.pos.z-j.zone.entry[1]);
+      if(hero.moving){const target=hero.yaw+Math.PI;camYaw=lerpAngle(camYaw,target,1-Math.exp(-dt*4));}
+      if(d<2.2||j.elapsed>=4.2){j.phase='fade';j.elapsed=0;walkTarget=null;hero.vel.set(0,0,0);journeyHud(d<2.2?'목적지 도착':'이동 시간 압축 · 목적지에 거의 도착',true);}
+      else if(!walkTarget||j.elapsed-j.lastPlan>2.0)planStreetWaypoint();
+    }else if(j.phase==='fade'&&j.elapsed>=.42){
+      teleport(j.targetId);j.phase='arrive';j.elapsed=0;journeyHud((j.id==='home'?'내 집':j.zone.name)+' · 도착',true);
+    }else if(j.phase==='arrive'&&j.elapsed>=.55){
+      streetJourney=null;if(j.zone.type==='building'){const q=new URLSearchParams({enter:j.id,view:'3d',v:'journey90'});if(j.tab)q.set('tab',j.tab);location.href='./index.html?'+q;}else{const box=$('streetJourney');if(box){box.hidden=true;box.classList.remove('fade');}toast(j.zone.name+'에 도착했습니다.');}
+    }
+  }
   function teleport(id) {
     const z=ZONES.find((zz)=>zz.id===id);if(!z||trainTrip)return;setTransport('walk',true);
     closeEnter();
@@ -2715,7 +2739,7 @@ function init(THREE,humanModel,wardrobe) {
       if (keys.KeyD || keys.ArrowRight || pad.right || padPulse.right>state.t) { ix += 1; manual = true; }
       if (joy.active && (joy.x !== 0 || joy.y !== 0)) { ix += joy.x; iy += joy.y; manual = true; }    }
     if(transport==='car'||transport==='bike'){updateVehicle(dt,t,ix,iy);return;}
-    if(manual){walkTarget=null;hero.override=null;}
+    if(streetJourney&&streetJourney.phase!=='run'){ix=iy=0;manual=false;}if(manual){if(streetJourney?.phase==='run')cancelStreetJourney();walkTarget=null;hero.override=null;}
     let mx = 0, mz = 0;
     const fpx = Math.sin(hero.yaw), fpz = Math.cos(hero.yaw);
     if (walkTarget) {
@@ -2774,8 +2798,8 @@ function init(THREE,humanModel,wardrobe) {
     else if (hero.moving) clip = hero.running ? 'run' : 'walk';
     hero.clip = clip;
     const effSpeed = hero.moving ? hero.speed : (overrideMove ? effSpeedTarget : 0);
-    if (clip === 'walk') hero.phase += dt * effSpeed * 2.95;
-    else if (clip === 'run') hero.phase += dt * effSpeed * 2.3;
+    if (clip === 'walk') hero.phase += dt * effSpeed * TAU/1.55;
+    else if (clip === 'run') hero.phase += dt * effSpeed * TAU/2.65;
     const k=clip==='run'?clamp(effSpeed/4.5,.4,1.15):clamp(effSpeed/1.8,.4,1.15);
 
     // 루트 변환 + 리깅 포즈 블렌딩
@@ -2853,7 +2877,7 @@ function init(THREE,humanModel,wardrobe) {
   function goBuilding(id) {
     if(!BUILDING_META[id]||trainTrip||transport==='car'||transport==='bike')return;
     overlayOpen = false;
-    try { window.location.href = './index.html?enter=' + encodeURIComponent(id)+'&view=3d'; } catch (e) {}
+    try { window.location.href = './index.html?enter=' + encodeURIComponent(id)+'&view=3d&v=journey90'; } catch (e) {}
   }
   function openEnter(id) { goBuilding(id); }
   function closeEnter() { overlayOpen = false; }
@@ -2905,7 +2929,7 @@ function init(THREE,humanModel,wardrobe) {
   }
 
   /* ======================================================================
-     13. 실시간 미니맵 (Massive Maps) — 클릭 이동 · 구역 아이콘 순간이동
+     13. 실시간 미니맵 (Massive Maps) — 클릭 이동 · 구역 아이콘 자동 이동
      ====================================================================== */
   const miniCanvas = $('minimap');
   const mctx = miniCanvas ? miniCanvas.getContext('2d') : null;
@@ -2987,7 +3011,7 @@ function init(THREE,humanModel,wardrobe) {
     if(trainTrip)return;if(transport==='car'||transport==='bike'){toast('탑승 중에는 직접 운전하세요.');return;}
     const r = miniCanvas.getBoundingClientRect();
     const mx = (ev.clientX - r.left) / r.width * MW, my = (ev.clientY - r.top) / r.height * MW;
-    // 구역 아이콘 클릭 → 순간이동
+    // 구역 아이콘 클릭 → 자동 이동
     let best = null, bd = 22;
     for (const z of ZONES) { const [px, py] = m2w(z.pos[0], z.pos[1]); const d = Math.hypot(mx - px, my - py); if (d < bd) { bd = d; best = z; } }
     if (best) { teleport(best.id); return; }
@@ -3033,10 +3057,10 @@ function init(THREE,humanModel,wardrobe) {
     if (bSpec && tb) bSpec.addEventListener('click', () => { const show = tb.classList.contains('hidden'); tb.classList.toggle('hidden', !show); bSpec.setAttribute('aria-expanded', show ? 'true' : 'false'); });
     const tp = $('tpRow');
     if (tp) {
-      tp.innerHTML = BUILDING_ORDER.map((id) => { const b = BUILDING_META[id]; return `<button type="button" class="tp-btn" data-tp="${id}" title="${b.name}로 순간이동"><em>${b.emoji}</em>${b.short}</button>`; }).join('')
+      tp.innerHTML = BUILDING_ORDER.map((id) => { const b = BUILDING_META[id]; return `<button type="button" class="tp-btn" data-tp="${id}" title="${b.name}로 달려가기"><em>${b.emoji}</em>${b.short}</button>`; }).join('')
         + '<span class="tp-sep" aria-hidden="true"></span>'
-        + LANDMARKS.filter((l) => l.id !== 'campus').map((l) => `<button type="button" class="tp-btn land" data-tp="${l.id}" title="${LANDMARK_MARKERS[l.id].label}로 순간이동"><em>${l.emoji}</em>${LANDMARK_MARKERS[l.id].label.split(' ')[0]}</button>`).join('');
-      tp.addEventListener('click', (e) => { const b = e.target.closest('[data-tp]'); if (b) { teleport(b.dataset.tp); closePops(); } });
+        + LANDMARKS.filter((l) => l.id !== 'campus').map((l) => `<button type="button" class="tp-btn land" data-tp="${l.id}" title="${LANDMARK_MARKERS[l.id].label}로 자동 이동"><em>${l.emoji}</em>${LANDMARK_MARKERS[l.id].label.split(' ')[0]}</button>`).join('');
+      tp.addEventListener('click', (e) => { const b = e.target.closest('[data-tp]'); if (b) { startStreetJourney(b.dataset.tp); } });
     }
     const portrait=$('btnPortrait');if(portrait)portrait.onclick=()=>{setCamMode('follow');camYaw=hero.yaw;camPitch=.11;camDist=2.15;camSnap=true;closePops();};
     const cr = $('charRow');
@@ -3064,8 +3088,8 @@ function init(THREE,humanModel,wardrobe) {
     $('windRange').oninput = (e) => { windLevel = clamp(Number(e.target.value) / 100, 0, 1); $('windVal').textContent = Math.round(windLevel * 100) + '%'; };
     $('camSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b) { setCamMode(b.dataset.cam); closePops(); } });
     $('animSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { triggerAnim(b.dataset.anim); closePops(); } });
-    $('streetJobs').onclick=()=>{window.location.href='./index.html?enter=company&tab=gigs&view=3d';};
-    $('streetHome').onclick=()=>goBuilding('realty');
+    $('streetJobs').onclick=()=>startStreetJourney('company','gigs');
+    $('streetHome').onclick=()=>startStreetJourney('realty');
     $('enterPrompt').onclick = () => { if (nearBuilding) goBuilding(nearBuilding); };
     // 터치 가상 조이스틱 · 달리기 · 점프 버튼 (PR #28)
     bindTouchControls();
@@ -3304,7 +3328,7 @@ function init(THREE,humanModel,wardrobe) {
     state.t += dt;
     const t=state.t;
     if(lookStick.id!==null&&!trainTrip){if(transport==='car'||transport==='bike'){vehicleLook=clamp(vehicleLook-lookStick.x*dt*2.1,-2.8,2.8);}else if(camMode==='first'){hero.yaw-=lookStick.x*dt*2.1;fpPitch=clamp(fpPitch-lookStick.y*dt*1.4,-.95,.95);}else{camYaw-=lookStick.x*dt*2.1;camPitch=clamp(camPitch+lookStick.y*dt*1.4,.06,1.15);}}
-    updateHero(dt,t);
+    updateHero(dt,t);tickStreetJourney(dt);
     if(!trainTrip&&transport!=='car')updateCloths(cdt,t);
     updateCamera(dt, t);
     updateWorld(dt, t);
@@ -3357,6 +3381,8 @@ function init(THREE,humanModel,wardrobe) {
   if (ldSub) ldSub.textContent = '서울 오픈월드 완성!';
   window.__sr3d = api;
   if(BUILDING_META[qs.get('return')])teleport(qs.get('return'));
+  const dest=qs.get('destination');if(dest&& (dest==='home'||ZONES.some(z=>z.id===dest)))setTimeout(()=>startStreetJourney(dest,qs.get('tab')),800);
+  const jc=$('streetJourneyCancel');if(jc)jc.onclick=cancelStreetJourney;
   requestAnimationFrame(frame);
   // 디버그: 초기화 실패 시 상태 기록
   document.body.dataset.sr3d = 'init-ok';

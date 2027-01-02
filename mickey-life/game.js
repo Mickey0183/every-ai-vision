@@ -1560,7 +1560,7 @@ function cleanupBoardMove() {
 }
 function pickBuilding(id) {
   if (!state || _hubBusy || !BUILDINGS[id]) return;
-  sfx('click');
+  sfx('click');if(window.__indoor3d?.travelFromBoard(id))return;
   const tile = document.querySelector(`#board .tile[data-b="${id}"]`);
   const board = $('board'), img = $('hubHeroImg');
   _hubBusy = true;
