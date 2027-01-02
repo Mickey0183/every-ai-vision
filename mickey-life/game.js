@@ -2853,7 +2853,7 @@ function endingSummaryOf(s, ctx = {}) {
 }
 function buildSummaryText(s, ctx = {}) {
   const m = endingSummaryOf(s, ctx);
-  return `[SEOUL RUSH — 미키의 생활] ${m.week}주차 · 순자산 ${won(m.netWorth)} · 최종 직업 ${m.job} · 엔딩 등급 ${m.grade}(${m.gradeTitle}) · 존 승패 ${m.johnResult} · 종합 목표 ${m.overall}%`;
+  return `[Mickey Life] ${m.week}주차 · 순자산 ${won(m.netWorth)} · 최종 직업 ${m.job} · 엔딩 등급 ${m.grade}(${m.gradeTitle}) · 존 승패 ${m.johnResult} · 종합 목표 ${m.overall}%`;
 }
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
@@ -2888,8 +2888,8 @@ function buildResultCard(ctxObj = {}) {
   c.strokeStyle = pal.line1; c.lineWidth = 4; rr(c, 28, 28, W - 56, H - 56, 34); c.stroke();
   c.strokeStyle = pal.line2; c.lineWidth = 2; rr(c, 44, 44, W - 88, H - 88, 24); c.stroke();
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = pal.kicker; c.font = '700 30px "Pretendard Variable", Pretendard, sans-serif'; c.fillText('SEOUL RUSH', 450, 118);
-  c.fillStyle = pal.title; c.font = '700 68px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText('미키의 생활', 450, 198);
+  c.fillStyle = pal.kicker; c.font = '700 30px "Pretendard Variable", Pretendard, sans-serif'; c.fillText('MICKEY LIFE', 450, 118);
+  c.fillStyle = pal.title; c.font = '700 68px "GmarketSans", "Pretendard Variable", sans-serif'; c.fillText('2027', 450, 198);
   c.fillStyle = pal.sub; c.font = '600 23px "Pretendard Variable", Pretendard, sans-serif';
   const sub = m.course || (m.gameOver === 'bankrupt' ? '파산 — 게임 오버' : m.gameOver === 'burnout' ? '번아웃 — 게임 오버' : '인생 레이스 결과 카드');
   c.fillText(sub, 450, 246);
@@ -2991,9 +2991,9 @@ async function runResultCardAction(mode, ctxObj = null) {
       let file = null;
       try { if (blob && typeof File !== 'undefined') file = new File([blob], `seoul-rush-result-W${state.week}.png`, { type: 'image/png' }); } catch (e) {}
       if (navigator.share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: 'SEOUL RUSH 결과 카드', text: data.summary, files: [file] }); shared = true; modeUsed = 'web-share-file';
+        await navigator.share({ title: 'MICKEY LIFE 결과 카드', text: data.summary, files: [file] }); shared = true; modeUsed = 'web-share-file';
       } else if (navigator.share) {
-        await navigator.share({ title: 'SEOUL RUSH 결과 카드', text: data.summary }); shared = true; modeUsed = 'web-share';
+        await navigator.share({ title: 'MICKEY LIFE 결과 카드', text: data.summary }); shared = true; modeUsed = 'web-share';
       }
     } catch (e) { if (e && e.name === 'AbortError') { modeUsed = 'cancelled'; shared = true; } }
     if (!shared) { const ok = await copyTextToClipboard(data.summary); modeUsed = ok ? 'clipboard' : 'failed'; }
@@ -3119,7 +3119,7 @@ function restartNew() {
    타이틀 포스터 · 오프닝 시트 · DEMO
    ========================================================================== */
 /* ★★★ 영어 메인 타이틀 — 이 한 줄만 바꾸면 포스터·토스트·메타가 통째로 교체됩니다 ★★★ */
-const GAME_EN_TITLE = 'SEOUL RUSH';
+const GAME_EN_TITLE = 'MICKEY LIFE';
 function defaultGoals(preset) { const p = GOAL_PRESETS[preset] || GOAL_PRESETS.normal; return { wealth: p.wealth, happiness: p.happiness, edu: p.edu, career: p.career }; }
 function goalValText(k, v) {
   if (k === 'wealth') return won(v);
@@ -3143,7 +3143,7 @@ function renderTitle() {
       <div class="poster-content">
         <div class="poster-kicker">2027 서울 라이프 레이스</div>
         <h1 class="poster-title"><span>${esc(l1)}</span>${l2 ? `<span>${esc(l2)}</span>` : ''}</h1>
-        <div class="poster-sub">미키의 생활 — 4대 목표 인생 레이스</div>
+        <div class="poster-sub">2027 · 4대 목표 인생 레이스</div>
         <div class="poster-rules" id="posterRules" aria-label="게임 규칙과 종료 조건">
           <div class="pr-line"><b>🏁 진행</b><span>총 ${MAX_WEEKS}주(종료 주차 W${MAX_WEEKS}) · 매주 60시간 · 매주 월세·식비·생활비 정산</span></div>
           <div class="pr-line"><b>💀 파산</b><span>순자산 0원 미만, 또는 정산 시 0원 이하 → 게임 오버</span></div>
@@ -3447,7 +3447,7 @@ function bindUI() {
   });
 }
 function boot() {
-  document.title = `${GAME_EN_TITLE} — 미키의 생활 · 2027`;
+  document.title = `Mickey Life · 2027`;
   buildDock(); bindUI(); initToggles();
   Bgm.setTrack('title'); Bgm.start();
   renderTitle();

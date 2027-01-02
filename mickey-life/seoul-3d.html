@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SEOUL RUSH 3D — 서울 라이프 월드 · 미키의 생활</title>
-<meta name="description" content="SEOUL RUSH 3D 서울 오픈월드 — 강남·테헤란로 마천루, 한강과 대교, 남산타워, 대학 캠퍼스, 쇼핑 거리, 아파트 단지까지 이어진 넓은 3D 서울. Massive Maps · Procedural Geometry · PBR Materials · Rigged Character · Cloth Simulation 5종 3D 기술 스택.">
+<title>Mickey Life 3D · 서울 라이프 월드</title>
+<meta name="description" content="MICKEY LIFE 3D 서울 오픈월드 — 강남·테헤란로 마천루, 한강과 대교, 남산타워, 대학 캠퍼스, 쇼핑 거리, 아파트 단지까지 이어진 넓은 3D 서울. Massive Maps · Procedural Geometry · PBR Materials · Rigged Character · Cloth Simulation 5종 3D 기술 스택.">
 <meta name="theme-color" content="#F6F9FC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -19,7 +19,7 @@
 
 <div id="loading3d" role="status" aria-live="polite">
   <div class="ld-logo">🌆</div>
-  <div class="ld-title">SEOUL RUSH <em>3D</em></div>
+  <div class="ld-title">MICKEY LIFE <em>3D</em></div>
   <div class="ld-sub" id="ldSub">서울의 거리와 빛을 불러오는 중…</div>
   <div class="ld-bar"><i id="ldBar"></i></div>
 </div>
@@ -29,9 +29,9 @@
   <div class="h3-topleft">
     <div class="h3-brand">
       <span class="h3-logo">🌆</span>
-      <div class="h3-brandtxt"><b>SEOUL RUSH <em>3D</em></b><small>서울 라이프 월드</small></div>
+      <div class="h3-brandtxt"><b>MICKEY LIFE <em>3D</em></b><small>서울 라이프 월드</small></div>
     </div>
-    <a class="h3-pill h3-back" id="btnBack2D" href="index.html" title="2D SEOUL RUSH 보드판으로 돌아가기"><span aria-hidden="true">←</span> 2D 보드판</a>
+    <a class="h3-pill h3-back" id="btnBack2D" href="index.html" title="2D MICKEY LIFE 보드판으로 돌아가기"><span aria-hidden="true">←</span> 2D 보드판</a>
   </div>
 
   <div class="h3-topright">
@@ -47,8 +47,8 @@
     <div class="h3-tech hidden" id="techBadges" aria-label="3D 기술 배지"></div>
   </div>
 
-  <div class="transport-readout" aria-live="off"><b id="transportStatus">걷기</b><span id="transportSpeed">0 km/h</span><progress id="transportProgress" max="1" value="0" hidden></progress></div>
-  <button class="h3-prompt hidden" id="enterPrompt" type="button"></button>
+  <div class="world-calendar"><button id="worldClock" type="button" aria-expanded="false" aria-controls="calendarPanel">📅 2027.01.02 · 10:00</button><div id="calendarPanel" hidden><label>날짜 <input id="worldDate" type="date" min="2027-01-01" max="2099-12-31"></label><label>시간 <input id="worldTime" type="time"></label><label><input id="clockPause" type="checkbox"> 시간 멈춤</label><label><input id="clockAuto" type="checkbox" checked> 낮·밤 자동 전환</label><button id="clockApply" type="button">적용</button><button id="clockClose" type="button">닫기</button></div></div><div class="transport-readout" aria-live="off"><b id="transportStatus">걷기</b><span id="transportSpeed">0 km/h</span><progress id="transportProgress" max="1" value="0" hidden></progress></div>
+  <button class="h3-prompt hidden" id="enterPrompt" type="button"></button><button id="nearTransit" type="button" hidden>대중교통 탑승</button>
 
   <div class="h3-dock" id="dock3d">
     <div class="h3-ctrlbar" role="toolbar" aria-label="게임 컨트롤">
@@ -66,7 +66,7 @@
         <button type="button" data-transport="run"><span>🏃</span>달리기</button>
         <button type="button" data-transport="bike"><span>🚲</span>자전거</button>
         <button type="button" data-transport="car"><span>🚘</span>자동차</button>
-        <button type="button" data-transport="subway"><span>🚇</span>지하철</button>
+        <button type="button" data-transport="subway"><span>🚇</span>지하철</button><button type="button" data-transport="bus"><span>🚌</span>버스</button><button type="button" data-transport="taxi"><span>🚕</span>택시</button>
       </div>
       <p class="transport-help">자동차·자전거: ▲/W 가속 · ▼/S 감속 · ◀▶/A·D 조향 · Space 브레이크</p>
       <div id="subwayOptions" class="subway-options" hidden>
@@ -75,6 +75,7 @@
         <label>도착역 <select id="stationDest" aria-label="도착역"></select></label>
         <button id="stationRide" type="button" class="transport-primary">탑승하기</button>
         <small>게임 내 가상 노선입니다.</small>
+      </div><div id="roadOptions" class="subway-options" hidden><div class="transport-near"><span id="roadPickupLabel">가까운 정류장</span><strong id="roadFrom"></strong></div><button id="roadGo" type="button">가까운 정류장으로 이동</button><label>목적지 <select id="roadDest" aria-label="버스·택시 목적지"></select></label><button id="roadRide" type="button" class="transport-primary">탑승하기</button><small id="roadHelp">정류장까지 걸어간 후 탑승하세요. 게임 내 가상 노선·무료 체험입니다.</small>
       </div>
     </div>
     <div class="h3-pop h3-pop-move hidden" id="movePop" role="dialog" aria-label="구역 빠른 이동">
@@ -138,7 +139,7 @@
   <div class="fb-card">
     <div class="fb-ico">🌆</div>
     <h2>3D 서울을 이 기기에서 열 수 없어요</h2>
-    <p id="fbMsg">WebGL을 사용할 수 없어 3D 오픈월드 대신 안내를 보여드려요. 2D SEOUL RUSH 보드판은 그대로 즐길 수 있습니다.</p>
+    <p id="fbMsg">WebGL을 사용할 수 없어 3D 오픈월드 대신 안내를 보여드려요. 2D MICKEY LIFE 보드판은 그대로 즐길 수 있습니다.</p>
     <button class="fb-btn" id="compatStart" type="button">호환 모드로 이동하기</button>
     <a class="fb-btn" href="index.html">← 2D 보드판으로</a>
   </div>
@@ -148,7 +149,8 @@
 #streetJourney[hidden]{display:none!important}#streetJourney{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:10px;background:#132637e8;color:#fff;border:1px solid #ffffff66;border-radius:13px;padding:12px 16px;font:700 14px system-ui;white-space:nowrap;box-shadow:0 8px 28px #0005}
 #streetJourney button{background:#ffffff20;color:#fff;border:1px solid #ffffff55;padding:6px 9px;border-radius:8px;font:inherit}
 #streetJourney.fade{inset:0;transform:none;justify-content:center;background:#101a27;border:0;border-radius:0;transition:background .35s}#streetJourney.fade button{display:none}
+.transport-modes{grid-template-columns:repeat(4,minmax(0,1fr))}.h3-pop-transport{max-height:min(72vh,500px);overflow:auto}#nearTransit[hidden],#calendarPanel[hidden]{display:none!important}#nearTransit{position:fixed;top:127px;left:12px;z-index:70;background:#11657a;color:white;border:1px solid #8bd6df;border-radius:10px;padding:8px 10px;font:700 12px system-ui;box-shadow:0 3px 12px #0004}.world-calendar{position:fixed;top:126px;left:12px;z-index:75;display:grid;gap:5px}.world-calendar button,.world-calendar input{font:inherit;border-radius:7px;border:1px solid #91b5be;padding:6px;background:#f4fbfd;color:#173546}.world-calendar #worldClock{background:#142f42e8;color:white;border-color:#7b9fae;font:700 11px system-ui}.world-calendar #calendarPanel{background:#f4fbfd;color:#173546;border-radius:12px;padding:10px;display:grid;gap:7px;font:12px system-ui;box-shadow:0 8px 30px #0005}.world-calendar label{display:flex;justify-content:space-between;align-items:center;gap:8px}#nearTransit{top:166px}.photo-characters button::before{border:1px solid #9bb6c8;aspect-ratio:1;background-size:200% 200%;box-shadow:0 2px 7px #10263933}.photo-characters button.on::before{outline:2px solid #eab65a;outline-offset:2px}@media(max-width:430px){.world-calendar{top:114px;left:8px}#nearTransit{top:151px;left:8px;font-size:11px}}
 </style><div id="streetJourney" hidden><span id="streetJourneyText"></span><button id="streetJourneyCancel" type="button">취소</button></div>
-<script src="seoul-3d.js?v=journey90"></script>
+<script src="seoul-3d.js?v=mickey-transit27"></script>
 </body>
 </html>
