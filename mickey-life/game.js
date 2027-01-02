@@ -190,12 +190,21 @@ const HOUSING = [
   { level: 5, name: '한강뷰 펜트하우스', emoji: '👑', deposit: 35000000, rent: 1800000, happy: 50, img: 'assets/house-4.jpg', cls: 'h6', desc: '하늘 위의 집. 밤마다 도시가 발아래 보인다.' },
 ];
 
+HOUSING.push({"level":0,"name":"신림 셰어하우스","emoji":"🛏️","deposit":500000,"rent":180000,"happy":7,"img":"assets/house-1.jpg","cls":"h1","desc":"공용 주방이 있는 실속형 개인 방."},
+  {"level":1,"name":"홍대 복층 원룸","emoji":"🏠","deposit":2300000,"rent":340000,"happy":15,"img":"assets/house-2.jpg","cls":"h2","desc":"홍대 골목과 가까운 작은 복층."},
+  {"level":2,"name":"성수 로프트","emoji":"🎨","deposit":5500000,"rent":520000,"happy":24,"img":"assets/house-2.jpg","cls":"h3","desc":"높은 층고와 작업 공간이 있는 개조형 주택."},
+  {"level":2,"name":"익선동 한옥 임대","emoji":"🏮","deposit":6500000,"rent":550000,"happy":27,"img":"assets/house-3.jpg","cls":"h3","desc":"작은 마당과 전통적인 지붕이 있는 주거."},
+  {"level":3,"name":"마포 가족형 아파트","emoji":"🏢","deposit":12000000,"rent":800000,"happy":32,"img":"assets/house-3.jpg","cls":"h4","desc":"넓은 거실과 어린이 공원이 있는 단지."},
+  {"level":4,"name":"남산 테라스 빌라","emoji":"🌿","deposit":22000000,"rent":1250000,"happy":42,"img":"assets/house-4.jpg","cls":"h5","desc":"테라스에서 도시와 산을 바라보는 주거."},
+  {"level":5,"name":"청담 프라이빗 레지던스","emoji":"💎","deposit":45000000,"rent":2200000,"happy":55,"img":"assets/house-4.jpg","cls":"h6","desc":"프라이빗 라운지와 넓은 거실을 갖춘 고급 주거."});
+const housingRank=s=>HOUSING[s.housing]?.level||0;
 const ASSETS = [
   { id: 'sp500', emoji: '📈', name: 'S&P500 ETF', price0: 100000, drift: 0.010, vol: 0.045, dividend: 0, desc: '미국 500대 기업에 한 번에 — 변동성 낮음' },
   { id: 'usa', emoji: '🚀', name: '미국 빅테크 주식', price0: 185000, drift: 0.014, vol: 0.085, dividend: 0, desc: 'AI·빅테크 집중 — 변동성 큼, 기대 수익도 큼' },
   { id: 'dividend', emoji: '💵', name: '고배당·리츠', price0: 52000, drift: 0.005, vol: 0.02, dividend: 0.0025, desc: '매주 배당 0.25% — 든든한 현금흐름' },
 ];
 
+const CITY_GIGS=[{"id":"cafe","name":"성수 팝업스토어 스태프","emoji":"☕","hours":4,"pay":56000,"edu":0,"cloth":0},{"id":"street","name":"홍대 공연장 운영 스태프","emoji":"🎸","hours":4,"pay":64000,"edu":0,"cloth":0},{"id":"tour","name":"익선동 도보 투어 가이드","emoji":"🏮","hours":3,"pay":48000,"edu":0,"cloth":0},{"id":"photo","name":"브랜드 사진 촬영 보조","emoji":"📷","hours":4,"pay":76000,"edu":1,"cloth":1},{"id":"deliver","name":"자전거 배달 파트타임","emoji":"🚲","hours":3,"pay":48000,"edu":0,"cloth":0},{"id":"design","name":"UX 리서치 단기 계약","emoji":"🎨","hours":5,"pay":130000,"edu":2,"cloth":2},{"id":"dev","name":"웹사이트 프리랜서 개발","emoji":"💻","hours":6,"pay":210000,"edu":2,"cloth":2},{"id":"ai","name":"AI 업무 자동화 컨설팅","emoji":"🤖","hours":6,"pay":300000,"edu":3,"cloth":3}];
 const SIDE_PROJECTS = [
   { id: 'blog', emoji: '✍️', name: '블로그·뉴스레터 수익화', reqEdu: 0, effort: [4, 8, 12], income: [20000, 60000, 150000], desc: '경험을 글로 쓰면 광고·제휴 수익이 매주 들어온다.' },
   { id: 'tube', emoji: '🎬', name: '유튜브·숏폼 채널', reqEdu: 0, effort: [6, 10, 14], income: [15000, 50000, 130000], desc: '짧은 영상 한 편이 브랜드가 되는 시대.' },
@@ -253,8 +262,8 @@ const EVENTS = [
       lose: (s) => { s.relax = Math.max(0, s.relax - 10); return '적응 실패… 커리어는 그대로, 멘탈 −10'; } },
     b: { label: '현 회사에 집중한다', sub: '연봉협상 카드로 활용', result: (s) => { s.relax = Math.min(RELAX_CAP, s.relax + 8); return '오히려 연봉 협상에 성공! 휴식 +8'; } } },
   { id: 'jeonse', emoji: '🏚️', title: '전세 사기 경고? 월세 전환 고민!', text: '집주인이 보증금을 올리자고 한다. 등기부등본이 좀 찜찜한데…',
-    a: { label: '보증금 늘려 전세 계약', sub: '성공 시 주거 +1 & 지원금, 실패 시 보증금 위험', prob: 0.55, req: (s) => s.cash >= 2000000 && s.housing < 5, reqTxt: '현금 200만 원 & 이사 여유 필요',
-      win: (s) => { s.cash += 2000000; s.wkEarned += 2000000; s.housing = Math.min(5, s.housing + 1); return '안전한 매물 확인! 지원금 +₩2,000,000 & 주거 한 단계 상승!'; },
+    a: { label: '보증금 늘려 전세 계약', sub: '성공 시 주거 +1 & 지원금, 실패 시 보증금 위험', prob: 0.55, req: (s) => s.cash >= 2000000 && housingRank(s) < 5, reqTxt: '현금 200만 원 & 이사 여유 필요',
+      win: (s) => { s.cash += 2000000; s.wkEarned += 2000000; s.housing = Math.min(5, housingRank(s) + 1); return '안전한 매물 확인! 지원금 +₩2,000,000 & 주거 한 단계 상승!'; },
       lose: (s) => { s.cash = Math.max(0, s.cash - 2000000); return '깡통전세… 보증금 ₩2,000,000을 날렸다'; } },
     b: { label: '월세 유지 + 안전하게', sub: '집주인과 재협상', result: (s) => { s.cash += 300000; s.wkEarned += 300000; return '집주인과 재협상 성공, 현금 +₩300,000'; } } },
   { id: 'lotto', emoji: '🎰', title: '로또 한 장? 아니면 적금?', text: '편의점 앞에서 본 로또 1등 62억… 오늘은 1,000원이 아깝지 않다?',
@@ -471,8 +480,8 @@ function gradeOf(s) {
 }
 function chapterOf(s) {
   const nw = netWorthOf(s);
-  if (nw >= 12000000 || s.career >= 13 || s.housing >= 5) return 5;
-  if (s.housing >= 3 || nw >= 7000000 || s.career >= 10) return 4;
+  if (nw >= 12000000 || s.career >= 13 || housingRank(s) >= 5) return 5;
+  if (housingRank(s) >= 3 || nw >= 7000000 || s.career >= 10) return 4;
   if (nw >= 3000000 || s.career >= 6 || s.week >= 5) return 3;
   if (s.career >= 1 || s.week >= 3) return 2;
   return 1;
@@ -1261,7 +1270,7 @@ function npcLine(id, s) {
     return { text: '신상 입고됐어요~ 옷은 **면접 복장**, 가전·자동차·여행은 **행복도**가 쑥쑥 올라갑니다!', mood: 'happy' };
   }
   if (id === 'realty') {
-    if (s.housing >= 5) return { text: '한강뷰 펜트하우스! 여기 사시는 분들은 다들 성공하시더라고요~ 다음 목표는 **남산뷰**인가요? ㅋㅋ', mood: 'happy' };
+    if (housingRank(s) >= 5) return { text: '한강뷰 펜트하우스! 여기 사시는 분들은 다들 성공하시더라고요~ 다음 목표는 **남산뷰**인가요? ㅋㅋ', mood: 'happy' };
     if (s.rentMissed > 0) return { text: `월세가 **${s.rentMissed}주 연체**됐네요… 3주 연체하면 반지하로 쫓겨납니다!`, mood: 'strict' };
     return { text: `로또 맞으셨죠? **한강뷰는 야경 값이 반**입니다, 고객님~ 지금 **${HOUSING[s.housing].name}**에서 어느 집이든 바로 이사 가능해요!`, mood: 'neutral' };
   }
@@ -1398,7 +1407,7 @@ function enterBuilding(id, opts = {}) {
   Bgm.setTrack(id); /* 건물마다 다른 BGM 테마로 전환 */
   hideBoard();
   clearDialogueHold();
-  ui.building = id; ui.tab = 0;
+  ui.building = id; ui.tab = id==='company'&&opts.tab==='gigs'?1:0;
   renderStage(changed); renderDeck(); updateHUD();
   if (changed && !opts.silent) playPose('walk', `${BUILDINGS[id].emoji} ${BUILDINGS[id].name} 입장!`, { particles: ['💨', '✨'], dur: 1500, trail: false });
 }
@@ -1456,7 +1465,7 @@ function goalTiles(s) {
   if (s.career < g.career) out.push('company');
   if (s.edu < g.edu) out.push('school');
   if (netWorthOf(s) < g.wealth) out.push('bank');
-  if (s.housing < 2) out.push('realty');
+  if (housingRank(s) < 2) out.push('realty');
   if (lifeHappiness(s) < g.happiness) out.push('park');
   return out;
 }
@@ -1642,10 +1651,10 @@ function pickBuilding(id) {
    ========================================================================== */
 function tabsOf(bid) {
   if (bid === 'burger') return FOOD_TABS.map((t) => ({ key: t.key, label: t.key === 'all' ? `전체 ${FOODS.length}` : t.label }));
-  if (bid === 'company') return [{ key: 'jobs', label: `커리어 ${JOBS.length - 1}` }, { key: 'side', label: '사이드 프로젝트 3' }];
+  if (bid === 'company') return [{ key: 'jobs', label: `커리어 ${JOBS.length - 1}` }, { key:'gigs', label:'서울 구인 '+CITY_GIGS.length }, { key: 'side', label: '사이드 프로젝트 3' }];
   if (bid === 'school') return [{ key: 'deg', label: '학위 과정 5' }];
   if (bid === 'shop') return [{ key: 'all', label: '전체 33' }, { key: 'clothing', label: '패션·의상' }, { key: 'appliance', label: '가전·라이프' }, { key: 'car', label: '자동차' }, { key: 'travel', label: '해외여행' }, { key: 'hobby', label: '취미' }];
-  if (bid === 'realty') return [{ key: 'house', label: '주거 6단계' }];
+  if (bid === 'realty') return [{ key: 'house', label: `전체 매물 ${HOUSING.length}` }];
   if (bid === 'bank') return [{ key: 'save', label: '예적금' }, { key: 'loan', label: '대출' }, { key: 'invest', label: '투자 3종' }];
   if (bid === 'park') return [{ key: 'park', label: `휴식·액티비티 ${PARK_ACTIONS.length}` }];
   return [];
@@ -1730,6 +1739,11 @@ function deckPack(bid, tab) {
     }
     const curTxt = s.career ? `${JOBS[s.career].name} · 시급 ₩${fmt(JOBS[s.career].wage)}` : '무직 — 편의점 알바부터 시작!';
     return { cards, count: `직업 ${JOBS.length - 1}종`, foot: `현재: ${curTxt} · 8시간 근무마다 현금 즉시 입금 · 포만감 -${WORK_HUNGER} · 행복 -${WORK_RELAX} · 스트레스 +${WORK_STRESS}` };
+  }
+  if(bid==='company'&&tab==='gigs'){
+    const cards=CITY_GIGS.map(j=>{const eligible=s.edu>=j.edu&&s.clothing>=j.cloth,available=s.hoursLeft>=j.hours;
+      return {emoji:j.emoji,name:j.name,desc:'단기 근무 · 기존 직장과 병행 가능',chips:[{t:'급여 ₩'+fmt(j.pay),cls:'gold'},{t:'-'+j.hours+'h',cls:'time'},{t:EDU_LEVELS[j.edu].short,cls:s.edu>=j.edu?'ok':'need'},{t:CLOTHING[j.cloth].name,cls:s.clothing>=j.cloth?'ok':'need'}],btn:{label:!eligible?'지원 조건 부족':!available?'시간 부족':'지원하고 근무하기',disabled:!eligible||!available,fn:()=>doCityGig(j.id)}};});
+    return {cards,count:'서울 구인 '+CITY_GIGS.length+'건',foot:'게임 속 가상 채용 공고 · 근무 후 현금 즉시 지급 · 정규 커리어와 별도'};
   }
   if (bid === 'company' && tab === 'side') {
     const cards = SIDE_PROJECTS.map((sp) => {
@@ -1852,7 +1866,7 @@ function deckPack(bid, tab) {
       }
       return { emoji: h.emoji, name: h.name, desc: h.desc, chips, btn, cls, badge, photo: h.img };
     });
-    return { cards, count: `주거 ${HOUSING.length}단계 · 자유 이사`, foot: `현재: ${HOUSING[s.housing].name} · 보증금 ₩${fmt(curDep)}은 이사 정산에 자동 반영 · 어느 집이든 바로 이사 가능!` };
+    return { cards, count: `매물 ${HOUSING.length}종 · 자유 이사`, foot: `현재: ${HOUSING[s.housing].name} · 보증금 ₩${fmt(curDep)}은 이사 정산에 자동 반영 · 어느 집이든 바로 이사 가능!` };
   }
   if (bid === 'bank' && tab === 'save') {
     const cards = [];
@@ -1957,6 +1971,17 @@ function doWork() {
   playPose('work', `+₩${fmt(payAmt)} · -${SHIFT_HOURS}h`, { particles: ['💼', '⌨️', '💰', '📄', '✨'], beam: 'up', dur: 1900 });
   toast(`💼 ${JOBS[s.career].name} ${SHIFT_HOURS}시간 근무 (-${SHIFT_HOURS}h) — 현금 +₩${fmt(payAmt)}`, 'gold');
   sfx('coin'); refreshNpcAfterFlash('happy', `수고하셨어요! 8시간 근무, 오늘 급여는 **즉시 입금**됐습니다 💰 배도 고프니 밥 챙겨 드세요!`); afterAction();
+}
+function doCityGig(id){
+  const j=CITY_GIGS.find(x=>x.id===id),s=state;
+  if(!j||!s||s.ended)return;
+  if(s.edu<j.edu||s.clothing<j.cloth){deny('지원 조건이 부족해요.');return;}
+  if(!actGuard(j.hours,0))return;
+  spendTime(j.hours);earn(j.pay,'salary');s.flags.workedOnce=true;
+  const h=s.hunger,st=s.stress||0;
+  s.hunger=Math.max(0,h-j.hours*2);s.stress=Math.min(100,st+j.hours);
+  showDeltas([dTime(j.hours),{ico:'💰',t:'현금 +₩'+fmt(j.pay),cls:'up'},dStat('🍚','포만감',s.hunger-h),dStat('😵','스트레스',s.stress-st)]);
+  toast(j.emoji+' '+j.name+' 근무 완료 · +₩'+fmt(j.pay),'gold');sfx('coin');afterAction();
 }
 function doApply(lvl) {
   const s = state, el = jobEligible(lvl);
@@ -2636,7 +2661,7 @@ function openVs() {
   addRow(lifeHappiness(s), j.happiness, lifeHappiness(s) + '', j.happiness + '');
   addRow(s.edu / 5 * 100, j.edu / 5 * 100, EDU_LEVELS[s.edu].short, EDU_LEVELS[Math.min(5, j.edu)].short);
   addRow(s.career / 16 * 100, j.career / 16 * 100, s.career ? JOBS[s.career].name : '무직', JOBS[j.career] ? JOBS[j.career].name : '무직');
-  addRow(s.housing / 5 * 100, j.housing / 5 * 100, HOUSING[s.housing].name, HOUSING[j.housing].name);
+  addRow(housingRank(s) / 5 * 100, j.housing / 5 * 100, HOUSING[s.housing].name, HOUSING[j.housing].name);
   addRow(s.clothing / 4 * 100, j.clothing / 4 * 100, CLOTHING[s.clothing].name, CLOTHING[j.clothing].name);
   $('vsOverlay').innerHTML = `<div class="glass-card" role="dialog" aria-label="나 vs 존">
     <div class="gc-head"><span class="gc-emoji">⚔️</span><div class="gc-titles"><div class="gc-title">나 vs 라이벌 존</div><div class="gc-sub">${s.rival ? '같은 목표를 향한 두 사람의 인생 레이스' : '라이벌 존이 이번 게임에서 빠졌습니다'}</div></div><button class="gc-close" type="button" id="vsClose">✕</button></div>
@@ -3443,10 +3468,10 @@ window.__ml = {
   get endingCtx() { return _endingCtx; },
   get dialogue() { const el = $('dlgText'); const txt = el ? el.textContent : ''; return { full: _tw.full, shown: txt.length, shownGraphemes: graphemesOf(txt).length, total: _tw.total || 0, done: _tw.done, typing: !_tw.done }; },
   get hub() { return { thought: ($('hubThoughtTxt') || {}).textContent || '', heroSrc: $('hubHeroImg') ? $('hubHeroImg').getAttribute('src') : '', john: state ? johnLocation(state) : null }; },
-  DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, CHAR_OUTFITS, OUTFIT_KEYS, ASSET_LIST, GAME_EN_TITLE, MAX_WEEKS, SHIFT_HOURS, WORK_HUNGER, WORK_RELAX, WORK_STRESS, BASE_LIVING, SAVINGS_RATE, LOAN_RATE },
+  DATA: { BUILDINGS, BUILDING_ORDER, FOODS, FOOD_TABS, JOBS, PROMOTE_HOURS, CLOTHING, FASHION, APPLIANCES, CARS, TRAVELS, HOBBIES, HOUSING, DEGREES, ASSETS, CITY_GIGS, SIDE_PROJECTS, PARK_ACTIONS, EVENTS, COURSES, CHARACTERS, CHAR_IDS, CHAR_OUTFITS, OUTFIT_KEYS, ASSET_LIST, GAME_EN_TITLE, MAX_WEEKS, SHIFT_HOURS, WORK_HUNGER, WORK_RELAX, WORK_STRESS, BASE_LIVING, SAVINGS_RATE, LOAN_RATE },
   countShop() { return (CLOTHING.length - 1) + FASHION.length + APPLIANCES.length + CARS.length + TRAVELS.length + HOBBIES.length; },
   newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, maybeAutoEvent, hasClaimedWeeklyEvent, pickWeeklyEvent, openEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, openMyHome, openGoals, openShareCard, buildResultCard, runResultCardAction, ownedHomeItems, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
-  doEat, doApply, doWork, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doWithdraw, doLoan, doRepay, doBuyAsset, doSellAsset, jobEligible,
+  doEat, doApply, doWork, doCityGig, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doWithdraw, doLoan, doRepay, doBuyAsset, doSellAsset, jobEligible,
   bgm: Bgm, bgmDebug: () => Bgm.debugState(), classPlan,
   goalBreakdown, overallPct, pct1, gameOverReason, livingCostOf, snapshotWeek, buildDuel, buildWow, resultSummary: (ctx) => (state ? buildSummaryText(state, ctx || _endingCtx || {}) : ''), demoInfo, showDeltas, cutin, toast,
   showBoard, hideBoard, pickBuilding, updateBoard, recommendedTiles, goalTiles, johnLocation, hubThoughtLines, charOutfitImg, outfitImg, sayDialogue, finishTypewriter, graphemesOf, peekTile, clearPeek,

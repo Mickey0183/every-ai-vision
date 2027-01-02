@@ -196,14 +196,14 @@
 <div id="cutin" class="cutin hidden"></div>
 <div id="confetti" aria-hidden="true"></div>
 
-<script src="game.js"></script>
+<script src="game.js?v=street40"></script>
 <script>
 /* 3D 서울(seoul-3d.html)에서 문으로 들어올 때 — ?enter=<건물> 로 바로 입장
    저장된 게임이 있으면 이어서, 없으면 새 게임을 시작해 해당 건물 실내를 바로 연다. */
 (function () {
   try {
     var q = new URLSearchParams(location.search);
-    var enter = q.get('enter');
+    var enter = q.get('enter'), tab = q.get('tab');
     if (!enter) { try { enter = sessionStorage.getItem('mickey-life-enter'); if (enter) sessionStorage.removeItem('mickey-life-enter'); } catch (e) {} }
     if (!enter) return;
     if (!/^(burger|company|school|shop|realty|bank|park)$/.test(enter)) return;
@@ -216,7 +216,7 @@
         else window.__ml.startNewGame();
       } catch (e) {}
       setTimeout(function () {
-        try { window.__ml.enterBuilding(enter); } catch (e) {}
+        try { window.__ml.enterBuilding(enter,{tab:tab}); } catch (e) {}
         try { var c = document.getElementById('cutin'); if (c) c.classList.add('hidden'); } catch (e) {}
       }, saved ? 120 : 380);
     }

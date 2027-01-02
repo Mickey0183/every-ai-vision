@@ -15,10 +15,10 @@ const TAU = Math.PI * 2;
 function startCompat(){
   if(document.getElementById('compatWorld'))return;
   const ui=document.createElement('div');ui.className='compat-ui';ui.id='compatWorld';
-  ui.innerHTML='<header><div><b>SEOUL RUSH · 호환 모드</b><small>WebGL 없이 이동 가능한 2D 도시 지도</small></div><a href="seoul-3d.html?v=mobility31">3D 다시 열기</a></header><canvas id="compatMap" aria-label="서울 호환 지도"></canvas><div class="compat-controls"><div class="compat-pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="compat-actions"><select id="compatMode" aria-label="이동수단"><option value="walk">🚶 걷기</option><option value="run">🏃 달리기</option><option value="bike">🚲 자전거</option><option value="car">🚘 자동차</option><option value="subway">🚇 지하철</option></select><select id="compatStation" aria-label="도착역" hidden><option value="0">한강공원역</option><option value="1">테헤란로역</option><option value="2">강남역</option><option value="3">명동역</option></select><button id="compatRide" hidden>탑승하기</button><span class="compat-info" id="compatInfo">방향키 또는 지도를 누르세요.</span></div></div>';document.body.appendChild(ui);
+  ui.innerHTML='<header><div><b>SEOUL RUSH · 호환 모드</b><small>WebGL 없이 이동 가능한 2D 도시 지도</small></div><a href="seoul-3d.html?v=street40">3D 다시 열기</a></header><canvas id="compatMap" aria-label="서울 호환 지도"></canvas><div class="compat-controls"><div class="compat-pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="compat-actions"><select id="compatMode" aria-label="이동수단"><option value="walk">🚶 걷기</option><option value="run">🏃 달리기</option><option value="bike">🚲 자전거</option><option value="car">🚘 자동차</option><option value="subway">🚇 지하철</option></select><select id="compatStation" aria-label="도착역" hidden><option value="0">한강공원역</option><option value="1">테헤란로역</option><option value="2">강남역</option><option value="3">명동역</option></select><button id="compatRide" hidden>탑승하기</button><span class="compat-info" id="compatInfo">방향키 또는 지도를 누르세요.</span></div></div>';document.body.appendChild(ui);
   const cv=document.getElementById('compatMap'),ctx=cv.getContext('2d'),mode=document.getElementById('compatMode'),station=document.getElementById('compatStation'),ride=document.getElementById('compatRide'),info=document.getElementById('compatInfo');
   const points=[{n:'한강공원역',x:36,z:56},{n:'테헤란로역',x:25,z:112},{n:'강남역',x:91,z:170},{n:'명동역',x:172,z:-81}];
-  const loc={x:36,z:59},keys={},pulse={},vel={x:0,z:0};let target=null,trip=null,last=performance.now(),scale=1,ox=0,oy=0;
+  const loc={x:36,z:59},keys={},pulse={},vel={x:0,z:0};let target=null,trip=null,last=performance.now(),scale=1,ox=0,oy=0,mapZoom=1;
   const speeds={walk:2.4,run:5,bike:9,car:22};
   const color=['#b8c8c9','#c6c8b8','#9caeaf','#d0c3aa'];const blocks=[];
   for(let k=0;k<110;k++){const x=-260+((k*67)%520),z=(k%2?-1:1)*(100+(k*41)%175);blocks.push({x,z,w:12+k%12,h:12+(k*7)%20,c:color[k%4]});}
@@ -27,16 +27,23 @@ function startCompat(){
   ui.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true;pulse[d]=performance.now()+250;try{b.setPointerCapture(e.pointerId)}catch(_){}});const off=()=>keys[d]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);});
   const kd={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
   window.addEventListener('keydown',e=>{if(kd[e.code]){e.preventDefault();keys[kd[e.code]]=true;}});window.addEventListener('keyup',e=>{if(kd[e.code])keys[kd[e.code]]=false;});
-  cv.addEventListener('pointerup',e=>{if(trip||mode.value==='subway')return;const b=cv.getBoundingClientRect();target={x:(e.clientX-b.left-ox)/scale,z:(e.clientY-b.top-oy)/scale};});
+  const mapTouches=new Map();let span=0,multi=false;
+  const mapSpan=()=>{const [a,b]=Array.from(mapTouches.values());return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
+  cv.addEventListener('pointerdown',e=>{mapTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mapTouches.size===1)multi=false;else{multi=true;span=mapSpan();}try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!mapTouches.has(e.pointerId))return;mapTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mapTouches.size>=2){const n=mapSpan();if(n>12&&span>12)mapZoom=clamp(mapZoom*n/span,.65,3.8);span=n;}});
+  function mapRelease(e){if(!mapTouches.has(e.pointerId))return;if(e.type==='pointerup'&&!multi&&!trip&&mode.value!=='subway'){const b=cv.getBoundingClientRect();target={x:(e.clientX-b.left-ox)/scale,z:(e.clientY-b.top-oy)/scale};}mapTouches.delete(e.pointerId);span=mapSpan();if(!mapTouches.size)multi=false;}
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,mapRelease);
+  cv.addEventListener('wheel',e=>{e.preventDefault();mapZoom=clamp(mapZoom*Math.exp(-e.deltaY*.002),.65,3.8);},{passive:false});
   const draw=(now)=>{const dt=Math.min(.15,(now-last)/1000||.016);last=now;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}const dpr=Math.min(devicePixelRatio||1,1.5);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
     const on=k=>keys[k]||pulse[k]>now;let dx=(on('right')?1:0)-(on('left')?1:0),dz=(on('down')?1:0)-(on('up')?1:0);if(dx||dz)target=null;
     if(trip){trip.t+=dt;const f=Math.min(1,trip.t/8);loc.x=trip.x+(trip.b.x-trip.x)*f;loc.z=trip.z+(trip.b.z-trip.z)*f;info.textContent=trip.b.n+' · '+Math.ceil(8-trip.t)+'초';if(f>=1){trip=null;mode.value='walk';mode.onchange();info.textContent='도착했습니다.';}}
     else if(mode.value!=='subway'){if(target){dx=target.x-loc.x;dz=target.z-loc.z;if(Math.hypot(dx,dz)<1.6){target=null;dx=dz=0;}}const len=Math.hypot(dx,dz)||1;const v=speeds[mode.value];vel.x=dx/len*v;vel.z=dz/len*v;loc.x=Math.max(-295,Math.min(295,loc.x+vel.x*dt));loc.z=Math.max(-295,Math.min(295,loc.z+vel.z*dt));info.textContent=Math.round(Math.hypot(vel.x,vel.z)*3.6)+' km/h · 지도 터치 이동';}
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#c1ccc1';ctx.fillRect(0,0,w,h);scale=Math.max(.9,Math.min(w,h)/440);ox=w/2-loc.x*scale;oy=h/2-loc.z*scale;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#c1ccc1';ctx.fillRect(0,0,w,h);scale=Math.max(.9,Math.min(w,h)/440)*mapZoom;ox=w/2-loc.x*scale;oy=h/2-loc.z*scale;
     const rect=(x,z,ww,hh,col)=>{ctx.fillStyle=col;ctx.fillRect(ox+x*scale,oy+z*scale,ww*scale,hh*scale);};
     rect(-500,-42,1000,84,'#5795b7');for(const z of [-78,66,94,168,238,-96])rect(-320,z,640,11,'#78858d');for(const x of [-130,0,130])rect(x-5,-50,10,100,'#a3aab0');
     for(const b of blocks){rect(b.x+3,b.z+4,b.w,b.h,'#83958d');rect(b.x,b.z,b.w,b.h,b.c);}
     ctx.font='11px system-ui';ctx.textAlign='center';for(const p of points){rect(p.x-4,p.z-4,8,8,'#14677a');ctx.fillStyle='#173640';ctx.fillText(p.n,ox+p.x*scale,oy+p.z*scale-8);}
+    for(const [n,x,z] of [['성수',240,-252],['홍대',-248,-252],['익선동',-55,-252]]){ctx.fillStyle='#684d30';ctx.fillText(n,ox+x*scale,oy+z*scale);}
     ctx.fillStyle='#142d44';ctx.beginPath();ctx.arc(w/2,h/2,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.font='16px sans-serif';ctx.fillText(({walk:'🚶',run:'🏃',bike:'🚲',car:'🚘',subway:'🚇'})[mode.value],w/2,h/2+6);requestAnimationFrame(draw);
   };requestAnimationFrame(draw);
 }
@@ -94,10 +101,10 @@ function init(THREE) {
   ];
   const BUILDING_META = {
     burger:  { emoji: '🍔', name: '버거·카페',        short: '버거',  blurb: '수제버거 · 카페 · 21가지 메뉴',            npc: '알바 매니저 김햇살',   entry: [-70, 118],  tags: ['수제버거', '카페', '21가지 메뉴'] },
-    company: { emoji: '🏢', name: '회사·취업센터',     short: '회사',  blurb: '커리어 16단계 · 사이드 프로젝트 3종',      npc: 'HR 팀장 박까칠',       entry: [48, 126],   tags: ['커리어 16단계', '사이드 프로젝트', '취업센터'] },
+    company: { emoji: '🏢', name: '회사·취업센터',     short: '회사',  blurb: '커리어 16단계 · 서울 단기 구인 8종',      npc: 'HR 팀장 박까칠',       entry: [48, 126],   tags: ['커리어 16단계', '사이드 프로젝트', '취업센터'] },
     school:  { emoji: '🎓', name: '대학교·평생교육원', short: '대학',  blurb: '부트캠프 → AI 자격증 → 학·석·박사',        npc: '열정 교수님 정연구',   entry: [-150, -116], tags: ['부트캠프', 'AI 자격증', '학·석·박사'] },
     shop:    { emoji: '👔', name: '쇼핑몰·백화점',     short: '쇼핑',  blurb: '패션·가전·자동차·여행·취미 33종',          npc: '스타일리스트 윤센스', entry: [-62, 140],  tags: ['패션', '가전', '자동차', '여행', '취미'] },
-    realty:  { emoji: '🏠', name: '부동산·분양라운지', short: '부동산', blurb: '반지하 → 한강뷰 → 펜트하우스 6단계',        npc: '공인중개사 오능글',    entry: [-150, 109], tags: ['반지하', '오피스텔', '한강뷰', '펜트하우스'] },
+    realty:  { emoji: '🏠', name: '부동산·분양라운지', short: '부동산', blurb: '원룸·한옥·로프트·아파트 등 13종',        npc: '공인중개사 오능글',    entry: [-150, 109], tags: ['반지하', '오피스텔', '한강뷰', '펜트하우스'] },
     bank:    { emoji: '🏦', name: '프라이빗 뱅크',     short: '은행',  blurb: '예적금 · 대출 · ETF·주식 투자',            npc: '지점장 최냉철',       entry: [120, 110],  tags: ['예적금', '대출', 'ETF·주식'] },
     park:    { emoji: '🌳', name: '한강 공원·카페',    short: '공원',  blurb: '산책 · 러닝 · 피크닉 · 힐링 스파',          npc: '바리스타 겸 코치 한활력', entry: [-110, 65], tags: ['산책', '러닝', '피크닉', '힐링'] },
   };
@@ -108,6 +115,9 @@ function init(THREE) {
     { id: 'bridge',  emoji: '🌉', name: '한강대교',    pos: [0, 0] },
     { id: 'myeongdong', emoji: '🛍️', name: '명동 쇼핑거리', pos: [172, -130] },
     { id: 'apt',     emoji: '🏘️', name: '아파트 단지', pos: [-195, 205] },
+    {id:'seongsu',emoji:'☕',name:'성수 연무장길',pos:[240,-252]},
+    {id:'hongdae',emoji:'🎸',name:'홍대 걷고싶은거리',pos:[-248,-252]},
+    {id:'ikseon',emoji:'🏮',name:'익선동 한옥골목',pos:[-55,-252]},
     { id: 'campus',  emoji: '🏫', name: '대학 캠퍼스',  pos: [-150, -150] },
   ];
   const HERO_PALETTES = {
@@ -131,7 +141,8 @@ function init(THREE) {
   let camMode = 'follow';             // follow | drone | first
   let camYaw=-Math.PI/2,camPitch=.22,camDist=5.4,droneDist=34;
   let showGuides = qs.get('guides') === '1';
-  let fpPitch = 0;
+  let fpPitch=0,firstZoom=64,vehicleZoom=1,trainZoom=70,vehicleLook=0;
+  const lookStick={id:null,x:0,y:0};
   const state = { ready: false, fps: 0, quality: 'high', fpsLowT: 0, degradeStep: 0, t: 0 };
 
   /* ======================================================================
@@ -1356,6 +1367,38 @@ function init(THREE) {
     for (const sx of [-1, 1]) addCyl(0.1, 0.12, 7.4, 6, 172 + sx * 6.2, 3.7, -176.6, darkMetalMat);
     counts.landmarks++;
   })();
+  (function buildLocalStreets(){
+    const districts=[["seongsu","☕","성수 연무장길",240,-252,["로스터리","디자인 스튜디오","편집숍","팝업 갤러리","베이커리","채용 라운지"],9592390],["hongdae","🎸","홍대 걷고싶은거리",-248,-252,["레코드 숍","버스킹 카페","독립 서점","빈티지 숍","라이브 카페","크리에이터 스튜디오"],4798032],["ikseon","🏮","익선동 한옥골목",-55,-252,["한옥 찻집","공방","한식 다이닝","꽃집","디저트","한옥 스테이"],7823692]];
+    const glass=new THREE.MeshStandardMaterial({color:0x5c7781,roughness:.27,metalness:.55,envMapIntensity:.9});
+    const roof=new THREE.MeshStandardMaterial({color:0x343837,roughness:.84});
+    for(const [id,emoji,name,cx,cz,names,color] of districts){
+      const brick=new THREE.MeshStandardMaterial({color,roughness:.91,bumpMap:roofMap,bumpScale:.045});
+      groundRect(cx,cz,43,38,sidewalkMat,3,.075);
+      for(const side of [-1,1])for(let k=0;k<3;k++){
+        const x=cx+(k-1)*13,z=cz+side*12,h=id==='ikseon'?3.8:5.6+k*1.1,w=11,depth=9;
+        addTowerBox(x,z,w,depth,h,id==='seongsu'?'concrete':'apartment');
+        const fz=z-side*(depth/2+.07);
+        addBox(w,2.65,.16,x,1.65,fz,brick);
+        addBox(w*.66,1.9,.18,x,1.45,fz-side*.13,glass);
+        for(let j=-2;j<=2;j++)addBox(.09,1.98,.22,x+j*1.45,1.45,fz-side*.21,darkMetalMat);
+        addSign(names[(side===-1?0:3)+k],{bg:id==='hongdae'?'#291b39':'#362a23',fg:'#ffe3b0',border:'#ffe3b0'},8.6,.9,x,3.02,fz-side*.13,side===-1?0:Math.PI);
+        addBox(9,.13,1.45,x,2.74,fz-side*.75,roof);
+        if(id==='ikseon'){
+          const r1=addBox(w+1,.18,5.5,x,h+.8,z-2.25,roof);r1.rotation.x=-.31;
+          const r2=addBox(w+1,.18,5.5,x,h+.8,z+2.25,roof);r2.rotation.x=.31;
+          addBox(w+1.2,.26,.35,x,h+1.52,z,roof);
+          for(let j=-4;j<=4;j++)addBox(.14,2.8,.25,x+j*1.05,1.55,fz-side*.24,woodMat);
+        }
+        addBox(1.1,.6,.8,x+4,.33,cz+side*5.5,brick);
+      }
+      for(let j=-18;j<=18;j+=12){
+        addCyl(.055,.1,3.5,8,cx+j,1.75,cz+4.6,darkMetalMat);
+        addBox(.7,.19,.38,cx+j,3.5,cz+4.6,lampMat);
+        addBox(2.4,.14,.62,cx+j,.6,cz-4.7,woodMat);
+      }
+      counts.landmarks++;
+    }
+  })();
   (function buildShoppingRows() {
     const west = [['카페', '#2a1508', '#ffe4a8'], ['베이커리', '#3a2410', '#ffe9c4'], ['꽃집', '#2c1030', '#ffc6e2'], ['서점', '#0f2233', '#cfe9ff'], ['안경', '#122a26', '#bff2df']];
     [136, 152, 170, 188, 204].forEach((z, i) => {
@@ -1746,6 +1789,9 @@ function init(THREE) {
     bridge: { marker: [0, 51, 0], teleport: [0, 68], label: '한강대교' },
     myeongdong: { marker: [172, 36, -132], teleport: [172, -84], label: '명동 쇼핑거리' },
     apt: { marker: [-195, 66, 205], teleport: [-195, 168], label: '아파트 단지' },
+    seongsu:{marker:[240,19,-252],teleport:[240,-252],label:'성수 연무장길'},
+    hongdae:{marker:[-248,19,-252],teleport:[-248,-252],label:'홍대 걷고싶은거리'},
+    ikseon:{marker:[-55,19,-252],teleport:[-55,-252],label:'익선동 한옥골목'},
     campus: { marker: [-205, 26, -135], teleport: [-150, -98.8], label: '대학 캠퍼스' },
   };
   LANDMARKS.forEach((l) => {
@@ -1913,6 +1959,10 @@ function init(THREE) {
     const scarfWrap = part(new THREE.TorusGeometry(0.075, 0.026, 10, 26), M.scarf, chest, 0, 0.36, 0.006);
     scarfWrap.rotation.x = Math.PI / 2; scarfWrap.scale.set(1, 0.95, 0.95);
 
+    for(const side of [-1,1]){
+      const pocket=part(new THREE.BoxGeometry(.082,.006,.008),M.coatDark,spine,side*.091,-.065,.128);pocket.rotation.z=side*.14;
+      const seam=part(new THREE.CapsuleGeometry(.0025,.17,4,8),M.coatDark,chest,side*.135,.09,.107);seam.rotation.z=-side*.09;
+    }
     /* ---------- 목 · 머리 ---------- */
     const neck = G(); neck.position.y = 0.33; chest.add(neck); hero.joints.neck = neck;
     part(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 16), M.skin, neck, 0, 0.045, 0.004);
@@ -1969,6 +2019,8 @@ function init(THREE) {
       }
       for (const s of [-1, 1]) tuft(head, s * 0.086, 0.135, 0.02, 0.016, 0.045, 0.028, 0, 0);
     }
+    const strands=new THREE.MeshStandardMaterial({color:new THREE.Color(pal.hair).multiplyScalar(1.42),roughness:.83});
+    for(let i=0;i<15;i++){const x=-.073+i*.0105;const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,.195,.071),new THREE.Vector3(x*.85+.009,.232,.037),new THREE.Vector3(x*.75,.236,-.006),new THREE.Vector3(x*.65,.207,-.058)]);const strand=part(new THREE.TubeGeometry(curve,10,.00085,4,false),strands,head,0,0,0);strand.castShadow=false;}
     if (pal.glasses) {
       for (const s of [-1, 1]) {
         const ring = part(new THREE.TorusGeometry(0.029, 0.0042, 8, 20), M.frame, head, s * 0.036, 0.125, 0.097); ring.castShadow = false;
@@ -1982,10 +2034,10 @@ function init(THREE) {
       const side = s > 0 ? 'L' : 'R';
       const sh = G(); sh.position.set(s * 0.178, 0.283, 0); chest.add(sh); hero.joints['sh' + side] = sh;
       const shCap = part(sph(0.058, 16, 12), M.coat, sh, 0, 0, 0); shCap.scale.set(1.0, 0.95, 0.94);
-      part(cap(0.05, 0.16, 12), M.coat, sh, 0, -0.128, 0);
+      part(lathe([[.051,-.265],[.055,-.20],[.057,-.12],[.059,-.04],[.054,.015]],24),M.coat,sh,0,0,0);
       const el = G(); el.position.y = -0.27; sh.add(el); hero.joints['el' + side] = el;
       part(sph(0.053, 14, 10), M.coat, el, 0, 0, 0);
-      part(cap(0.047, 0.132, 12), M.coat, el, 0, -0.112, 0);
+      part(lathe([[.037,-.224],[.043,-.16],[.05,-.085],[.052,-.025],[.051,.015]],24),M.coat,el,0,0,0);
       part(new THREE.CylinderGeometry(0.048, 0.051, 0.036, 16), lv >= 2 ? M.accent : M.coatDark, el, 0, -0.205, 0);
       if (lv >= 4) { const ring = part(new THREE.TorusGeometry(0.049, 0.009, 8, 18), M.trim, el, 0, -0.188, 0); ring.rotation.x = Math.PI / 2; ring.castShadow = false; }
       const hand = G(); hand.position.y = -0.243; el.add(hand); hero.joints['hand' + side] = hand;
@@ -1998,15 +2050,16 @@ function init(THREE) {
     for (const s of [1, -1]) {
       const side = s > 0 ? 'L' : 'R';
       const hip = G(); hip.position.set(s * 0.092, -0.02, 0); pelvis.add(hip); hero.joints['hip' + side] = hip;
-      part(cap(0.078, 0.28, 12), M.pants, hip, 0, -0.22, 0);
+      part(lathe([[.06,-.43],[.07,-.34],[.078,-.23],[.085,-.10],[.086,.01]],28),M.pants,hip,0,0,0);
       part(cap(0.073, 0.05, 12), M.pants, hip, 0, -0.02, 0);
       const knee = G(); knee.position.y = -0.44; hip.add(knee); hero.joints['knee' + side] = knee;
       part(sph(0.07, 14, 10), M.pants, knee, 0, 0, 0);
-      part(cap(0.061, 0.28, 12), M.pants, knee, 0, -0.22, 0);
+      part(lathe([[.042,-.43],[.046,-.36],[.053,-.24],[.066,-.12],[.064,-.02],[.063,.02]],28),M.pants,knee,0,0,0);
       part(new THREE.CylinderGeometry(0.045, 0.05, 0.06, 14), M.dark, knee, 0, -0.405, 0.006);
       const foot = G(); foot.position.y = -0.44; knee.add(foot); hero.joints['foot' + side] = foot;
       const shoe = part(cap(0.057, 0.125, 12), M.shoes, foot, 0, -0.023, 0.052); shoe.rotation.x = Math.PI / 2; shoe.scale.set(0.95, 0.95, 0.95);
       part(new THREE.BoxGeometry(0.104, 0.02, 0.23), M.sole, foot, 0, -0.068, 0.052);
+      for(let l=0;l<4;l++){const lace=part(new THREE.CapsuleGeometry(.0028,.043,4,8),M.accent,foot,0,.019,.035+l*.018);lace.rotation.z=Math.PI/2;lace.castShadow=false;}
       const toe = part(sph(0.036, 12, 8), M.sole, foot, 0, -0.046, 0.152); toe.scale.set(1.3, 0.7, 0.5);
     }
     hero.bones = ['pelvis', 'spine', 'chest', 'neck', 'head', 'shL', 'elL', 'handL', 'shR', 'elR', 'handR', 'hipL', 'kneeL', 'footL', 'hipR', 'kneeR', 'footR'];
@@ -2312,7 +2365,7 @@ function init(THREE) {
   }
   function setTransport(mode,quiet=false){
     if(!['walk','run','bike','car'].includes(mode)||trainTrip)return false;
-    transport=mode;vehicleSpeed=0;steer=0;hero.speed=0;hero.vel.set(0,0,0);hero.vy=0;hero.grounded=true;hero.override=null;walkTarget=null;pad.run=false;pad.brake=false;
+    transport=mode;vehicleLook=0;vehicleSpeed=0;steer=0;hero.speed=0;hero.vel.set(0,0,0);hero.vy=0;hero.grounded=true;hero.override=null;walkTarget=null;pad.run=false;pad.brake=false;
     if(mode==='bike'||mode==='car')ensureDriveSpawn(mode);
     playerCar.visible=mode==='car';bike.visible=mode==='bike';hero.root.visible=camMode!=='first'&&mode!=='car';
     cloth.scarf.mesh.visible=hero.root.visible;blobShadow.visible=mode==='walk'||mode==='run';
@@ -2401,7 +2454,14 @@ function init(THREE) {
     if (joyEl) { joyEl.classList.remove('engaged'); joyEl.classList.toggle('running', runActive()); }
     if (knob) knob.style.transform = '';
   }
+  function resetLook(){lookStick.id=null;lookStick.x=lookStick.y=0;const p=$('lookPad'),k=$('lookKnob');if(p)p.classList.remove('engaged');if(k)k.style.transform='';}
   function bindTouchControls() {
+    const lp=$('lookPad'),lk=$('lookKnob');
+    function lookAtPointer(e){const b=lp.getBoundingClientRect(),rad=Math.max(15,(b.width-lk.getBoundingClientRect().width)/2);let x=(e.clientX-b.left-b.width/2)/rad,y=(e.clientY-b.top-b.height/2)/rad;const m=Math.max(1,Math.hypot(x,y));x/=m;y/=m;lookStick.x=Math.abs(x)<.12?0:x;lookStick.y=Math.abs(y)<.12?0:y;lk.style.transform='translate('+x*rad+'px,'+y*rad+'px)';}
+    lp.addEventListener('pointerdown',e=>{if(lookStick.id!==null)return;e.preventDefault();lookStick.id=e.pointerId;lp.classList.add('engaged');try{lp.setPointerCapture(e.pointerId)}catch(_){}lookAtPointer(e);});
+    lp.addEventListener('pointermove',e=>{if(lookStick.id===e.pointerId)lookAtPointer(e);});
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])lp.addEventListener(event,e=>{if(lookStick.id===e.pointerId)resetLook();});
+
     const joyEl = $('joyPad'), knob = $('joyKnob');
     if (joyEl) {
       const place = (e) => {
@@ -2490,11 +2550,11 @@ function init(THREE) {
     const tg = $('btnPadToggle');
     if (tg) { tg.setAttribute('aria-pressed', show ? 'true' : 'false'); const v = tg.querySelector('.bd-val'); if (v) v.textContent = show ? (auto ? '자동' : '켜짐') : '꺼짐'; }
     const h = $('hint3d');
-    if (h) h.textContent = show ? '조이스틱 이동 · 🏃 달리기 · ⬆️ 점프 · 드래그 시점' : HINT_DEFAULT;
+    if (h) h.textContent = show ? 'L 이동 · R 시점 · 두 손가락 핀치 줌' : HINT_DEFAULT;
     if (!show) clearTouchState();
   }
   function clearTouchState() {
-    joyReset();
+    joyReset();resetLook();
     runState.toggle = false; runState.hold = false; runHoldPointer = null; pad.brake = false;
     const rb = $('btnRunPad'), jb = $('btnJumpPad');
     if (rb) rb.classList.remove('down'); if (jb) jb.classList.remove('down');
@@ -2645,12 +2705,12 @@ function init(THREE) {
   }
 
   function updateCamera(dt,t){
-    if(trainTrip){camera.position.set(-.72,-78.38,3.8);camera.lookAt(.15,-78.8,-3.5);if(camera.fov!==70){camera.fov=70;camera.updateProjectionMatrix();}camSnap=false;return;}
+    if(trainTrip){camera.position.set(-.72,-78.38,3.8);camera.lookAt(.15,-78.8,-3.5);if(camera.fov!==trainZoom){camera.fov=trainZoom;camera.updateProjectionMatrix();}camSnap=false;return;}
     if(transport==='car'||transport==='bike'){
       const car=transport==='car',x=hero.pos.x,y=hero.pos.y,z=hero.pos.z,fx=Math.sin(hero.yaw),fz=Math.cos(hero.yaw);
-      if(camMode==='first'){camera.position.set(x+fx*(car?1.7:.14),y+(car?1.48:1.70),z+fz*(car?1.7:.14));camera.lookAt(x+fx*12,y+1.5,z+fz*12);}
-      else{const dist=camMode==='drone'?19:car?7:4.5,up=camMode==='drone'?14:car?3:2.4;camera.position.lerp(_tv.set(x-fx*dist,y+up,z-fz*dist),camSnap?1:1-Math.exp(-dt*6));camera.lookAt(x+fx*1.3,y+.9,z+fz*1.3);}
-      if(camera.fov!==63){camera.fov=63;camera.updateProjectionMatrix();}skyMesh.position.copy(camera.position);camSnap=false;return;
+      if(camMode==='first'){camera.position.set(x+fx*(car?1.7:.14),y+(car?1.48:1.70),z+fz*(car?1.7:.14));camera.lookAt(x+Math.sin(hero.yaw+vehicleLook)*12,y+1.5,z+Math.cos(hero.yaw+vehicleLook)*12);}
+      else{const dist=(camMode==='drone'?19:car?7:4.5)*vehicleZoom,up=(camMode==='drone'?14:car?3:2.4)*vehicleZoom;camera.position.lerp(_tv.set(x-Math.sin(hero.yaw+vehicleLook)*dist,y+up,z-Math.cos(hero.yaw+vehicleLook)*dist),camSnap?1:1-Math.exp(-dt*6));camera.lookAt(x+fx*1.3,y+.9,z+fz*1.3);}
+      const vf=camMode==='first'?firstZoom:63;if(camera.fov!==vf){camera.fov=vf;camera.updateProjectionMatrix();}skyMesh.position.copy(camera.position);camSnap=false;return;
     }
     const tx = hero.pos.x, ty = hero.pos.y, tz = hero.pos.z;
     const snapK = camSnap ? 1 : (1 - Math.exp(-dt * 7.5));
@@ -2658,9 +2718,9 @@ function init(THREE) {
       const fxv = Math.sin(hero.yaw), fzv = Math.cos(hero.yaw);
       camera.position.set(tx + fxv * 0.16, ty + 1.6, tz + fzv * 0.16);
       camera.lookAt(tx + fxv * 12, ty + 1.6 + Math.tan(fpPitch) * 12, tz + fzv * 12);
-      if (camera.fov !== 64) { camera.fov = 64; camera.updateProjectionMatrix(); }
+      if (camera.fov !== firstZoom) { camera.fov = firstZoom; camera.updateProjectionMatrix(); }
     } else if (camMode === 'drone') {
-      if (!dragging) camYaw += dt * 0.075;
+      if (!dragging && !gestureMulti && lookStick.id===null) camYaw += dt * 0.075;
       const elev = clamp(0.45 + (camPitch - 0.27) * 1.2, 0.12, 1.25);
       const dist = droneDist;
       const hx = tx + Math.sin(camYaw) * dist * Math.cos(elev);
@@ -2912,6 +2972,8 @@ function init(THREE) {
     $('windRange').oninput = (e) => { windLevel = clamp(Number(e.target.value) / 100, 0, 1); $('windVal').textContent = Math.round(windLevel * 100) + '%'; };
     $('camSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b) { setCamMode(b.dataset.cam); closePops(); } });
     $('animSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { triggerAnim(b.dataset.anim); closePops(); } });
+    $('streetJobs').onclick=()=>{window.location.href='./index.html?enter=company&tab=gigs';};
+    $('streetHome').onclick=()=>goBuilding('realty');
     $('enterPrompt').onclick = () => { if (nearBuilding) goBuilding(nearBuilding); };
     // 터치 가상 조이스틱 · 달리기 · 점프 버튼 (PR #28)
     bindTouchControls();
@@ -2942,21 +3004,44 @@ function init(THREE) {
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pad.up=pad.down=pad.left=pad.right=pad.brake=false; for (const d in padPulse) padPulse[d]=0; clearTouchState(); });
   /* 포인터 드래그(카메라 회전) · 휠(줌) */
   let dragging=false,lastPX=0,lastPY=0,dragDistance=0;
+  const canvasPointers=new Map();let pinchDistance=0,gestureMulti=false;
   const tapRay=new THREE.Raycaster(),tapPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tapHit=new THREE.Vector3();
-  canvas.addEventListener('pointerdown', (e) => { dragging=true;dragDistance=0;lastPX=e.clientX;lastPY=e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx=e.clientX-lastPX,dy=e.clientY-lastPY;dragDistance+=Math.hypot(dx,dy);lastPX=e.clientX;lastPY=e.clientY;
-    if (camMode === 'first') { hero.yaw -= dx * 0.0042; fpPitch = clamp(fpPitch - dy * 0.0032, -0.95, 0.95); }
-    else { camYaw -= dx * 0.0052; camPitch = clamp(camPitch + dy * 0.0038, 0.06, 1.15); }
+  function zoomBy(factor){
+    if(trainTrip)trainZoom=clamp(trainZoom*factor,32,80);
+    else if(camMode==='first')firstZoom=clamp(firstZoom*factor,28,80);
+    else if(transport==='car'||transport==='bike')vehicleZoom=clamp(vehicleZoom*factor,.42,2.2);
+    else if(camMode==='drone')droneDist=clamp(droneDist*factor,10,78);
+    else camDist=clamp(camDist*factor,1.65,17);
+  }
+  function pinchSpan(){const [a,b]=Array.from(canvasPointers.values());return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;}
+  canvas.addEventListener('pointerdown', e=>{
+    e.preventDefault();canvasPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(canvasPointers.size===1){dragging=true;gestureMulti=false;dragDistance=0;lastPX=e.clientX;lastPY=e.clientY;}
+    else{gestureMulti=true;dragging=false;pinchDistance=pinchSpan();}
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
   });
-  const endDrag = () => { dragging = false; };
-  canvas.addEventListener('pointerup',e=>{if(dragging&&dragDistance<9&&!trainTrip&&(transport==='walk'||transport==='run')){const b=canvas.getBoundingClientRect();tapRay.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);if(tapRay.ray.intersectPlane(tapPlane,tapHit)&&Math.hypot(tapHit.x-hero.pos.x,tapHit.z-hero.pos.z)<55){let z=clamp(tapHit.z,-290,290),x=clamp(tapHit.x,-290,290);if(Math.abs(z)<45.5&&!BRIDGES.some(b=>Math.abs(x-b.x)<6.1))z=Math.sign(z||1)*47;if(!blockedByBuilding(x,z,.2))walkTarget=new THREE.Vector3(x,0,z);}}endDrag();});canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('pointerleave',endDrag);
-  canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    if (camMode === 'drone') droneDist = clamp(droneDist + e.deltaY * 0.02, 16, 72);
-    else if (camMode === 'follow') camDist = clamp(camDist + e.deltaY * 0.004, 3.2, 13);
-  }, { passive: false });
+  canvas.addEventListener('pointermove',e=>{
+    if(!canvasPointers.has(e.pointerId))return;
+    canvasPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(canvasPointers.size>=2){const d=pinchSpan();if(d>12&&pinchDistance>12)zoomBy(pinchDistance/d);pinchDistance=d;return;}
+    if(gestureMulti||!dragging)return;
+    const dx=e.clientX-lastPX,dy=e.clientY-lastPY;dragDistance+=Math.hypot(dx,dy);lastPX=e.clientX;lastPY=e.clientY;
+    if(transport==='car'||transport==='bike'){vehicleLook=clamp(vehicleLook-dx*.005,-2.8,2.8);}
+    else if(camMode==='first'){hero.yaw-=dx*.0042;fpPitch=clamp(fpPitch-dy*.0032,-.95,.95);}
+    else{camYaw-=dx*.0052;camPitch=clamp(camPitch+dy*.0038,.06,1.15);}
+  });
+  function releaseCanvas(e){
+    if(!canvasPointers.has(e.pointerId))return;
+    if(e.type==='pointerup'&&!gestureMulti&&dragging&&dragDistance<9&&!trainTrip&&(transport==='walk'||transport==='run')){
+      const b=canvas.getBoundingClientRect();tapRay.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);
+      if(tapRay.ray.intersectPlane(tapPlane,tapHit)&&Math.hypot(tapHit.x-hero.pos.x,tapHit.z-hero.pos.z)<55){let z=clamp(tapHit.z,-290,290),x=clamp(tapHit.x,-290,290);if(Math.abs(z)<45.5&&!BRIDGES.some(b=>Math.abs(x-b.x)<6.1))z=Math.sign(z||1)*47;if(!blockedByBuilding(x,z,.2))walkTarget=new THREE.Vector3(x,0,z);}
+    }
+    canvasPointers.delete(e.pointerId);dragging=false;pinchDistance=pinchSpan();if(!canvasPointers.size)gestureMulti=false;
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,releaseCanvas);
+  window.addEventListener('blur',()=>{canvasPointers.clear();dragging=false;gestureMulti=false;pinchDistance=0;resetLook();});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(clamp(e.deltaY,-180,180)*.002));},{passive:false});
+  $('zoomIn').onclick=()=>zoomBy(.82);$('zoomOut').onclick=()=>zoomBy(1.22);
 
   window.addEventListener('resize', () => {
     const w = window.innerWidth, h = window.innerHeight;
@@ -3034,6 +3119,8 @@ function init(THREE) {
     }
     if(trainTrip||transport==='car'||transport==='bike')best=null;
     if (best !== nearBuilding) { nearBuilding=best;updatePrompt(); }
+    const street=(!best&&!trainTrip&&['walk','run'].includes(transport))?LANDMARKS.find(l=>['seongsu','hongdae','ikseon'].includes(l.id)&&Math.hypot(hero.pos.x-l.pos[0],hero.pos.z-l.pos[1])<13):null;
+    const local=$('streetServices');local.hidden=!street;if(street&&local.dataset.street!==street.id){local.dataset.street=street.id;$('streetName').textContent=street.name;}
     // 미니맵 존 이름
     let zn = '서울'; let zd = 46;
     for (const z of ZONES) { const d = Math.hypot(hero.pos.x - z.pos[0], hero.pos.z - z.pos[1]); if (d < zd) { zd = d; zn = z.name; } }
@@ -3068,7 +3155,8 @@ function init(THREE) {
   })();
   const api = {
     ready: false,
-    version:'3d-mobility-world-3.1',
+    version:'3d-street-world-4.0',
+    zoomInfo(){return{camDist,droneDist,firstZoom,vehicleZoom,trainZoom,look:{...lookStick}};},
     inputStatus(){return{pad:{...pad},pulses:{...padPulse},position:[hero.pos.x,hero.pos.z],speed:hero.speed};},
     setTransport,travelToStation,boardSubway,transportInfo(){return {mode:transport,speed:hero.speed,stations,trip:trainTrip};},
     teleport, setNight, setCamMode, triggerAnim, jump: tryJump, enter: goBuilding, openEnter: goBuilding, closeEnter, setCharacter, toast,
@@ -3122,6 +3210,7 @@ function init(THREE) {
   function step(dt, cdt) {
     state.t += dt;
     const t=state.t;
+    if(lookStick.id!==null&&!trainTrip){if(transport==='car'||transport==='bike'){vehicleLook=clamp(vehicleLook-lookStick.x*dt*2.1,-2.8,2.8);}else if(camMode==='first'){hero.yaw-=lookStick.x*dt*2.1;fpPitch=clamp(fpPitch-lookStick.y*dt*1.4,-.95,.95);}else{camYaw-=lookStick.x*dt*2.1;camPitch=clamp(camPitch+lookStick.y*dt*1.4,.06,1.15);}}
     updateHero(dt,t);
     if(!trainTrip&&transport!=='car')updateCloths(cdt,t);
     updateCamera(dt, t);
