@@ -39,3 +39,13 @@
 @media(max-height:500px){.i3-vitals,.i3-camera{top:57px}.i3-controls{bottom:42px}.i3-stick{width:86px;height:86px}.i3-look{width:68px;height:68px}.i3-bottom{bottom:4px}.i3-prompt{bottom:135px}.i3-bottom span{display:none}#game.indoor-world.indoor-deck-open #deck{max-height:calc(100% - 50px);height:85vh}}
 
 #game.indoor-world #stage{margin:0!important}#game.indoor-world.indoor-deck-open #deck{left:auto;top:auto;}
+
+/* In-world dialogue is compact; keep the actual people visible above it. */
+#socialPanel{position:absolute;z-index:60;bottom:12px;left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 24px));max-height:49%;overflow:auto;padding:13px 15px;border-radius:14px;background:#142431ed;border:1px solid #ffffff55;box-shadow:0 6px 26px #0006;color:#fff;touch-action:pan-y}
+.social-head{display:flex;align-items:center;gap:8px}.social-head strong{font-size:16px;font-weight:800;flex:1}.social-head span{font-size:11px;color:#e1cc9e;white-space:nowrap}.social-head button{width:30px;height:30px;border-radius:8px;background:#ffffff1c;border:1px solid #ffffff40;color:#fff;font-size:22px;cursor:pointer}
+#socialLine{font-size:14px;line-height:1.55;margin:6px 0 10px;color:#f7f9fa}#socialChoices{display:flex;flex-wrap:wrap;gap:6px}#socialChoices button{border:1px solid #a6bbce77;border-radius:9px;background:#263c4e;color:#fff;padding:9px 12px;font:700 12px system-ui;cursor:pointer;flex:1 1 auto;text-align:left}#socialChoices button:first-child{background:#ddc795;color:#142431;border-color:#ffe1a8}
+#game.social-talking .i3-controls,#game.social-talking .i3-bottom,#game.social-talking .i3-prompt,#game.social-talking .i3-camera{visibility:hidden;pointer-events:none}
+.i3-social-rep,.i3-social-task{position:absolute;left:10px;top:115px;border-radius:9px;background:#142431db;border:1px solid #ffffff40;padding:6px 9px;font-size:11px;font-weight:750;color:#f4dbab;pointer-events:none}.i3-social-task{top:147px;color:#aeead4}
+.i3-actions #interiorHit{width:52px;height:52px;color:#ffd0bd;border-color:#cc8b77}.i3-actions #interiorWave{width:52px;height:52px;color:#ffe5a9;border-color:#bba56e}
+@media(max-width:700px){.i3-actions{display:grid;grid-template-columns:repeat(2,44px);gap:4px;margin-right:5px}.i3-actions button,.i3-actions #interiorHit,.i3-actions #interiorWave,.i3-actions button:first-child,.i3-actions button:last-child{width:44px;height:44px}.i3-actions button b{font-size:17px}.i3-actions button small{font-size:8px}.i3-social-rep{left:7px;top:106px}.i3-social-task{left:7px;top:136px}#socialPanel{padding:10px 12px;bottom:8px;max-height:55%}#socialLine{font-size:13px}#socialChoices button{font-size:11px;padding:8px 10px}}
+@media(max-height:500px){.i3-social-rep{top:92px}.i3-social-task{top:119px}#socialPanel{max-height:65%}}

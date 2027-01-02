@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
+import {SCENES,socialState,relation,applySocial} from './social-logic.js?v=life80';
 import {applyWardrobe} from './wardrobe.js?v=cloth71';
 import {PLACES,buildRoom,canMove,nearestSpot,findPath} from './interior-scenes.js?v=inside60';
 const $=id=>document.getElementById(id),game=$('game'),panel=$('interior3d'),canvas=$('interiorCanvas'),stage=$('stage');
@@ -39,7 +40,7 @@ function cloneActor(id,clothes,staff=false){
  for(const o of src){const n=mapping.get(o);if(n.isBone)bones[n.name]=n;if(!n.isSkinnedMesh)continue;n.bind(new T.Skeleton(o.skeleton.bones.map(x=>mapping.get(x)),o.skeleton.boneInverses.map(x=>x.clone())),o.bindMatrix.clone());n.material=o.material.clone();n.frustumCulled=false;n.castShadow=true;n.receiveShadow=true;parts.push(n);}
  if(!bones.pelvis||!bones.head||!bones.hipL)throw Error('invalid actor rig');const a={group,bones,parts,baseY:bones.pelvis.position.y};actorStyle(a,id,clothes,staff);return a;
 }
-function releaseActor(a){if(!a)return;scene?.remove(a.group);a.parts.forEach(o=>{o.material.dispose();o.skeleton.dispose();if(o.userData.wardrobeOwned)o.geometry.dispose();});}
+function releaseActor(a){if(!a)return;scene?.remove(a.group);if(a.tag){a.tag.material.dispose();a.tagMap.dispose();}a.parts.forEach(o=>{o.material.dispose();o.skeleton.dispose();if(o.userData.wardrobeOwned)o.geometry.dispose();});}
 function pose(a,step,walking,running,t){
  const b=a.bones,amp=walking?(running?.74:.48):0,p=step;
 
@@ -47,9 +48,92 @@ function pose(a,step,walking,running,t){
  rot('hipL',-amp*Math.sin(p));rot('hipR',amp*Math.sin(p));rot('kneeL',Math.max(0,Math.sin(p+.55))*amp*1.55);rot('kneeR',Math.max(0,-Math.sin(p+.55))*amp*1.55);
  rot('shL',amp*.80*Math.sin(p),0,.105);rot('shR',-amp*.80*Math.sin(p),0,-.105);
  rot('elL',running&&walking?-.95:-.19-amp*.38*Math.max(0,Math.sin(p)));rot('elR',running&&walking?-.95:-.19-amp*.38*Math.max(0,-Math.sin(p)));
- rot('spine',walking?amp*.12:0,0,walking?.026*Math.sin(p):0);rot('chest',walking?amp*.08:0,amp*.13*Math.sin(p));rot('head',0,walking?.04*Math.sin(p):.035*Math.sin(t*1.2));
+ rot('handL');rot('handR');rot('spine',walking?amp*.12:0,0,walking?.026*Math.sin(p):0);rot('chest',walking?amp*.08:0,amp*.13*Math.sin(p));rot('head',0,walking?.04*Math.sin(p):.035*Math.sin(t*1.2));
  b.pelvis.position.y=a.baseY+(walking?(Math.abs(Math.sin(p))-.45)*amp*.075:Math.sin(t*2)*.003);
 }
+
+/* Live NPC encounters */
+let talking=null,selectedNPC=null,pendingNPC=null,warningUntil=0,security=null,attackAt=0,taskNotice='',lastSocialHud=0;
+const now=()=>performance.now()/1000;
+function socialCommit(id,action){const s=state();if(!window.__ml?.state)return {ok:false,result:''};const r=applySocial(s,id,action,kind);if(r.ok){window.__ml.save();window.__ml.updateHUD({instant:true});}if(r.result)setNote(r.result);return r;}
+function actorLabel(actor,title){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=100;const c=cv.getContext('2d');c.fillStyle='#152334e8';c.fillRect(0,0,512,100);c.strokeStyle='#d6e9f69a';c.lineWidth=3;c.strokeRect(2,2,508,96);c.font='bold 42px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(title,256,50,480);
+ const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:true,depthWrite:false}));sprite.position.set(0,2.13,0);sprite.scale.set(1.8,.35,1);actor.group.add(sprite);actor.tag=sprite;actor.tagMap=map;
+}
+function faceActor(a,x,z){if(!a)return;let p=a.group.position;const dx=x-p.x,dz=z-p.z;if(Math.hypot(dx,dz)>.06)a.group.rotation.y=Math.atan2(dx,dz);}
+function freePoint(points){for(const [x,z] of points){if(canMove(room,x,z,.45)&&Math.hypot(x-pos.x,z-pos.z)>1.4&&!npcs.some(a=>Math.hypot(x-a.group.position.x,z-a.group.position.z)<1.1))return {x,z};}return null;}
+function addSocialActors(){
+ const ctx=SCENES[kind];for(const [i,a] of npcs.entries()){a.social={id:kind+':staff:'+i,name:PLACES[kind].staff||'안내 직원',role:'staff',job:'직원'};actorLabel(a,a.social.name);}
+ if(kind==='home')return;
+ const p=freePoint([[-3,7.0],[3,7.0],[-4,6],[4,6],[-2,4],[2,4],[-5,8],[5,8]]);if(!p)return;
+ const a=cloneActor('jimin',1,false);a.group.position.set(p.x,0,p.z);a.group.rotation.y=.2;a.social={id:kind+':visitor',name:ctx.visitor,role:'visitor',job:ctx.role};a.patrol=true;a.nextWalk=now()+7;a.route=[];a.walkPhase=0;scene.add(a.group);npcs.push(a);actorLabel(a,a.social.name);
+}
+function nearestNPC(max=2.35){let best=null,d=max;for(const a of npcs){const p=a.group.position,n=Math.hypot(p.x-pos.x,p.z-pos.z);if(n<d&&a.social){d=n;best=a;}}return best;}
+function nearestStaff(spot){let best=null,d=Infinity;for(const a of npcs){if(a.social?.role!=='staff')continue;const p=a.group.position,n=Math.hypot(p.x-(spot?.x??pos.x),p.z-(spot?.z??pos.z));if(n<d){d=n;best=a;}}return best;}
+function playAct(a,name,duration=.9){if(a){a.act={name,start:now(),end:now()+duration};}}
+function animateAct(a,t){
+ const act=a.act;if(!act||t>=act.end){a.act=null;return;}
+ const k=clamp((t-act.start)/(act.end-act.start),0,1),b=a.bones,s=Math.sin(Math.PI*k);
+ if(act.name==='wave'){b.shR.rotation.set(-1.0*s,0,-.55*s);b.elR.rotation.x=-1.8*s;b.handR.rotation.z=.35*Math.sin(k*22)*s;}
+ if(act.name==='talk'){b.shL.rotation.x=-.42*s;b.elL.rotation.x=-.75*s;b.head.rotation.x=.08*Math.sin(k*16);}
+ if(act.name==='strike'){const hit=Math.sin(Math.PI*Math.min(1,k*1.4));b.shR.rotation.set(-1.65*hit,0,-.05);b.elR.rotation.x=-.55*(1-hit);b.chest.rotation.y=-.32*hit;b.spine.rotation.x=.10*hit;}
+ if(act.name==='recoil'){b.chest.rotation.x=-.30*s;b.head.rotation.x=-.32*s;b.shL.rotation.x=-.48*s;b.shR.rotation.x=-.48*s;b.elL.rotation.x=-1.0*s;b.elR.rotation.x=-1.0*s;}
+ if(act.name==='bow'){b.spine.rotation.x=.24*s;b.head.rotation.x=.16*s;}
+}
+function hideConversation(){talking=null;$('socialPanel').hidden=true;game.classList.remove('social-talking');}
+function showConversation(a,spot,line,choices){
+ talking={a,spot};resetInput();game.classList.add('social-talking');$('socialPanel').hidden=false;
+ $('socialSpeaker').textContent=a?.social?.name||PLACES[kind].staff||'내 집';
+ $('socialRelation').textContent=a?.social?'관계 '+relation(state(),a.social.id):'';
+ $('socialLine').textContent=line;const row=$('socialChoices');row.replaceChildren();
+ for(const [label,fn] of choices){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=()=>{if(active&&talking)fn();};row.append(btn);}
+ if(a){const p=a.group.position;faceActor(player,p.x,p.z);faceActor(a,pos.x,pos.z);playAct(a,'talk',1.0);if(!first){yaw=player.group.rotation.y+Math.PI+.65;pitch=.32;dist=3.5;}}
+}
+function closeOption(){return ['대화 끝내기',hideConversation];}
+function staffConversation(a,spot){
+ if(kind==='home'){openActions(spot);return;}
+ if(!a){openActions(spot);return;}
+ const ctx=SCENES[kind],id=a.social.id;let choices=[];
+ if(socialState(state()).task?.place===kind)choices.push(['부탁 전달하기',()=>{const r=socialCommit(id,'complete');showConversation(a,spot,r.ok?'알겠습니다. 제가 안내해 드릴게요. 부탁을 해결했어요!':r.result,[closeOption(),['상담 계속하기',()=>staffConversation(a,spot)]]);}]);
+ choices.push(['상담하기',()=>showConversation(a,spot,ctx.question,ctx.answer.map((v,i)=>[v,()=>{socialCommit(id,i===2&&kind==='company'?'rude':'good');showConversation(a,spot,ctx.response[i],[['상세 메뉴 열기',()=>{hideConversation();openActions(spot);}],closeOption()]);}]))],['인사하기',()=>{socialCommit(id,'greet');playAct(player,'bow');showConversation(a,spot,'반갑습니다. 편하게 말씀하세요.',[['상담하기',()=>staffConversation(a,spot)],closeOption()]);}],closeOption());
+ if(now()<warningUntil)showConversation(a,spot,'다른 손님에게 위협적인 행동은 하지 말아 주세요. 먼저 사과해 주세요.',[['사과하기',()=>{socialCommit(id,'apology');warningUntil=0;playAct(player,'bow');staffConversation(a,spot);}],closeOption()]);else showConversation(a,spot,ctx.staff,choices);
+}
+function visitorConversation(a){
+ if(!a)return;const ctx=SCENES[kind],id=a.social.id;
+ if(a.social.role==='security'){showConversation(a,null,'소란이 발생했습니다. 다른 사람에게 피해를 주지 마세요.',[['사과하고 진정하기',()=>{socialCommit(id,'apology');warningUntil=0;playAct(player,'bow');hideConversation();setNote('경비 경고가 해제되었습니다.');}],['밖으로 나가기',()=>{hideConversation();window.__ml.showBoard();}],closeOption()]);return;}
+ if(relation(state(),id)<-10){showConversation(a,null,'가까이 오지 마세요. 아까 행동은 불쾌했어요.',[['사과하기',()=>{socialCommit(id,'apology');playAct(player,'bow');showConversation(a,null,'다음부터 조심해 주세요.',[closeOption()]);}],closeOption()]);return;}
+ showConversation(a,null,ctx.small,[['인사하고 이야기하기',()=>{socialCommit(id,'greet');playAct(player,'wave');showConversation(a,null,ctx.favor,[['도와줄게요',()=>{const r=socialCommit(id,'accept');showConversation(a,null,r.ok?'감사해요! 상담 직원에게 전달해 주세요.':r.result,[closeOption()]);}],['다음에 도와드릴게요',()=>showConversation(a,null,'괜찮아요. 좋은 하루 보내세요!',[closeOption()])]]);}],['도움이 필요한가요?',()=>showConversation(a,null,ctx.favor,[['부탁 수락',()=>{const r=socialCommit(id,'accept');showConversation(a,null,r.result,[closeOption()]);}],closeOption()])],closeOption()]);
+}
+function stationTalk(spot){if(!spot)return;hideConversation();staffConversation(nearestStaff(spot),spot);}
+function npcTalk(a){if(!a)return;if(a.social.role==='staff'){const p=a.group.position;let spot=room.spots.reduce((b,c)=>!b||Math.hypot(c.x-p.x,c.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?c:b,null);staffConversation(a,spot);}else visitorConversation(a);}
+function routeNPC(a){const p=a.group.position;if(Math.hypot(p.x-pos.x,p.z-pos.z)<2.35){npcTalk(a);return;}const options=[];for(let i=0;i<12;i++){const angle=i*Math.PI/6;let x=p.x+Math.cos(angle)*1.5,z=p.z+Math.sin(angle)*1.5;if(canMove(room,x,z))options.push({x,z,d:Math.hypot(x-pos.x,z-pos.z)});}options.sort((x,y)=>x.d-y.d);for(const q of options){const way=findPath(room,pos.x,pos.z,q.x,q.z);if(way.length){pendingNPC=a;pendingSpot=null;path=way;const v=path.shift();walkTarget=new T.Vector3(v.x,0,v.z);a.nextWalk=now()+12;return;}}setNote('상대에게 다가갈 수 있는 길을 찾아보세요.');}
+function spawnSecurity(){
+ if(security||!room||kind==='home')return;
+ const p=freePoint([[0,9],[3,8],[-3,8],[4,5],[-4,5],[0,5]]);if(!p)return;
+ security=cloneActor('gihong',3,true);security.group.position.set(p.x,0,p.z);security.social={id:kind+':security',name:'경비 요원',role:'security',job:'보안'};scene.add(security.group);npcs.push(security);actorLabel(security,'경비 요원');security.patrol=true;security.route=[];security.nextWalk=now();security.walkPhase=0;
+}
+function strike(){
+ if(!active||pauseInput()||now()-attackAt<1.0)return;
+ attackAt=now();resetInput();const a=nearestNPC(1.65);if(a){const p=a.group.position;faceActor(player,p.x,p.z);}playAct(player,'strike',.55);
+ if(!a){setNote('허공에 주먹을 휘둘렀습니다.');return;}
+ const epoch0=epoch;setTimeout(()=>{if(!active||epoch!==epoch0||!npcs.includes(a))return;const p=a.group.position;if(Math.hypot(p.x-pos.x,p.z-pos.z)>1.85)return;const repeated=now()<warningUntil;faceActor(a,pos.x,pos.z);playAct(a,'recoil',.8);socialCommit(a.social.id,'hit');warningUntil=now()+20;
+ if(a.patrol){const dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz)||1;const q={x:p.x+dx/d*1.2,z:p.z+dz/d*1.2};a.route=findPath(room,p.x,p.z,q.x,q.z);a.nextWalk=now()+8;}
+ spawnSecurity();setNote(repeated?'경비가 다시 경고합니다. 평판 하락!':'상대가 물러났습니다. 경비 출동 · 평판 -12');if(repeated&&security)setTimeout(()=>{if(active&&epoch===epoch0&&security&&now()<warningUntil){hideConversation();window.__ml.showBoard();window.__ml.toast('소란으로 건물에서 퇴장했습니다.','');}},1400);},220);
+}
+function wave(){if(!active||pauseInput())return;playAct(player,'wave',1.2);const a=nearestNPC(3);if(a){const p=a.group.position;faceActor(player,p.x,p.z);faceActor(a,pos.x,pos.z);playAct(a,'wave',1.2);socialCommit(a.social.id,'greet');}}
+function patrolNPC(a,dt,t){
+ if(!a.patrol||talking?.a===a||pendingNPC===a||t<attackAt+.4)return false;
+ const p=a.group.position;if(a===security){if(now()>=warningUntil)return false;if(Math.hypot(p.x-pos.x,p.z-pos.z)<2.1){faceActor(a,pos.x,pos.z);return false;}if(t>=a.nextWalk){const q=freePoint([[pos.x+1.8,pos.z],[pos.x-1.8,pos.z],[pos.x,pos.z+1.8],[pos.x,pos.z-1.8]]);a.route=q?findPath(room,p.x,p.z,q.x,q.z):[];a.nextWalk=t+2;}}
+ else if(!a.route?.length&&t>=a.nextWalk){const q=freePoint([[p.x+2,p.z],[p.x-2,p.z],[p.x,p.z-2],[p.x,p.z+2]].sort(()=>Math.random()-.5));a.route=q?findPath(room,p.x,p.z,q.x,q.z):[];a.nextWalk=t+7+Math.random()*5;}
+ const target=a.route?.[0];if(!target)return false;const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.27){a.route.shift();return false;}faceActor(a,target.x,target.z);const speed=1.0,step=Math.min(d,dt*speed),nx=p.x+dx/d*step,nz=p.z+dz/d*step;if(canMove(room,nx,nz)&&Math.hypot(nx-pos.x,nz-pos.z)>.65){p.x=nx;p.z=nz;a.walkPhase+=dt*5;return true;}a.route=[];return false;
+}
+function socialTick(dt,t){
+ for(const a of npcs){const walking=patrolNPC(a,dt,t);pose(a,a.walkPhase||0,walking,false,t);animateAct(a,t);if(a.tag)a.tag.visible=Math.hypot(a.group.position.x-pos.x,a.group.position.z-pos.z)<9;}
+ animateAct(player,t);selectedNPC=nearestNPC(2.35);
+ if(pendingNPC&&Math.hypot(pendingNPC.group.position.x-pos.x,pendingNPC.group.position.z-pos.z)<2.0){const a=pendingNPC;pendingNPC=null;walkTarget=null;path=[];npcTalk(a);}
+ if(t-lastSocialHud>.25){lastSocialHud=t;const s=socialState(state());$('socialRep').textContent='평판 '+s.rep+(now()<warningUntil?' · 경비 경고':'');$('socialTask').hidden=!s.task;$('socialTask').textContent=s.task?(s.task.place===kind?'부탁: 상담 직원에게 전달':'부탁: '+(PLACES[s.task.place]?.name||'다른 장소')+' 방문'):'';}
+}
+
 function readyRenderer(){
  if(renderer)return true;
  try{
@@ -67,7 +151,7 @@ function loadModel(){
  return modelPromise;
 }
 function resize(){if(!active||!renderer)return;const r=canvas.getBoundingClientRect();if(r.width<2||r.height<2)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
-function cleanRoom(){for(const a of npcs)releaseActor(a);npcs=[];releaseActor(player);player=null;if(room){scene?.remove(room.root);room.dispose();room=null;}}
+function cleanRoom(){hideConversation();selectedNPC=pendingNPC=security=null;warningUntil=0;attackAt=0;for(const a of npcs)releaseActor(a);npcs=[];releaseActor(player);player=null;if(room){scene?.remove(room.root);room.dispose();room=null;}}
 function close(){
  epoch++;active=false;cancelAnimationFrame(frame);frame=0;panel.hidden=true;game.classList.remove('indoor-world','indoor-deck-open');resetInput();cleanRoom();
 }
@@ -87,25 +171,26 @@ async function open(place,opts={}){
   room=buildRoom(kind,{...state(),housingRank:window.__ml?.DATA.HOUSING[state().housing]?.level??state().housing});scene.add(room.root);scene.background=new T.Color(kind==='park'?0xb4d4e8:0xe1ddd5);scene.fog=new T.Fog(scene.background,26,70);
   lastChar=state().charId||'miki';lastClothes=state().clothing||0;player=cloneActor(lastChar,lastClothes);scene.add(player.group);player.group.position.copy(pos);
   for(const [i,p] of room.npcPoints.entries()){const a=cloneActor(i%2?'gihong':'sujin',3,true);a.group.position.set(p.x,0,p.z);a.group.rotation.y=p.yaw;scene.add(a.group);npcs.push(a);}
-  pos.set(0,0,8.7);player.group.position.copy(pos);player.group.rotation.y=Math.PI;yaw=0;pitch=.37;dist=4.4;phase=0;first=false;camera.fov=58;camera.updateProjectionMatrix();$('interiorViewCam').textContent='1인칭';player.group.visible=true;resetInput();selected=null;lastLook=null;
-  $('interiorLoading').hidden=true;active=true;document.body.dataset.interior3d='active';resize();updateCamera(.016,true);renderer.render(scene,camera);last=performance.now();frame=requestAnimationFrame(tick);setNote('L 이동 · R 시점 · A 상호작용 · 핀치 줌');
+  pos.set(0,0,8.7);player.group.position.copy(pos);player.group.rotation.y=Math.PI;yaw=0;pitch=.37;dist=4.4;phase=0;first=false;camera.fov=58;camera.updateProjectionMatrix();$('interiorViewCam').textContent='1인칭';player.group.visible=true;resetInput();selected=null;lastLook=null;addSocialActors();
+  $('interiorLoading').hidden=true;active=true;document.body.dataset.interior3d='active';resize();updateCamera(.016,true);renderer.render(scene,camera);last=performance.now();frame=requestAnimationFrame(tick);setNote('L 이동 · A 대화 · X 때리기 · Y 인사');
   if(opts.tab){const sp=room.spots.find(s=>s.key===opts.tab);if(sp){routeTo(sp.x,sp.z,sp);}}
  }catch(e){console.error(e);fail('3D 실내를 준비하지 못해 기존 화면으로 전환했어요.');}
 }
-function pauseInput(){return game.classList.contains('indoor-deck-open')||!!document.querySelector('.overlay:not(.hidden)')||!active;}
-function resetInput(){keys.clear();move.x=move.y=look.x=look.y=0;move.id=look.id=null;walkTarget=pendingSpot=null;path=[];pointerMap.clear();multi=false;pinch=0;run=false;$('interiorRun').classList.remove('on');for(const id of ['interiorMoveKnob','interiorLookKnob'])$(id).style.transform='';}
+function pauseInput(){return !!talking||game.classList.contains('indoor-deck-open')||!!document.querySelector('.overlay:not(.hidden)')||!active;}
+function resetInput(){keys.clear();move.x=move.y=look.x=look.y=0;move.id=look.id=null;walkTarget=pendingSpot=pendingNPC=null;path=[];pointerMap.clear();multi=false;pinch=0;run=false;$('interiorRun').classList.remove('on');for(const id of ['interiorMoveKnob','interiorLookKnob'])$(id).style.transform='';}
 function setRun(v){run=v;$('interiorRun').classList.toggle('on',v);$('interiorRun').setAttribute('aria-pressed',String(v));}
 function setZoom(k){if(first){camera.fov=clamp(camera.fov*k,35,78);camera.updateProjectionMatrix();}else dist=clamp(dist*k,1.8,7.5);}
 function closeActions(){game.classList.remove('indoor-deck-open');resetInput();}
 function openActions(spot){
- if(!active)return;
+ if(!active)return;hideConversation();
  resetInput();
  if(kind==='home'){window.__ml?.openMyHome();return;}
  if(spot?.key)window.__ml?.selectInteriorTab(spot.key);
  $('interiorDialogue').textContent=$('dlgText')?.textContent||PLACES[kind].staff+' 상담을 시작합니다.';
  game.classList.add('indoor-deck-open');$('cardGrid').scrollTop=0;
 }
-function interact(){const sp=selected||nearestSpot(room,pos.x,pos.z);if(sp)openActions(sp);else setNote('표시된 상담 창구나 진열대로 가까이 이동하세요.');}
+function interact(){if(!active||pauseInput())return;const sp=selected||nearestSpot(room,pos.x,pos.z),a=nearestNPC(2.35);if(a&&a.social.role!=='staff')npcTalk(a);else if(sp)stationTalk(sp);else if(a)npcTalk(a);else setNote('NPC 또는 상담 창구에 가까이 이동하세요.');}
+function walkable(x,z){if(!canMove(room,x,z))return false;return !npcs.some(a=>{const p=a.group.position,d=Math.hypot(x-p.x,z-p.z),before=Math.hypot(pos.x-p.x,pos.z-p.z);return d<.60&&d<before-.001;});}
 function step(dt,t){
  if(!room||!player)return;
  const paused=pauseInput();let x=0,z=0;
@@ -113,21 +198,21 @@ function step(dt,t){
   if(look.id!==null){yaw-=look.x*dt*2.2;pitch=clamp(pitch+look.y*dt*1.5,.08,.91);}
   let ix=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+move.x;
   let iy=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+move.y;
-  if(Math.hypot(ix,iy)>.09){walkTarget=pendingSpot=null;path=[];const norm=Math.max(1,Math.hypot(ix,iy));ix/=norm;iy/=norm;x=Math.cos(yaw)*ix-Math.sin(yaw)*iy;z=-Math.sin(yaw)*ix-Math.cos(yaw)*iy;}
-  else if(walkTarget){let dx=walkTarget.x-pos.x,dz=walkTarget.z-pos.z,d=Math.hypot(dx,dz);if(d<.4||(pendingSpot&&Math.hypot(pendingSpot.x-pos.x,pendingSpot.z-pos.z)<1.4)){if(pendingSpot&&Math.hypot(pendingSpot.x-pos.x,pendingSpot.z-pos.z)<1.4){const p=pendingSpot;walkTarget=pendingSpot=null;path=[];openActions(p);}else if(path.length){const p=path.shift();walkTarget=new T.Vector3(p.x,0,p.z);}else{const p=pendingSpot;walkTarget=pendingSpot=null;if(p&&Math.hypot(p.x-pos.x,p.z-pos.z)<2.7)openActions(p);}}else{x=dx/d;z=dz/d;}}
+  if(Math.hypot(ix,iy)>.09){walkTarget=pendingSpot=pendingNPC=null;path=[];const norm=Math.max(1,Math.hypot(ix,iy));ix/=norm;iy/=norm;x=Math.cos(yaw)*ix-Math.sin(yaw)*iy;z=-Math.sin(yaw)*ix-Math.cos(yaw)*iy;}
+  else if(walkTarget){let dx=walkTarget.x-pos.x,dz=walkTarget.z-pos.z,d=Math.hypot(dx,dz);if(d<.4||(pendingSpot&&Math.hypot(pendingSpot.x-pos.x,pendingSpot.z-pos.z)<1.4)){if(pendingSpot&&Math.hypot(pendingSpot.x-pos.x,pendingSpot.z-pos.z)<1.4){const p=pendingSpot;walkTarget=pendingSpot=null;path=[];stationTalk(p);}else if(path.length){const p=path.shift();walkTarget=new T.Vector3(p.x,0,p.z);}else{const p=pendingSpot;walkTarget=pendingSpot=null;if(p&&Math.hypot(p.x-pos.x,p.z-pos.z)<2.7)stationTalk(p);}}else{x=dx/d;z=dz/d;}}
  }
  const sprint=run||keys.has('ShiftLeft')||keys.has('ShiftRight'),speed=sprint?4.6:2.35;let walking=false;
  if(!paused&&(Math.abs(x)+Math.abs(z)>.002)){
   const dx=x*speed*dt,dz=z*speed*dt;const beforeX=pos.x,beforeZ=pos.z;
-  if(canMove(room,pos.x+dx,pos.z+dz)){pos.x+=dx;pos.z+=dz;}
-  else {if(canMove(room,pos.x+dx,pos.z))pos.x+=dx;if(canMove(room,pos.x,pos.z+dz))pos.z+=dz;}
-  walking=Math.hypot(pos.x-beforeX,pos.z-beforeZ)>.00001;if(!walking&&walkTarget){walkTarget=pendingSpot=null;path=[];}
+  if(walkable(pos.x+dx,pos.z+dz)){pos.x+=dx;pos.z+=dz;}
+  else {if(walkable(pos.x+dx,pos.z))pos.x+=dx;if(walkable(pos.x,pos.z+dz))pos.z+=dz;}
+  walking=Math.hypot(pos.x-beforeX,pos.z-beforeZ)>.00001;if(!walking&&walkTarget){walkTarget=pendingSpot=pendingNPC=null;path=[];}
   if(walking){const target=Math.atan2(x,z),d=Math.atan2(Math.sin(target-player.group.rotation.y),Math.cos(target-player.group.rotation.y));player.group.rotation.y+=d*Math.min(1,dt*11);}
  }
  if(walking)phase+=dt*(sprint?10:7.0);player.group.position.copy(pos);pose(player,phase,walking,sprint,t);
- for(const [i,a] of npcs.entries())pose(a,0,false,false,t+i*2.1);
+ socialTick(dt,t);
  selected=nearestSpot(room,pos.x,pos.z);for(const s of room.spots){const on=s===selected;s.ring.material.opacity=on?1:.65;s.ring.scale.setScalar(on?1+.08*Math.sin(t*5):1);s.disk.material.opacity=on?.26:.10;s.billboard.visible=Math.hypot(s.x-pos.x,s.z-pos.z)<9.0;}
- $('interiorInteract').disabled=!selected;$('interiorInteract').title=selected?selected.title:'가까운 창구에서 상호작용';$('interiorPrompt').hidden=!selected;$('interiorPrompt').textContent=selected?selected.title+' · A 상호작용':'';
+ const target=selectedNPC?.social?.role!=='staff'&&selectedNPC?selectedNPC.social.name:(selected?.title||selectedNPC?.social?.name);$('interiorInteract').disabled=!target;$('interiorInteract').title=target||'NPC 또는 창구에 접근';$('interiorPrompt').hidden=!target||!!talking;$('interiorPrompt').textContent=target?target+' · A 대화':'';
  if(t-statusTime>.3){statusTime=t;const s=state();if(s.charId!==lastChar||s.clothing!==lastClothes){lastChar=s.charId||'miki';lastClothes=s.clothing||0;actorStyle(player,lastChar,lastClothes);}
   $('interiorVitals').textContent='🍚 '+($('hungerVal')?.textContent||'–')+'  ·  😊 '+($('happyVal')?.textContent||'–')+'  ·  스트레스 '+($('stressVal')?.textContent||'–');
   if(game.classList.contains('indoor-deck-open'))$('interiorDialogue').textContent=$('dlgText')?.textContent||PLACES[kind].staff;
@@ -145,15 +230,16 @@ function tick(now){if(!active)return;frame=requestAnimationFrame(tick);const dt=
  if(game.classList.contains('hidden')||game.classList.contains('board-mode')){close();return;}
  step(dt,now/1000);updateCamera(dt);renderer.render(scene,camera);
 }
-function routeTo(x,z,spot=null){const p=findPath(room,pos.x,pos.z,x,z);if(!p.length){setNote('이 경로는 가구에 막혀 있어요. 다른 방향으로 이동하세요.');return;}pendingSpot=spot;path=p;const a=path.shift();walkTarget=new T.Vector3(a.x,0,a.z);}
+function routeTo(x,z,spot=null){const p=findPath(room,pos.x,pos.z,x,z);if(!p.length){setNote('이 경로는 가구에 막혀 있어요. 다른 방향으로 이동하세요.');return;}pendingNPC=null;pendingSpot=spot;path=p;const a=path.shift();walkTarget=new T.Vector3(a.x,0,a.z);}
 function groundAt(e){const b=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);return ray.ray.intersectPlane(plane,hit);}
 function pointerSpan(){const [a,b]=Array.from(pointerMap.values());return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;}
 canvas.addEventListener('pointerdown',e=>{if(!active||pauseInput())return;e.preventDefault();pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointerMap.size===1){multi=false;drag=0;lastLook={x:e.clientX,y:e.clientY};}else{multi=true;pinch=pointerSpan();}try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!pointerMap.has(e.pointerId))return;pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointerMap.size>=2){const d=pointerSpan();if(d>10&&pinch>10)setZoom(pinch/d);pinch=d;return;}if(multi||!lastLook)return;const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;drag+=Math.hypot(dx,dy);lastLook={x:e.clientX,y:e.clientY};yaw-=dx*.005;pitch=clamp(pitch+dy*.0038,.08,.91);});
 function release(e){if(!pointerMap.has(e.pointerId))return;
  if(e.type==='pointerup'&&!multi&&drag<8&&groundAt(e)){
+  const npcHit=ray.intersectObjects(npcs.filter(a=>a.tag?.visible).map(a=>a.tag),false)[0];const picked=(npcHit&&npcs.find(a=>a.tag===npcHit.object))||npcs.find(a=>Math.hypot(a.group.position.x-hit.x,a.group.position.z-hit.z)<.65);if(picked){routeNPC(picked);pointerMap.delete(e.pointerId);return;}
   const spriteHit=ray.intersectObjects(room.spots.filter(s=>s.billboard.visible).map(s=>s.billboard),false)[0];const spot=(spriteHit&&room.spots.find(s=>s.billboard===spriteHit.object))||nearestSpot(room,hit.x,hit.z,1.20);
-  if(spot){if(Math.hypot(spot.x-pos.x,spot.z-pos.z)<2.7)openActions(spot);else{routeTo(spot.x,spot.z,spot);}}
+  if(spot){if(Math.hypot(spot.x-pos.x,spot.z-pos.z)<2.7)stationTalk(spot);else{routeTo(spot.x,spot.z,spot);}}
   else if(canMove(room,hit.x,hit.z)){routeTo(hit.x,hit.z);}
  }
  pointerMap.delete(e.pointerId);pinch=pointerSpan();if(!pointerMap.size){multi=false;lastLook=null;}
@@ -167,17 +253,18 @@ function stick(id,knobId,st){const el=$(id),k=$(knobId);
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(e.pointerId!==st.id)return;st.id=null;st.x=st.y=0;k.style.transform='';});
 }
 stick('interiorMoveStick','interiorMoveKnob',move);stick('interiorLookStick','interiorLookKnob',look);
-window.addEventListener('keydown',e=>{if(!active||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.code==='Escape'){closeActions();return;}if(pauseInput())return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyE','Space'].includes(e.code)){e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)interact();}});
+window.addEventListener('keydown',e=>{if(!active||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.code==='Escape'){hideConversation();closeActions();return;}if(pauseInput())return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyE','KeyF','KeyQ','Space'].includes(e.code)){e.preventDefault();keys.add(e.code);if(!e.repeat){if(e.code==='KeyE')interact();if(e.code==='KeyF')strike();if(e.code==='KeyQ')wave();}}});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',resetInput);window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
 $('interiorRun').onclick=()=>setRun(!run);$('interiorInteract').onclick=interact;$('interiorPrompt').onclick=interact;
 $('interiorZoomIn').onclick=()=>setZoom(.82);$('interiorZoomOut').onclick=()=>setZoom(1.22);
 $('interiorViewCam').onclick=()=>{first=!first;player.group.visible=!first;camera.fov=first?66:58;camera.updateProjectionMatrix();$('interiorViewCam').textContent=first?'3인칭':'1인칭';};
-$('interiorMenu').onclick=()=>openActions(null);$('interiorCloseDeck').onclick=closeActions;
+$('interiorHit').onclick=strike;$('interiorWave').onclick=wave;$('socialClose').onclick=hideConversation;
+$('interiorMenu').onclick=()=>{if(!active)return;const sp=selected||room.spots[0];if(!sp)return;if(Math.hypot(sp.x-pos.x,sp.z-pos.z)<2.7)stationTalk(sp);else routeTo(sp.x,sp.z,sp);};$('interiorCloseDeck').onclick=closeActions;
 $('interiorBoard').onclick=()=>window.__ml?.showBoard();$('interior2D').onclick=()=>{manual2D=true;close();};
 $('btnInteriorView').onclick=()=>{manual2D=false;open(window.__ml?.ui.building||'shop',{force:true});};
 function openHome(){if(manual2D){window.__ml?.openMyHome();return;}window.__ml?.hideBoard();open('home',{force:true}).then(()=>{if(!active&&kind==='home')window.__ml?.openMyHome();});}
 $('interiorNav').onchange=e=>{const v=e.target.value;if(v==='home')openHome();else window.__ml?.enterBuilding(v);};
 window.addEventListener('seoul:enter-building',e=>{if(!window.__ml?.demo?.active)open(e.detail.id,{tab:e.detail.tab});});
 window.addEventListener('seoul:leave-building',close);
-window.__indoor3d={open,openHome,close,visible:()=>active,info:()=>({active,kind,position:pos.toArray(),station:selected?.key||null,spots:room?.spots.map(({key,title,x,z})=>({key,title,x,z})),npcCount:npcs.length,playerBones:player?Object.keys(player.bones).length:0,mode:first?'first':'third',zoom:dist})};
+window.__indoor3d={open,openHome,close,visible:()=>active,info:()=>({active,kind,position:pos.toArray(),station:selected?.key||null,spots:room?.spots.map(({key,title,x,z})=>({key,title,x,z})),npcCount:npcs.length,npcs:npcs.map(a=>({name:a.social?.name,role:a.social?.role,position:a.group.position.toArray()})),conversation:talking?.a?.social?.name||null,reputation:window.__ml?.state?socialState(state()).rep:50,playerBones:player?Object.keys(player.bones).length:0,mode:first?'first':'third',zoom:dist})};
 if(window.__ml?.state&&!window.__ml.boardOpen&&!game.classList.contains('hidden'))open(window.__ml.ui.building);

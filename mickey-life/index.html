@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interior-3d.css?v=inside60">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interior-3d.css?v=life80">
 </head>
 <body class="mb-on">
 
@@ -93,16 +93,16 @@
         <div class="i3-title"><small>SEOUL RUSH · INTERIOR</small><b id="interiorPlace">3D 공간</b></div>
         <div class="i3-nav"><button id="interiorBoard" type="button" aria-label="보드판으로 이동">보드판</button><a id="interiorExit" href="seoul-3d.html" aria-label="서울 거리로 나가기">거리로</a><select id="interiorNav" aria-label="다른 장소 이동"><option value="shop">쇼핑몰</option><option value="burger">버거·카페</option><option value="company">회사</option><option value="school">대학</option><option value="realty">부동산</option><option value="bank">은행</option><option value="park">한강 공원</option><option value="home">내 집</option></select><button id="interior2D" type="button" aria-label="기존 2D 화면 보기">2D</button></div>
       </div>
-      <div id="interiorVitals" class="i3-vitals">🍚 – · 😊 – · 스트레스 –</div>
+      <div id="interiorVitals" class="i3-vitals">🍚 – · 😊 – · 스트레스 –</div><div id="socialRep" class="i3-social-rep">평판 50</div><div id="socialTask" class="i3-social-task" hidden></div>
       <div id="interiorLoading" class="i3-loading" hidden><span></span><strong>3D 공간을 준비하는 중</strong><small>캐릭터와 실내를 불러오고 있어요.</small></div>
-      <button id="interiorPrompt" class="i3-prompt" hidden type="button"></button>
+      <button id="interiorPrompt" class="i3-prompt" hidden type="button"></button><section id="socialPanel" hidden aria-label="NPC 대화"><div class="social-head"><strong id="socialSpeaker"></strong><span id="socialRelation"></span><button id="socialClose" type="button" aria-label="대화 닫기">×</button></div><p id="socialLine" aria-live="polite"></p><div id="socialChoices"></div></section>
       <div class="i3-camera"><button id="interiorZoomOut" type="button" aria-label="축소">−</button><button id="interiorZoomIn" type="button" aria-label="확대">+</button><button id="interiorViewCam" type="button">1인칭</button></div>
       <div class="i3-controls">
         <div class="i3-stick" id="interiorMoveStick" role="application" aria-label="왼쪽 이동 스틱"><div id="interiorMoveKnob" class="i3-knob">L</div><span>이동</span></div>
-        <div class="i3-actions"><button type="button" id="interiorRun" aria-pressed="false"><b>B</b><small>달리기</small></button><button type="button" id="interiorInteract" disabled><b>A</b><small>상호작용</small></button></div>
+        <div class="i3-actions"><button type="button" id="interiorRun" aria-pressed="false"><b>B</b><small>달리기</small></button><button type="button" id="interiorHit"><b>X</b><small>때리기</small></button><button type="button" id="interiorWave"><b>Y</b><small>인사</small></button><button type="button" id="interiorInteract" disabled><b>A</b><small>대화</small></button></div>
         <div class="i3-stick i3-look" id="interiorLookStick" role="application" aria-label="오른쪽 시점 스틱"><div id="interiorLookKnob" class="i3-knob">R</div><span>시점</span></div>
       </div>
-      <div class="i3-bottom"><span id="interiorNote">L 이동 · R 시점 · A 상호작용</span><button id="interiorMenu" type="button">메뉴 · 상담</button></div>
+      <div class="i3-bottom"><span id="interiorNote">L 이동 · A 대화 · X 때리기</span><button id="interiorMenu" type="button">상담 창구로</button></div>
     </section>
     <div class="stage-shade"></div>
     <div id="stageBeam" class="stage-beam"></div>
@@ -214,7 +214,7 @@
 <div id="confetti" aria-hidden="true"></div>
 
 <script src="game.js?v=inside60"></script>
-<script type="module" src="interior-3d.js?v=cloth71"></script>
+<script type="module" src="interior-3d.js?v=life80"></script>
 <script>
 /* 3D 서울(seoul-3d.html)에서 문으로 들어올 때 — ?enter=<건물> 로 바로 입장
    저장된 게임이 있으면 이어서, 없으면 새 게임을 시작해 해당 건물 실내를 바로 연다. */
