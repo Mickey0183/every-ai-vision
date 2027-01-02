@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SEOUL RUSH — 미키의 생활 · 2027</title>
-<meta name="description" content="1991년 《존의 사생활》을 2027년 서울 실사 스테이지로 재탄생시킨 인생 레이스 — 16주 서울 라이프 보드판 · 4인 플레이어블 실사 캐릭터 · 비주얼노벨 중앙 타자기 대사 · 직업 16종·식사 21종·쇼핑 33종·주거 6단계·주 1회 자동 돌발 양자택일 이벤트 18종·6개 코스 엔딩.">
+<title>Mickey Life · 2027</title>
+<meta name="description" content="Mickey Life: 2027년 서울을 배경으로 한 16주 인생 시뮬레이션. 캐릭터, 직업, 주거, 쇼핑, 대중교통으로 나만의 일상을 만들어 보세요.">
 <meta name="theme-color" content="#F6F9FC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -15,7 +15,7 @@
 
 <div id="loader">
   <div class="loader-logo">🌆</div>
-  <div class="loader-title">미키의 생활</div>
+  <div class="loader-title">Mickey Life</div>
   <div class="loader-sub">서울 라이프 보드판을 준비하는 중…</div>
 </div>
 
@@ -24,7 +24,7 @@
   <!-- ============ 최상단 슬림 글래스 HUD ============ -->
   <header id="hud" aria-label="상태 HUD">
     <div class="hud-l">
-      <div class="hud-brand"><span>🌆</span><b>미키의 생활</b></div>
+      <div class="hud-brand"><span>🌆</span><b>Mickey Life</b></div><div class="hud-chip" id="sharedWorldDate" title="3D 월드 게임 날짜"></div>
       <div class="hud-chip hud-week" id="hudWeek" title="현재 주차 (전체 16주)">W1</div>
       <div class="hud-clock" id="hudClock" title="남은 시간 — 이번 주에 쓸 수 있는 시간(최대 60시간)">
         <svg viewBox="0 0 36 36" aria-hidden="true">
@@ -90,7 +90,7 @@
     <section id="interior3d" hidden aria-label="3D 실내 공간">
       <canvas id="interiorCanvas" aria-label="실내 3D 게임 화면"></canvas>
       <div class="i3-top">
-        <div class="i3-title"><small>SEOUL RUSH · INTERIOR</small><b id="interiorPlace">3D 공간</b></div>
+        <div class="i3-title"><small>MICKEY LIFE · INTERIOR</small><b id="interiorPlace">3D 공간</b></div>
         <div class="i3-nav"><button id="interiorBoard" type="button" aria-label="보드판으로 이동">보드판</button><a id="interiorExit" href="seoul-3d.html" aria-label="서울 거리로 나가기">거리로</a><select id="interiorNav" aria-label="다른 장소 이동"><option value="shop">쇼핑몰</option><option value="burger">버거·카페</option><option value="company">회사</option><option value="school">대학</option><option value="realty">부동산</option><option value="bank">은행</option><option value="park">한강 공원</option><option value="home">내 집</option></select><button id="interior2D" type="button" aria-label="기존 2D 화면 보기">2D</button></div>
       </div>
       <div id="interiorVitals" class="i3-vitals">🍚 – · 😊 – · 스트레스 –</div><div id="socialRep" class="i3-social-rep">평판 50</div><div id="socialTask" class="i3-social-task" hidden></div>
@@ -213,7 +213,7 @@
 <div id="cutin" class="cutin hidden"></div>
 <div id="confetti" aria-hidden="true"></div>
 
-<script src="game.js?v=journey90"></script>
+<script src="game.js?v=mickey-life27"></script>
 <script type="module" src="interior-3d.js?v=journey90"></script>
 <script>
 /* 3D 서울(seoul-3d.html)에서 문으로 들어올 때 — ?enter=<건물> 로 바로 입장
@@ -243,5 +243,5 @@
   } catch (e) {}
 })();
 </script>
-</body>
+<script>(function(){try{const raw=JSON.parse(localStorage.getItem('mickey-life-world-clock-v1')||'null'),d=new Date(raw&&Number.isFinite(raw.ms)?raw.ms:Date.UTC(2027,0,2,10));document.getElementById('sharedWorldDate').textContent=d.toISOString().slice(0,10).replaceAll('-','.');}catch(_){document.getElementById('sharedWorldDate').textContent='2027.01.02';}})();</script></body>
 </html>
