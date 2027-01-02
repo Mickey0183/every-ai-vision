@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
+import {applyWardrobe} from './wardrobe.js?v=cloth70';
 import {PLACES,buildRoom,canMove,nearestSpot,findPath} from './interior-scenes.js?v=inside60';
 const $=id=>document.getElementById(id),game=$('game'),panel=$('interior3d'),canvas=$('interiorCanvas'),stage=$('stage');
 const query=new URLSearchParams(location.search);let manual2D=(window.__indoorViewMode||query.get('view'))==='2d',active=false,epoch=0,renderer=null,scene=null,camera=null,room=null,player=null,npcs=[],modelPromise=null,template=null,frame=0,last=0,kind='shop',yaw=0,pitch=.43,dist=4.8,run=false,first=false,walkTarget=null,path=[],pendingSpot=null,phase=0,selected=null,statusTime=0,lastLook=null,lastClothes=-1,lastChar='',pointerMap=new Map(),pinch=0,multi=false,drag=0;
@@ -28,6 +29,7 @@ function actorStyle(o,id,clothes=1,staff=false){
   else if(k==='hair'||k==='longhair'){x.color.set(p.hair);if(k==='longhair')m.visible=!!p.long;}
   else if(k==='highlight')x.color.set(new T.Color(p.hair).multiplyScalar(1.45));
   else if(k==='sclera')x.color.set(0xe3d9cf);else if(k==='iris')x.color.set(0x32241b);
+  if(['jacket','pants','shirt','shoe','sole'].includes(k))applyWardrobe(T,m,id,staff?3:clothes);
   x.needsUpdate=true;
  }
  o.group.scale.setScalar(p.long?.96:1);
@@ -37,7 +39,7 @@ function cloneActor(id,clothes,staff=false){
  for(const o of src){const n=mapping.get(o);if(n.isBone)bones[n.name]=n;if(!n.isSkinnedMesh)continue;n.bind(new T.Skeleton(o.skeleton.bones.map(x=>mapping.get(x)),o.skeleton.boneInverses.map(x=>x.clone())),o.bindMatrix.clone());n.material=o.material.clone();n.frustumCulled=false;n.castShadow=true;n.receiveShadow=true;parts.push(n);}
  if(!bones.pelvis||!bones.head||!bones.hipL)throw Error('invalid actor rig');const a={group,bones,parts,baseY:bones.pelvis.position.y};actorStyle(a,id,clothes,staff);return a;
 }
-function releaseActor(a){if(!a)return;scene?.remove(a.group);a.parts.forEach(o=>{o.material.dispose();o.skeleton.dispose();});}
+function releaseActor(a){if(!a)return;scene?.remove(a.group);a.parts.forEach(o=>{o.material.dispose();o.skeleton.dispose();if(o.userData.wardrobeOwned)o.geometry.dispose();});}
 function pose(a,step,walking,running,t){
  const b=a.bones,amp=walking?(running?.74:.48):0,p=step;
 
