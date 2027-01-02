@@ -12,12 +12,40 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const TAU = Math.PI * 2;
 
+function startCompat(){
+  if(document.getElementById('compatWorld'))return;
+  const ui=document.createElement('div');ui.className='compat-ui';ui.id='compatWorld';
+  ui.innerHTML='<header><div><b>SEOUL RUSH · 호환 모드</b><small>WebGL 없이 이동 가능한 2D 도시 지도</small></div><a href="seoul-3d.html?v=mobility31">3D 다시 열기</a></header><canvas id="compatMap" aria-label="서울 호환 지도"></canvas><div class="compat-controls"><div class="compat-pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="compat-actions"><select id="compatMode" aria-label="이동수단"><option value="walk">🚶 걷기</option><option value="run">🏃 달리기</option><option value="bike">🚲 자전거</option><option value="car">🚘 자동차</option><option value="subway">🚇 지하철</option></select><select id="compatStation" aria-label="도착역" hidden><option value="0">한강공원역</option><option value="1">테헤란로역</option><option value="2">강남역</option><option value="3">명동역</option></select><button id="compatRide" hidden>탑승하기</button><span class="compat-info" id="compatInfo">방향키 또는 지도를 누르세요.</span></div></div>';document.body.appendChild(ui);
+  const cv=document.getElementById('compatMap'),ctx=cv.getContext('2d'),mode=document.getElementById('compatMode'),station=document.getElementById('compatStation'),ride=document.getElementById('compatRide'),info=document.getElementById('compatInfo');
+  const points=[{n:'한강공원역',x:36,z:56},{n:'테헤란로역',x:25,z:112},{n:'강남역',x:91,z:170},{n:'명동역',x:172,z:-81}];
+  const loc={x:36,z:59},keys={},pulse={},vel={x:0,z:0};let target=null,trip=null,last=performance.now(),scale=1,ox=0,oy=0;
+  const speeds={walk:2.4,run:5,bike:9,car:22};
+  const color=['#b8c8c9','#c6c8b8','#9caeaf','#d0c3aa'];const blocks=[];
+  for(let k=0;k<110;k++){const x=-260+((k*67)%520),z=(k%2?-1:1)*(100+(k*41)%175);blocks.push({x,z,w:12+k%12,h:12+(k*7)%20,c:color[k%4]});}
+  mode.onchange=()=>{const s=mode.value==='subway';station.hidden=ride.hidden=!s;if(s){info.textContent='목적지를 선택해 탑승하세요.';target=null;}};
+  ride.onclick=()=>{if(trip)return;const b=points[Number(station.value)];trip={x:loc.x,z:loc.z,b,t:0};};
+  ui.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true;pulse[d]=performance.now()+250;try{b.setPointerCapture(e.pointerId)}catch(_){}});const off=()=>keys[d]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);});
+  const kd={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+  window.addEventListener('keydown',e=>{if(kd[e.code]){e.preventDefault();keys[kd[e.code]]=true;}});window.addEventListener('keyup',e=>{if(kd[e.code])keys[kd[e.code]]=false;});
+  cv.addEventListener('pointerup',e=>{if(trip||mode.value==='subway')return;const b=cv.getBoundingClientRect();target={x:(e.clientX-b.left-ox)/scale,z:(e.clientY-b.top-oy)/scale};});
+  const draw=(now)=>{const dt=Math.min(.15,(now-last)/1000||.016);last=now;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}const dpr=Math.min(devicePixelRatio||1,1.5);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+    const on=k=>keys[k]||pulse[k]>now;let dx=(on('right')?1:0)-(on('left')?1:0),dz=(on('down')?1:0)-(on('up')?1:0);if(dx||dz)target=null;
+    if(trip){trip.t+=dt;const f=Math.min(1,trip.t/8);loc.x=trip.x+(trip.b.x-trip.x)*f;loc.z=trip.z+(trip.b.z-trip.z)*f;info.textContent=trip.b.n+' · '+Math.ceil(8-trip.t)+'초';if(f>=1){trip=null;mode.value='walk';mode.onchange();info.textContent='도착했습니다.';}}
+    else if(mode.value!=='subway'){if(target){dx=target.x-loc.x;dz=target.z-loc.z;if(Math.hypot(dx,dz)<1.6){target=null;dx=dz=0;}}const len=Math.hypot(dx,dz)||1;const v=speeds[mode.value];vel.x=dx/len*v;vel.z=dz/len*v;loc.x=Math.max(-295,Math.min(295,loc.x+vel.x*dt));loc.z=Math.max(-295,Math.min(295,loc.z+vel.z*dt));info.textContent=Math.round(Math.hypot(vel.x,vel.z)*3.6)+' km/h · 지도 터치 이동';}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#c1ccc1';ctx.fillRect(0,0,w,h);scale=Math.max(.9,Math.min(w,h)/440);ox=w/2-loc.x*scale;oy=h/2-loc.z*scale;
+    const rect=(x,z,ww,hh,col)=>{ctx.fillStyle=col;ctx.fillRect(ox+x*scale,oy+z*scale,ww*scale,hh*scale);};
+    rect(-500,-42,1000,84,'#5795b7');for(const z of [-78,66,94,168,238,-96])rect(-320,z,640,11,'#78858d');for(const x of [-130,0,130])rect(x-5,-50,10,100,'#a3aab0');
+    for(const b of blocks){rect(b.x+3,b.z+4,b.w,b.h,'#83958d');rect(b.x,b.z,b.w,b.h,b.c);}
+    ctx.font='11px system-ui';ctx.textAlign='center';for(const p of points){rect(p.x-4,p.z-4,8,8,'#14677a');ctx.fillStyle='#173640';ctx.fillText(p.n,ox+p.x*scale,oy+p.z*scale-8);}
+    ctx.fillStyle='#142d44';ctx.beginPath();ctx.arc(w/2,h/2,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.font='16px sans-serif';ctx.fillText(({walk:'🚶',run:'🏃',bike:'🚲',car:'🚘',subway:'🚇'})[mode.value],w/2,h/2+6);requestAnimationFrame(draw);
+  };requestAnimationFrame(draw);
+}
 function showFallback(msg, reason) {
   const fb = $('fallback3d'), ld = $('loading3d'), hud = $('hud3d');
   if (ld) ld.classList.add('done');
   if (hud) hud.classList.add('hidden');
   if (msg && $('fbMsg')) $('fbMsg').textContent = msg;
-  if (fb) fb.classList.remove('hidden');
+  if(fb)fb.classList.remove('hidden');const compat=$('compatStart');if(compat)compat.onclick=startCompat;
   document.body.dataset.fallback = reason || '1';
   if (window.__sr3d && typeof window.__sr3d === 'object' && typeof window.__sr3d.info === 'function') { window.__sr3d.fallback = reason || '1'; window.__sr3d.ready = false; }
   else window.__sr3d = { ready: false, fallback: reason || '1' };
@@ -32,6 +60,7 @@ function webglOK() {
   } catch (e) { return false; }
 }
 
+if(new URLSearchParams(location.search).get('lite')==='1'){startCompat();return;}
 if (!webglOK()) {
   showFallback('이 브라우저/기기에서는 WebGL을 사용할 수 없어 3D 서울을 열 수 없어요. 2D 보드판은 그대로 즐길 수 있습니다.', 'no-webgl');
   return;
@@ -100,7 +129,7 @@ function init(THREE) {
   let nightMix = isNight ? 1 : 0;     // 0 = 낮, 1 = 밤 (부드럽게 보간)
   let windLevel = 0.4;                // 0..1
   let camMode = 'follow';             // follow | drone | first
-  let camYaw = 0.0, camPitch = 0.11, camDist = 4.5, droneDist = 34;
+  let camYaw=-Math.PI/2,camPitch=.22,camDist=5.4,droneDist=34;
   let showGuides = qs.get('guides') === '1';
   let fpPitch = 0;
   const state = { ready: false, fps: 0, quality: 'high', fpsLowT: 0, degradeStep: 0, t: 0 };
@@ -493,12 +522,12 @@ function init(THREE) {
       return /swiftshader|llvmpipe|software|basic render/i.test(nm);
     } catch (e) { return false; }
   }
-  const isSoftGPU = detectSoftwareGL();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isSoftGPU, powerPreference: 'high-performance', alpha: false });
-  const baseDPR = Math.min(window.devicePixelRatio || 1, 2);
+  const isSoftGPU=detectSoftwareGL(),mobileGPU=window.matchMedia('(pointer: coarse)').matches||window.innerWidth<900;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:!isSoftGPU&&!mobileGPU,powerPreference:'high-performance',alpha:false});
+  const baseDPR=Math.min(window.devicePixelRatio||1,mobileGPU||isSoftGPU?.85:1.5);
   renderer.setPixelRatio(baseDPR);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled=!(mobileGPU||isSoftGPU);
   renderer.shadowMap.type = isSoftGPU ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
@@ -608,7 +637,7 @@ function init(THREE) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d6, 3.0);
   sun.position.set(70, 95, 52);
-  sun.castShadow = true;
+  sun.castShadow=renderer.shadowMap.enabled;
   sun.shadow.mapSize.set(isSoftGPU ? 1024 : 2048, isSoftGPU ? 1024 : 2048);
   if (isSoftGPU) renderer.shadowMap.autoUpdate = false;
   sun.shadow.camera.left = -78; sun.shadow.camera.right = 78; sun.shadow.camera.top = 78; sun.shadow.camera.bottom = -78;
@@ -1556,7 +1585,7 @@ function init(THREE) {
   /* Beyond the playable 600m square: a layered Seoul skyline and hazy mountain ridge.
      Noninteractive scenery is deliberately outside the movement boundary. */
   (function cityHorizon(){
-    const rnd=mulberry32(927);const distant=new THREE.Group();world.add(distant);
+    const rnd=mulberry32(927);const distant=new THREE.Group();distant.name='distant-skyline';world.add(distant);
     const surfaces=['glassBlue','glassDark','apartment','concrete'];
     for(const side of [-1,1]){
       const ground=new THREE.Mesh(new THREE.PlaneGeometry(1050,280),groundAsphaltMat);
@@ -1729,7 +1758,7 @@ function init(THREE) {
      8. Rigged Character — THREE.Group 계층 전신 스켈레탈 리깅 + 실시간 블렌딩
      ====================================================================== */
   const hero = {
-    root: new THREE.Group(), yaw: Math.PI, pos: new THREE.Vector3(36, 0, 46.5), vel: new THREE.Vector3(),
+    root: new THREE.Group(), yaw: Math.PI/2, pos: new THREE.Vector3(36, 0, 59), vel: new THREE.Vector3(),
     vy: 0, grounded: true, speed: 0, phase: 0, moving: false, running: false, clip: 'idle',
     override: null, airT: 0, waveT: 0, charId: charId, outfitLv: outfitLv, palette: null, joints: {}, bones: [],
   };
@@ -2213,7 +2242,7 @@ function init(THREE) {
      10. 입력 · 카메라 · 이동 · 점프 · 구역 순간이동
      ====================================================================== */
   const keys = Object.create(null);
-  const pad = { up: false, down: false, left: false, right: false, run: false };
+  const pad={up:false,down:false,left:false,right:false,run:false,brake:false};const padPulse={up:0,down:0,left:0,right:0};
   let walkTarget=null,nearBuilding=null,overlayOpen=false,camSnap=true;
   const transportNames={walk:'걷기',run:'달리기',bike:'자전거',car:'자동차',subway:'지하철'};
   let transport='walk',vehicleSpeed=0,steer=0,trainTrip=null;
@@ -2283,7 +2312,8 @@ function init(THREE) {
   }
   function setTransport(mode,quiet=false){
     if(!['walk','run','bike','car'].includes(mode)||trainTrip)return false;
-    transport=mode;vehicleSpeed=0;steer=0;hero.vel.set(0,0,0);hero.vy=0;hero.grounded=true;hero.override=null;walkTarget=null;pad.run=false;
+    transport=mode;vehicleSpeed=0;steer=0;hero.speed=0;hero.vel.set(0,0,0);hero.vy=0;hero.grounded=true;hero.override=null;walkTarget=null;pad.run=false;pad.brake=false;
+    if(mode==='bike'||mode==='car')ensureDriveSpawn(mode);
     playerCar.visible=mode==='car';bike.visible=mode==='bike';hero.root.visible=camMode!=='first'&&mode!=='car';
     cloth.scarf.mesh.visible=hero.root.visible;blobShadow.visible=mode==='walk'||mode==='run';
     heroRing.visible=showGuides&&hero.root.visible;camSnap=true;playerCar.position.copy(hero.pos);bike.position.copy(hero.pos);playerCar.rotation.y=hero.yaw;bike.rotation.y=hero.yaw;transportHud(true);
@@ -2318,14 +2348,33 @@ function init(THREE) {
     return solidBuildings.some(b=>{const dx=x-b.x,dz=z-b.z,c=Math.cos(b.rot),sn=Math.sin(b.rot);return Math.abs(dx*c-dz*sn)<b.w/2+r&&Math.abs(dx*sn+dz*c)<b.d/2+r;});
   }
   function canDrive(x,z,r){if(Math.abs(x)>290||Math.abs(z)>290)return false;if(Math.abs(z)<45.2&&!BRIDGES.some(b=>Math.abs(x-b.x)<5.3))return false;return !blockedByBuilding(x,z,r);}
+  function ensureDriveSpawn(mode){
+    const r=mode==='car'?1.12:.35;
+    const x=hero.pos.x,z=hero.pos.z;
+    // Find the nearest locally safe origin and a clear heading; no arbitrary long-distance jump.
+    const angles=[hero.yaw,Math.PI/2,-Math.PI/2,0,Math.PI];
+    for(let radius=0;radius<=12;radius+=2){
+      for(let q=0;q<(radius?8:1);q++){
+        const a=q*TAU/8,xx=x+Math.cos(a)*radius,zz=z+Math.sin(a)*radius;
+        if(!canDrive(xx,zz,r))continue;
+        for(const yaw of angles){
+          if(canDrive(xx+Math.sin(yaw)*3,zz+Math.cos(yaw)*3,r)){
+            hero.pos.set(xx,groundHeightAt(xx,zz),zz);hero.yaw=yaw;
+            return true;
+          }
+        }
+      }
+    }
+    const st=nearStation();const p=stations[st.index];hero.pos.set(p.x,groundHeightAt(p.x,p.z),p.z);hero.yaw=Math.PI/2;return false;
+  }
   function updateVehicle(dt,t,ix,iy){
     const car=transport==='car',model=car?playerCar:bike,max=car?18:6.8,reverse=car?4:0;
     const target=iy>0?max:iy<0?-reverse:0,acc=car?4.8:3.4;
     if(keys.Space||pad.brake){vehicleSpeed*=Math.exp(-dt*9);}else vehicleSpeed+=clamp(target-vehicleSpeed,-acc*dt,acc*dt);
     const aim=ix*(car?.54:.7);steer+=(aim-steer)*(1-Math.exp(-dt*7));
-    hero.yaw+=steer*vehicleSpeed/(car?2.75:1.25)*dt;
+    hero.yaw+=steer*vehicleSpeed/(car?2.75:1.25)*dt;if(Math.abs(vehicleSpeed)<.2&&ix)hero.yaw+=ix*dt*.85;
     const nx=hero.pos.x+Math.sin(hero.yaw)*vehicleSpeed*dt,nz=hero.pos.z+Math.cos(hero.yaw)*vehicleSpeed*dt;
-    if(canDrive(nx,nz,car?1.12:.35)||(blockedByBuilding(hero.pos.x,hero.pos.z,car?1.12:.35)&&!blockedByBuilding(nx,nz,.05))){hero.pos.x=nx;hero.pos.z=nz;}else vehicleSpeed=0;
+    if(canDrive(nx,nz,car?1.12:.35)||(blockedByBuilding(hero.pos.x,hero.pos.z,car?1.12:.35)&&!blockedByBuilding(nx,nz,.05))){hero.pos.x=nx;hero.pos.z=nz;}else{vehicleSpeed=0;if(ix)hero.yaw+=ix*dt*1.2;}
     hero.pos.y=groundHeightAt(hero.pos.x,hero.pos.z);hero.speed=Math.abs(vehicleSpeed);hero.moving=hero.speed>.15;hero.running=false;
     model.position.copy(hero.pos);model.rotation.y=hero.yaw;
     if(car){for(const w of model.userData.wheels){w.swivel.rotation.y=w.front?steer:0;w.w.rotateY(vehicleSpeed*dt/.34);w.rim.rotateY(vehicleSpeed*dt/.34);}}
@@ -2346,7 +2395,8 @@ function init(THREE) {
   }
   function triggerAnim(name) {
     if (overlayOpen) return;
-    if (name === 'jump') { tryJump(); toast('🤸 점프!'); return; }
+    if(name==='jump'){tryJump();toast('🤸 점프!');return;}
+    if(name==='walk'||name==='run'){setTransport(name,true);const dx=Math.sin(hero.yaw),dz=Math.cos(hero.yaw);walkTarget=new THREE.Vector3(hero.pos.x+dx*(name==='run'?12:6),0,hero.pos.z+dz*(name==='run'?12:6));toast(transportNames[name]+' 시작');return;}
     hero.override = { clip: name, until: state.t + 3.0 };
     if (name === 'wave') hero.override.until = state.t + 4.0;
     walkTarget = null;
@@ -2393,13 +2443,13 @@ function init(THREE) {
     if(trainTrip){updateTrain(dt,t);return;}
     let ix = 0, iy = 0, manual = false;
     if (!overlayOpen) {
-      if (keys.KeyW || keys.ArrowUp || pad.up) { iy += 1; manual = true; }
-      if (keys.KeyS || keys.ArrowDown || pad.down) { iy -= 1; manual = true; }
-      if (keys.KeyA || keys.ArrowLeft || pad.left) { ix -= 1; manual = true; }
-      if (keys.KeyD || keys.ArrowRight || pad.right) { ix += 1; manual = true; }
+      if (keys.KeyW || keys.ArrowUp || pad.up || padPulse.up>state.t) { iy += 1; manual = true; }
+      if (keys.KeyS || keys.ArrowDown || pad.down || padPulse.down>state.t) { iy -= 1; manual = true; }
+      if (keys.KeyA || keys.ArrowLeft || pad.left || padPulse.left>state.t) { ix -= 1; manual = true; }
+      if (keys.KeyD || keys.ArrowRight || pad.right || padPulse.right>state.t) { ix += 1; manual = true; }
     }
     if(transport==='car'||transport==='bike'){updateVehicle(dt,t,ix,iy);return;}
-    if (manual) walkTarget = null;
+    if(manual){walkTarget=null;hero.override=null;}
     let mx = 0, mz = 0;
     const fpx = Math.sin(hero.yaw), fpz = Math.cos(hero.yaw);
     if (walkTarget) {
@@ -2424,6 +2474,7 @@ function init(THREE) {
     hero.speed = Math.hypot(hero.vel.x, hero.vel.z);
     hero.moving = hero.speed > 0.3;
     hero.running = wantRun && hero.moving;
+    const oldX=hero.pos.x,oldZ=hero.pos.z;
     if(!overlayOpen){const nx=hero.pos.x+hero.vel.x*dt,nz=hero.pos.z+hero.vel.z*dt;const inside=blockedByBuilding(hero.pos.x,hero.pos.z,.17);if(inside||!blockedByBuilding(nx,hero.pos.z,.17))hero.pos.x=nx;if(inside||!blockedByBuilding(hero.pos.x,nz,.17))hero.pos.z=nz;}
 
     // 월드 경계
@@ -2436,6 +2487,8 @@ function init(THREE) {
       else if (onBridge && best <= 9.2) { hero.pos.x = onBridge.x + Math.sign(hero.pos.x - onBridge.x) * 6.1; }
       else { hero.pos.z = Math.sign(hero.pos.z || 1) * 45.2; }
     }
+    const moved=Math.hypot(hero.pos.x-oldX,hero.pos.z-oldZ);hero.speed=moved/Math.max(dt,.001);hero.moving=hero.speed>.12;hero.running=wantRun&&hero.moving;
+    if(walkTarget&&hasInput&&moved<.003){hero.blockedFor=(hero.blockedFor||0)+dt;if(hero.blockedFor>.8){walkTarget=null;hero.blockedFor=0;toast('장애물을 피해 다른 길로 이동하세요.');}}else hero.blockedFor=0;
     // 카메라 기준 회전 (1인칭은 좌우 입력으로 몸 회전)
     if (camMode === 'first' && ix !== 0 && !walkTarget) hero.yaw -= ix * dt * 2.4;
     if (hero.moving && !overrideMove && !(camMode === 'first' && ix !== 0)) {
@@ -2737,24 +2790,26 @@ function init(THREE) {
     $('camSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b) { setCamMode(b.dataset.cam); closePops(); } });
     $('animSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { triggerAnim(b.dataset.anim); closePops(); } });
     $('enterPrompt').onclick = () => { if (nearBuilding) goBuilding(nearBuilding); };
-    // 모바일 패드
-    document.querySelectorAll('#pad3d .pad-btn').forEach((btn) => {
+    // Mobile, tablet and mouse directional controls. A tap always produces a minimum input pulse.
+    document.querySelectorAll('#pad3d .pad-btn').forEach((btn)=>{
       const dir = btn.dataset.dir, act = btn.dataset.act;
       const on = (e) => {
         e.preventDefault();
-        if (dir) { pad[dir] = true; btn.classList.add('down'); }
+        if(dir){pad[dir]=true;padPulse[dir]=state.t+.28;btn.classList.add('down');try{btn.setPointerCapture(e.pointerId);}catch(_){}closePops();}
         else if(act==='jump'){if(transport==='car'||transport==='bike'){pad.brake=true;btn.classList.add('down');}else tryJump();}
         else if (act === 'run') { pad.run = !pad.run; btn.classList.toggle('on', pad.run); }
       };
       const off=()=>{if(dir)pad[dir]=false;if(act==='jump')pad.brake=false;btn.classList.remove('down');};
       btn.addEventListener('pointerdown', on);
-      btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
+      btn.addEventListener('pointerup',off);btn.addEventListener('pointercancel',off);btn.addEventListener('lostpointercapture',off);
+      btn.addEventListener('click',e=>{if(dir&&e.detail===0)padPulse[dir]=state.t+.28;});
+      if(!window.PointerEvent){btn.addEventListener('touchstart',on,{passive:false});btn.addEventListener('touchend',off);btn.addEventListener('touchcancel',off);btn.addEventListener('mousedown',on);btn.addEventListener('mouseup',off);}
     });
     // 도크 높이 실측(모바일 패드·힌트 위치)
     const dock = $('dock3d');
     if (dock && window.ResizeObserver) { const ro = new ResizeObserver(() => { document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px'); }); ro.observe(dock); }
     const hint = $('hint3d');
-    if(hint&&(window.matchMedia('(pointer: coarse)').matches||window.innerWidth<=700))hint.textContent='이동수단 변경 · 방향키 조작 · 자동차/자전거 ■ 브레이크';
+    if(hint&&(window.matchMedia('(pointer: coarse)').matches||window.innerWidth<=700))hint.textContent='방향키 길게 누르기 또는 길 터치 · ■ 브레이크';
     setTimeout(() => { const h = $('hint3d'); if (h) h.classList.add('fade'); }, 9000);
     // 3D 화면을 누르면 열린 팝오버를 닫는다
     canvas.addEventListener('pointerdown', closePops);
@@ -2774,19 +2829,20 @@ function init(THREE) {
     else if (e.code.startsWith('Digit')) { const n = parseInt(e.code.slice(5), 10); if (n >= 1 && n <= 7) teleport(BUILDING_ORDER[n - 1]); }
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pad.up=pad.down=pad.left=pad.right=pad.brake=false; });
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pad.up=pad.down=pad.left=pad.right=pad.brake=false;for(const d in padPulse)padPulse[d]=0; });
 
   /* 포인터 드래그(카메라 회전) · 휠(줌) */
-  let dragging = false, lastPX = 0, lastPY = 0;
-  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastPX = e.clientX; lastPY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+  let dragging=false,lastPX=0,lastPY=0,dragDistance=0;
+  const tapRay=new THREE.Raycaster(),tapPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tapHit=new THREE.Vector3();
+  canvas.addEventListener('pointerdown', (e) => { dragging=true;dragDistance=0;lastPX=e.clientX;lastPY=e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
   canvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    const dx = e.clientX - lastPX, dy = e.clientY - lastPY; lastPX = e.clientX; lastPY = e.clientY;
+    const dx=e.clientX-lastPX,dy=e.clientY-lastPY;dragDistance+=Math.hypot(dx,dy);lastPX=e.clientX;lastPY=e.clientY;
     if (camMode === 'first') { hero.yaw -= dx * 0.0042; fpPitch = clamp(fpPitch - dy * 0.0032, -0.95, 0.95); }
     else { camYaw -= dx * 0.0052; camPitch = clamp(camPitch + dy * 0.0038, 0.06, 1.15); }
   });
   const endDrag = () => { dragging = false; };
-  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag); canvas.addEventListener('pointerleave', endDrag);
+  canvas.addEventListener('pointerup',e=>{if(dragging&&dragDistance<9&&!trainTrip&&(transport==='walk'||transport==='run')){const b=canvas.getBoundingClientRect();tapRay.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);if(tapRay.ray.intersectPlane(tapPlane,tapHit)&&Math.hypot(tapHit.x-hero.pos.x,tapHit.z-hero.pos.z)<55){let z=clamp(tapHit.z,-290,290),x=clamp(tapHit.x,-290,290);if(Math.abs(z)<45.5&&!BRIDGES.some(b=>Math.abs(x-b.x)<6.1))z=Math.sign(z||1)*47;if(!blockedByBuilding(x,z,.2))walkTarget=new THREE.Vector3(x,0,z);}}endDrag();});canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('pointerleave',endDrag);
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (camMode === 'drone') droneDist = clamp(droneDist + e.deltaY * 0.02, 16, 72);
@@ -2902,7 +2958,8 @@ function init(THREE) {
   })();
   const api = {
     ready: false,
-    version:'3d-mobility-world-3.0',
+    version:'3d-mobility-world-3.1',
+    inputStatus(){return{pad:{...pad},pulses:{...padPulse},position:[hero.pos.x,hero.pos.z],speed:hero.speed};},
     setTransport,travelToStation,boardSubway,transportInfo(){return {mode:transport,speed:hero.speed,stations,trip:trainTrip};},
     teleport, setNight, setCamMode, triggerAnim, jump: tryJump, enter: goBuilding, openEnter: goBuilding, closeEnter, setCharacter, toast,
     setWind(v) { windLevel = clamp(Number(v) / (Number(v) > 1 ? 100 : 1), 0, 1); $('windRange').value = Math.round(windLevel * 100); $('windVal').textContent = Math.round(windLevel * 100) + '%'; },
@@ -2964,8 +3021,8 @@ function init(THREE) {
   function frame(now) {
     requestAnimationFrame(frame);
     const dtRaw = Math.max(0.0005, (now - lastT) / 1000); lastT = now;
-    const dt = clamp(dtRaw, 0.001, 0.05);
-    step(dt, Math.min(dtRaw, 0.1));
+    // Simulation runs in bounded substeps: slow graphics no longer slow movement to a crawl.
+    const dt=clamp(dtRaw,.001,.24);const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)step(dt/steps,Math.min(dt/steps,.04));
     const t = state.t;
     if (isSoftGPU) { state.shadowTick = (state.shadowTick || 0) + 1; if (state.shadowTick % 3 === 0) renderer.shadowMap.needsUpdate = true; }
     renderer.render(scene, camera);
@@ -2975,9 +3032,9 @@ function init(THREE) {
     if (fpsAcc >= 0.5) {
       state.fps = Math.round(frameCnt / fpsAcc); frameCnt = 0; fpsAcc = 0;
       const fv = $('fpsVal'); if (fv) fv.textContent = state.fps;
-      if (state.ready && state.fps > 0 && state.fps < 13 && !isSoftGPU) state.fpsLowT += 0.5; else state.fpsLowT = Math.max(0, state.fpsLowT - 0.25);
-      if (state.degradeStep === 0 && state.fpsLowT >= 3.5) { state.degradeStep = 1; renderer.setPixelRatio(Math.min(baseDPR, 0.85)); setQuality('저사양'); }
-      else if (state.degradeStep === 1 && state.fpsLowT >= 7) { state.degradeStep = 2; renderer.setPixelRatio(Math.min(baseDPR, 0.68)); setQuality('최저사양'); }
+      if(state.ready&&state.fps>0&&state.fps<22)state.fpsLowT+=.5;else state.fpsLowT=Math.max(0,state.fpsLowT-.25);
+      if(state.degradeStep===0&&state.fpsLowT>=1.5){state.degradeStep=1;renderer.setPixelRatio(Math.min(baseDPR,.75));renderer.shadowMap.enabled=false;sun.castShadow=false;setQuality('성능 모드');}
+      else if(state.degradeStep===1&&state.fpsLowT>=3){state.degradeStep=2;renderer.setPixelRatio(Math.min(baseDPR,.55));const d=world.getObjectByName('distant-skyline');if(d)d.visible=false;setQuality('최적화');}
     }
     hudAcc += dt; if (hudAcc >= 0.3) { hudAcc = 0; updateBadges(); }
     miniAcc += dt; if (miniAcc >= 0.08) { miniAcc = 0; drawMinimap(t); }
@@ -2989,7 +3046,7 @@ function init(THREE) {
   }
 
   /* ---------- 시작 ---------- */
-  if (isSoftGPU) setQuality('소프트웨어');
+  if(isSoftGPU||mobileGPU)setQuality('성능 모드');
   updateTodUI();
   nightMix = isNight ? 1 : 0;
   applyEnvironment(nightMix);
