@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="seoul-3d.css?v=mobility31">
+<link rel="stylesheet" href="seoul-3d.css?v=joystick32">
 </head>
 <body class="tod-day">
 
@@ -113,13 +113,18 @@
     </div>
   </div>
 
-  <div class="h3-pad" id="pad3d" aria-label="모바일 이동 패드">
-    <button type="button" class="pad-btn pad-up" data-dir="up" aria-label="앞으로">▲</button>
-    <button type="button" class="pad-btn pad-left" data-dir="left" aria-label="왼쪽">◀</button>
-    <button type="button" class="pad-btn pad-jump" data-act="jump" aria-label="점프">🤸</button>
-    <button type="button" class="pad-btn pad-right" data-dir="right" aria-label="오른쪽">▶</button>
-    <button type="button" class="pad-btn pad-down" data-dir="down" aria-label="뒤로">▼</button>
-    <button type="button" class="pad-btn pad-run" data-act="run" aria-label="달리기 전환">🏃</button>
+  <div class="h3-touch" id="touchPad" aria-label="터치 가상 조이스틱과 달리기·점프 버튼">
+    <div class="h3-joy" id="joyPad" role="application" aria-label="가상 조이스틱 — 드래그해서 이동하고 끝까지 밀면 달리기">
+      <span class="joy-tick joy-tick-n" aria-hidden="true"></span>
+      <span class="joy-tick joy-tick-e" aria-hidden="true"></span>
+      <span class="joy-tick joy-tick-s" aria-hidden="true"></span>
+      <span class="joy-tick joy-tick-w" aria-hidden="true"></span>
+      <div class="joy-knob" id="joyKnob"><span aria-hidden="true">🕹️</span></div>
+    </div>
+    <div class="h3-tbtns" role="group" aria-label="달리기와 점프">
+      <button class="h3-tbtn h3-tbtn-run" id="btnRunPad" type="button" aria-pressed="false" title="톡 누르면 달리기 고정 · 누르고 있는 동안 달리기" aria-label="달리기 — 톡 누르면 켜고 끄기, 누르고 있으면 달리기"><span aria-hidden="true">🏃</span></button>
+      <button class="h3-tbtn h3-tbtn-jump" id="btnJumpPad" type="button" title="점프 (Space)" aria-label="점프"><span aria-hidden="true">⬆️</span></button>
+    </div>
   </div>
 
   <div class="h3-hint" id="hint3d">방향키/WASD · 길을 누르면 걷기 · V 이동수단 · Space 점프/브레이크</div>
@@ -136,6 +141,6 @@
   </div>
 </div>
 
-<script src="seoul-3d.js?v=mobility31"></script>
+<script src="seoul-3d.js?v=joystick32"></script>
 </body>
 </html>
