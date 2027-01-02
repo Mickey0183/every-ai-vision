@@ -311,3 +311,51 @@ mickey-life/
   - 추가 폭 스캔(1440·1101·1000·961·960·900·701·700·600·480·360·320·340·300px): HUD 겹침 0 · 버튼/배지 겹침 0 · 300~340px에서는 HUD가 줄바꿈(높이 78→91px)으로 겹침 없이 수용
 - 스크린샷 (`browser/seoul-rush-pr26/`): `foldable-shop-dark.png` · `foldable-shop-bright.png` · `mobile-shop-bright.png` (필수) + `desktop-shop-bright.png` · `desktop-shop-dark.png` · `mobile-shop-dark.png` · `foldable-board-bright.png` · `mobile-board-bright.png` · 도크 바 클로즈업 `foldable-dock-bar-dark.png` · `foldable-dock-bar-light.png` · `mobile-dock-bar-light.png` · 비교용 Before `before-foldable-shop-dark.png`(기본 65×24 · 10px) / `before-foldable-shop-bright.png`
 - Before→After(904×1040): 보드판 버튼 **65×24px · 10px → 141×42px · 14px**, 7동 칩 **56×24px · 10px → 약 66×36px · 12.5px**
+
+---
+
+## PR #27 — 🌆📱 SEOUL RUSH 3D 게임화 UX · 캐릭터 전면 개편 · 문 → 2D 연동 (+ 수강 분할 · 9트랙 BGM 복원)
+
+사용자 실플레이 캡처 피드백(`"이거머야 ㅋㅋㅋ 문에 들어가면 2d보드판이 나오던가 캐릭터도 이상하고 ㅋ"`, `"배경음악도 바뀌고했는데"`, `"뱅크, 부동산 등 갈때마다 음악이 달랐어"` + 대학교 수강 스크린샷)을 한 PR에 묶어 반영했습니다. 수정 범위는 `mickey-life/` 내부(`seoul-3d.html` · `seoul-3d.css` · `seoul-3d.js` · `index.html` · `game.js` · `README.md`)뿐입니다.
+
+### 1) `seoul-3d.html` — 개발자 데모 UI 제거 → 진짜 게임 HUD
+- **좌상단 5줄 스펙 배지**(`Massive Maps / Procedural / PBR / Rigged / Cloth`)는 **기본 숨김**. 상단 우측 `ℹ️ 스펙` 토글을 눌렀을 때만 미니맵 아래에 열립니다(다시 누르거나 `Esc`로 닫힘).
+- **하단 35%를 가리던 거대 버튼 박스 제거** → 높이 **54px 슬림 1줄 컨트롤 바**: `📍 이동` · `☀️/🌙` · `🎥 시점` · `👤 캐릭터`. 각 버튼은 작은 팝오버로 열립니다.
+  - `📍 이동`: 7동 + 명소 5곳(강남·남산·한강대교·명동·아파트) = 12칩. 중복으로 보이던 **`대학` 버튼은 1개**만 남김(대학 캠퍼스 중복 칩 제외, 미니맵에는 유지).
+  - `🎥 시점`: 3인칭/드론/1인칭 + 걷기/뛰기/점프/인사 + 🌬 바람 슬라이더.
+  - `👤 캐릭터`: 미키·수진·기홍·지민 4인.
+- 실측: 하단 바 **54px** — 1280×800에서 **6.75%**, 717×890 폴더블에서 **6.07%** (기존 약 27%). HUD가 차지하지 않는 3D 월드 영역 **91.2% / 88.7%** (≥85% 목표 충족), 가로 오버플로 0px.
+
+### 2) 건물 문(입구) 상호작용 → 2D 게임 바로 진입
+- 7동 문 앞에 **골드 기둥 + 스카이 네온 아치 + 앞뒤 양면 이름표(🏦 은행 등) + 반짝이는 바닥 스파클 7개 + 얇은 스카이/골드 링**을 배치.
+- 문 반경 5m 안에 들어오면 화면 하단 중앙에 **`🚪 은행 들어가기 [E]`** 플로팅 버튼이 뜨고, 클릭(또는 `E` / `Enter`) 시 중간 오버레이 없이 바로 **`./index.html?enter=<key>`**로 이동합니다.
+- `index.html`의 `?enter=` 처리 개선: ① 저장 게임이 있으면 보드판·대기 이벤트를 건너뛰고(`continueGame({ skipPending: true })`) 해당 건물 실내로 바로 입장, ② 저장이 없으면 새 게임을 시작해 바로 입장, ③ `load` 이후 실행해 타이틀 오버레이가 다시 덮지 않게 수정.
+- 사용자가 보냈던 "문에 들어가면 2D 보드판" 문제(입장 카드 오버레이·타이틀 재표시) 해소.
+
+### 3) 캐릭터 3D 모델 전면 개편 — 사각형 망토/가슴 패치 제거
+- `LatheGeometry` 골격으로 매끄러운 상체·재킷 자락, 타원형 골반·다리·구두(캡슐+밑창+토캡), 어깨 관절이 자연스럽게 이어지는 팔·손가락 썸, 목·턱·귀·눈(하이라이트)·눈썹·코·입·안경(기홍)까지 구성.
+- 4인 헤어 스타일 구분: 미키(옆으로 쓸어 넘긴 숏컷) · 수진(옆 가르마 롱 헤어) · 기홍(질감 있는 숏컷+안경) · 지민(롱 헤어+포니테일+머리끈).
+- 의상 5단계: 0 낡은 트레이닝복(지퍼+후드 끈) / 1 데일리룩 / 2 스트릿(골드 파이핑·커프) / 3 네이비 정장(라펠·버튼) / 4 CEO 테일러드(골드 라펠·커프링·에폴렛).
+- **Verlet 천 시뮬레이션**: 옛 9×9 코트 판(사각 망토처럼 보이던 것)과 가슴 앞 흰 사각 패치를 완전히 제거. 목 뒤 스카프 감기에서 흘러내리는 **3×10 격자(폭 7.5cm·길이 58cm·질점 30개)의 얇은 뒷면 스카프 꼬리 하나**만 남겨, 몸 뒤쪽에서만 은은하게 흔들립니다(몸통·머리 구체 충돌 + 초기 위치를 캐릭터 뒷방향으로 배치해 관통 0).
+- **발밑 거대한 노란 원뿔 빔 제거** → 방사형 그라디언트 **부드러운 원형 접지 그림자** + **은은한 얇은 발밑 링**(숨 쉬듯 미세 펄스), 입구 마커의 발광 실린더 빔도 제거.
+
+### 4) 2D 대학교 — 수강 분할·정확한 라벨·교수 대사 일치 (`game.js`)
+- `classPlan(s, deg)` 도입: **수강 중**이면 `remainCourse = total - progress` 기준으로 `step = Math.min(3, remainCourse, hoursLeft)`만큼 분할 수강. 이번 주 시간이 1h만 남아도 **`이어 듣기 (+1h)`** 활성 → 클릭 시 그만큼 차감·진행. `hoursLeft === 0`일 때만 **`시간 부족 (정산 필요)`** 비활성.
+- 카드 칩: 실제 차감 시간 **`⏱ -1h`~`-3h`** + **`남음 3h`** + `진행 3/6h`. 교수 대사·하단 현재 학력 문구도 남은 시간 기준으로 일치(`남은 3시간 — 이번 주 남은 1시간으로 1시간부터 이어 들을 수 있어요!`).
+- **신규 강의**는 과정 전체 시간이 필요: 부족 시 **`시간 부족 (6h 필요 · 현재 1h)`**, **`현금 부족 (₩100,000 필요 · 현재 ₩50,000)`**처럼 정확한 이유 표시. 충분하면 `수강하기 (-6h · ₩100,000)` → 한 번에 수료. `진행 == 0`(신규) / `>0`(수강 중) 모두 해피 패스·경계값 검증.
+
+### 5) 건물별 9트랙 MT-32 신스 BGM 복원 (`game.js`) — 커밋 `695ae1f` 포팅
+- 확인 결과 PR #15 재작성 이후 2D 게임에 BGM이 빠져 있었습니다. 옛 `695ae1f`의 **Web Audio 실시간 합성 9트랙**(`title` 오프닝 · `town` 마을/보드판 · `burger` · `company` · `school` · `shop` · `realty` · `bank` · `park`, 외부 오디오 파일 0)과 시퀀서·악기(벨·FM EP·브라스·신스리드·오르간·플럭·베이스·패드·드럼)를 현재 `game.js`에 깔끔히 복원했습니다.
+- 전환 훅: 타이틀 → `title` / 보드판(`showBoard`) → `town` / 건물(`enterBuilding(id)`) → 해당 건물 트랙 / `toTitle` → `title` / 시연 → `town`. 재생 중에는 다음 16분음표 경계에서 짧은 딥과 함께 부드럽게 크로스페이드.
+- **기존 상단 `🔊 소리` 토글과 연동**: 끄면 BGM 스케줄러 정지·게인 0·🔇 아이콘·`localStorage['mickey-life-sound']='0'`, 켜면 즉시 재개. 버튼 툴팁·`data-bgm`에 현재 트랙 표시(`♪ 은행 테마`). 첫 포인터/키 입력에서 AudioContext 언락(자동재생 정책 대응).
+- `?enter=<key>` 진입 시에도 해당 건물 트랙으로 시작하며, `__ml.bgmDebug()`로 상태·전환 이력(`history`)을 검증할 수 있습니다.
+
+### 6) 검증 (Playwright Chromium — **80/80 통과**)
+- 스크립트 `browser/seoul-rush-3d-pr27/verify_pr27.py` · 결과 `browser/seoul-rush-3d-pr27/verify_results.json`
+- 3D 데스크톱 `1280×800` · 폴더블 `717×890`: 콘솔/pageerror 0 · 4xx/5xx 0 · 가로 오버플로 0px · 하단 바 54px(6.75% / 6.07%) · 3D 월드 여백 91.2% / 88.7% · 스펙 기본 숨김→토글 5배지 · 팝오버 3종 상호배타·화면 내 표시 · `대학` 1개 · 리깅 18본 · 얇은 꼬리 3×10(질점 30, 코트 판 없음) · 아치 7개/입구 빔 0개 · 발이 지면에 닿음(bbox minY≈0) · 꼬리 앞/옆 관통 0 · 문 앞 프롬프트 노출/문구/겹침 0.
+- 문 클릭 → `index.html?enter=bank` → 프라이빗 뱅크 실내 바로 열림(보드판·타이틀 아님) · 저장 있는 `?enter=park` 이어하기 · 대기 이벤트 있어도 `?enter=company`는 이벤트 건너뛰고 회사 실내 · 저장 없는 첫 `?enter=school` 새 게임 시작.
+- BGM **트랙 전환 로그**(실제 재생 중 `steps/notes` 증가 확인): `realty→burger(버거·편의점 140bpm, steps 39, notes 78) → company(회사·취업센터 122, 43/88) → school(대학교 112, 47/100) → shop(쇼핑몰 126, 51/109) → realty(부동산 108, 55/120) → bank(은행 96, 59/131) → park(중앙 공원 92, 62/142)` → 보드판 복귀 `town(마을 테마)`. `?enter=bank` 제스처 후 `playing=true · ctxState=running · gain 0.2 · 은행 테마`, 소리 OFF→`playing=false·enabled=false·gain<0.05·🔇·ls=0`, ON→`playing=true·🔊·ls=1`.
+- 대학교: `수강 중 3/6 · 1h` → `이어 듣기 (+1h)` 활성(칩 `-1h` `남음 3h` `진행 3/6h`, 교수 대사 일치) → 클릭 시 진행 4/6·시간 0h / `rem=0` → `시간 부족 (정산 필요)` / 신규 `1h` → `시간 부족 (6h 필요 · 현재 1h)` / 신규 `6h` → `수강하기 (-6h · ₩100,000)` 클릭 시 수료(edu 1 · 6h·₩100,000 차감) / `4/6 · 5h` → `이어 듣기 (+2h)` 클릭 시 수료(2h 차감).
+- 스크린샷 (`browser/seoul-rush-3d-pr27/`):
+  - 필수 4장: `foldable-clean-view.png` · `desktop-char-closeup.png` · `desktop-door-prompt.png` · `desktop-entered-2d.png`
+  - 보너스: `bonus-desktop-clean-view.png` · `bonus-char-back.png` · `bonus-desktop-move-popover.png` · `bonus-desktop-char-popover.png` · `bonus-foldable-move-popover.png` · `bonus-foldable-spec-panel.png` · `bonus-foldable-door-prompt.png` · `bonus-entered-school.png` · `bonus-bgm-board-return.png` · `bonus-school-progress-3of6-1h.png` · `bonus-school-new-6h-need-1h.png`

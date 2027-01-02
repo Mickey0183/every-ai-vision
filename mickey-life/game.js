@@ -92,6 +92,20 @@ const DEGREES = [
   { id: 'phd', emoji: '🎖️', name: '박사 (AI·경영)', school: '글로벌 AI 경영대학원', hours: 30, cost: 4000000, desc: 'AI 아키텍트·대표이사 자리의 마지막 관문.' },
 ];
 
+/* 수강 계획 — '수강 중'이면 남은 과정 시간과 이번 주 남은 시간 중 가능한 만큼(1~3h) 이어 듣기,
+   신규 강의는 과정 전체 시간(d.hours)을 한 번에 수강한다. */
+function classPlan(s, deg) {
+  const inProgress = s.eduProg > 0;
+  const remainCourse = Math.max(0, deg.hours - s.eduProg);
+  const rem = Math.max(0, s.hoursLeft);
+  if (inProgress) {
+    if (remainCourse === 0) return { inProgress: true, remainCourse: 0, step: 0, required: 0, canTime: true };
+    const step = Math.min(CLASS_HOURS, remainCourse, rem);
+    return { inProgress: true, remainCourse, step, required: step > 0 ? step : Math.min(CLASS_HOURS, remainCourse), canTime: rem >= 1 };
+  }
+  return { inProgress: false, remainCourse: deg.hours, step: deg.hours, required: deg.hours, canTime: rem >= deg.hours };
+}
+
 /* 직업 16단계 — 시급(원/시간), 필요 학력·복장 */
 const JOBS = [
   null,
@@ -517,6 +531,503 @@ function loadSave() {
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
 /* ==========================================================================
+   BGM TRACKS — 90년대 DOS / 롤랜드 MT-32 신스 감성 오리지널 창작 9트랙
+   ========================================================================== */
+const CH = {
+  C:   [48, [60, 64, 67]],      Am:  [45, [57, 60, 64]],      F:   [41, [53, 57, 60]],     G:   [43, [55, 59, 62]],
+  Dm:  [38, [50, 53, 57]],      Em:  [40, [52, 55, 59]],      E7:  [40, [52, 56, 59, 62]], A:   [45, [57, 61, 64]],
+  A7:  [45, [57, 61, 64, 67]],  D:   [38, [50, 54, 57]],      D7:  [38, [50, 54, 57, 60]], Bb:  [46, [58, 62, 65]],
+  Gm:  [43, [55, 58, 62]],      C7:  [48, [60, 64, 67, 70]],  Bm:  [47, [59, 62, 66]],     Cmaj7: [48, [59, 64, 67]],
+};
+/* 드럼 패턴 헬퍼 — 4스텝(16분음표) × 4 = 16스텝 */
+const P16 = (...c) => c.join('');
+
+/* 9트랙 — 완전 오리지널 창작 (Ken Allen 원곡 멜로디 미사용) */
+const TRACKS = {
+  /* 1. 오프닝 / 메인 메뉴 — 밝고 통통 튀는 신스 팡파르 루프 */
+  title: {
+    label: '오프닝 테마', bpm: 132,
+    chords: ['C', 'C', 'F', 'G', 'C', 'Am', 'F', 'G'],
+    lead: { inst: 'bell', vol: 0.21, len: 1.7, bars: [
+      [72,0,76,0,79,0,84,0, 79,0,76,0,79,0,0,0],
+      [76,0,79,0,84,0,79,0, 81,0,79,0,76,0,72,0],
+      [77,0,81,0,84,0,81,0, 79,0,77,0,81,0,0,0],
+      [79,0,83,0,86,0,83,0, 81,0,79,0,74,0,0,0],
+      [84,0,79,0,76,0,79,0, 84,0,88,0,84,0,0,0],
+      [81,0,76,0,72,0,76,0, 81,0,84,0,81,0,0,0],
+      [77,0,81,0,84,0,81,0, 79,0,77,0,76,0,0,0],
+      [74,0,79,0,83,0,86,0, 84,0,83,0,79,0,0,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.40, pat: [0, null, 7, 12, 0, null, 7, null] },
+    comp: { inst: 'brass', vol: 0.11, rhythm: P16('x...', '....', 'x.x.', '....') },
+    arp: { inst: 'pluck', vol: 0.07, oct: 12, pat: [0,-1,1,-1, 2,-1,1,-1, 0,-1,1,-1, 2,-1,3,-1] },
+    drums: { kick: P16('x...','..x.','x...','..x.'), snare: P16('....','x...','....','x...'), hat: P16('x.x.','x.x.','x.x.','x.x.'), open: P16('....','....','....','..x.') },
+  },
+  /* 2. 3D 마을 기본 BGM — 경쾌한 MT-32 풍 아케이드 신스 */
+  town: {
+    label: '마을 테마', bpm: 118,
+    chords: ['G', 'Em', 'C', 'D', 'G', 'Em', 'Am', 'D'],
+    lead: { inst: 'sawlead', vol: 0.16, len: 1.65, bars: [
+      [79,0,0,83,0,86,0,83, 79,0,74,0,79,0,0,0],
+      [76,0,0,79,0,83,0,79, 76,0,71,0,76,0,0,0],
+      [72,0,0,76,0,79,0,76, 72,0,74,0,76,0,79,0],
+      [74,0,0,78,0,81,0,78, 76,0,74,0,78,0,0,0],
+      [83,0,86,0,91,0,86,0, 83,0,79,0,83,0,0,0],
+      [79,0,83,0,88,0,83,0, 79,0,76,0,79,0,0,0],
+      [81,0,84,0,88,0,84,0, 81,0,79,0,76,0,0,0],
+      [78,0,81,0,86,0,81,0, 78,0,74,0,78,0,81,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.42, pat: [0, null, 0, 7, 0, null, 7, 12] },
+    comp: { inst: 'brass', vol: 0.10, rhythm: P16('....','x...','....','x.x.') },
+    arp: { inst: 'bell', vol: 0.06, oct: 12, pat: [0,-1,2,-1, 1,-1,2,-1, 0,-1,2,-1, 1,-1,2,-1] },
+    drums: { kick: P16('x...','..x.','x...','..x.'), snare: P16('....','x...','....','x...'), hat: P16('x.x.','x.x.','x.x.','x.x.'), open: P16('....','....','....','..x.') },
+  },
+  /* 3. 버거·편의점 — 경쾌한 패스트푸드 셔플 */
+  burger: {
+    label: '버거·편의점 테마', bpm: 140, swing: 0.18,
+    chords: ['F', 'Bb', 'C', 'F', 'F', 'Bb', 'C', 'F'],
+    lead: { inst: 'ep', vol: 0.20, len: 1.6, bars: [
+      [72,0,77,0,81,0,77,0, 72,0,74,0,77,0,0,0],
+      [74,0,77,0,82,0,77,0, 74,0,72,0,70,0,0,0],
+      [76,0,79,0,84,0,79,0, 76,0,74,0,72,0,0,0],
+      [77,0,81,0,84,0,81,0, 77,0,74,0,72,0,0,0],
+      [81,0,77,0,72,0,77,0, 79,0,77,0,76,0,0,0],
+      [82,0,77,0,74,0,77,0, 81,0,77,0,74,0,0,0],
+      [84,0,79,0,76,0,79,0, 81,0,79,0,76,0,0,0],
+      [77,0,0,79,81,0,77,0, 72,0,0,0,0,0,0,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.42, pat: [0, null, 7, 4, 0, null, 7, 12] },
+    comp: { inst: 'organ', vol: 0.08, rhythm: P16('x...','..x.','x...','..x.') },
+    arp: { inst: 'bell', vol: 0.05, oct: 12, pat: [0,-1,-1,2, -1,-1,1,-1, 0,-1,-1,2, -1,-1,1,-1] },
+    drums: { kick: P16('x...','..x.','x...','..x.'), snare: P16('....','x...','....','x...'), hat: P16('x.x.','x.x.','x.x.','x.x.'), rim: P16('..x.','..x.','..x.','..x.') },
+  },
+  /* 4. 회사·취업센터 — 바쁜 도시 신스 팝 */
+  company: {
+    label: '회사·취업센터 테마', bpm: 122,
+    chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E7'],
+    lead: { inst: 'sawlead', vol: 0.15, len: 1.55, bars: [
+      [69,0,72,0,76,0,72,0, 69,0,71,0,72,0,0,0],
+      [65,0,69,0,72,0,69,0, 65,0,67,0,69,0,0,0],
+      [67,0,72,0,76,0,72,0, 67,0,69,0,72,0,0,0],
+      [67,0,71,0,74,0,71,0, 67,0,69,0,71,0,0,0],
+      [76,0,72,0,69,0,72,0, 76,0,79,0,81,0,0,0],
+      [77,0,72,0,69,0,72,0, 77,0,76,0,72,0,0,0],
+      [74,0,77,0,81,0,77,0, 74,0,72,0,69,0,0,0],
+      [71,0,74,0,80,0,76,0, 74,0,71,0,68,0,0,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.40, pat: [0, 0, 12, 0, 7, 0, 12, 0] },
+    comp: { inst: 'brass', vol: 0.09, rhythm: P16('x...','....','..x.','....') },
+    arp: { inst: 'ep', vol: 0.07, oct: 12, pat: [0,-1,1,-1, 2,-1,1,-1, 0,-1,1,-1, 2,-1,1,-1] },
+    drums: { kick: P16('x...','..x.','x...','..x.'), snare: P16('....','x...','....','x...'), hat: P16('x.x.','x.x.','x.x.','x.x.'), open: P16('....','....','....','..x.') },
+  },
+  /* 5. 대학교 — 밝은 캠퍼스 벨 / 아르페지오 */
+  school: {
+    label: '대학교 테마', bpm: 112,
+    chords: ['D', 'Bm', 'G', 'A', 'D', 'Bm', 'Em', 'A'],
+    arp: { inst: 'bell', vol: 0.10, oct: 12, pat: [0,1,2,3, 2,1,0,1, 2,3,4,3, 2,1,2,3] },
+    lead: { inst: 'ep', vol: 0.15, len: 1.7, bars: [
+      [74,0,78,0,81,0,78,0, 74,0,0,0,76,0,0,0],
+      [71,0,74,0,78,0,74,0, 71,0,0,0,74,0,0,0],
+      [67,0,71,0,74,0,71,0, 67,0,0,0,69,0,0,0],
+      [69,0,73,0,76,0,73,0, 69,0,71,0,73,0,0,0],
+      [78,0,81,0,86,0,81,0, 78,0,76,0,74,0,0,0],
+      [78,0,74,0,71,0,74,0, 78,0,81,0,83,0,0,0],
+      [76,0,79,0,83,0,79,0, 76,0,74,0,71,0,0,0],
+      [73,0,76,0,81,0,76,0, 73,0,69,0,76,0,0,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.36, pat: [0, null, 7, null, 0, null, 7, null] },
+    comp: { inst: 'organ', vol: 0.065, rhythm: P16('x...','....','....','x...') },
+    pad: { inst: 'pad', vol: 0.045 },
+    drums: { kick: P16('x...','....','x...','....'), snare: P16('....','x...','....','x...'), shaker: P16('x.x.','x.x.','x.x.','x.x.'), rim: P16('..x.','....','..x.','....') },
+  },
+  /* 6. 쇼핑몰 — 펑키한 레트로 디스코/일렉 */
+  shop: {
+    label: '쇼핑몰 테마', bpm: 126,
+    chords: ['Am', 'F', 'D7', 'E7', 'Am', 'F', 'G', 'E7'],
+    lead: { inst: 'ep', vol: 0.18, len: 1.45, bars: [
+      [69,0,0,72,0,76,0,0, 74,0,72,0,69,0,0,0],
+      [65,0,0,69,0,72,0,0, 71,0,69,0,65,0,0,0],
+      [66,0,0,69,0,72,0,0, 74,0,72,0,69,0,0,0],
+      [64,0,0,68,0,71,0,0, 74,0,71,0,68,0,0,0],
+      [76,0,74,0,72,0,69,0, 72,0,76,0,79,0,0,0],
+      [77,0,76,0,72,0,69,0, 72,0,74,0,77,0,0,0],
+      [79,0,77,0,74,0,71,0, 74,0,76,0,79,0,0,0],
+      [80,0,79,0,76,0,71,0, 68,0,71,0,74,0,76,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.44, len: 1.15, pat: [0,null,0,12, null,0,7,null, 0,null,12,0, 7,null,10,7] },
+    comp: { inst: 'brass', vol: 0.085, rhythm: P16('x..x','..x.','x...','..x.') },
+    arp: { inst: 'bell', vol: 0.05, oct: 12, pat: [0,-1,2,-1, 3,-1,2,-1, 0,-1,2,-1, 3,-1,2,-1] },
+    drums: { kick: P16('x...','..x.','x...','..x.'), snare: P16('....','x...','....','x...'), hat: P16('x.x.','x.x.','x.x.','x.x.'), open: P16('....','..x.','....','..x.') },
+  },
+  /* 7. 부동산 — 살짝 능글맞은 스윙 재즈 베이스 */
+  realty: {
+    label: '부동산 테마', bpm: 108, swing: 0.24,
+    chords: ['Gm', 'C7', 'Gm', 'D7', 'Gm', 'C7', 'Gm', 'D7'],
+    lead: { inst: 'vibe', vol: 0.18, len: 1.7, bars: [
+      [70,0,74,0,0,79,0,77, 74,0,0,70,0,72,0,0],
+      [72,0,76,0,0,79,0,76, 72,0,79,0,76,0,0,0],
+      [79,0,77,0,74,0,0,70, 72,0,74,0,77,0,0,0],
+      [74,0,78,0,81,0,78,0, 74,0,0,72,0,69,0,0],
+      [74,0,70,0,67,0,70,0, 74,0,77,0,79,0,0,0],
+      [76,0,79,0,72,0,76,0, 79,0,77,0,76,0,0,0],
+      [74,0,0,70,67,0,70,0, 74,0,72,0,70,0,0,0],
+      [69,0,72,0,74,0,78,0, 81,0,78,0,74,0,0,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.44, len: 1.2, pat: [0,null,null,null, 4,null,null,null, 7,null,null,null, 5,null,4,null] },
+    comp: { inst: 'brass', vol: 0.09, rhythm: P16('x...','..x.','x...','..x.') },
+    drums: { kick: P16('x...','....','....','x...'), hat: P16('x.x.','x.x.','x.x.','x.x.'), rim: P16('....','x...','....','x...') },
+  },
+  /* 8. 은행 — 단정하고 묵직한 바로크/클래식 신스 */
+  bank: {
+    label: '은행 테마', bpm: 96,
+    chords: ['Dm', 'A7', 'Dm', 'Gm', 'Bb', 'A7', 'Dm', 'A7'],
+    arp: { inst: 'pluck', vol: 0.10, oct: 12, pat: [0,1,2,3, 2,1,0,2, 1,2,3,4, 3,2,1,0] },
+    lead: { inst: 'organ', vol: 0.14, len: 1.85, bars: [
+      [74,0,0,77,0,81,0,0, 77,0,74,0,72,0,0,0],
+      [73,0,0,76,0,79,0,0, 81,0,79,0,76,0,0,0],
+      [74,0,77,0,81,0,84,0, 81,0,77,0,74,0,0,0],
+      [79,0,0,74,0,70,0,0, 74,0,77,0,79,0,0,0],
+      [82,0,0,77,0,74,0,0, 77,0,79,0,82,0,0,0],
+      [81,0,0,76,0,73,0,0, 76,0,79,0,81,0,0,0],
+      [74,0,77,0,81,0,77,0, 74,0,72,0,74,0,0,0],
+      [73,0,76,0,81,0,76,0, 73,0,69,0,76,0,0,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.42, len: 1.9, pat: [0,null,null,null, 0,null,null,null, 7,null,null,null, 0,null,null,null] },
+    comp: { inst: 'brass', vol: 0.08, rhythm: P16('x...','....','x...','....') },
+    pad: { inst: 'pad', vol: 0.055 },
+    drums: { kick: P16('x...','....','x...','....'), rim: P16('....','..x.','....','..x.'), hat: P16('..x.','..x.','..x.','..x.') },
+  },
+  /* 9. 중앙 공원 — 따뜻하고 편안한 어쿠스틱/플럭 멜로디 */
+  park: {
+    label: '중앙 공원 테마', bpm: 92,
+    chords: ['G', 'G', 'C', 'D', 'G', 'Em', 'C', 'D'],
+    lead: { inst: 'pluck', vol: 0.20, len: 1.8, bars: [
+      [74,0,79,0,83,0,79,0, 74,0,0,0,76,0,0,0],
+      [83,0,0,79,0,74,0,0, 76,0,79,0,74,0,0,0],
+      [76,0,79,0,84,0,79,0, 76,0,0,0,74,0,0,0],
+      [74,0,78,0,81,0,78,0, 76,0,74,0,78,0,0,0],
+      [81,0,79,0,74,0,79,0, 83,0,0,0,79,0,0,0],
+      [79,0,76,0,71,0,76,0, 79,0,0,0,76,0,0,0],
+      [84,0,79,0,76,0,72,0, 76,0,79,0,84,0,0,0],
+      [81,0,78,0,74,0,78,0, 81,0,0,0,0,0,0,0],
+    ] },
+    bass: { inst: 'bass', vol: 0.34, len: 1.9, pat: [0, null, null, 7, 0, null, 7, null] },
+    comp: { inst: 'organ', vol: 0.05, rhythm: P16('x...','....','....','....') },
+    arp: { inst: 'bell', vol: 0.06, oct: 12, pat: [0,-1,1,-1, 2,-1,3,-1, 0,-1,1,-1, 2,-1,3,-1] },
+    pad: { inst: 'pad', vol: 0.06 },
+    drums: { kick: P16('x...','....','....','....'), shaker: P16('x.x.','x.x.','x.x.','x.x.'), rim: P16('....','..x.','....','..x.') },
+  },
+};
+const TRACK_IDS = Object.keys(TRACKS);
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+/* ==========================================================================
+   BGM — 9트랙 MT-32 신스 감성 Web Audio 시퀀서 (외부 오디오 파일 0)
+   오프닝(title) · 마을/보드판(town) · 건물 7동(burger·company·school·shop·realty·bank·park)
+   건물에 들어가면 해당 건물 테마로, 보드판/타이틀로 돌아오면 town/title 로 전환된다.
+   ========================================================================== */
+const Bgm = {
+  ctx: null, bgmGain: null, bgmFilter: null, noiseBuf: null,
+  want: false, enabled: true, playing: false, paused: false,
+  track: 'title', pending: null, step: 0, nextT: 0, timer: null,
+  bar: 0, loops: 0, steps: 0, notes: 0, switches: 0, history: [],
+  trackLabelOf(id) { return (TRACKS[id] || TRACKS.title).label; },
+  currentTrackLabel() { return this.trackLabelOf(this.pending || this.track); },
+  attach() {
+    if (!audioCtx) return false;
+    if (this.ctx === audioCtx) return true;
+    try {
+      this.ctx = audioCtx;
+      this.bgmFilter = audioCtx.createBiquadFilter();
+      this.bgmFilter.type = 'lowpass'; this.bgmFilter.frequency.value = 6800; this.bgmFilter.Q.value = 0.4;
+      this.bgmGain = audioCtx.createGain(); this.bgmGain.gain.value = 0;
+      this.bgmFilter.connect(this.bgmGain); this.bgmGain.connect(audioCtx.destination);
+      audioCtx.onstatechange = () => { if (audioCtx && audioCtx.state === 'running' && this.enabled) this._maybeStartBgm(); };
+      return true;
+    } catch (e) { this.ctx = null; return false; }
+  },
+  _sync() {
+    try {
+      document.body.dataset.bgmTrack = this.track;
+      if (this.pending) document.body.dataset.bgmPending = this.pending; else delete document.body.dataset.bgmPending;
+    } catch (e) {}
+    const b = document.getElementById('btnSound');
+    if (b) {
+      const lbl = this.trackLabelOf(this.pending || this.track);
+      b.dataset.bgm = lbl;
+      b.title = (this.enabled ? '소리 켜짐' : '소리 꺼짐') + ` · ♪ ${lbl} — 눌러서 ` + (this.enabled ? '끄기' : '켜기');
+      b.setAttribute('aria-label', b.title);
+    }
+  },
+  start() { this.want = true; this._sync(); },
+  unlock() {
+    if (!this.enabled) return false;
+    initAudioOnce();
+    if (!audioCtx) return false;
+    this.attach();
+    this.want = true;
+    try {
+      if (audioCtx.state === 'suspended') {
+        const p = audioCtx.resume();
+        if (p && p.then) p.then(() => this._maybeStartBgm()).catch(() => {});
+      }
+    } catch (e) {}
+    this._maybeStartBgm();
+    this._sync();
+    return true;
+  },
+  setEnabled(on) {
+    this.enabled = !!on;
+    if (!this.enabled) {
+      this._stopBgmScheduler();
+      if (this.bgmGain && audioCtx) { try { this.bgmGain.gain.cancelScheduledValues(audioCtx.currentTime); this.bgmGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04); } catch (e) {} }
+      this._sync();
+      return;
+    }
+    this.unlock();
+  },
+  setTrack(id) {
+    if (!TRACKS[id]) id = 'town';
+    this.want = true;
+    if (this.track === id && !this.pending) { this._sync(); return; }
+    if (this.track === id && this.pending) { this.pending = null; this._sync(); return; }
+    if (!this.playing) {
+      this.track = id; this.pending = null; this.step = 0; this.bar = 0; this.loops = 0; this.switches++;
+      this.history.push(id); if (this.history.length > 80) this.history.shift();
+      this._sync();
+      return;
+    }
+    this.pending = id; /* 재생 중이면 다음 16분음표 경계에서 부드럽게 전환 */
+    this._sync();
+  },
+  _applyPendingTrack() {
+    const id = this.pending; if (!id) return;
+    this.track = id; this.pending = null; this.step = 0; this.bar = 0; this.loops = 0; this.switches++;
+    this.history.push(id); if (this.history.length > 80) this.history.shift();
+    if (this.ctx && this.bgmGain && this.playing) {
+      const now = this.ctx.currentTime, g = this.bgmGain.gain;
+      try { g.cancelScheduledValues(now); g.setValueAtTime(0.08, now); g.setTargetAtTime(0.2, now + 0.06, 0.07); } catch (e) {}
+    }
+    this._sync();
+  },
+  _stopBgmScheduler() { this.playing = false; if (this.timer != null) { clearInterval(this.timer); this.timer = null; } },
+  _maybeStartBgm() {
+    if (!this.want || !this.enabled || this.paused || this.playing) return;
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    this.playing = true;
+    this.nextT = this.ctx.currentTime + 0.06;
+    if (this.timer != null) clearInterval(this.timer);
+    this.timer = setInterval(() => this._bgmTick(), 25);
+    this._applyMix();
+    this._bgmTick();
+  },
+  _applyMix() {
+    if (!this.ctx || !this.bgmGain) return;
+    const target = (this.playing && this.enabled) ? 0.2 : 0;
+    try { this.bgmGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08); } catch (e) {}
+  },
+  _bgmTick() {
+    if (!this.playing || !this.ctx || this.ctx.state !== 'running') return;
+    const tr = TRACKS[this.track] || TRACKS.title;
+    const stepDur = 60 / tr.bpm / 4;
+    if (this.nextT < this.ctx.currentTime - 0.25) this.nextT = this.ctx.currentTime + 0.05;
+    if (this.pending && (this.step % 4 === 0)) this._applyPendingTrack();
+    while (this.nextT < this.ctx.currentTime + 0.16) {
+      const cur = TRACKS[this.track] || TRACKS.title;
+      const nSteps = cur.chords.length * 16;
+      this._bgmStep(this.step, this.nextT, stepDur);
+      this.step = (this.step + 1) % nSteps;
+      if (this.step === 0) this.loops++;
+      this.nextT += stepDur;
+    }
+  },
+  _bgmStep(step, t0, stepDur) {
+    if (!this.ctx || !this.bgmFilter) return;
+    const tr = TRACKS[this.track] || TRACKS.title;
+    const nBars = tr.chords.length;
+    const bar = Math.floor(step / 16) % nBars, s = step % 16;
+    this.bar = bar;
+    const chordEntry = CH[tr.chords[bar]] || CH.C;
+    const root = chordEntry[0], tones = chordEntry[1];
+    const sw = tr.swing ? (s % 2 === 1 ? stepDur * tr.swing : 0) : 0;
+    const tt = t0 + sw;
+    this.steps++;
+    if (tr.bass) {
+      const pat = tr.bass.pat; let v = null;
+      if (pat.length === 16) v = pat[s];
+      else if ((s & 1) === 0) v = pat[(s >> 1) % pat.length];
+      if (v != null) this._bgmInst(tr.bass.inst || 'bass', mtof(root + v), tt, stepDur * (tr.bass.len || 1.75), tr.bass.vol ?? 0.4);
+    }
+    if (tr.lead) {
+      const line = tr.lead.bars[bar % tr.lead.bars.length];
+      const n = line[s];
+      if (n) this._bgmInst(tr.lead.inst, mtof(n), tt, stepDur * (tr.lead.len || 1.7), tr.lead.vol ?? 0.18);
+    }
+    if (tr.comp && tr.comp.rhythm[s] && tr.comp.rhythm[s] !== '.') {
+      const dur = stepDur * (tr.comp.len || 2.3);
+      const cnt = Math.min(tones.length, tr.comp.voices || 3);
+      for (let k = 0; k < cnt; k++) {
+        const tone = tones[k % tones.length] + (tr.comp.oct || 0);
+        this._bgmInst(tr.comp.inst, mtof(tone), tt + k * 0.006, dur, tr.comp.vol ?? 0.09);
+      }
+    }
+    if (tr.arp) {
+      const v = tr.arp.pat[s];
+      if (v != null && v >= 0) {
+        const len = tones.length;
+        const note = tones[v % len] + 12 * Math.floor(v / len) + (tr.arp.oct || 0);
+        this._bgmInst(tr.arp.inst, mtof(note), tt, stepDur * (tr.arp.len || 0.95), tr.arp.vol ?? 0.07);
+      }
+    }
+    if (tr.pad && s === 0) {
+      tones.forEach((tone, k) => this._bgmInst(tr.pad.inst || 'pad', mtof(tone + (tr.pad.oct || 0)), tt + k * 0.01, stepDur * 16 * (tr.pad.len || 1.02), tr.pad.vol ?? 0.05));
+    }
+    if (tr.drums) {
+      const d = tr.drums;
+      if (d.kick && d.kick[s] !== '.') this._bgmKick(tt, d.kick[s] === 'o' ? 0.45 : 0.72);
+      if (d.snare && d.snare[s] !== '.') this._bgmNoise(tt, 0.13, 'bandpass', 1900, 0.9, d.snare[s] === 'o' ? 0.16 : 0.25);
+      if (d.hat && d.hat[s] !== '.') this._bgmNoise(tt, 0.035, 'highpass', 7200, 0.7, d.hat[s] === 'o' ? 0.05 : 0.085);
+      if (d.open && d.open[s] !== '.') this._bgmNoise(tt, 0.17, 'highpass', 6200, 0.6, 0.075);
+      if (d.rim && d.rim[s] !== '.') this._bgmNoise(tt, 0.05, 'bandpass', 3200, 2.2, 0.11);
+      if (d.shaker && d.shaker[s] !== '.') this._bgmNoise(tt, 0.055, 'highpass', 5400, 0.5, 0.05);
+    }
+  },
+  _adsr(g, t0, a, dur, peak) {
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(a + 0.03, dur));
+  },
+  _bgmInst(inst, freq, t0, dur, vol) {
+    if (!this.ctx || !this.bgmFilter) return;
+    const c = this.ctx, out = this.bgmFilter;
+    const st = (o, end) => { o.start(t0); o.stop(Math.max(t0 + 0.05, end) + 0.05); };
+    try {
+      if (inst === 'bell' || inst === 'vibe') {
+        const o1 = c.createOscillator(); o1.type = 'sine'; o1.frequency.setValueAtTime(freq, t0);
+        const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2.004, t0);
+        const o3 = c.createOscillator(); o3.type = 'sine'; o3.frequency.setValueAtTime(freq * (inst === 'vibe' ? 4.01 : 3.01), t0);
+        const g1 = c.createGain(), g2 = c.createGain(), g3 = c.createGain();
+        this._adsr(g1, t0, 0.004, dur * 1.15, vol);
+        this._adsr(g2, t0, 0.002, dur * 0.45, vol * (inst === 'vibe' ? 0.22 : 0.32));
+        this._adsr(g3, t0, 0.002, dur * 0.18, vol * (inst === 'vibe' ? 0.28 : 0.14));
+        o1.connect(g1).connect(out); o2.connect(g2).connect(out); o3.connect(g3).connect(out);
+        st(o1, t0 + dur * 1.2); st(o2, t0 + dur * 0.5); st(o3, t0 + dur * 0.25);
+      } else if (inst === 'ep') {
+        const car = c.createOscillator(); car.type = 'sine'; car.frequency.setValueAtTime(freq, t0);
+        const mod = c.createOscillator(); mod.type = 'sine'; mod.frequency.setValueAtTime(freq * 2, t0);
+        const modG = c.createGain();
+        modG.gain.setValueAtTime(freq * 1.35, t0);
+        modG.gain.exponentialRampToValueAtTime(Math.max(1, freq * 0.08), t0 + Math.max(0.15, dur * 0.6));
+        mod.connect(modG); modG.connect(car.frequency);
+        const g = c.createGain(); this._adsr(g, t0, 0.008, dur, vol);
+        car.connect(g).connect(out);
+        const t2 = c.createOscillator(); t2.type = 'triangle'; t2.frequency.setValueAtTime(freq, t0);
+        const g2 = c.createGain(); this._adsr(g2, t0, 0.006, dur * 0.8, vol * 0.36);
+        t2.connect(g2).connect(out);
+        st(car, t0 + dur + 0.05); st(mod, t0 + dur + 0.05); st(t2, t0 + dur);
+      } else if (inst === 'brass') {
+        const o1 = c.createOscillator(); o1.type = 'sawtooth'; o1.frequency.setValueAtTime(freq, t0); o1.detune.value = -6;
+        const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(freq, t0); o2.detune.value = 7;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.8;
+        lp.frequency.setValueAtTime(Math.min(4400, freq * 1.6), t0);
+        lp.frequency.linearRampToValueAtTime(Math.min(4800, freq * 5.5), t0 + 0.055);
+        lp.frequency.exponentialRampToValueAtTime(Math.max(360, freq * 1.5), t0 + Math.max(0.16, dur));
+        const g = c.createGain(); this._adsr(g, t0, 0.018, dur, vol);
+        o1.connect(lp); o2.connect(lp); lp.connect(g).connect(out);
+        st(o1, t0 + dur + 0.05); st(o2, t0 + dur + 0.05);
+      } else if (inst === 'sawlead') {
+        const o1 = c.createOscillator(); o1.type = 'sawtooth'; o1.frequency.setValueAtTime(freq, t0); o1.detune.value = -4;
+        const o2 = c.createOscillator(); o2.type = 'square'; o2.frequency.setValueAtTime(freq, t0); o2.detune.value = 5;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(3600, freq * 3.2), t0); lp.Q.value = 2.2;
+        const g = c.createGain(); this._adsr(g, t0, 0.012, dur, vol);
+        const g2 = c.createGain(); this._adsr(g2, t0, 0.012, dur, vol * 0.35);
+        o1.connect(lp); lp.connect(g).connect(out); o2.connect(g2).connect(out);
+        st(o1, t0 + dur + 0.05); st(o2, t0 + dur + 0.05);
+      } else if (inst === 'organ') {
+        const o1 = c.createOscillator(); o1.type = 'square'; o1.frequency.setValueAtTime(freq, t0);
+        const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2, t0);
+        const o3 = c.createOscillator(); o3.type = 'triangle'; o3.frequency.setValueAtTime(freq * 0.5, t0);
+        const g1 = c.createGain(), g2 = c.createGain(), g3 = c.createGain();
+        this._adsr(g1, t0, 0.018, dur, vol * 0.62);
+        this._adsr(g2, t0, 0.015, dur, vol * 0.3);
+        this._adsr(g3, t0, 0.02, dur, vol * 0.42);
+        o1.connect(g1).connect(out); o2.connect(g2).connect(out); o3.connect(g3).connect(out);
+        st(o1, t0 + dur + 0.05); st(o2, t0 + dur + 0.05); st(o3, t0 + dur + 0.05);
+      } else if (inst === 'pluck') {
+        const o1 = c.createOscillator(); o1.type = 'triangle'; o1.frequency.setValueAtTime(freq, t0);
+        const o2 = c.createOscillator(); o2.type = 'square'; o2.frequency.setValueAtTime(freq, t0);
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(4200, freq * 4), t0); lp.frequency.exponentialRampToValueAtTime(Math.max(300, freq), t0 + Math.max(0.12, dur));
+        const g = c.createGain(); this._adsr(g, t0, 0.005, dur, vol);
+        const g2 = c.createGain(); this._adsr(g2, t0, 0.004, dur * 0.55, vol * 0.22);
+        o1.connect(lp); lp.connect(g).connect(out); o2.connect(g2).connect(out);
+        st(o1, t0 + dur + 0.05); st(o2, t0 + dur);
+      } else if (inst === 'bass') {
+        const o1 = c.createOscillator(); o1.type = 'triangle'; o1.frequency.setValueAtTime(freq, t0);
+        const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(freq, t0);
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(680, t0); lp.Q.value = 1.1;
+        const g = c.createGain(); this._adsr(g, t0, 0.008, dur, vol);
+        const g2 = c.createGain(); this._adsr(g2, t0, 0.008, dur * 0.85, vol * 0.3);
+        o1.connect(lp); lp.connect(g).connect(out); o2.connect(g2).connect(out);
+        st(o1, t0 + dur + 0.05); st(o2, t0 + dur + 0.05);
+      } else if (inst === 'pad') {
+        const o1 = c.createOscillator(); o1.type = 'sawtooth'; o1.frequency.setValueAtTime(freq, t0); o1.detune.value = -8;
+        const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(freq, t0); o2.detune.value = 8;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1100, t0); lp.Q.value = 0.6;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.15, dur));
+        o1.connect(lp); o2.connect(lp); lp.connect(g).connect(out);
+        st(o1, t0 + dur + 0.05); st(o2, t0 + dur + 0.05);
+      }
+      this.notes++;
+    } catch (e) {}
+  },
+  _bgmNoise(t0, dur, type, freq, q, vol) {
+    if (!this.ctx || !this.bgmFilter) return;
+    if (!this.noiseBuf) {
+      const len = Math.floor(this.ctx.sampleRate * 1.0);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noiseBuf = buf;
+    }
+    const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf;
+    const flt = this.ctx.createBiquadFilter(); flt.type = type; flt.frequency.value = freq; flt.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(this.bgmFilter);
+    src.start(t0, Math.random() * 0.4, dur + 0.02); src.stop(t0 + dur + 0.03);
+  },
+  _bgmKick(t0, amp = 0.7) {
+    if (!this.ctx || !this.bgmFilter) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t0);
+    o.frequency.exponentialRampToValueAtTime(46, t0 + 0.09);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(amp, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
+    o.connect(g); g.connect(this.bgmFilter);
+    o.start(t0); o.stop(t0 + 0.2);
+  },
+  debugState() {
+    const tr = TRACKS[this.track] || TRACKS.title;
+    return {
+      playing: this.playing, want: this.want, enabled: this.enabled, paused: this.paused,
+      step: this.step, steps: this.steps, notes: this.notes,
+      gain: +(this.bgmGain ? this.bgmGain.gain.value : 0).toFixed(4),
+      ctxState: this.ctx ? this.ctx.state : 'none',
+      track: this.track, trackLabel: tr.label, bpm: tr.bpm, bar: this.bar, loops: this.loops,
+      pending: this.pending, pendingLabel: this.pending ? (TRACKS[this.pending] || {}).label || null : null,
+      switches: this.switches, history: this.history.slice(), trackCount: TRACK_IDS.length,
+      trackIds: TRACK_IDS.slice(),
+    };
+  },
+};
+
+/* ==========================================================================
    EFFECTS · SOUND · TOAST · POSE
    ========================================================================== */
 function initAudioOnce() { if (audioCtx) return; try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
@@ -735,9 +1246,15 @@ function npcLine(id, s) {
   if (id === 'school') {
     if (s.edu >= 5) return { text: '박사님이시군요! 이제 제가 가르칠 게 없습니다. **후배들** 좀 도와주세요 ㅎㅎ', mood: 'happy' };
     const deg = DEGREES[s.edu];
-    if (s.eduProg === 0 && s.cash < deg.cost) return { text: `등록금이 먼저랍니다~ **${fmt(deg.cost)}원**! 카드 결제는 안 된답니다.`, mood: 'worried' };
-    if (s.eduProg > 0) return { text: `**${deg.name}** ${s.eduProg}/${deg.hours}시간 들으셨네요. 3시간씩 차근차근 들으면 금방 수료예요!`, mood: 'neutral' };
-    return { text: `잠은 무덤에서 잔다고 했습니다! 오늘 **3시간**이면 AI 시대가 열립니다. **${deg.name}**부터 시작하죠!`, mood: 'happy' };
+    const plan = classPlan(s, deg);
+    if (plan.inProgress) {
+      if (plan.remainCourse === 0) return { text: `**${deg.name}** ${s.eduProg}/${deg.hours}시간 — 수료 조건을 다 채웠어요! **수료 확인**만 누르면 학위가 올라갑니다 🎓`, mood: 'happy' };
+      if (s.hoursLeft < 1) return { text: `**${deg.name}** ${s.eduProg}/${deg.hours}시간 들으셨네요. 남은 ${plan.remainCourse}시간! 이번 주 시간을 다 써서 정산 후 이어 들을 수 있어요.`, mood: 'worried' };
+      return { text: `**${deg.name}** ${s.eduProg}/${deg.hours}시간 들으셨네요. **남은 ${plan.remainCourse}시간** — 이번 주 남은 ${s.hoursLeft}시간으로 **${plan.step}시간**부터 이어 들을 수 있어요!`, mood: 'neutral' };
+    }
+    if (s.cash < deg.cost) return { text: `등록금이 먼저랍니다~ **${fmt(deg.cost)}원**! 카드 결제는 안 된답니다.`, mood: 'worried' };
+    if (s.hoursLeft < deg.hours) return { text: `**${deg.name}**은 **${deg.hours}시간**이 필요한 과정이에요. 지금은 ${s.hoursLeft}시간 남았으니 정산 후 도전해요~`, mood: 'worried' };
+    return { text: `잠은 무덤에서 잔다고 했습니다! **${deg.hours}시간**이면 AI 시대가 열립니다. **${deg.name}**부터 시작하죠!`, mood: 'happy' };
   }
   if (id === 'shop') {
     if (s.clothing >= 4) return { text: '임원룩 핏 미쳤어요! 대표님 냄새가 솔솔~ ✨ 오늘은 **명품 시계** 어때요?', mood: 'happy' };
@@ -878,6 +1395,7 @@ function buildDock() {
 }
 function enterBuilding(id, opts = {}) {
   if (!BUILDINGS[id]) return; const changed = ui.building !== id;
+  Bgm.setTrack(id); /* 건물마다 다른 BGM 테마로 전환 */
   hideBoard();
   clearDialogueHold();
   ui.building = id; ui.tab = 0;
@@ -1004,6 +1522,7 @@ function stopHubThoughts() { if (_hubTimer) { clearInterval(_hubTimer); _hubTime
 function showBoard(opts = {}) {
   if (!state) return;
   boardOpen = true;
+  Bgm.setTrack('town');
   $('game').classList.add('board-mode');
   updateBoard();
   startHubThoughts();
@@ -1231,15 +1750,37 @@ function deckPack(bid, tab) {
     const cards = DEGREES.map((d, i) => {
       const done = i < s.edu, cur = i === s.edu;
       const cost = cur && s.eduProg === 0 ? d.cost : 0;
-      const chips = [{ t: `⏱ -${d.hours}h`, cls: 'time' }, { t: `₩${fmt(d.cost)}` }, { t: EDU_LEVELS[i + 1].short, cls: 'ok' }];
-      if (cur && s.eduProg > 0) chips.push({ t: `진행 ${s.eduProg}/${d.hours}h`, cls: 'ok' });
+      const plan = cur ? classPlan(s, d) : null;
+      const chips = [];
+      if (cur && plan.inProgress) {
+        // 카드 좌측 시간 칩 — 이번에 실제 차감될 시간(-1h~-3h)과 남은 수강 시간
+        const showStep = plan.step > 0 ? plan.step : Math.min(CLASS_HOURS, plan.remainCourse);
+        chips.push({ t: plan.step > 0 ? `⏱ -${showStep}h` : `⏱ -${showStep}h (정산 후)`, cls: 'time' });
+        chips.push({ t: `남음 ${plan.remainCourse}h`, cls: plan.remainCourse <= CLASS_HOURS ? 'gold' : 'ok' });
+        chips.push({ t: EDU_LEVELS[i + 1].short, cls: 'ok' });
+        chips.push({ t: `진행 ${s.eduProg}/${d.hours}h`, cls: 'ok' });
+      } else {
+        chips.push({ t: `⏱ -${d.hours}h`, cls: 'time' }, { t: `₩${fmt(d.cost)}` }, { t: EDU_LEVELS[i + 1].short, cls: 'ok' });
+      }
       let btn, cls = '', badge = '';
       if (done) { cls = 'locked'; badge = '완료'; btn = { label: '수료 완료', disabled: true, ghost: true, fn: () => {} }; }
-      else if (cur) { cls = 'current'; badge = '수강 중'; const noCash = cost > s.cash; const noTime = s.hoursLeft < CLASS_HOURS; btn = { label: noCash ? '현금 부족' : noTime ? '시간 부족' : `수강하기 (-3h${cost ? ` · ₩${fmt(cost)}` : ''})`, disabled: noCash || noTime, fn: () => doClass() }; }
+      else if (cur) {
+        cls = 'current'; badge = plan.inProgress ? '수강 중' : '신규 강의';
+        if (plan.inProgress) {
+          if (plan.remainCourse === 0) btn = { label: '수료 확인 (+0h)', fn: () => doClass() };
+          else if (s.hoursLeft < 1) btn = { label: '시간 부족 (정산 필요)', disabled: true, ghost: true, fn: () => {} };
+          else btn = { label: `이어 듣기 (+${plan.step}h)`, fn: () => doClass() };
+        } else {
+          const noCash = d.cost > s.cash; const noTime = s.hoursLeft < d.hours;
+          if (noTime) btn = { label: `시간 부족 (${d.hours}h 필요 · 현재 ${s.hoursLeft}h)`, disabled: true, ghost: true, fn: () => {} };
+          else if (noCash) btn = { label: `현금 부족 (₩${fmt(d.cost)} 필요 · 현재 ₩${fmt(s.cash)})`, disabled: true, ghost: true, fn: () => {} };
+          else btn = { label: `수강하기 (-${d.hours}h · ₩${fmt(d.cost)})`, fn: () => doClass() };
+        }
+      }
       else { cls = 'locked'; btn = { label: '이전 학위 필요', disabled: true, ghost: true, fn: () => {} }; }
       return { emoji: d.emoji, name: d.name, desc: `${d.school} — ${d.desc}`, chips, btn, cls, badge, bar: cur && s.eduProg > 0 ? s.eduProg / d.hours * 100 : null };
     });
-    const now = s.edu < 5 ? ` · ${DEGREES[s.edu].name} ${s.eduProg}/${DEGREES[s.edu].hours}h` : ' · 최종 학위 완료';
+    const now = s.edu < 5 ? ` · ${DEGREES[s.edu].name} ${s.eduProg}/${DEGREES[s.edu].hours}h (남음 ${Math.max(0, DEGREES[s.edu].hours - s.eduProg)}h)` : ' · 최종 학위 완료';
     return { cards, count: `학위 ${DEGREES.length}단계`, foot: `현재 학력: ${EDU_LEVELS[s.edu].name}${now}` };
   }
   if (bid === 'shop') {
@@ -1446,23 +1987,41 @@ function doSide(id) {
 function doClass() {
   const s = state, deg = DEGREES[s.edu];
   if (!deg) { deny('이미 박사 학위를 취득했습니다!'); return; }
-  const cost = s.eduProg === 0 ? deg.cost : 0;
-  if (!actGuard(CLASS_HOURS, cost)) return;
-  if (cost > 0) pay(cost, 'education');
-  spendTime(CLASS_HOURS); s.flags.classOnce = true; s.eduProg += CLASS_HOURS;
-  if (s.eduProg >= deg.hours) {
+  const plan = classPlan(s, deg);
+  const finishDegree = (hoursUsed, cost) => {
     s.edu++; s.eduProg = 0;
-    showDeltas([dTime(CLASS_HOURS), cost ? dStat('💸', '교육비', -cost) : null, dStat('🎓', '학력', 1)]);
+    showDeltas([hoursUsed ? dTime(hoursUsed) : null, cost ? dStat('💸', '교육비', -cost) : null, dStat('🎓', '학력', 1)]);
     film('🎓', `학위 취득 — ${deg.name}`, `${deg.school} · ${EDU_LEVELS[s.edu].name}`, 'gold');
     playPose('celebrate', `🎓 ${deg.name} 수료!`, { particles: ['🎓', '💡', '📚', '✨'], confetti: 30, dur: 2100 });
-    toast(`🎓 ${deg.name} 수료!! (-${CLASS_HOURS}h) 학력이 ${EDU_LEVELS[s.edu].name}(으)로 올랐습니다!`, 'gold');
+    toast(`🎓 ${deg.name} 수료!!${hoursUsed ? ` (-${hoursUsed}h)` : ''} 학력이 ${EDU_LEVELS[s.edu].name}(으)로 올랐습니다!`, 'gold');
     sfx('win'); refreshNpcAfterFlash('happy', `축하합니다! **${deg.name}** 수료! 이력서가 반짝이네요 🎓`);
-  } else {
-    showDeltas([dTime(CLASS_HOURS), cost ? dStat('💸', '교육비', -cost) : null, { ico: '📚', t: `학업 ${s.eduProg}/${deg.hours}h`, cls: 'up' }]);
-    playPose('study', `📚 ${s.eduProg}/${deg.hours}h`, { particles: ['💡', '📖', '✏️', '✨'], dur: 1700 });
-    toast(`📚 ${deg.name} ${s.eduProg}/${deg.hours}시간 수강 (-${CLASS_HOURS}h)${cost ? ` · 등록금 -₩${fmt(cost)}` : ''}`, '');
-    sfx('ok'); refreshNpcAfterFlash('neutral', `**${s.eduProg}/${deg.hours}시간** 들으셨네요. 3시간씩 차근차근, 졸지 마세요 ㅋㅋ`);
+  };
+  if (plan.inProgress) {
+    if (plan.remainCourse === 0) { finishDegree(0, 0); afterAction(); return; }
+    if (s.hoursLeft < 1) { deny('⏳ 이번 주 시간을 다 썼어요. 주간 정산 후 이어 들을 수 있어요!'); return; }
+    const step = plan.step;
+    if (!actGuard(step, 0)) return;
+    spendTime(step); s.flags.classOnce = true; s.eduProg += step;
+    if (s.eduProg >= deg.hours) {
+      finishDegree(step, 0);
+    } else {
+      const remain = deg.hours - s.eduProg;
+      showDeltas([dTime(step), { ico: '📚', t: `학업 ${s.eduProg}/${deg.hours}h · 남음 ${remain}h`, cls: 'up' }]);
+      playPose('study', `📚 ${s.eduProg}/${deg.hours}h`, { particles: ['💡', '📖', '✏️', '✨'], dur: 1700 });
+      toast(`📚 ${deg.name} ${s.eduProg}/${deg.hours}시간 수강 (-${step}h) · 남음 ${remain}h`, '');
+      sfx('ok'); refreshNpcAfterFlash('neutral', `**${s.eduProg}/${deg.hours}시간** 들으셨네요. 남은 ${remain}시간 — 이어서 차근차근 들으면 금방 수료예요!`);
+    }
+    afterAction();
+    return;
   }
+  // 신규 강의 — 과정 전체 시간(d.hours)을 한 번에 수강
+  const cost = deg.cost;
+  if (s.hoursLeft < deg.hours) { deny(`⏳ 시간이 부족해요 (${deg.hours}h 필요 · 현재 ${s.hoursLeft}h)`); return; }
+  if (cost > s.cash) { deny(`💸 현금이 부족해요 (₩${fmt(cost)} 필요 · 현재 ₩${fmt(s.cash)})`); return; }
+  if (!actGuard(deg.hours, cost)) return;
+  if (cost > 0) pay(cost, 'education');
+  spendTime(deg.hours); s.flags.classOnce = true; s.eduProg = deg.hours;
+  finishDegree(deg.hours, cost);
   afterAction();
 }
 function doBuyClothing(level) {
@@ -2543,7 +3102,7 @@ function goalValText(k, v) {
   return String(v);
 }
 function showGame() { $('titleOverlay').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); $('game').classList.remove('hidden', 'board-mode'); }
-function toTitle() { stopDemo(); hideBoard(); $('game').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); titleState.step = 'menu'; renderTitle(); $('titleOverlay').classList.remove('hidden'); }
+function toTitle() { stopDemo(); hideBoard(); $('game').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); titleState.step = 'menu'; renderTitle(); $('titleOverlay').classList.remove('hidden'); Bgm.setTrack('title'); }
 function renderTitle() {
   const saved = loadSave();
   const words = GAME_EN_TITLE.trim().split(/\s+/);
@@ -2671,17 +3230,23 @@ function startNewGame() {
   showBoard({ animate: true });
   cutin('챕터 1', '제1막 · 반지하의 꿈', '월세 10만 원, 그러나 꿈은 크다');
 }
-function continueGame() {
-  const s = loadSave(); if (!s) return;
+function continueGame(opts = {}) {
+  const s = loadSave(); if (!s) return false;
   stopDemo(); state = s; state.ended = false;
   showGame(); ui.building = 'burger'; ui.tab = 0;
   renderAll(); updateHUD({ instant: true }); sfx('ok');
+  /* 3D 문으로 바로 들어올 때(opts.skipPending)는 보드판·대기 이벤트를 건너뛰고 목표 건물로 바로 입장 */
+  if (opts.skipPending) {
+    if (s.pendingEvent) { s.pendingEvent = null; save(); }
+    return true;
+  }
   showBoard();
   if (s.pendingEvent && !hasClaimedWeeklyEvent(s)) {
     const ev = EVENTS.find((e) => e.id === s.pendingEvent);
     if (ev) setTimeout(() => { if (state === s && !_curEvent && !s.ended) openEvent(ev, 'resume'); }, 420);
     else { s.pendingEvent = null; save(); }
   } else if (s.pendingEvent) { s.pendingEvent = null; save(); }
+  return true;
 }
 
 /* DEMO — AI가 대신 살아보는 관전 모드
@@ -2713,6 +3278,7 @@ function startDemo() {
   stopDemo();
   state = newState('normal', 'miki', true); state.demo = true; state.ended = false;
   titleState.step = 'menu'; showGame(); ui.building = 'burger'; ui.tab = 0; renderAll(); updateHUD({ instant: true });
+  Bgm.setTrack('town');
   demo.active = true; demo.i = 0; demo.last = null;
   const deck = $('deck');
   const bar = document.createElement('div'); bar.id = 'demoBar'; bar.className = 'demo-bar';
@@ -2785,6 +3351,14 @@ function applySound() {
     b.title = soundOn ? '소리 켜짐 — 눌러서 끄기' : '소리 꺼짐 — 눌러서 켜기';
     b.setAttribute('aria-label', b.title);
   }
+  if (typeof Bgm !== 'undefined') {
+    Bgm.enabled = !!soundOn;
+    if (!soundOn) {
+      Bgm._stopBgmScheduler();
+      if (Bgm.bgmGain && audioCtx) { try { Bgm.bgmGain.gain.cancelScheduledValues(audioCtx.currentTime); Bgm.bgmGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04); } catch (e) {} }
+    }
+    Bgm._sync();
+  }
 }
 function applyTheme() {
   const dark = theme === 'dark';
@@ -2812,7 +3386,10 @@ function initToggles() {
   try { mbOn = localStorage.getItem(MB_KEY) !== '0'; soundOn = localStorage.getItem(SOUND_KEY) !== '0'; theme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) {}
   applyMb(); applySound(); applyTheme();
   $('btnBlur').onclick = () => { mbOn = !mbOn; try { localStorage.setItem(MB_KEY, mbOn ? '1' : '0'); } catch (e) {} applyMb(); toast(mbOn ? '🌀 잔상 효과 ON — 움직일 때 궤적이 남아요' : '잔상 효과 OFF', ''); sfx('click'); };
-  $('btnSound').onclick = () => { soundOn = !soundOn; try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) {} applySound(); if (soundOn) sfx('ok'); };
+  $('btnSound').onclick = () => { soundOn = !soundOn; try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) {} applySound(); if (soundOn) { Bgm.unlock(); sfx('ok'); } else { Bgm.setEnabled(false); } };
+  const unlockBgm = () => { if (soundOn) Bgm.unlock(); };
+  document.addEventListener('pointerdown', unlockBgm, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockBgm, { capture: true, passive: true });
   const bt = $('btnTheme'); if (bt) bt.onclick = () => { setTheme(theme === 'dark' ? 'light' : 'dark'); sfx('click'); toast(theme === 'dark' ? '🌙 밤의 서울 테마' : '☀️ 낮의 서울 테마', 'gold'); };
 }
 let _resetArm = 0;
@@ -2845,6 +3422,7 @@ function bindUI() {
 function boot() {
   document.title = `${GAME_EN_TITLE} — 미키의 생활 · 2027`;
   buildDock(); bindUI(); initToggles();
+  Bgm.setTrack('title'); Bgm.start();
   renderTitle();
   $('titleOverlay').classList.remove('hidden');
   ASSET_LIST.forEach((src) => { const im = new Image(); im.src = src; });
@@ -2869,6 +3447,7 @@ window.__ml = {
   countShop() { return (CLOTHING.length - 1) + FASHION.length + APPLIANCES.length + CARS.length + TRAVELS.length + HOBBIES.length; },
   newState, renderAll, renderDeck, renderStage, enterBuilding, updateHUD, updateAll, doSettle, triggerEvent, maybeAutoEvent, hasClaimedWeeklyEvent, pickWeeklyEvent, openEvent, openFilm, openVs, openFitting, openHouse, openHouseShowcase, openMyHome, openGoals, openShareCard, buildResultCard, runResultCardAction, ownedHomeItems, showEnding, endingCourseOf, startDemo, stopDemo, toTitle, restartNew, save, loadSave, clearSave, renderTitle, startNewGame, continueGame,
   doEat, doApply, doWork, doMoveHouse, doBuyClothing, doBuyItem, doTravel, doClass, doSide, doPark, doDeposit, doWithdraw, doLoan, doRepay, doBuyAsset, doSellAsset, jobEligible,
+  bgm: Bgm, bgmDebug: () => Bgm.debugState(), classPlan,
   goalBreakdown, overallPct, pct1, gameOverReason, livingCostOf, snapshotWeek, buildDuel, buildWow, resultSummary: (ctx) => (state ? buildSummaryText(state, ctx || _endingCtx || {}) : ''), demoInfo, showDeltas, cutin, toast,
   showBoard, hideBoard, pickBuilding, updateBoard, recommendedTiles, goalTiles, johnLocation, hubThoughtLines, charOutfitImg, outfitImg, sayDialogue, finishTypewriter, graphemesOf, peekTile, clearPeek,
   gotoTitle() { toTitle(); },
