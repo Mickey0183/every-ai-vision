@@ -198,7 +198,8 @@
 
 <script src="game.js"></script>
 <script>
-/* 3D 서울(seoul-3d.html)에서 "2D 보드판에서 입장하기"로 넘어올 때 — 저장된 게임을 이어 해당 건물로 바로 입장 */
+/* 3D 서울(seoul-3d.html)에서 문으로 들어올 때 — ?enter=<건물> 로 바로 입장
+   저장된 게임이 있으면 이어서, 없으면 새 게임을 시작해 해당 건물 실내를 바로 연다. */
 (function () {
   try {
     var q = new URLSearchParams(location.search);
@@ -207,16 +208,20 @@
     if (!enter) return;
     if (!/^(burger|company|school|shop|realty|bank|park)$/.test(enter)) return;
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-    var tries = 0;
-    var timer = setInterval(function () {
-      tries++;
-      if (!window.__ml) { if (tries > 80) clearInterval(timer); return; }
-      clearInterval(timer);
+    function go() {
+      if (!window.__ml) { setTimeout(go, 60); return; }
       var saved = null; try { saved = window.__ml.loadSave(); } catch (e) {}
-      if (!saved) return;
-      window.__ml.continueGame();
-      setTimeout(function () { try { window.__ml.enterBuilding(enter); } catch (e) {} }, 620);
-    }, 50);
+      try {
+        if (saved) window.__ml.continueGame({ skipPending: true });
+        else window.__ml.startNewGame();
+      } catch (e) {}
+      setTimeout(function () {
+        try { window.__ml.enterBuilding(enter); } catch (e) {}
+        try { var c = document.getElementById('cutin'); if (c) c.classList.add('hidden'); } catch (e) {}
+      }, saved ? 120 : 380);
+    }
+    function start() { setTimeout(go, 60); }
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
   } catch (e) {}
 })();
 </script>
