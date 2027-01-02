@@ -43,7 +43,7 @@
       <span class="hud-savings" id="hudSavings" title="예금 잔액 (매주 이자)">예금 0</span>
     </div>
     <div class="hud-r">
-      <a class="hud-ico hud-3d" id="btnSeoul3D" href="seoul-3d.html" title="🌆 3D 서울 오픈월드 — 강남·한강·남산을 걷는 3D 스택 5종" aria-label="3D 서울 오픈월드 열기"><span class="hi-ico">🌆</span><span class="hi-lb">3D</span></a>
+      <a class="hud-ico hud-3d" id="btnSeoul3D" href="seoul-3d.html?v=scene32" title="🌆 3D 서울 오픈월드 — 강남·한강·남산을 걷는 3D 스택 5종" aria-label="3D 서울 오픈월드 열기"><span class="hi-ico">🌆</span><span class="hi-lb">3D</span></a>
       <button class="hud-chip hud-house" id="hudHouse" type="button" title="🏠 내 집 보기 — 집 구조와 구매 아이템 진열" aria-label="내 집 보기"><span id="hudHouseIco">🏚️</span><span id="hudHouseName">반지하 원룸</span></button>
       <div class="hud-chip hud-chapter" id="hudChapter" title="현재 인생 챕터">제1막</div>
       <button class="hud-chip hud-vs" id="hudVs" type="button" title="나 vs 라이벌 존 — 눌러서 항목별 비교" aria-label="나 대 라이벌 존 비교">
@@ -64,8 +64,8 @@
         <span class="hub-title-ico">🗺</span>
         <div><b>서울 라이프 보드판</b><small id="hubSub">건물 타일을 누르면 입장! · 오늘은 어디부터 가볼까?</small></div>
       </div>
-      <div class="hub-meta-wrap">
-        <a class="hub-chip hub-3d-chip" id="btnHubSeoul3D" href="seoul-3d.html" title="🌆 3D 서울 오픈월드 — 강남·한강·남산을 걷는 3D 스택 5종"><span>🌆</span><span>3D 서울</span></a>
+      <div class="hub-meta-wrap"><a class="hub-chip" href="seoul-3d.html?ride=bus">🚌 버스 타기</a>
+        <a class="hub-chip hub-3d-chip" id="btnHubSeoul3D" href="seoul-3d.html?v=scene32" title="🌆 3D 서울 오픈월드 — 강남·한강·남산을 걷는 3D 스택 5종"><span>🌆</span><span>3D 서울</span></a>
         <button class="hub-chip hub-myhome" id="btnHubMyHome" type="button" title="내 집 구조와 구매 아이템 보기"><span>🏠</span><span>내 집 보기</span></button>
         <div class="hub-meta" id="hubMeta"></div>
       </div>
@@ -91,7 +91,7 @@
       <canvas id="interiorCanvas" aria-label="실내 3D 게임 화면"></canvas>
       <div class="i3-top">
         <div class="i3-title"><small>MICKEY LIFE · INTERIOR</small><b id="interiorPlace">3D 공간</b></div>
-        <div class="i3-nav"><button id="interiorBoard" type="button" aria-label="보드판으로 이동">보드판</button><a id="interiorExit" href="seoul-3d.html" aria-label="서울 거리로 나가기">거리로</a><select id="interiorNav" aria-label="다른 장소 이동"><option value="shop">쇼핑몰</option><option value="burger">버거·카페</option><option value="company">회사</option><option value="school">대학</option><option value="realty">부동산</option><option value="bank">은행</option><option value="park">한강 공원</option><option value="home">내 집</option></select><button id="interior2D" type="button" aria-label="기존 2D 화면 보기">2D</button></div>
+        <div class="i3-nav"><button id="interiorBoard" type="button" aria-label="보드판으로 이동">보드판</button><a id="interiorExit" href="seoul-3d.html?v=scene32" aria-label="서울 거리로 나가기">거리로</a><select id="interiorNav" aria-label="다른 장소 이동"><option value="shop">쇼핑몰</option><option value="burger">버거·카페</option><option value="company">회사</option><option value="school">대학</option><option value="realty">부동산</option><option value="bank">은행</option><option value="park">한강 공원</option><option value="home">내 집</option></select><button id="interior2D" type="button" aria-label="기존 2D 화면 보기">2D</button></div>
       </div>
       <div id="interiorVitals" class="i3-vitals">🍚 – · 😊 – · 스트레스 –</div><div id="socialRep" class="i3-social-rep">평판 50</div><div id="socialTask" class="i3-social-task" hidden></div>
       <div id="interiorLoading" class="i3-loading" hidden><span></span><strong>3D 공간을 준비하는 중</strong><small>캐릭터와 실내를 불러오고 있어요.</small></div>
@@ -213,7 +213,7 @@
 <div id="cutin" class="cutin hidden"></div>
 <div id="confetti" aria-hidden="true"></div>
 
-<script src="game.js?v=mickey-life27"></script>
+<script src="game.js?v=scene32"></script>
 <script type="module" src="interior-3d.js?v=journey90"></script>
 <script>
 /* 3D 서울(seoul-3d.html)에서 문으로 들어올 때 — ?enter=<건물> 로 바로 입장
