@@ -1409,6 +1409,7 @@ function enterBuilding(id, opts = {}) {
   clearDialogueHold();
   ui.building = id; ui.tab = id==='company'&&opts.tab==='gigs'?1:0;
   renderStage(changed); renderDeck(); updateHUD();
+  window.dispatchEvent(new CustomEvent('seoul:enter-building',{detail:{id,tab:opts.tab||null}}));
   if (changed && !opts.silent) playPose('walk', `${BUILDINGS[id].emoji} ${BUILDINGS[id].name} 입장!`, { particles: ['💨', '✨'], dur: 1500, trail: false });
 }
 
@@ -1531,6 +1532,7 @@ function stopHubThoughts() { if (_hubTimer) { clearInterval(_hubTimer); _hubTime
 function showBoard(opts = {}) {
   if (!state) return;
   boardOpen = true;
+  window.dispatchEvent(new CustomEvent('seoul:leave-building'));
   Bgm.setTrack('town');
   $('game').classList.add('board-mode');
   updateBoard();
@@ -3127,7 +3129,7 @@ function goalValText(k, v) {
   return String(v);
 }
 function showGame() { $('titleOverlay').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); $('game').classList.remove('hidden', 'board-mode'); }
-function toTitle() { stopDemo(); hideBoard(); $('game').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); titleState.step = 'menu'; renderTitle(); $('titleOverlay').classList.remove('hidden'); Bgm.setTrack('title'); }
+function toTitle() { window.dispatchEvent(new CustomEvent('seoul:leave-building')); stopDemo(); hideBoard(); $('game').classList.add('hidden'); $('endingOverlay').classList.add('hidden'); stopEndingConfetti(); titleState.step = 'menu'; renderTitle(); $('titleOverlay').classList.remove('hidden'); Bgm.setTrack('title'); }
 function renderTitle() {
   const saved = loadSave();
   const words = GAME_EN_TITLE.trim().split(/\s+/);
@@ -3423,8 +3425,8 @@ function updateAll() { if (!state) return; updateHUD(); renderDeck(); refreshNpc
 function bindUI() {
   $('btnFilm').onclick = () => openFilm();
   $('hudVs').onclick = () => openVs();
-  $('hudHouse').onclick = () => openMyHome();
-  const hubHome = $('btnHubMyHome'); if (hubHome) hubHome.onclick = () => { if (state) openMyHome(); };
+  $('hudHouse').onclick = () => window.__indoor3d ? window.__indoor3d.openHome() : openMyHome();
+  const hubHome = $('btnHubMyHome'); if (hubHome) hubHome.onclick = () => { if (state) { if(window.__indoor3d)window.__indoor3d.openHome();else openMyHome(); } };
   const hubMeta = $('hubMeta'); if (hubMeta) hubMeta.addEventListener('click', (e) => { const t = e.target.closest ? e.target.closest('#btnGoalInfo') : null; if (t) openGoals(); });
   $('btnRest').onclick = () => { if (!state || state.ended || _settling) return; sfx('click'); doSettle(true); };
   const cd = $('centerDialogue');
@@ -3458,6 +3460,7 @@ function boot() {
 window.__ml = {
   get state() { return state; }, set state(v) { state = v; },
   get ui() { return ui; },
+  selectInteriorTab(key){if(!state)return false;const ix=tabsOf(ui.building).findIndex(t=>t.key===key);if(ix<0)return false;ui.tab=ix;renderDeck();return true;},
   get settling() { return _settling; },
   get curEvent() { return _curEvent; },
   get boardOpen() { return boardOpen; },

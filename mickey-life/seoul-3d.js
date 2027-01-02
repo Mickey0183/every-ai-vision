@@ -2847,7 +2847,7 @@ function init(THREE,humanModel) {
   function goBuilding(id) {
     if(!BUILDING_META[id]||trainTrip||transport==='car'||transport==='bike')return;
     overlayOpen = false;
-    try { window.location.href = './index.html?enter=' + encodeURIComponent(id); } catch (e) {}
+    try { window.location.href = './index.html?enter=' + encodeURIComponent(id)+'&view=3d'; } catch (e) {}
   }
   function openEnter(id) { goBuilding(id); }
   function closeEnter() { overlayOpen = false; }
@@ -3057,7 +3057,7 @@ function init(THREE,humanModel) {
     $('windRange').oninput = (e) => { windLevel = clamp(Number(e.target.value) / 100, 0, 1); $('windVal').textContent = Math.round(windLevel * 100) + '%'; };
     $('camSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b) { setCamMode(b.dataset.cam); closePops(); } });
     $('animSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { triggerAnim(b.dataset.anim); closePops(); } });
-    $('streetJobs').onclick=()=>{window.location.href='./index.html?enter=company&tab=gigs';};
+    $('streetJobs').onclick=()=>{window.location.href='./index.html?enter=company&tab=gigs&view=3d';};
     $('streetHome').onclick=()=>goBuilding('realty');
     $('enterPrompt').onclick = () => { if (nearBuilding) goBuilding(nearBuilding); };
     // 터치 가상 조이스틱 · 달리기 · 점프 버튼 (PR #28)
@@ -3349,6 +3349,7 @@ function init(THREE,humanModel) {
   if (ldBar) ldBar.style.width = '100%';
   if (ldSub) ldSub.textContent = '서울 오픈월드 완성!';
   window.__sr3d = api;
+  if(BUILDING_META[qs.get('return')])teleport(qs.get('return'));
   requestAnimationFrame(frame);
   // 디버그: 초기화 실패 시 상태 기록
   document.body.dataset.sr3d = 'init-ok';

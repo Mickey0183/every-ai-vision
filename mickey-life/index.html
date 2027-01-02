@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interior-3d.css?v=inside60">
 </head>
 <body class="mb-on">
 
@@ -87,6 +87,23 @@
   <!-- ============ 실사 스테이지 (건물 실내) ============ -->
   <section id="stage" aria-label="실사 스테이지">
     <div id="stageBg" class="stage-bg"></div>
+    <section id="interior3d" hidden aria-label="3D 실내 공간">
+      <canvas id="interiorCanvas" aria-label="실내 3D 게임 화면"></canvas>
+      <div class="i3-top">
+        <div class="i3-title"><small>SEOUL RUSH · INTERIOR</small><b id="interiorPlace">3D 공간</b></div>
+        <div class="i3-nav"><button id="interiorBoard" type="button" aria-label="보드판으로 이동">보드판</button><a id="interiorExit" href="seoul-3d.html" aria-label="서울 거리로 나가기">거리로</a><select id="interiorNav" aria-label="다른 장소 이동"><option value="shop">쇼핑몰</option><option value="burger">버거·카페</option><option value="company">회사</option><option value="school">대학</option><option value="realty">부동산</option><option value="bank">은행</option><option value="park">한강 공원</option><option value="home">내 집</option></select><button id="interior2D" type="button" aria-label="기존 2D 화면 보기">2D</button></div>
+      </div>
+      <div id="interiorVitals" class="i3-vitals">🍚 – · 😊 – · 스트레스 –</div>
+      <div id="interiorLoading" class="i3-loading" hidden><span></span><strong>3D 공간을 준비하는 중</strong><small>캐릭터와 실내를 불러오고 있어요.</small></div>
+      <button id="interiorPrompt" class="i3-prompt" hidden type="button"></button>
+      <div class="i3-camera"><button id="interiorZoomOut" type="button" aria-label="축소">−</button><button id="interiorZoomIn" type="button" aria-label="확대">+</button><button id="interiorViewCam" type="button">1인칭</button></div>
+      <div class="i3-controls">
+        <div class="i3-stick" id="interiorMoveStick" role="application" aria-label="왼쪽 이동 스틱"><div id="interiorMoveKnob" class="i3-knob">L</div><span>이동</span></div>
+        <div class="i3-actions"><button type="button" id="interiorRun" aria-pressed="false"><b>B</b><small>달리기</small></button><button type="button" id="interiorInteract" disabled><b>A</b><small>상호작용</small></button></div>
+        <div class="i3-stick i3-look" id="interiorLookStick" role="application" aria-label="오른쪽 시점 스틱"><div id="interiorLookKnob" class="i3-knob">R</div><span>시점</span></div>
+      </div>
+      <div class="i3-bottom"><span id="interiorNote">L 이동 · R 시점 · A 상호작용</span><button id="interiorMenu" type="button">메뉴 · 상담</button></div>
+    </section>
     <div class="stage-shade"></div>
     <div id="stageBeam" class="stage-beam"></div>
     <div class="stage-grain"></div>
@@ -95,7 +112,7 @@
     <div class="stage-top">
       <div class="dock-row">
         <button class="board-return-btn" id="btnBoard" type="button" title="서울 라이프 보드판으로 돌아가기" aria-label="보드판으로 돌아가기"><span class="brb-arrow" aria-hidden="true">←</span><em aria-hidden="true">🗺️</em><span class="brb-lb">보드판으로</span></button>
-        <nav id="dock" class="dock" aria-label="장소 이동"></nav>
+        <button class="board-return-btn" id="btnInteriorView" type="button" title="3D 실내로 전환">3D 공간</button><nav id="dock" class="dock" aria-label="장소 이동"></nav>
       </div>
       <div class="stage-sub">
         <div id="stageLabel" class="stage-label">
@@ -171,10 +188,10 @@
       </div>
       <div class="deck-head-btns">
         <span id="deckCount" class="deck-count">21종</span>
-        <button id="btnRest" class="deck-pill" type="button" title="이번 주를 마무리하고 주간 정산하기" aria-label="주간 정산">⏭ 정산</button>
+        <button id="interiorCloseDeck" class="deck-pill" type="button" aria-label="상담 패널 닫기">닫기 ✕</button><button id="btnRest" class="deck-pill" type="button" title="이번 주를 마무리하고 주간 정산하기" aria-label="주간 정산">⏭ 정산</button>
       </div>
     </div>
-    <div id="tabRow" class="tab-row" role="tablist"></div>
+    <div id="interiorDialogue" class="i3-dialogue"></div><div id="tabRow" class="tab-row" role="tablist"></div>
     <div id="cardGrid" class="card-grid"></div>
     <div id="deckFoot" class="deck-foot"></div>
   </aside>
@@ -196,13 +213,14 @@
 <div id="cutin" class="cutin hidden"></div>
 <div id="confetti" aria-hidden="true"></div>
 
-<script src="game.js?v=street40"></script>
+<script src="game.js?v=inside60"></script>
+<script type="module" src="interior-3d.js?v=inside60"></script>
 <script>
 /* 3D 서울(seoul-3d.html)에서 문으로 들어올 때 — ?enter=<건물> 로 바로 입장
    저장된 게임이 있으면 이어서, 없으면 새 게임을 시작해 해당 건물 실내를 바로 연다. */
 (function () {
   try {
-    var q = new URLSearchParams(location.search);
+    var q = new URLSearchParams(location.search); window.__indoorViewMode=q.get('view');
     var enter = q.get('enter'), tab = q.get('tab');
     if (!enter) { try { enter = sessionStorage.getItem('mickey-life-enter'); if (enter) sessionStorage.removeItem('mickey-life-enter'); } catch (e) {} }
     if (!enter) return;
