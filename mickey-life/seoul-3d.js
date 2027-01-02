@@ -2384,6 +2384,122 @@ function init(THREE) {
     computePoseTarget(car?'idle':'cycle',hero.phase,t,1);applyPose(dt,t);hero.root.updateMatrixWorld(true);
     transportHud();
   }
+  /* 터치 가상 조이스틱 · 달리기 · 점프 상태 (PR #28) */
+  const JOY_DEAD = 0.14, JOY_RUN = 0.75;
+  const joy = { active: false, pointerId: null, x: 0, y: 0, mag: 0, run: false, cx: 0, cy: 0, radius: 1 };
+  const runState = { toggle: false, hold: false };
+  let runHoldPointer = null, runDownAt = 0;
+  function runActive() { return runState.toggle || runState.hold; }
+  function syncRunBtn() {
+    const b = $('btnRunPad');
+    if (b) { const on = runActive(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    const j = $('joyPad'); if (j) j.classList.toggle('running', runActive() || joy.run);
+  }
+  function joyReset() {
+    const joyEl = $('joyPad'), knob = $('joyKnob');
+    joy.active = false; joy.pointerId = null; joy.x = 0; joy.y = 0; joy.mag = 0; joy.run = false;
+    if (joyEl) { joyEl.classList.remove('engaged'); joyEl.classList.toggle('running', runActive()); }
+    if (knob) knob.style.transform = '';
+  }
+  function bindTouchControls() {
+    const joyEl = $('joyPad'), knob = $('joyKnob');
+    if (joyEl) {
+      const place = (e) => {
+        let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy;
+        const d = Math.hypot(dx, dy), R = joy.radius;
+        if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+        if (knob) knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        const nx = dx / R, ny = dy / R, m = Math.min(1, Math.hypot(nx, ny));
+        joy.mag = m;
+        if (m < JOY_DEAD) { joy.x = 0; joy.y = 0; joy.run = false; joy.mag = 0; }
+        else { joy.x = nx; joy.y = -ny; joy.run = m > JOY_RUN; }   // 화면 위(-dy) = 전진
+        joyEl.classList.toggle('engaged', m >= JOY_DEAD);
+        joyEl.classList.toggle('running', joy.run || runActive());
+      };
+      joyEl.addEventListener('pointerdown', (e) => {
+        if (joy.active) return;                                    // 멀티터치: 먼저 닿은 손가락 하나만 조이스틱
+        e.preventDefault();
+        const r = joyEl.getBoundingClientRect();
+        const kr = knob ? knob.getBoundingClientRect().width : 0;
+        joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
+        joy.radius = Math.max(24, (Math.min(r.width, r.height) - kr) / 2);
+        joy.active = true; joy.pointerId = e.pointerId;
+        try { joyEl.setPointerCapture(e.pointerId); } catch (err) {}
+        place(e);
+      });
+      joyEl.addEventListener('pointermove', (e) => { if (!joy.active || e.pointerId !== joy.pointerId) return; e.preventDefault(); place(e); });
+      const rel = (e) => { if (!joy.active || (e && e.pointerId !== undefined && e.pointerId !== joy.pointerId)) return; joyReset(); };
+      joyEl.addEventListener('pointerup', rel);
+      joyEl.addEventListener('pointercancel', rel);
+      joyEl.addEventListener('lostpointercapture', rel);
+      joyEl.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    const runBtn = $('btnRunPad');
+    if (runBtn) {
+      runBtn.addEventListener('pointerdown', (e) => {
+        if (runHoldPointer !== null) return;
+        e.preventDefault();
+        runHoldPointer = e.pointerId; runDownAt = performance.now();
+        runState.hold = true; runBtn.classList.add('down');
+        try { runBtn.setPointerCapture(e.pointerId); } catch (err) {}
+        syncRunBtn();
+      });
+      const rel = (e) => {
+        if (runHoldPointer === null || e.pointerId !== runHoldPointer) return;
+        const held = performance.now() - runDownAt;
+        runHoldPointer = null; runState.hold = false; runBtn.classList.remove('down');
+        if (e.type === 'pointerup' && held < 320) {           // 톡 누르면 달리기 고정 토글, 길게 누르면 그동안만
+          runState.toggle = !runState.toggle;
+          toast(runState.toggle ? '🏃 달리기 ON — 조이스틱을 조금만 밀어도 달려요' : '🚶 걷기 모드');
+        }
+        syncRunBtn();
+      };
+      runBtn.addEventListener('pointerup', rel);
+      runBtn.addEventListener('pointercancel', rel);
+      runBtn.addEventListener('lostpointercapture', rel);
+      runBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    const jumpBtn = $('btnJumpPad');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); jumpBtn.classList.add('down');
+        try { jumpBtn.setPointerCapture(e.pointerId); } catch (err) {}
+        if (transport === 'car' || transport === 'bike') pad.brake = true; else tryJump();
+      });
+      const rel = () => { jumpBtn.classList.remove('down'); pad.brake = false; };
+      jumpBtn.addEventListener('pointerup', rel);
+      jumpBtn.addEventListener('pointercancel', rel);
+      jumpBtn.addEventListener('lostpointercapture', rel);
+      jumpBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+  }
+  /* 터치 UI 자동 표시 + 수동 토글 (pointer:coarse · maxTouchPoints · 폭 ≤900px) */
+  const touchMQ = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+  const HINT_DEFAULT = (($('hint3d') || {}).textContent || '').trim();
+  let padForce = false;
+  function detectTouchUI() {
+    const coarse = !!(touchMQ && touchMQ.matches);
+    const touchPts = (navigator.maxTouchPoints || 0) > 0;
+    return coarse || touchPts || window.innerWidth <= 900;
+  }
+  function syncTouchUI() {
+    const auto = detectTouchUI();
+    const show = auto || padForce;
+    document.body.classList.toggle('pad-on', show);
+    document.body.dataset.touchPad = show ? (auto ? 'auto' : 'forced') : 'off';
+    const tg = $('btnPadToggle');
+    if (tg) { tg.setAttribute('aria-pressed', show ? 'true' : 'false'); const v = tg.querySelector('.bd-val'); if (v) v.textContent = show ? (auto ? '자동' : '켜짐') : '꺼짐'; }
+    const h = $('hint3d');
+    if (h) h.textContent = show ? '조이스틱 이동 · 🏃 달리기 · ⬆️ 점프 · 드래그 시점' : HINT_DEFAULT;
+    if (!show) clearTouchState();
+  }
+  function clearTouchState() {
+    joyReset();
+    runState.toggle = false; runState.hold = false; runHoldPointer = null; pad.brake = false;
+    const rb = $('btnRunPad'), jb = $('btnJumpPad');
+    if (rb) rb.classList.remove('down'); if (jb) jb.classList.remove('down');
+    syncRunBtn();
+  }
   const _tv = new THREE.Vector3(), _tv2 = new THREE.Vector3(), camTarget = new THREE.Vector3(36, 1.45, 60);
   function lerpAngle(a, b, t) { let d = (b - a + Math.PI) % TAU; if (d < 0) d += TAU; d -= Math.PI; return a + d * t; }
   let toastTimer = null;
@@ -2447,7 +2563,7 @@ function init(THREE) {
       if (keys.KeyS || keys.ArrowDown || pad.down || padPulse.down>state.t) { iy -= 1; manual = true; }
       if (keys.KeyA || keys.ArrowLeft || pad.left || padPulse.left>state.t) { ix -= 1; manual = true; }
       if (keys.KeyD || keys.ArrowRight || pad.right || padPulse.right>state.t) { ix += 1; manual = true; }
-    }
+      if (joy.active && (joy.x !== 0 || joy.y !== 0)) { ix += joy.x; iy += joy.y; manual = true; }    }
     if(transport==='car'||transport==='bike'){updateVehicle(dt,t,ix,iy);return;}
     if(manual){walkTarget=null;hero.override=null;}
     let mx = 0, mz = 0;
@@ -2466,9 +2582,8 @@ function init(THREE) {
     if (hero.override && !over) hero.override = null;
     const overrideMove = over && (hero.override.clip === 'walk' || hero.override.clip === 'run');
     const hasInput = (mx !== 0 || mz !== 0);
-    const wantRun=transport==='run'||!!(keys.ShiftLeft||keys.ShiftRight||pad.run||(overrideMove&&hero.override.clip==='run'));
-    const effSpeedTarget=hasInput||overrideMove?(wantRun?4.5:1.8):0;
-    const accK = 1 - Math.exp(-dt * 9);
+    const wantRun = transport === 'run' || !!(keys.ShiftLeft || keys.ShiftRight || pad.run || runActive() || (joy.active && joy.run) || (overrideMove && hero.override.clip === 'run'));
+    const effSpeedTarget = hasInput || overrideMove ? (wantRun ? 4.5 : 1.8) : 0;    const accK = 1 - Math.exp(-dt * 9);
     hero.vel.x += ((hasInput ? mx * effSpeedTarget : 0) - hero.vel.x) * accK;
     hero.vel.z += ((hasInput ? mz * effSpeedTarget : 0) - hero.vel.z) * accK;
     hero.speed = Math.hypot(hero.vel.x, hero.vel.z);
@@ -2752,8 +2867,16 @@ function init(THREE) {
   (function buildHud() {
     const tb = $('techBadges');
     if (tb) {
-      tb.innerHTML = BADGES.map((b) => `<div class="h3-badge" data-badge="${b.id}" title="${b.full}"><span class="bd-dot"></span><span class="bd-ico">${b.ico}</span><span class="bd-name">${b.name}</span><span class="bd-val">…</span></div>`).join('');
-      tb.querySelectorAll('.h3-badge').forEach((el) => { badgeEls[el.dataset.badge] = el.querySelector('.bd-val'); });
+      tb.innerHTML = BADGES.map((b) => `<div class="h3-badge" data-badge="${b.id}" title="${b.full}"><span class="bd-dot"></span><span class="bd-ico">${b.ico}</span><span class="bd-name">${b.name}</span><span class="bd-val">…</span></div>`).join('')
+        + `<button type="button" class="h3-badge h3-padtoggle" id="btnPadToggle" aria-pressed="false" title="터치 가상 조이스틱·달리기·점프 버튼을 켜거나 끕니다"><span class="bd-ico">🕹️</span><span class="bd-name">터치 패드</span><span class="bd-val">꺼짐</span></button>`;
+      tb.querySelectorAll('.h3-badge[data-badge]').forEach((el) => { badgeEls[el.dataset.badge] = el.querySelector('.bd-val'); });
+      const pt = $('btnPadToggle');
+      if (pt) pt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        padForce = !padForce;
+        syncTouchUI();
+        toast(padForce ? '🕹️ 터치 조이스틱 표시' : '🕹️ 터치 조이스틱 숨김');
+      });
     }
     // 스펙 배지 — 기본 숨김, 상단 우측 'ℹ️ 스펙' 토글로만 열림
     const bSpec = $('btnSpec');
@@ -2790,27 +2913,14 @@ function init(THREE) {
     $('camSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (b) { setCamMode(b.dataset.cam); closePops(); } });
     $('animSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-anim]'); if (b) { triggerAnim(b.dataset.anim); closePops(); } });
     $('enterPrompt').onclick = () => { if (nearBuilding) goBuilding(nearBuilding); };
-    // Mobile, tablet and mouse directional controls. A tap always produces a minimum input pulse.
-    document.querySelectorAll('#pad3d .pad-btn').forEach((btn)=>{
-      const dir = btn.dataset.dir, act = btn.dataset.act;
-      const on = (e) => {
-        e.preventDefault();
-        if(dir){pad[dir]=true;padPulse[dir]=state.t+.28;btn.classList.add('down');try{btn.setPointerCapture(e.pointerId);}catch(_){}closePops();}
-        else if(act==='jump'){if(transport==='car'||transport==='bike'){pad.brake=true;btn.classList.add('down');}else tryJump();}
-        else if (act === 'run') { pad.run = !pad.run; btn.classList.toggle('on', pad.run); }
-      };
-      const off=()=>{if(dir)pad[dir]=false;if(act==='jump')pad.brake=false;btn.classList.remove('down');};
-      btn.addEventListener('pointerdown', on);
-      btn.addEventListener('pointerup',off);btn.addEventListener('pointercancel',off);btn.addEventListener('lostpointercapture',off);
-      btn.addEventListener('click',e=>{if(dir&&e.detail===0)padPulse[dir]=state.t+.28;});
-      if(!window.PointerEvent){btn.addEventListener('touchstart',on,{passive:false});btn.addEventListener('touchend',off);btn.addEventListener('touchcancel',off);btn.addEventListener('mousedown',on);btn.addEventListener('mouseup',off);}
-    });
-    // 도크 높이 실측(모바일 패드·힌트 위치)
+    // 터치 가상 조이스틱 · 달리기 · 점프 버튼 (PR #28)
+    bindTouchControls();
+    // 도크 높이 실측(터치 조이스틱·힌트 위치)
     const dock = $('dock3d');
     if (dock && window.ResizeObserver) { const ro = new ResizeObserver(() => { document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px'); }); ro.observe(dock); }
-    const hint = $('hint3d');
-    if(hint&&(window.matchMedia('(pointer: coarse)').matches||window.innerWidth<=700))hint.textContent='방향키 길게 누르기 또는 길 터치 · ■ 브레이크';
-    setTimeout(() => { const h = $('hint3d'); if (h) h.classList.add('fade'); }, 9000);
+    // 터치 기기/≤900px 자동 표시, 데스크톱은 기본 숨김 · 힌트 문구도 함께 전환
+    syncTouchUI();
+    if (touchMQ) { if (touchMQ.addEventListener) touchMQ.addEventListener('change', syncTouchUI); else if (touchMQ.addListener) touchMQ.addListener(syncTouchUI); }    setTimeout(() => { const h = $('hint3d'); if (h) h.classList.add('fade'); }, 9000);
     // 3D 화면을 누르면 열린 팝오버를 닫는다
     canvas.addEventListener('pointerdown', closePops);
   })();
@@ -2829,8 +2939,7 @@ function init(THREE) {
     else if (e.code.startsWith('Digit')) { const n = parseInt(e.code.slice(5), 10); if (n >= 1 && n <= 7) teleport(BUILDING_ORDER[n - 1]); }
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pad.up=pad.down=pad.left=pad.right=pad.brake=false;for(const d in padPulse)padPulse[d]=0; });
-
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pad.up=pad.down=pad.left=pad.right=pad.brake=false; for (const d in padPulse) padPulse[d]=0; clearTouchState(); });
   /* 포인터 드래그(카메라 회전) · 휠(줌) */
   let dragging=false,lastPX=0,lastPY=0,dragDistance=0;
   const tapRay=new THREE.Raycaster(),tapPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tapHit=new THREE.Vector3();
@@ -2852,6 +2961,7 @@ function init(THREE) {
   window.addEventListener('resize', () => {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    syncTouchUI();
   });
   let ctxLostTimer = null;
   canvas.addEventListener('webglcontextlost', (e) => {
@@ -2969,6 +3079,7 @@ function init(THREE) {
     place(x, z, yaw) { hero.pos.set(x, groundHeightAt(x, z), z); if (yaw !== undefined) hero.yaw = yaw; hero.vel.set(0, 0, 0); hero.vy = 0; hero.grounded = true; hero.override = null; walkTarget = null; hero.root.position.copy(hero.pos); hero.root.rotation.y = hero.yaw; hero.root.updateMatrixWorld(true); resetCloth(cloth.scarf); camSnap = true; },
     tick(n, dt) { const k = n | 0; const d = dt || 1 / 60; for (let i = 0; i < k; i++) step(d, d); renderer.render(scene, camera); return state.t; },
     setKey(code, down) { keys[code] = !!down; },
+    touchPad: { get visible() { return document.body.classList.contains('pad-on'); }, get auto() { return detectTouchUI(); }, get forced() { return padForce; }, get joystick() { return { active: joy.active, x: joy.x, y: joy.y, mag: joy.mag, run: joy.run }; }, get run() { return { toggle: runState.toggle, hold: runState.hold, active: runActive() }; } },
     walkTo(x, z) { walkTarget = new THREE.Vector3(x, 0, z); },
     scenes: { get THREE() { return THREE; }, get scene() { return scene; }, get camera() { return camera; }, get renderer() { return renderer; }, get world() { return world; }, get hero() { return hero; }, get cloth() { return cloth; }, get computePbrInfo() { return computePbrInfo; } },
     jointQuat(name) { hero.root.updateMatrixWorld(true); const q = new THREE.Quaternion(); (hero.joints[name] || hero.root).getWorldQuaternion(q); return [q.x, q.y, q.z, q.w]; },
@@ -2990,6 +3101,7 @@ function init(THREE) {
         camera: { mode: camMode, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: camYaw, pitch: camPitch, fov: camera.fov },
         day: !isNight, nightMix,
         nearBuilding, overlayOpen,
+        touchPad: { visible: document.body.classList.contains('pad-on'), auto: detectTouchUI(), forced: padForce, joystick: { active: joy.active, x: joy.x, y: joy.y, mag: joy.mag, run: joy.run }, run: { toggle: runState.toggle, hold: runState.hold, active: runActive() }, hint: (($('hint3d') || {}).textContent || '') },
         zones: ZONES.map((z) => ({ id: z.id, type: z.type, name: z.name, entry: z.entry })),
       };
     },
