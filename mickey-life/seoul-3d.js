@@ -15,7 +15,7 @@ const TAU = Math.PI * 2;
 function startCompat(){
   if(document.getElementById('compatWorld'))return;
   const ui=document.createElement('div');ui.className='compat-ui';ui.id='compatWorld';
-  ui.innerHTML='<header><div><b>SEOUL RUSH · 호환 모드</b><small>WebGL 없이 이동 가능한 2D 도시 지도</small></div><a href="seoul-3d.html?v=street40">3D 다시 열기</a></header><canvas id="compatMap" aria-label="서울 호환 지도"></canvas><div class="compat-controls"><div class="compat-pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="compat-actions"><select id="compatMode" aria-label="이동수단"><option value="walk">🚶 걷기</option><option value="run">🏃 달리기</option><option value="bike">🚲 자전거</option><option value="car">🚘 자동차</option><option value="subway">🚇 지하철</option></select><select id="compatStation" aria-label="도착역" hidden><option value="0">한강공원역</option><option value="1">테헤란로역</option><option value="2">강남역</option><option value="3">명동역</option></select><button id="compatRide" hidden>탑승하기</button><span class="compat-info" id="compatInfo">방향키 또는 지도를 누르세요.</span></div></div>';document.body.appendChild(ui);
+  ui.innerHTML='<header><div><b>SEOUL RUSH · 호환 모드</b><small>WebGL 없이 이동 가능한 2D 도시 지도</small></div><a href="seoul-3d.html?v=human50">3D 다시 열기</a></header><canvas id="compatMap" aria-label="서울 호환 지도"></canvas><div class="compat-controls"><div class="compat-pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="compat-actions"><select id="compatMode" aria-label="이동수단"><option value="walk">🚶 걷기</option><option value="run">🏃 달리기</option><option value="bike">🚲 자전거</option><option value="car">🚘 자동차</option><option value="subway">🚇 지하철</option></select><select id="compatStation" aria-label="도착역" hidden><option value="0">한강공원역</option><option value="1">테헤란로역</option><option value="2">강남역</option><option value="3">명동역</option></select><button id="compatRide" hidden>탑승하기</button><span class="compat-info" id="compatInfo">방향키 또는 지도를 누르세요.</span></div></div>';document.body.appendChild(ui);
   const cv=document.getElementById('compatMap'),ctx=cv.getContext('2d'),mode=document.getElementById('compatMode'),station=document.getElementById('compatStation'),ride=document.getElementById('compatRide'),info=document.getElementById('compatInfo');
   const points=[{n:'한강공원역',x:36,z:56},{n:'테헤란로역',x:25,z:112},{n:'강남역',x:91,z:170},{n:'명동역',x:172,z:-81}];
   const loc={x:36,z:59},keys={},pulse={},vel={x:0,z:0};let target=null,trip=null,last=performance.now(),scale=1,ox=0,oy=0,mapZoom=1;
@@ -80,14 +80,16 @@ if (!webglOK()) {
     try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'); }
     catch (e2) { showFallback('3D 엔진(Three.js)을 불러오지 못했어요. 네트워크를 확인한 뒤 다시 열어 주세요.', 'no-engine'); return; }
   }
-  try { init(THREE); }
+  let humanModel=null;
+  try{const {GLTFLoader}=await import('./vendor/GLTFLoader.js?v=human50');const model=await Promise.race([new GLTFLoader().loadAsync('./seoul-human.glb?v=human50'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('human load timeout')),15000))]);humanModel=model.scene;document.body.dataset.humanRig='ready';}catch(e){document.body.dataset.humanRig='fallback';console.warn('Human model fallback',e);}
+  try { init(THREE,humanModel); }
   catch (err) {
     document.body.dataset.fallbackMsg = String((err && err.message) || err).slice(0, 240);
     showFallback('3D 서울을 준비하는 중 문제가 생겼어요. 2D 보드판은 그대로 즐길 수 있습니다.', 'init-error');
   }
 })();
 
-function init(THREE) {
+function init(THREE,humanModel) {
   /* ======================================================================
      0. 상수 · 상태
      ====================================================================== */
@@ -483,6 +485,13 @@ function init(THREE) {
   const windowWarmMat = new THREE.MeshStandardMaterial({ color: 0x7c8b98, emissive: new THREE.Color(0xffbe6a), emissiveIntensity: 0, roughness: 0.3, metalness: 0.25, envMapIntensity: 0.9 });
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.3 });
   const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.93, metalness: 0.0, flatShading: false, envMapIntensity: 0.35 });
+  const leafCardTexture=canvasTexture(256,256,(ctx,w,h)=>{
+    const rr=mulberry32(844);ctx.clearRect(0,0,w,h);
+    for(let i=0;i<90;i++){const a=rr()*TAU,r=Math.sqrt(rr())*w*.43,x=w/2+Math.cos(a)*r,y=h/2+Math.sin(a)*r,ang=rr()*TAU,l=7+rr()*14;
+      ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=['#547f38','#6a9145','#8da654','#3e672e','#799a4c'][Math.floor(rr()*5)];ctx.beginPath();ctx.moveTo(-l,0);ctx.quadraticCurveTo(0,l*.62,l,0);ctx.quadraticCurveTo(0,-l*.62,-l,0);ctx.fill();ctx.strokeStyle='#aec47a65';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-l*.8,0);ctx.lineTo(l*.8,0);ctx.stroke();ctx.restore();
+    }
+  },{clampEdge:true});
+  leafMat.map=leafCardTexture;leafMat.alphaTest=.49;leafMat.side=THREE.DoubleSide;leafMat.roughness=1;
   const carGlassMat = new THREE.MeshStandardMaterial({ color: 0x14202e, roughness: 0.12, metalness: 0.7, envMapIntensity: 1.2 });
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.9, metalness: 0.0 });
   const sandMat = new THREE.MeshStandardMaterial({ color: 0xd8c08c, roughness: 0.98, metalness: 0.0, envMapIntensity: 0.3 });
@@ -534,8 +543,9 @@ function init(THREE) {
     } catch (e) { return false; }
   }
   const isSoftGPU=detectSoftwareGL(),mobileGPU=window.matchMedia('(pointer: coarse)').matches||window.innerWidth<900;
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:!isSoftGPU&&!mobileGPU,powerPreference:'high-performance',alpha:false});
-  const baseDPR=Math.min(window.devicePixelRatio||1,mobileGPU||isSoftGPU?.85:1.5);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:!isSoftGPU,powerPreference:'high-performance',alpha:false});
+  const baseDPR=Math.min(window.devicePixelRatio||1,isSoftGPU?.85:mobileGPU?1.25:1.75);
+  let visualMode='auto';
   renderer.setPixelRatio(baseDPR);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.shadowMap.enabled=!(mobileGPU||isSoftGPU);
@@ -1673,7 +1683,14 @@ function init(THREE) {
     // 나무
     const trunkGeo = new THREE.CylinderGeometry(0.62, 1, 1, 8, 1, true);
     buildInstanced(trunkGeo, trunkMat, INST.trunks, { cast: true });
-    const leafGeo = new THREE.IcosahedronGeometry(0.78, 1);
+    const leafGeo=new THREE.BufferGeometry(),lp=[],lu=[],ln=[],li=[],rand=mulberry32(17);
+    for(let i=0;i<36;i++){
+      const a=rand()*TAU,b=rand()*2-1,r=Math.cbrt(rand())*.64,center=new THREE.Vector3(Math.cos(a)*Math.sqrt(1-b*b)*r,b*r,Math.sin(a)*Math.sqrt(1-b*b)*r);
+      const normal=new THREE.Vector3(rand()-.5,rand()-.3,rand()-.5).normalize(),u=new THREE.Vector3(0,1,0).cross(normal).normalize().multiplyScalar(.25+rand()*.12),v=normal.clone().cross(u).normalize().multiplyScalar(.23+rand()*.14),base=lp.length/3;
+      for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const p=center.clone().addScaledVector(u,sx).addScaledVector(v,sy);lp.push(p.x,p.y,p.z);ln.push(normal.x,normal.y,normal.z);lu.push((sx+1)/2,(sy+1)/2);}
+      li.push(base,base+1,base+2,base,base+2,base+3);
+    }
+    leafGeo.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));leafGeo.setAttribute('normal',new THREE.Float32BufferAttribute(ln,3));leafGeo.setAttribute('uv',new THREE.Float32BufferAttribute(lu,2));leafGeo.setIndex(li);
     const leafIM = buildInstanced(leafGeo, leafMat, INST.leaves, { cast: true });
     if (leafIM) { const c = new THREE.Color(); for (let i = 0; i < LEAF_COLORS.length; i++) { const k = LEAF_COLORS[i]; c.setHSL(0.27 + k * 0.06, 0.44 + k * 0.16, 0.19 + k * 0.1); leafIM.setColorAt(i, c); } leafIM.instanceColor.needsUpdate = true; }
     // 가로등
@@ -1832,7 +1849,8 @@ function init(THREE) {
     return p;
   }
 
-  const faceMaps={},faceDetails=[];
+  const faceMaps={},faceDetails=[],portraitMaps={};
+  const complexions={miki:'#b88e75',sujin:'#c59b83',gihong:'#b08a70',jimin:'#c79c86'};
   const faceAtlas=new Image();
   faceAtlas.onload=()=>{
     for(const id of CHAR_IDS){
@@ -1850,11 +1868,20 @@ function init(THREE) {
       const gy=lc.createLinearGradient(0,0,0,h);gy.addColorStop(0,'transparent');gy.addColorStop(.10,'black');gy.addColorStop(.88,'black');gy.addColorStop(1,'transparent');lc.fillStyle=gy;lc.fillRect(0,0,w,h);
       ctx.fillStyle=HERO_PALETTES[id].skin;ctx.fillRect(0,0,w,h);ctx.drawImage(layer,0,0);tex.needsUpdate=true;
     }
+    for(const id of CHAR_IDS){
+      const idx=CHAR_IDS.indexOf(id),tex=portraitMaps[id],cv=tex.image,ctx=cv.getContext('2d'),w=cv.width,h=cv.height;
+      const sw=faceAtlas.naturalWidth/2,sh=faceAtlas.naturalHeight/2,layer=makeCanvas(w,h),lc=layer.getContext('2d');
+      lc.drawImage(faceAtlas,(idx%2)*sw,Math.floor(idx/2)*sh,sw,sh,0,0,w,h);
+      lc.globalCompositeOperation='destination-in';let g=lc.createLinearGradient(0,0,w,0);g.addColorStop(0,'transparent');g.addColorStop(.14,'transparent');g.addColorStop(.22,'black');g.addColorStop(.78,'black');g.addColorStop(.86,'transparent');g.addColorStop(1,'transparent');lc.fillStyle=g;lc.fillRect(0,0,w,h);
+      g=lc.createLinearGradient(0,0,0,h);g.addColorStop(0,'transparent');g.addColorStop(.22,'transparent');g.addColorStop(.345,'black');g.addColorStop(.87,'black');g.addColorStop(1,'transparent');lc.fillStyle=g;lc.fillRect(0,0,w,h);
+      ctx.fillStyle=complexions[id];ctx.fillRect(0,0,w,h);ctx.drawImage(layer,0,0);tex.needsUpdate=true;
+    }
     document.body.dataset.faceAtlas='ready';for(const o of faceDetails)o.visible=false;
     const row=$('charRow');if(row)row.classList.add('photo-characters');
   };
   faceAtlas.onerror=()=>document.body.dataset.faceAtlas='fallback';
   for(const id of CHAR_IDS)faceMaps[id]=canvasTexture(512,512,(ctx,w,h)=>{ctx.fillStyle=HERO_PALETTES[id].skin;ctx.fillRect(0,0,w,h);},{clampEdge:true});
+  for(const id of CHAR_IDS){portraitMaps[id]=canvasTexture(768,768,(ctx,w,h)=>{ctx.fillStyle=complexions[id];ctx.fillRect(0,0,w,h);},{clampEdge:true});portraitMaps[id].flipY=false;}
   faceAtlas.src='./seoul-characters.webp';
   function sculptHead(){
     const g=new THREE.SphereGeometry(1,64,48);g.rotateY(-Math.PI/2);const a=g.attributes.position,u=g.attributes.uv;
@@ -1871,7 +1898,63 @@ function init(THREE) {
     g.computeVertexNormals();return g;
   }
   let clothScarfMat = null;
+  /* glTF 인체 스킨: CC0 MakeHuman topology + anatomical weights, original Seoul Rush clothes and hair. */
+  function buildRealHero(){
+    const pal=paletteFor(hero.charId,hero.outfitLv);hero.palette=pal;
+    for(const node of [...hero.root.children]){
+      node.traverse(o=>{if(o.material&&o.userData.heroOwned){for(const mat of [].concat(o.material))mat.dispose();}if(o.geometry&&o.userData.heroAccessory)o.geometry.dispose();if(o.skeleton&&o.userData.heroOwned)o.skeleton.dispose();});
+      hero.root.remove(node);
+    }
+    const cloned=humanModel.clone(true),source=[],target=[],mapping=new Map();
+    humanModel.traverse(o=>source.push(o));cloned.traverse(o=>target.push(o));source.forEach((o,i)=>mapping.set(o,target[i]));
+    hero.root.add(cloned);hero.root.scale.setScalar(pal.hairStyle==='long'?.96:1);
+    hero.joints={};hero.bones=[];
+    for(const node of target)if(node.isBone){hero.joints[node.name]=node;hero.bones.push(node.name);}
+    const required=['pelvis','spine','chest','neck','head','shL','elL','handL','shR','elR','handR','hipL','kneeL','footL','hipR','kneeR','footR'];
+    if(required.some(n=>!hero.joints[n]))throw new Error('Human rig skeleton incomplete');
+    hero.bones=required;
+    for(const original of source){
+      const node=mapping.get(original);if(!node.isSkinnedMesh)continue;
+      const old=original.skeleton;node.bind(new THREE.Skeleton(old.bones.map(b=>mapping.get(b)),old.boneInverses.map(x=>x.clone())),original.bindMatrix.clone());
+      node.material=original.material.clone();node.userData.heroOwned=true;
+      node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;
+      const m=node.material,k=m.name;hero.mats=hero.mats||{};hero.mats[k]=m;
+      if(k==='skin'){m.color.set(complexions[hero.charId]);m.roughness=.67;}
+      else if(k==='face'){m.color.set(0xffffff);m.map=portraitMaps[hero.charId];m.roughness=.70;}
+      else if(k==='jacket'||k==='pants'||k==='shirt'){
+        m.color.set(k==='jacket'?(hero.outfitLv>=3?'#26313b':pal.coat):k==='pants'?pal.pants:pal.shirt);
+        m.roughness=.94;m.bumpMap=fabricBump;m.bumpScale=.0018;m.roughnessMap=fabricRough;
+      }else if(k==='shoe'){m.color.set(pal.shoes);m.roughness=.62;}
+      else if(k==='sole'){m.color.set(0x252a2e);m.roughness=.95;}
+      else if(k==='hair'||k==='longhair'){m.color.set(pal.hair);m.roughness=.83;if(k==='longhair')node.visible=pal.hairStyle==='long';}
+      else if(k==='highlight'){m.color.set(new THREE.Color(pal.hair).multiplyScalar(1.5));m.roughness=.8;}
+      else if(k==='sclera'){m.color.set(0xded3c7);m.roughness=.52;}
+      else if(k==='iris'){m.color.set(0x302118);m.roughness=.28;}
+      m.needsUpdate=true;
+    }
+    function accessory(bone,geo,mat,x,y,z){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.userData.heroAccessory=o.userData.heroOwned=true;o.castShadow=true;hero.joints[bone].add(o);return o;}
+    const zipper=new THREE.MeshStandardMaterial({color:hero.outfitLv>=3?0x49545d:0x30373a,roughness:.58,metalness:.26});
+    const seamMat=new THREE.MeshStandardMaterial({color:new THREE.Color(hero.outfitLv>=3?'#26313b':pal.coat).multiplyScalar(.65),roughness:.9});
+    const stitch=(bone,pts,rad,mat)=>accessory(bone,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),16,rad,6,false),mat.clone(),0,0,0);
+    stitch('chest',[[0,.32,.061],[0,.23,.101],[0,.1,.126],[0,-.03,.12]],.0022,zipper);
+    stitch('spine',[[0,.13,.12],[0,.04,.109],[0,-.09,.112]],.0022,zipper);
+    stitch('pelvis',[[0,.03,.116],[0,-.075,.118]],.0022,zipper);
+    for(const side of [-1,1]){
+      stitch('chest',[[side*.12,.18,.081],[side*.141,.23,.064],[side*.157,.282,.038]],.0014,seamMat);
+      stitch('spine',[[side*.06,-.01,.111],[side*.104,-.075,.093],[side*.126,-.10,.078]],.0021,seamMat);
+      const shoeBone=side>0?'footL':'footR';
+      for(let l=0;l<4;l++){const a=accessory(shoeBone,new THREE.CapsuleGeometry(.0022,.048,4,8),new THREE.MeshStandardMaterial({color:pal.shoes,roughness:.9}),0,-.018,.035+l*.015);a.rotation.z=Math.PI/2;}
+    }
+    zipper.dispose();seamMat.dispose();
+    if(pal.glasses){
+      const mat=new THREE.MeshStandardMaterial({color:0x26282b,roughness:.45,metalness:.45});
+      for(const side of [-1,1]){const o=accessory('head',new THREE.TorusGeometry(.023,.0021,8,28),mat.clone(),side*.033,.032,.131);o.scale.set(1.13,.73,1);}
+      accessory('head',new THREE.BoxGeometry(.014,.003,.004),mat,0,.035,.131);
+    }
+    faceDetails.length=0;hero.root.updateMatrixWorld(true);document.body.dataset.humanRig='active';
+  }
   function buildHeroModel() {
+    if(humanModel){buildRealHero();return;}
     const pal = paletteFor(hero.charId, hero.outfitLv); hero.palette = pal;
     // 이전 모델 지오메트리·머티리얼 정리
     while (hero.root.children.length) {
@@ -2216,6 +2299,7 @@ function init(THREE) {
     cloth.coat = null;
     // 얇은 뒷면 스카프 꼬리 하나만 — 3×10 격자(폭 9cm · 길이 56cm), 목 뒤 스카프 감기에서 흘러내린다
     cloth.scarf = makeClothSim({ cols: 3, rows: 10, width: 0.075, height: 0.58, mat: clothScarfMat, uRep: 0.5, vRep: 3.2, anchorFn: (sim) => chestAnchors(sim, 0.345, -0.108) });
+    if(humanModel)cloth.scarf.mesh.visible=false;
     cloth.particles = cloth.scarf.N;
     cloth.constraints = cloth.scarf.constraints.length;
   }
@@ -2368,7 +2452,7 @@ function init(THREE) {
     transport=mode;vehicleLook=0;vehicleSpeed=0;steer=0;hero.speed=0;hero.vel.set(0,0,0);hero.vy=0;hero.grounded=true;hero.override=null;walkTarget=null;pad.run=false;pad.brake=false;
     if(mode==='bike'||mode==='car')ensureDriveSpawn(mode);
     playerCar.visible=mode==='car';bike.visible=mode==='bike';hero.root.visible=camMode!=='first'&&mode!=='car';
-    cloth.scarf.mesh.visible=hero.root.visible;blobShadow.visible=mode==='walk'||mode==='run';
+    cloth.scarf.mesh.visible=!humanModel&&hero.root.visible;blobShadow.visible=mode==='walk'||mode==='run';
     heroRing.visible=showGuides&&hero.root.visible;camSnap=true;playerCar.position.copy(hero.pos);bike.position.copy(hero.pos);playerCar.rotation.y=hero.yaw;bike.rotation.y=hero.yaw;transportHud(true);
     if(!quiet)toast(transportNames[mode]+' 모드');return true;
   }
@@ -2584,7 +2668,7 @@ function init(THREE) {
     camMode = mode; camSnap = true;
     document.querySelectorAll('#camSeg button').forEach((b) => b.classList.toggle('on', b.dataset.cam === mode));
     const first=mode==='first';hero.root.visible=!first&&transport!=='car';
-    if(cloth.scarf)cloth.scarf.mesh.visible=hero.root.visible&&!trainTrip;
+    if(cloth.scarf)cloth.scarf.mesh.visible=!humanModel&&hero.root.visible&&!trainTrip;
     if (blobShadow) blobShadow.visible = !first;
     if (heroRing) heroRing.visible = !first && showGuides;
     toast(mode === 'follow' ? '🎥 3인칭 추적 카메라' : mode === 'drone' ? '🚁 드론 오버뷰 카메라' : '👤 1인칭 시점');
@@ -2948,6 +3032,7 @@ function init(THREE) {
         + LANDMARKS.filter((l) => l.id !== 'campus').map((l) => `<button type="button" class="tp-btn land" data-tp="${l.id}" title="${LANDMARK_MARKERS[l.id].label}로 순간이동"><em>${l.emoji}</em>${LANDMARK_MARKERS[l.id].label.split(' ')[0]}</button>`).join('');
       tp.addEventListener('click', (e) => { const b = e.target.closest('[data-tp]'); if (b) { teleport(b.dataset.tp); closePops(); } });
     }
+    const portrait=$('btnPortrait');if(portrait)portrait.onclick=()=>{setCamMode('follow');camYaw=hero.yaw;camPitch=.11;camDist=2.15;camSnap=true;closePops();};
     const cr = $('charRow');
     if (cr) {
       cr.innerHTML = CHAR_IDS.map((id) => `<button type="button" data-char="${id}" class="${id === hero.charId ? 'on' : ''}" title="${HERO_PALETTES[id].name} 캐릭터로 변신">${HERO_PALETTES[id].name}</button>`).join('');
@@ -3155,8 +3240,9 @@ function init(THREE) {
   })();
   const api = {
     ready: false,
-    version:'3d-street-world-4.0',
+    version:'3d-human-world-5.0',
     zoomInfo(){return{camDist,droneDist,firstZoom,vehicleZoom,trainZoom,look:{...lookStick}};},
+    humanRig(){return{active:!!humanModel,bones:hero.bones.length,asset:document.body.dataset.humanRig,face:document.body.dataset.faceAtlas};},
     inputStatus(){return{pad:{...pad},pulses:{...padPulse},position:[hero.pos.x,hero.pos.z],speed:hero.speed};},
     setTransport,travelToStation,boardSubway,transportInfo(){return {mode:transport,speed:hero.speed,stations,trip:trainTrip};},
     teleport, setNight, setCamMode, triggerAnim, jump: tryJump, enter: goBuilding, openEnter: goBuilding, closeEnter, setCharacter, toast,
@@ -3234,8 +3320,8 @@ function init(THREE) {
       state.fps = Math.round(frameCnt / fpsAcc); frameCnt = 0; fpsAcc = 0;
       const fv = $('fpsVal'); if (fv) fv.textContent = state.fps;
       if(state.ready&&state.fps>0&&state.fps<22)state.fpsLowT+=.5;else state.fpsLowT=Math.max(0,state.fpsLowT-.25);
-      if(state.degradeStep===0&&state.fpsLowT>=1.5){state.degradeStep=1;renderer.setPixelRatio(Math.min(baseDPR,.75));renderer.shadowMap.enabled=false;sun.castShadow=false;setQuality('성능 모드');}
-      else if(state.degradeStep===1&&state.fpsLowT>=3){state.degradeStep=2;renderer.setPixelRatio(Math.min(baseDPR,.55));const d=world.getObjectByName('distant-skyline');if(d)d.visible=false;setQuality('최적화');}
+      if(visualMode==='auto'&&state.degradeStep===0&&state.fpsLowT>=2.5){state.degradeStep=1;renderer.setPixelRatio(Math.min(baseDPR,.95));renderer.shadowMap.enabled=false;sun.castShadow=false;setQuality('성능 모드');}
+      else if(visualMode==='auto'&&state.degradeStep===1&&state.fpsLowT>=5){state.degradeStep=2;renderer.setPixelRatio(Math.min(baseDPR,.72));const d=world.getObjectByName('distant-skyline');if(d)d.visible=false;setQuality('최적화');}
     }
     hudAcc += dt; if (hudAcc >= 0.3) { hudAcc = 0; updateBadges(); }
     miniAcc += dt; if (miniAcc >= 0.08) { miniAcc = 0; drawMinimap(t); }
@@ -3247,7 +3333,13 @@ function init(THREE) {
   }
 
   /* ---------- 시작 ---------- */
-  if(isSoftGPU||mobileGPU)setQuality('성능 모드');
+  if(isSoftGPU)setQuality('성능 모드');else setQuality('자동 HD');
+  const qbutton=$('qualChip');if(qbutton)qbutton.onclick=()=>{
+    if(visualMode==='auto'){visualMode='high';renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isSoftGPU?1:1.8));renderer.shadowMap.enabled=!isSoftGPU;sun.castShadow=!isSoftGPU;setQuality('고화질');}
+    else if(visualMode==='high'){visualMode='fast';renderer.setPixelRatio(Math.min(baseDPR,.78));renderer.shadowMap.enabled=false;sun.castShadow=false;setQuality('성능');}
+    else{visualMode='auto';state.degradeStep=0;state.fpsLowT=0;renderer.setPixelRatio(baseDPR);renderer.shadowMap.enabled=!mobileGPU&&!isSoftGPU;sun.castShadow=!isSoftGPU;setQuality('자동 HD');}
+    const distant=world.getObjectByName('distant-skyline');if(distant)distant.visible=visualMode!=='fast';renderer.setSize(window.innerWidth,window.innerHeight,false);
+  };
   updateTodUI();
   nightMix = isNight ? 1 : 0;
   applyEnvironment(nightMix);

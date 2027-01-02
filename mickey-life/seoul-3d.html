@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8C%86%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-<link rel="stylesheet" href="seoul-3d.css?v=street40">
+<link rel="stylesheet" href="seoul-3d.css?v=human50">
 </head>
 <body class="tod-day">
 
@@ -41,7 +41,7 @@
       <div class="h3-mini-foot">클릭: 이동 · 구역 아이콘: 순간이동</div>
     </div>
     <div class="h3-toprow">
-      <div class="h3-perf"><span class="h3-fps"><b id="fpsVal">–</b> FPS</span><span id="qualChip" class="h3-qual">고품질</span></div>
+      <div class="h3-perf"><span class="h3-fps"><b id="fpsVal">–</b> FPS</span><button type="button" id="qualChip" class="h3-qual" aria-label="그래픽 설정 전환" title="자동 HD → 고화질 → 성능">자동 HD</button></div>
       <button class="h3-pill h3-specbtn" id="btnSpec" type="button" aria-expanded="false" aria-controls="techBadges" title="3D 기술 스택 스펙 보기">ℹ️ 스펙</button>
     </div>
     <div class="h3-tech hidden" id="techBadges" aria-label="3D 기술 배지"></div>
@@ -109,7 +109,7 @@
 
     <div class="h3-pop h3-pop-char hidden" id="charPop" role="dialog" aria-label="캐릭터 선택">
       <div class="h3-pop-head"><b>👤 캐릭터</b><button class="h3-pop-x" type="button" data-close="charPop" aria-label="닫기">✕</button></div>
-      <div class="h3-chars photo-characters" id="charRow" role="group" aria-label="캐릭터 선택"></div>
+      <div class="h3-chars photo-characters" id="charRow" role="group" aria-label="캐릭터 선택"></div><button type="button" id="btnPortrait" class="h3-pill">캐릭터 정면 보기</button>
     </div>
   </div>
 
@@ -144,6 +144,6 @@
   </div>
 </div>
 
-<script src="seoul-3d.js?v=street40"></script>
+<script src="seoul-3d.js?v=human50"></script>
 </body>
 </html>
